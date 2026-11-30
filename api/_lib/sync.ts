@@ -116,9 +116,9 @@ export async function pendingByBank(): Promise<Record<string, Transaction[]>> {
 }
 
 /** A sync older than this runs again when the owner opens the page (the page has the same rule, see useData). */
-const SYNC_AFTER = 6 * 3_600_000;
+const SYNC_AFTER = 5 * 60_000;
 
-/** Whether a bank with access was last synced more than 6 hours ago. */
+/** Whether a bank with access was last synced more than 5 minutes ago. */
 export function syncDue(list: Connection[]) {
   return list.some(item => !item.expired && (!item.syncedAt || Date.now() - Date.parse(item.syncedAt) > SYNC_AFTER));
 }
@@ -216,20 +216,25 @@ export async function sync(request: Request | null, only?: string) {
   const live = list.filter(session => !isExpired(session));
   if (live.length === 0) throw new HttpError(409, 'The access to the bank has expired: connect it again');
   const pending = await pendingByBank();
+  // The banks are asked side by side, so a sync takes as long as the slowest one, not as long as all of them.
+  const results = await Promise.allSettled(
+    live.map(session => syncSession(session, request, pending[bankKey(session.bank)] ?? [])),
+  );
   const errors: string[] = [];
   let booked = 0;
   let synced = 0;
-  for (const session of live) {
-    try {
-      const result = await syncSession(session, request, pending[bankKey(session.bank)] ?? []);
-      await carryOver(pending[bankKey(session.bank)] ?? [], result.pending, result.booked);
-      pending[bankKey(session.bank)] = result.pending;
-      booked += result.booked.length;
-      synced += 1;
-    } catch (error) {
-      if (!(error instanceof HttpError)) throw error;
-      errors.push(error.message);
+  // Then one bank at a time: carrying a pending payment's labels over to the booked one reads and writes shared keys.
+  for (const [index, session] of live.entries()) {
+    const result = results[index];
+    if (result.status === 'rejected') {
+      if (!(result.reason instanceof HttpError)) throw result.reason;
+      errors.push(result.reason.message);
+      continue;
     }
+    await carryOver(pending[bankKey(session.bank)] ?? [], result.value.pending, result.value.booked);
+    pending[bankKey(session.bank)] = result.value.pending;
+    booked += result.value.booked.length;
+    synced += 1;
   }
   await redis().set(PENDING, pending);
   if (synced === 0)

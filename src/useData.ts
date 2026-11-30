@@ -91,10 +91,14 @@ export interface Notice {
 /** How long the payments a fetch brings in stay new: long enough for their rows to slide in. */
 const FRESH_MS = 6000;
 
-/** A sync older than this runs again when the owner opens the page (the server has the same rule, see api/sync.ts). */
-const SYNC_AFTER = 6 * 3_600_000;
+/**
+ * A sync older than this runs again when the owner opens the page (the server has the same rule, see api/sync.ts): so
+ * each visit brings the new payments, while opening the app twice in a row syncs once. The banks do not count syncs the
+ * owner starts against their few a day.
+ */
+const SYNC_AFTER = 5 * 60_000;
 
-/** Whether a bank with access was last synced more than 6 hours ago. */
+/** Whether a bank with access was last synced more than 5 minutes ago. */
 const syncDue = (connections: Connection[]) =>
   connections.some(item => !item.expired && (!item.syncedAt || Date.now() - Date.parse(item.syncedAt) > SYNC_AFTER));
 
@@ -244,7 +248,7 @@ export function useData({focus, setFocus, resetView}: View) {
 
   // A sync answers with the data after it, so a slow connection downloads it once, and not at all when it is still
   // the version on screen. A change saved meanwhile may be missing from it: the data comes again then (see loadOwner).
-  // With `due`, the server syncs only when a bank was last synced more than 6 hours ago, and "Syncing…" shows only
+  // With `due`, the server syncs only when a bank was last synced more than 5 minutes ago, and "Syncing…" shows only
   // when the data on screen says so.
   const sync = useCallback(
     async (due = false) => {
@@ -271,7 +275,7 @@ export function useData({focus, setFocus, resetView}: View) {
     [loadOwner, ownerFailed, showOwner],
   );
 
-  // The fresh data, after a sync when a bank with access was last synced more than 6 hours ago: one call when data is
+  // The fresh data, after a sync when a bank with access was last synced more than 5 minutes ago: one call when data is
   // on screen already. With nothing to show yet, the data comes first and the sync after, so a sync never holds up the
   // first screen. One at a time.
   const refreshing = useRef(false);

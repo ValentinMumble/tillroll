@@ -157,6 +157,58 @@
   }
 }
 
+/* New payments that came in while the latest payments were off the screen: a small glass button floats over the
+   page, above the tab bar on a phone, and brings the list into view (under the period bar), where they slide in. It
+   goes once the list is on the screen. */
+.latest {
+  scroll-margin-top: 80px;
+}
+
+.new-payments {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  translate: -50% 0;
+  cursor: pointer;
+  transition: scale 200ms ease;
+  animation: new-payments-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.new-payments:active {
+  scale: 0.95;
+}
+
+@keyframes new-payments-in {
+  from {
+    opacity: 0;
+    translate: -50% 12px;
+  }
+}
+
+/* Above the tab bar: its height, its gap and a little more. */
+@media (max-width: 960px) {
+  .new-payments {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-payments {
+    animation: none;
+  }
+}
+
 .latest li.is-muted .latest-store,
 .latest li.is-muted .payment-amount {
   color: var(--muted);

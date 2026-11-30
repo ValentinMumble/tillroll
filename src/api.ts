@@ -106,7 +106,7 @@ export interface SyncResult {
 }
 
 /**
- * Syncs the banks, or with `due` only those last synced more than 6 hours ago, and answers with the data, or only
+ * Syncs the banks, or with `due` only those last synced more than 5 minutes ago, and answers with the data, or only
  * that it is unchanged when it is still `version`.
  */
 export function syncBank(due = false, version?: string) {

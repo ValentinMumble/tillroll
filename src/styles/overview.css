@@ -261,7 +261,7 @@
 }
 
 /* Time against money as two rings: how much of the period has gone (grey, inside) and how much of a usual period was
-   spent (blue, red past it, outside), named in a key beside them, with a line on what is left per day. */
+   spent (blue, red past it, outside), named in a key beside them, with a line once past a usual period. */
 .pace {
   display: grid;
   gap: 6px;

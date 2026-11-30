@@ -1,4 +1,5 @@
-import {type CSSProperties, useContext, useState} from 'react';
+import {type CSSProperties, useContext, useEffect, useRef, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {type Categories, colourStyle} from '../categories';
 import {money} from '../format';
 import {dayLabel, recentDayLabel} from '../periods';
@@ -41,6 +42,12 @@ interface Props {
 const SHOWN = 8;
 const DAYS = 3;
 
+/** Where the list is against the screen. */
+type Place = 'in' | 'above' | 'below';
+
+/** How long new payments that slid in when the list came on the screen stay marked: their slide and highlight. */
+const ARRIVED_MS = 6000;
+
 /** The overview's last few payments of the period, each with its category to change, and the way to the full list. */
 export function LatestPayments({
   rows,
@@ -70,8 +77,54 @@ export function LatestPayments({
     latest.push(row);
     days.add(row.date);
   }
-  // The payments the last fetch brought in, in the list's order: each slides in a little after the one above.
-  const freshOrder = new Map(latest.filter(row => fresh.has(row.id)).map((row, index) => [row.id, index]));
+
+  // Payments a fetch brings in while the list is off the screen wait, unmarked, with a button that brings the list
+  // into view; once it is on the screen, however it got there, they slide in there.
+  const [waiting, setWaiting] = useState<string[]>([]);
+  const waitingNow = useRef<string[]>([]);
+  const [arrived, setArrived] = useState<Set<string>>(() => new Set());
+
+  // Where the list is against the screen, the period bar on top and the tab bar at the bottom hiding what is under
+  // them.
+  const section = useRef<HTMLElement>(null);
+  const [place, setPlace] = useState<Place>('in');
+  const placeNow = useRef<Place>('in');
+  useEffect(() => {
+    const element = section.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        placeNow.current = entry.isIntersecting ? 'in' : entry.boundingClientRect.top < 0 ? 'above' : 'below';
+        setPlace(placeNow.current);
+        if (placeNow.current !== 'in' || waitingNow.current.length === 0) return;
+        setArrived(new Set(waitingNow.current));
+        waitingNow.current = [];
+        setWaiting([]);
+      },
+      {rootMargin: '-80px 0px -100px 0px'},
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (fresh.size === 0 || placeNow.current === 'in') return;
+    waitingNow.current = [...new Set([...waitingNow.current, ...fresh])];
+    setWaiting(waitingNow.current);
+  }, [fresh]);
+  useEffect(() => {
+    if (arrived.size === 0) return;
+    const timer = window.setTimeout(() => setArrived(new Set()), ARRIVED_MS);
+    return () => window.clearTimeout(timer);
+  }, [arrived]);
+  const waitingShown = latest.filter(row => waiting.includes(row.id)).length;
+
+  // The payments sliding in, in the list's order: each a little after the one above.
+  const freshOrder = new Map(
+    latest
+      .filter(row => arrived.has(row.id) || (fresh.has(row.id) && place === 'in' && !waiting.includes(row.id)))
+      .map((row, index) => [row.id, index]),
+  );
   // What went out each day, over every listed payment of the day, not only the ones shown.
   const dayTotals = new Map<string, number>();
   const dayCounts = new Map<string, number>();
@@ -80,7 +133,7 @@ export function LatestPayments({
     if (row.amount < 0 && !row.leftOut) dayTotals.set(row.date, (dayTotals.get(row.date) ?? 0) - row.amount);
   }
   return (
-    <section className="card is-preview latest">
+    <section ref={section} className="card is-preview latest">
       <header className="card-head">
         <h2>Latest payments</h2>
         {shown.length > latest.length && (
@@ -246,6 +299,25 @@ export function LatestPayments({
           onClose={() => setSheet(null)}
         />
       )}
+      {/* On the page itself, out of the view, which slides sideways with a transform during a swipe. */}
+      {waitingShown > 0 &&
+        place !== 'in' &&
+        createPortal(
+          <button
+            type="button"
+            className="new-payments glass"
+            onClick={() =>
+              section.current?.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                block: 'start',
+              })
+            }
+          >
+            <span aria-hidden="true">{place === 'above' ? '↑' : '↓'}</span>
+            {waitingShown === 1 ? '1 new payment' : `${waitingShown} new payments`}
+          </button>,
+          document.body,
+        )}
     </section>
   );
 }

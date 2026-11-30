@@ -37,7 +37,8 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 
 - **Overview**: what you kept (and what it leaves after savings) and what you spent (day by day against last month),
   the chart (spending, with what went to savings on top), the top categories and stores, the latest payments (each
-  with its category to change, new ones sliding in as a sync brings them) and a few quiet notes on what stands out.
+  with its category to change, new ones sliding in as a sync brings them, and a "new payments" button to reach them
+  when they are off the screen) and a few quiet notes on what stands out.
 - **Calendar**: a whole year, one square per day, darker the more was spent, any year with data. A day lists its
   payments beside the months (at the bottom on a phone); a shift-click, or "Extend to another day", picks a run of
   days, like a trip, and its payments can get one label together, unticking the ones that do not belong. A month's
@@ -112,8 +113,8 @@ A pending payment's labels and category follow it once the bank books it. The ow
 store, so they follow to every device; a visitor's stay in their browser. The owner's page opens at once on the
 copy kept on the device, even with no network (a service worker keeps the page and its files, `public/sw.js`), and the
 logo's bars move while the new payments come in. On opening, and back at the front after a minute or more away, one
-call syncs the banks when their last sync is over 6 hours old and brings the data, or only "unchanged" when the copy
-on screen is still current, so a slow connection downloads it once at most.
+call syncs the banks (all at once) when their last sync is over 5 minutes old and brings the data, or only "unchanged"
+when the copy on screen is still current, so a slow connection downloads it once at most. No pull to refresh needed.
 
 ## On the iPhone
 
@@ -185,7 +186,7 @@ owner view, at the bottom too, ends it.
 
 The first sync runs right after you connect and fetches as far back as Revolut allows: many banks give the full
 history only in that first hour. Then a sync runs every day at 05:00 UTC (Vercel Cron, `vercel.json`) and each time
-you open the page, when the last one is more than 6 hours old. For older history, import statements: where they
+you open the page, when the last one is more than 5 minutes old. For older history, import statements: where they
 overlap the bank's history, the bank's rows win.
 
 The access lasts as long as the bank allows (often 180 days). After that the page offers to reconnect. Banks allow a

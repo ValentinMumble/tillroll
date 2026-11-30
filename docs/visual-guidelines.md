@@ -208,7 +208,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    this one `--bar-strong` over a fill fading to nothing, up to today with a dot; no key, a day's tooltip under the
    finger names both). Then the donut (`PaceRings`), rings outside in: how much of a usual period was spent
    (`--bar-strong`), how much of the period has gone (`--muted`). Its key says each in a few words, percent first (the
-   amounts are above), then what is left per day. Savings are no ring: a few moves early in the month would leave it
+   amounts are above), then, only once past a usual period (or the period is over), by how much (never what is left
+   per day). Savings are no ring: a few moves early in the month would leave it
    still for the rest. While the period waits for its pay (less than half of what usually comes in, see `waitingForPay`)
    or nothing came in, the large number is what was spent instead. The balances (owner only) fill the space on its
    right: their total, then each bank's balance from its last sync, Revolut first (the everyday account), then by
@@ -227,7 +228,11 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    payments newest first (by time, else by when the sync first saw them): their slot opens, pushing the list down,
    while what they say drops in from above (700ms, 120ms apart), then a soft `--accent` highlight fades over 2.4s; in
    the payment list, whose rows cannot open, they drop a little as they fade in. A booked payment taking a pending
-   one's place is no news. Reduce motion: the highlight only.
+   one's place is no news. Reduce motion: the highlight only. When they come in while the latest payments are off
+   the screen, they wait there unmarked, and a small clear glass button ("↓ 2 new payments", `--accent` text) floats
+   centred above the tab bar (24px from the bottom on wide screens); a tap scrolls the list just under the period bar.
+   Once the list is on the screen, by the button or by scrolling, they slide in, and the button goes. The page never
+   scrolls by itself.
 4. For a year only, "Your 2025": the year in a few numbers, as the fun stats' tiles (what it cost against the
    year before, what was kept when the pay is in the data, the biggest month, top category and places, new places,
    trips, trains, the biggest day and the dearest weekday).

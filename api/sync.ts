@@ -16,7 +16,7 @@ export function GET(request: Request) {
 
 /**
  * POST /api/sync: the owner's page, on Sync, and when it opens with `{"due": true}`: then only when a bank with access
- * was last synced more than 6 hours ago. The owner is there, so the banks limit less. The answer carries the owner's
+ * was last synced more than 5 minutes ago. The owner is there, so the banks limit less. The answer carries the owner's
  * data (see ownerData), so the page downloads it once, or `unchanged` when the `version` the page sent is the data's
  * still. When the page opens, a sync that fails still sends it, with the error.
  */

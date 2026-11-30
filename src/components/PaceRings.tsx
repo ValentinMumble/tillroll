@@ -9,23 +9,21 @@ interface Props {
   currency: string;
 }
 
-/** Under the rings: what is left of a usual period for each day left, or how far past it the period is. */
+/**
+ * Under the rings: how far past a usual period this one is, or once it is over, how far under. A period still running
+ * and under a usual one has no line: the rings say it.
+ */
 function TimeMoneyText({pace, ongoing, grain, currency}: Props) {
   const {spent, whole, left, word} = timeAndMoney(pace, ongoing, grain, currency);
   if (!whole) return null;
   const remaining = whole - spent;
+  if (ongoing && remaining >= 0) return null;
   return (
     <p className="pace-text">
       {remaining < 0
         ? `Over a usual ${word} by ${formatMoney(-remaining, currency)}`
-        : !ongoing
-          ? `Under a usual ${word} by ${formatMoney(remaining, currency)}`
-          : left === 0
-            ? `${formatMoney(remaining, currency)} left for the last day`
-            : `About ${formatMoney(remaining / left, currency)} a day for the ${left === 1 ? 'day' : `${left} days`} left`}
-      {ongoing && remaining < 0 && left > 0 && (
-        <span className="muted"> · {left === 1 ? '1 day left' : `${left} days left`}</span>
-      )}
+        : `Under a usual ${word} by ${formatMoney(remaining, currency)}`}
+      {ongoing && left > 0 && <span className="muted"> · {left === 1 ? '1 day left' : `${left} days left`}</span>}
     </p>
   );
 }
