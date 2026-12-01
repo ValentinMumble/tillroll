@@ -47,8 +47,11 @@ export interface SavingsAccount {
   added: boolean;
   /** The bank the money moved from (the most moves); none for an account no payment shows. */
   bank: string | null;
-  /** Paid in and taken out each month, from the first move to this month; none for an account no payment shows. */
-  months: {month: string; paidIn: number; takenOut: number}[];
+  /**
+   * Paid in and taken out each month, from the first move to this month; none for an account no payment shows.
+   * `ignored`: what the moves ignored by hand put in that month, less what they took back (see countsAsSaved).
+   */
+  months: {month: string; paidIn: number; takenOut: number; ignored: number}[];
   paidIn: number;
   takenOut: number;
   first: string | null;
@@ -58,6 +61,8 @@ export interface SavingsAccount {
 export interface Flow {
   date: string;
   amount: number;
+  /** A move ignored by hand (see countsAsSaved). */
+  ignored?: boolean;
 }
 
 /**
@@ -84,16 +89,27 @@ const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Interest paid to a savings account ("Net interest paid to …") is growth, not money moved to it. */
 const INTEREST = /\binterest\b|\bint[ée]r[êe]ts?\b/i;
 
+/** An instant transfer, as Crédit Coopératif writes it ("VIR INST"). */
+const INSTANT = /\bvir(ement)? inst/;
+
 /**
  * A bank names a transfer between two accounts of one holder after the holder, as it writes their name ("VIR SEPA M
  * DUPONT JEAN"), not after the livret: Crédit Coopératif's bank sync does for every move, its statements for the
  * standing orders set up lately. At the livret's own bank, such a transfer is a move to or from the livret. A name
- * of one word (an account named after its currency) says nothing.
+ * of one word (an account named after its currency) says nothing. An instant transfer ("VIR INST M DUPONT JEAN") came
+ * from the holder's account at another bank, a joint one: a move within one bank is never instant.
  */
 function namesHolder(row: Row, holders: string[]) {
   const text = row.description.toLowerCase();
+  if (INSTANT.test(text)) return false;
   return holders.some(holder => holder.trim().includes(' ') && text.includes(holder.trim().toLowerCase()));
 }
+
+/**
+ * A move to or from a savings account ignored by hand (the sale of a flat put in a livret) still counts in what the
+ * account was paid in, but not in a period's "to savings" or Put aside: it would dwarf the months around it.
+ */
+export const countsAsSaved = (row: Row) => row.category !== 'ignored';
 
 /**
  * Every savings account: the ones found from the payments (of one currency) and the ones added by hand. A found
@@ -136,23 +152,25 @@ export function savingsAccounts(
       const earlier: Flow[] = (statements[key]?.movements ?? [])
         .filter(item => (item.kind === 'payment' || item.kind === 'withdrawal') && (!before || item.date < before))
         .map(item => ({date: item.date, amount: item.kind === 'payment' ? -item.amount : item.amount}));
-      const flows = [...moves.map(row => ({date: row.date, amount: row.amount})), ...earlier].sort((first, second) =>
-        first.date < second.date ? 1 : first.date > second.date ? -1 : 0,
-      );
+      const flows = [
+        ...moves.map(row => ({date: row.date, amount: row.amount, ignored: !countsAsSaved(row)})),
+        ...earlier,
+      ].sort((first, second) => (first.date < second.date ? 1 : first.date > second.date ? -1 : 0));
       if (flows.length === 0 && !isAdded) return null;
-      const byMonth = new Map<string, {paidIn: number; takenOut: number}>();
+      const byMonth = new Map<string, {paidIn: number; takenOut: number; ignored: number}>();
       for (const flow of flows) {
-        const month = byMonth.get(flow.date.slice(0, 7)) ?? {paidIn: 0, takenOut: 0};
+        const month = byMonth.get(flow.date.slice(0, 7)) ?? {paidIn: 0, takenOut: 0, ignored: 0};
         // Money leaving the current account goes in; money coming back was taken out.
         if (flow.amount < 0) month.paidIn -= flow.amount;
         else month.takenOut += flow.amount;
+        if (flow.ignored) month.ignored -= flow.amount;
         byMonth.set(flow.date.slice(0, 7), month);
       }
       const first: string | null = flows.at(-1)?.date ?? null;
       const months: SavingsAccount['months'] = [];
       if (first) {
         for (let month = first.slice(0, 7); month <= thisMonth; month = shiftPeriod(month, 'month', 1)) {
-          months.push({month, ...(byMonth.get(month) ?? {paidIn: 0, takenOut: 0})});
+          months.push({month, ...(byMonth.get(month) ?? {paidIn: 0, takenOut: 0, ignored: 0})});
         }
       }
       return {

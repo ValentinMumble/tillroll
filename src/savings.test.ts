@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
 import {statementYears} from './components/StatementSection';
 import {toRows} from './rows';
-import {growthBetween, savingsAccounts} from './savings';
+import {countsAsSaved, growthBetween, savingsAccounts} from './savings';
 import type {SavingsStatement, Transaction} from './types';
 
 /** A monthly debit to the assurance vie, as the current account's bank lists it. */
@@ -76,5 +76,52 @@ describe('an assurance vie with statements', () => {
     expect(statementYears(statement)).toEqual([
       {label: '2024', paidIn: 1500, fees: 4, interest: 12, value: 1530, grown: 30},
     ]);
+  });
+});
+
+/** A move at Crédit Coopératif, where the livret is too. */
+function move(id: string, date: string, amount: number, description: string): Transaction {
+  return {
+    id,
+    date,
+    amount,
+    currency: 'EUR',
+    description,
+    kind: 'transfer',
+    mcc: null,
+    pending: false,
+    source: 'bank',
+    bank: 'Crédit Coopératif',
+  };
+}
+
+describe('a livret at the current account’s bank', () => {
+  const moves = [
+    move('ldds-oct', '2026-10-04', -500, 'VIREMENT VERS LDDS'),
+    move('ldds-nov', '2026-11-04', -500, 'VIR SEPA M DUPONT JEAN'),
+    // From a joint account at another bank: it names the holder too.
+    move('joint', '2026-11-30', 391.1, 'VIR INST M DUPONT JEAN'),
+    // The sale of a flat, put in the livret and ignored by hand.
+    move('flat', '2026-12-02', -10_000, 'VIR SEPA M DUPONT JEAN'),
+  ];
+  const livretOf = (paymentCategories = {}) =>
+    savingsAccounts(
+      toRows(moves, {rules: {}, categories: categoriesFrom([]), merges: {}, labels: {}, paymentCategories}),
+      '2026-12',
+      {},
+      {'Crédit Coopératif': ['M DUPONT JEAN']},
+    ).find(account => account.key === 'livret');
+
+  it('takes a transfer naming the holder as a move, but not an instant one from another bank', () => {
+    const livret = livretOf();
+    expect(livret?.moves.map(row => row.id)).toEqual(['flat', 'ldds-nov', 'ldds-oct']);
+    expect(livret?.months.find(month => month.month === '2026-11')).toMatchObject({paidIn: 500, takenOut: 0});
+  });
+
+  it('keeps a move ignored by hand in what was paid in, apart for Put aside and "to savings"', () => {
+    const livret = livretOf({flat: 'ignored'});
+    expect(livret?.paidIn).toBe(11_000);
+    expect(livret?.months.find(month => month.month === '2026-12')).toMatchObject({paidIn: 10_000, ignored: 10_000});
+    expect(livret?.moves.filter(countsAsSaved).map(row => row.id)).toEqual(['ldds-nov', 'ldds-oct']);
   });
 });

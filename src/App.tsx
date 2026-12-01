@@ -32,7 +32,7 @@ import {isHomeScreenApp} from './device';
 import type {Pair} from './duplicates';
 import {timeAgo} from './format';
 import {type Grain, periodEnd, periodOf, periodStart, shiftPeriod, today} from './periods';
-import {savingsAccounts} from './savings';
+import {countsAsSaved, savingsAccounts} from './savings';
 import {buildReport} from './report';
 import {isUnsure, type Row, rowsBetween, type StoreToSort, storesToSort} from './rows';
 import {loadChartSpan, loadGrain, saveChartSpan, saveGrain, savePaymentSort} from './storage';
@@ -214,13 +214,13 @@ export default function App() {
     [currencyRows, period, grain, categories, chartSpan],
   );
   const periodRows = useMemo(() => rowsBetween(currencyRows, report.from, report.to), [currencyRows, report]);
-  // The payments that put money in a savings account or take it back (see savingsAccounts), by id, and what the period
-  // put in, less what it took back.
+  // The payments that put money in a savings account or take it back (see savingsAccounts), by id, but the ones ignored
+  // by hand (see countsAsSaved), and what the period put in, less what it took back.
   const savingsMoves = useMemo(
     () =>
       new Set(
         savingsAccounts(currencyRows, today().slice(0, 7), data?.savingsValues ?? {}, holders).flatMap(account =>
-          account.moves.map(row => row.id),
+          account.moves.filter(countsAsSaved).map(row => row.id),
         ),
       ),
     [currencyRows, data?.savingsValues, holders],

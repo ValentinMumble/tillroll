@@ -106,7 +106,8 @@ and shows it among the ones around it.
   there too, like a card payment to Revolut from the other bank. A payee put in Transfers by hand still goes there for
   those payments: Transfers is for money sent to other people.
 - **Ignored**: tick payments in Payments and press Ignore (Count again undoes it), or pick Ignored as a category, for
-  a store or one payment: a deposit, a purchase made for someone who paid it back.
+  a store or one payment: a deposit, a purchase made for someone who paid it back, the sale of a flat. An ignored move
+  to a savings account still counts in what that account was paid in, but not in "to savings" or Put aside.
 
 **Labels** go on single payments: the # next to a payment adds one (the labels already in use show as chips to tap, found by their words in any order).
 A pending payment's labels and category follow it once the bank books it. The owner's choices are kept in the site

@@ -16,9 +16,9 @@ interface Props {
 }
 
 /**
- * What went to the savings accounts each month, less what came back from them (the payment list's "to savings"): a
- * bar up from the middle line for a month that put money aside, down for one that took more back. It goes back 1, 2
- * or 3 years, never before the first move, and its tooltip splits a month by account.
+ * What went to the savings accounts each month, less what came back from them (the payment list's "to savings", so
+ * without the moves ignored by hand): a bar up from the middle line for a month that put money aside, down for one that
+ * took more back. It goes back 1, 2 or 3 years, never before the first move, and its tooltip splits a month by account.
  */
 export function PutAside({accounts, thisMonth, currency, span, onSpan}: Props) {
   // The month under the pointer (or tapped), with a tooltip like the month chart's.
@@ -34,7 +34,7 @@ export function PutAside({accounts, thisMonth, currency, span, onSpan}: Props) {
   for (let month = start; month <= thisMonth; month = shiftPeriod(month, 'month', 1)) {
     const parts = accounts.map(account => {
       const moved = account.months.find(item => item.month === month);
-      return {name: account.name, net: moved ? moved.paidIn - moved.takenOut : 0};
+      return {name: account.name, net: moved ? moved.paidIn - moved.takenOut - moved.ignored : 0};
     });
     columns.push({
       month,
