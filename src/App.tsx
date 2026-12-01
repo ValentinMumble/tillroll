@@ -7,6 +7,7 @@ import {Calendar} from './components/Calendar';
 import {CategoryDialog} from './components/CategoryDialog';
 import {CategoryEditor} from './components/CategoryEditor';
 import {DuplicatesDeck} from './components/DuplicatesDeck';
+import {Career} from './components/Career';
 import {FunStats} from './components/FunStats';
 import {ImportButton} from './components/ImportButton';
 import {LabelList} from './components/LabelList';
@@ -142,6 +143,9 @@ export default function App() {
     editStore,
     addCategoryFor,
     importFile,
+    importPayslips,
+    removePayslip,
+    setTaxRate,
     showSample,
     clearLocal,
     connect,
@@ -444,6 +448,11 @@ export default function App() {
   const noticeBar = notice && (
     <div className={`notice is-${notice.tone}`} role={notice.tone === 'error' ? 'alert' : 'status'}>
       <p>{notice.text}</p>
+      {notice.action && (
+        <button type="button" className="notice-action" onClick={notice.action.run}>
+          {notice.action.label}
+        </button>
+      )}
       <button type="button" aria-label="Close" onClick={() => setNotice(null)}>
         ✕
       </button>
@@ -558,6 +567,9 @@ export default function App() {
                   rows={periodRows}
                   allRows={currencyRows}
                   balances={data?.balances ?? []}
+                  payslips={data?.payslips ?? {}}
+                  taxNotices={data?.taxNotices ?? {}}
+                  taxRate={data?.taxRate ?? null}
                   budgets={data?.budgets ?? {}}
                   toSort={toSort.length}
                   toCheck={toCheck}
@@ -630,6 +642,17 @@ export default function App() {
                 />
               )}
               {tab === 'stats' && <FunStats rows={currencyRows} currency={currency} categories={categories} />}
+              {tab === 'career' && (
+                <Career
+                  payslips={data?.payslips ?? {}}
+                  taxRate={data?.taxRate ?? null}
+                  taxNotices={data?.taxNotices ?? {}}
+                  onTaxRate={rate => void setTaxRate(rate)}
+                  busy={busy === 'import'}
+                  onAdd={files => void importPayslips(files)}
+                  onRemove={key => void removePayslip(key)}
+                />
+              )}
               {tab === 'trips' && (
                 <TripsView
                   rows={currencyRows}

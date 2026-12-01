@@ -1,10 +1,12 @@
+import {byMonth, yearEstimate} from '../career';
 import type {Categories} from '../categories';
 import type {Grain} from '../periods';
 import type {Report} from '../report';
 import type {Row} from '../rows';
 import type {Tab} from '../tabs';
-import type {Balance, Budgets, CategoryKey, Labels, Trips} from '../types';
+import type {Balance, Budgets, CategoryKey, Labels, Payslips, TaxNotices, TaxRate, Trips} from '../types';
 import {Balances} from './Balances';
+import {TaxStatus} from './TaxStatus';
 import {CategoryBreakdown, type Focus, StoreBreakdown} from './Breakdown';
 import {ChartSpan} from './ChartSpan';
 import {BudgetCard} from './Budgets';
@@ -27,6 +29,10 @@ interface Props {
   /** Every payment in this currency, from every period. */
   allRows: Row[];
   balances: Balance[];
+  /** The payslips and the rate typed from impots.gouv.fr: the income tax at a glance, under the balances. */
+  payslips: Payslips;
+  taxNotices: TaxNotices;
+  taxRate: TaxRate | null;
   budgets: Budgets;
   /** Stores waiting to be sorted, and payments whose category is a guess to check. */
   toSort: number;
@@ -76,6 +82,9 @@ export function Overview({
   rows,
   allRows,
   balances,
+  payslips,
+  taxNotices,
+  taxRate,
   budgets,
   toSort,
   toCheck,
@@ -103,6 +112,13 @@ export function Overview({
   trips,
 }: Props) {
   const breakdown = {report, categories, currency, focus, onFocus};
+  // A month of the latest year's run with no income tax taken from pay (and the months after it so far) puts its share
+  // of the tax still to pay aside (see yearEstimate): a line of the receipt's money list.
+  const estimate = grain === 'month' ? yearEstimate(byMonth(Object.values(payslips)), taxRate) : null;
+  const putAside =
+    estimate?.perMonth && estimate.untaxed && period >= estimate.untaxed.from && period.startsWith(estimate.year)
+      ? estimate.perMonth
+      : 0;
   return (
     <>
       <section className="receipt">
@@ -112,7 +128,20 @@ export function Overview({
           currency={currency}
           categories={categories}
           toSavings={toSavings}
-          balances={<Balances balances={balances} currency={currency} onSavings={() => onShow('money')} />}
+          incomeTax={putAside}
+          balances={
+            <Balances balances={balances} currency={currency} onSavings={() => onShow('money')}>
+              <TaxStatus
+                payslips={payslips}
+                taxNotices={taxNotices}
+                taxRate={taxRate}
+                period={period}
+                grain={grain}
+                ongoing={report.ongoing}
+                onCareer={() => onShow('career')}
+              />
+            </Balances>
+          }
         />
       </section>
       {toSort > 0 && (
@@ -155,8 +184,6 @@ export function Overview({
         <YourYear
           year={period}
           rows={allRows}
-          moneyIn={report.current.moneyIn}
-          toSavings={toSavings}
           trips={trips}
           currency={currency}
           categories={categories}

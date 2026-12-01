@@ -35,10 +35,11 @@ The screenshots show the sample data (Try it with sample data on the first scree
 Eight views, under a period bar that stays at the top: in a sidebar on wide screens; on a phone, a tab bar holds
 Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, Money, Trips and Fun stats:
 
-- **Overview**: what you kept (and what it leaves after savings) and what you spent (day by day against last month),
-  the chart (spending, with what went to savings on top), the top categories and stores, the latest payments (each
-  with its category to change, new ones sliding in as a sync brings them, and a "new payments" button to reach them
-  when they are off the screen) and a few quiet notes on what stands out.
+- **Overview**: what you kept, as a till roll of money in, spent (day by day against last month), savings, the income
+  tax to put aside when pay takes none, and what is left; beside the balances, whether income tax is taken from your pay
+  and what the year still needs, the chart (spending, with what went to savings on top), the top categories and stores,
+  the latest payments (each with its category to change, new ones sliding in as a sync brings them, and a "new payments"
+  button to reach them when they are off the screen) and a few quiet notes on what stands out.
 - **Calendar**: a whole year, one square per day, darker the more was spent, any year with data. A day lists its
   payments beside the months (at the bottom on a phone); a shift-click, or "Extend to another day", picks a run of
   days, like a trip, and its payments can get one label together, unticking the ones that do not belong. A month's
@@ -52,12 +53,17 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 - **Payments**: the total, by day like a bank statement or by amount or store, with a search ("lidl or aldi" finds
   either) and filters by category (one or more) and by bank.
 - **Money**: where each period's money went (a flow from what came in to each category and to savings), the net worth
-  (each bank and each savings account), what went to savings month by month, and each savings account (an assurance
-  vie, a livret, Revolut's savings): what was paid in, year by year, and, from a value typed now and then, how much it
-  grew. An assurance vie's yearly statements add every payment, fee and interest since it opened, and its funds (see
-  [Assurance vie statements](#assurance-vie-statements)). An account no payment shows can be added by hand; a closed
-  one leaves the list. Open Banking only reaches payment accounts, so an assurance vie or a livret cannot be connected
-  itself.
+  (where the money is: in the bank and in savings, each account with its share, and month by month), what went to
+  savings month by month, and each savings account (an assurance vie, a livret, Revolut's savings): what was paid in,
+  year by year, and, from a value typed now and then, how much it grew. An assurance vie's yearly statements add every
+  payment, fee and interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)).
+  An account no payment shows can be added by hand; a closed one leaves the list. Open Banking only reaches payment
+  accounts, so an assurance vie or a livret cannot be connected itself.
+- **Career**: your payslips and tax notices back to your first job (see [Payslips](#payslips)): this year's income tax
+  taken alone and what is still to pay (with the rate impots.gouv.fr gives you now), salary and income tax year by year
+  in one chart, each year's tax from its notice beside what pay took; the pay month by month or year by year, split into
+  net after tax, income tax and contributions, with the base salary marked; each job with its raises, and time on Pôle
+  Emploi; every payslip.
 - **Trips**: the labels marked as trips, on a map and side by side (what each cost, by category and by day), then the
   train tickets.
 - **Fun stats**: your year in a few numbers, an average day by weekday, spending by hour, the biggest day, the longest
@@ -201,6 +207,17 @@ browser (pdf.js, loaded only then; the PDF never leaves the device), adds its li
 and keeps a statement imported twice once. The contract number is left out. Import each year's when it comes, or
 several years one after the other. The payments they list before the bank data count as paid in, and their values
 join the ones typed.
+
+## Payslips
+
+French payslips (bulletins de paie) and income tax notices (avis d'impôt) go to Career: Add payslips or Add tax
+notices there, or Import statement, takes their PDFs. Tillroll reads them in the browser and keeps the figures only
+(for a payslip: gross, base salary, bonuses and on-call, contributions, taxable, income tax, net, the employer and the
+job; for a notice: the year's salaries, taxable income, tax, what pay took and the balance), never a name, a number or
+an address. It knows Akeneo's two payslip layouts and Sage's. A scan has no text: `node scripts/read-payslips.ts
+<folder>` reads a whole folder on a Mac, scans included (macOS's text recognition, `scripts/ocr.swift`), checks each
+payslip adds up, and `--import <site>` sends them in owner mode; `--out` writes them to a file to fix by hand, and
+`--from` sends that file.
 
 ## How it works
 

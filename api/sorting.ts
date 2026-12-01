@@ -1,4 +1,4 @@
-import type {CategoryEdit, SavingsStatement} from '../src/types';
+import type {CategoryEdit, Payslip, SavingsStatement, TaxNotice} from '../src/types';
 import {handle, HttpError, json, readJson} from './_lib/http.js';
 import {requireOwner} from './_lib/owner.js';
 import {
@@ -10,10 +10,13 @@ import {
   MERGES,
   PAYBACKS,
   PAYMENT_CATEGORIES,
+  PAYSLIPS,
   redis,
   RULES,
   SAVINGS_STATEMENTS,
   SAVINGS_VALUES,
+  TAX_NOTICES,
+  TAX_RATE,
   TRIPS,
 } from './_lib/store.js';
 
@@ -39,6 +42,53 @@ const STATEMENT_KINDS = [
 const isDay = (value: unknown) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
 const isAmount = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && Math.abs(value) < 1e9;
 const isText = (value: unknown, length: number) => typeof value === 'string' && value.length <= length;
+
+/** A tax notice's figures as src/taxNotice.ts reads them, and nothing else. */
+function isTaxNotice(value: unknown, year: string): value is TaxNotice {
+  const notice = value as TaxNotice;
+  return (
+    typeof notice === 'object' &&
+    notice !== null &&
+    Object.keys(notice).length === 8 &&
+    notice.year === year &&
+    (notice.shares === null || (isAmount(notice.shares) && notice.shares > 0 && notice.shares <= 20)) &&
+    typeof notice.joint === 'boolean' &&
+    (notice.salaries === null || isAmount(notice.salaries)) &&
+    (notice.taxable === null || isAmount(notice.taxable)) &&
+    [notice.tax, notice.withheld, notice.balance].every(isAmount)
+  );
+}
+
+/** A payslip's figures as src/payslip.ts reads them, and nothing else. */
+function isPayslip(value: unknown): value is Payslip {
+  const payslip = value as Payslip;
+  return (
+    typeof payslip === 'object' &&
+    payslip !== null &&
+    Object.keys(payslip).length === 14 &&
+    typeof payslip.month === 'string' &&
+    /^\d{4}-\d{2}$/.test(payslip.month) &&
+    isText(payslip.employer, 120) &&
+    (payslip.job === null || isText(payslip.job, 120)) &&
+    (payslip.paidOn === null || isDay(payslip.paidOn)) &&
+    [
+      payslip.gross,
+      payslip.contributions,
+      payslip.employerContributions,
+      payslip.taxable,
+      payslip.netBeforeTax,
+      payslip.tax,
+      payslip.net,
+    ].every(isAmount) &&
+    (payslip.taxRate === null || (isAmount(payslip.taxRate) && payslip.taxRate >= 0 && payslip.taxRate <= 100)) &&
+    (payslip.base === null || isAmount(payslip.base)) &&
+    Array.isArray(payslip.extras) &&
+    payslip.extras.length <= 30 &&
+    payslip.extras.every(
+      extra => isText(extra?.label, 120) && isAmount(extra?.amount) && Object.keys(extra).length === 2,
+    )
+  );
+}
 
 /** An assurance vie's statements as src/bpce.ts reads them from their PDFs. */
 function isStatement(value: unknown): value is SavingsStatement {
@@ -277,6 +327,61 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
   },
 
   /**
+   * { payslips: {"2026-11:akeneo": payslip or null} }: payslips' figures read from their PDFs (src/payslip.ts), the
+   * figures only; null takes one off.
+   */
+  async payslips({payslips}) {
+    const entries = Object.entries((payslips ?? {}) as Record<string, unknown>);
+    if (
+      typeof payslips !== 'object' ||
+      payslips === null ||
+      entries.length === 0 ||
+      entries.length > 1000 ||
+      !entries.every(
+        ([key, payslip]) => /^\d{4}-\d{2}:[a-z0-9-]{1,60}$/.test(key) && (payslip === null || isPayslip(payslip)),
+      )
+    ) {
+      throw new HttpError(400, 'Expected payslips by month and employer');
+    }
+    const gone = entries.filter(([, payslip]) => payslip === null).map(([key]) => key);
+    const kept = Object.fromEntries(entries.filter(([, payslip]) => payslip !== null));
+    await Promise.all([
+      gone.length ? redis().hdel(PAYSLIPS, ...gone) : null,
+      Object.keys(kept).length ? redis().hset(PAYSLIPS, kept) : null,
+    ]);
+  },
+
+  /** { notices: {"2024": notice or null} }: tax notices' figures (src/taxNotice.ts); null takes one off. */
+  async 'tax-notices'({notices}) {
+    const entries = Object.entries((notices ?? {}) as Record<string, unknown>);
+    if (
+      typeof notices !== 'object' ||
+      notices === null ||
+      entries.length === 0 ||
+      entries.length > 100 ||
+      !entries.every(([year, notice]) => /^\d{4}$/.test(year) && (notice === null || isTaxNotice(notice, year)))
+    ) {
+      throw new HttpError(400, 'Expected tax notices by year');
+    }
+    const gone = entries.filter(([, notice]) => notice === null).map(([year]) => year);
+    const kept = Object.fromEntries(entries.filter(([, notice]) => notice !== null));
+    await Promise.all([
+      gone.length ? redis().hdel(TAX_NOTICES, ...gone) : null,
+      Object.keys(kept).length ? redis().hset(TAX_NOTICES, kept) : null,
+    ]);
+  },
+
+  /** { taxRate: {rate, set} }: the income tax rate typed from impots.gouv.fr; null takes it off. */
+  async 'tax-rate'({taxRate}) {
+    if (taxRate === null) return redis().del(TAX_RATE);
+    const {rate, set} = (taxRate ?? {}) as {rate?: unknown; set?: unknown};
+    if (!isAmount(rate) || (rate as number) < 0 || (rate as number) > 100 || !isDay(set)) {
+      throw new HttpError(400, 'Expected a rate between 0 and 100 and its day');
+    }
+    return redis().set(TAX_RATE, {rate, set});
+  },
+
+  /**
    * { label, trip: {from?, to?, place?} }: marks a label as a trip, with its days when set by hand and where it went;
    * a null trip unmarks it.
    */
@@ -344,9 +449,8 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
 };
 
 /**
- * PUT /api/sorting?part=<rules|earlier-rules|categories|merges|payment-categories|labels|trips|distinct|savings-values|savings-statements|budgets>,
- * with
- * that part's body.
+ * PUT /api/sorting?part=<rules|earlier-rules|categories|merges|payment-categories|labels|trips|distinct|savings-values|
+ * savings-statements|payslips|tax-notices|tax-rate|budgets>, with that part's body.
  */
 export function PUT(request: Request) {
   return handle(async () => {

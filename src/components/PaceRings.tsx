@@ -1,4 +1,3 @@
-import {money as formatMoney} from '../format';
 import type {Grain} from '../periods';
 import {type Pace, timeAndMoney} from '../report';
 
@@ -7,25 +6,6 @@ interface Props {
   ongoing: boolean;
   grain: Grain;
   currency: string;
-}
-
-/**
- * Under the rings: how far past a usual period this one is, or once it is over, how far under. A period still running
- * and under a usual one has no line: the rings say it.
- */
-function TimeMoneyText({pace, ongoing, grain, currency}: Props) {
-  const {spent, whole, left, word} = timeAndMoney(pace, ongoing, grain, currency);
-  if (!whole) return null;
-  const remaining = whole - spent;
-  if (ongoing && remaining >= 0) return null;
-  return (
-    <p className="pace-text">
-      {remaining < 0
-        ? `Over a usual ${word} by ${formatMoney(-remaining, currency)}`
-        : `Under a usual ${word} by ${formatMoney(remaining, currency)}`}
-      {ongoing && left > 0 && <span className="muted"> · {left === 1 ? '1 day left' : `${left} days left`}</span>}
-    </p>
-  );
 }
 
 /** The two rings, outside in: the money, then the time, with a gap between them. */
@@ -43,8 +23,8 @@ const percent = (share: number) => `${Math.round(share * 100)}%`;
 /**
  * Time against money as two rings, like an activity tracker: outside, how much of a usual period was spent (blue, a
  * red arc going round again past it); inside, how much of the period has gone (grey). The outer ring further round
- * than the inner one: spending faster than the period goes. The key names each in a few words: the amounts are in the
- * receipt above.
+ * than the inner one: spending faster than the period goes. The key names each in a few words: the amounts, and how
+ * the spending compares, are in the money list above.
  */
 export function PaceRings(props: Props) {
   const {whole, timeShare, moneyShare, left, word, time} = timeAndMoney(
@@ -86,7 +66,6 @@ export function PaceRings(props: Props) {
           <span className="pace-key-dot is-time" aria-hidden="true" />
           <strong>{time.label}</strong> {timeWords}
         </p>
-        <TimeMoneyText {...props} />
       </div>
     </div>
   );

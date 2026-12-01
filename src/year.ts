@@ -11,59 +11,25 @@ interface YearInput {
   year: string;
   /** Every payment of one currency, all time. */
   rows: Row[];
-  /** What the year's money in was (pay, money from others) and what it put in savings, less what it took back. */
-  moneyIn: number;
-  toSavings: number;
   trips: Trips;
   currency: string;
   categories: Categories;
 }
 
-/** A year with less coming in than half of what it spent has its pay outside the data: no money facts for it. */
-const PAY_KNOWN = 0.5;
-
 /**
- * A year in a few numbers: what it cost against the year before, what was kept and saved (when the pay is in the
- * data), the biggest and cheapest months, the top category and places, the new places, the trips, the train tickets
- * and the biggest day. Only the facts the year has something for.
+ * A year in a few numbers, beside the receipt that gives what it cost, kept and saved: the biggest and cheapest months,
+ * the top category and places, the new places, the trips, the train tickets and the biggest day. Only the facts the
+ * year has something for.
  */
-export function yearFacts({year, rows, moneyIn, toSavings, trips, currency, categories}: YearInput): Fact[] {
+export function yearFacts({year, rows, trips, currency, categories}: YearInput): Fact[] {
   const amount = (value: number) => money(value, currency);
   const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
   const ofYear = (value: string) => rows.filter(row => row.date.startsWith(value) && row.spend !== 0);
   const spending = ofYear(year);
   const spent = spending.reduce((sum, row) => sum + row.spend, 0);
   if (spent < 1) return [];
-  const before = ofYear(String(Number(year) - 1));
-  const spentBefore = before.reduce((sum, row) => sum + row.spend, 0);
   const days = new Set(spending.map(row => row.date));
-  const facts: Fact[] = [
-    {
-      icon: '🧾',
-      value: amount(spent),
-      title: `Spent in ${year}`,
-      detail: `${plural(spending.filter(row => row.spend > 0).length, 'payment')}${
-        spentBefore >= 1
-          ? `, ${Math.round(Math.abs(spent / spentBefore - 1) * 100)}% ${spent >= spentBefore ? 'more' : 'less'} than ${
-              Number(year) - 1
-            } (${amount(spentBefore)})`
-          : ''
-      }`,
-    },
-  ];
-  if (moneyIn >= spent * PAY_KNOWN) {
-    const kept = moneyIn - spent;
-    facts.push({
-      icon: kept >= 0 ? '🐷' : '🕳️',
-      value: amount(Math.abs(kept)),
-      title: kept >= 0 ? 'Kept' : 'Spent beyond money in',
-      detail: `of ${amount(moneyIn)} that came in${kept > 0 ? `, ${Math.round((kept / moneyIn) * 100)}%` : ''}${
-        Math.abs(toSavings) >= 1
-          ? `; ${amount(Math.abs(toSavings))} ${toSavings >= 0 ? 'to savings' : 'taken from savings'}`
-          : ''
-      }`,
-    });
-  }
+  const facts: Fact[] = [];
   // Months by what they cost.
   const months = new Map<string, number>();
   for (const row of spending) months.set(row.date.slice(0, 7), (months.get(row.date.slice(0, 7)) ?? 0) + row.spend);

@@ -7,7 +7,10 @@ import type {
   Merges,
   Paybacks,
   PaymentCategories,
+  Payslips,
   Rules,
+  TaxNotices,
+  TaxRate,
   SavingsStatements,
   SavingsValues,
   Transaction,
@@ -23,10 +26,13 @@ import {
   MERGES,
   PAYBACKS,
   PAYMENT_CATEGORIES,
+  PAYSLIPS,
   redis,
   RULES,
   SAVINGS_STATEMENTS,
   SAVINGS_VALUES,
+  TAX_NOTICES,
+  TAX_RATE,
   TRANSACTIONS,
   TRIPS,
 } from './store.js';
@@ -37,7 +43,7 @@ import {connections, pendingByBank} from './sync.js';
  * The owner's data, for GET /api/data and the answer to a sync: the transactions (bank sync and imported
  * statements), how they are sorted (categories per store, categories changed, stores merged, money in linked to what
  * it pays back, labels and the trips among them), the savings values typed by hand and the statements read from PDFs,
- * the budgets, and the bank connections with their accounts' balances. Its `version` is a fingerprint of all that:
+ * the payslips' figures, the budgets, and the bank connections with their accounts' balances. Its `version` is a fingerprint of all that:
  * the page sends the one it has, and a sync answers "unchanged" instead of the same few megabytes again.
  */
 export async function ownerData() {
@@ -68,6 +74,9 @@ async function readOwnerData() {
     distinct,
     savingsValues,
     savingsStatements,
+    payslips,
+    taxRate,
+    taxNotices,
     budgets,
     balances,
     current,
@@ -85,6 +94,9 @@ async function readOwnerData() {
     store.smembers(DISTINCT),
     store.hgetall<SavingsValues>(SAVINGS_VALUES),
     store.hgetall<SavingsStatements>(SAVINGS_STATEMENTS),
+    store.hgetall<Payslips>(PAYSLIPS),
+    store.get<TaxRate>(TAX_RATE),
+    store.hgetall<TaxNotices>(TAX_NOTICES),
     store.hgetall<Budgets>(BUDGETS),
     store.hgetall<Record<string, Balance>>(BALANCES),
     connections(),
@@ -104,6 +116,9 @@ async function readOwnerData() {
     distinct: (distinct ?? []).sort(byText),
     savingsValues: inKeyOrder(savingsValues),
     savingsStatements: inKeyOrder(savingsStatements),
+    payslips: inKeyOrder(payslips),
+    taxRate: taxRate ?? null,
+    taxNotices: inKeyOrder(taxNotices),
     budgets: inKeyOrder(budgets),
     // The balances of the banks still connected.
     balances: Object.values(inKeyOrder(balances)).filter(balance => current.some(item => item.bank === balance.bank)),

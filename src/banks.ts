@@ -8,3 +8,6 @@ export const BANKS: Record<string, {letter: string; tone: string}> = {
 
 /** The banks with a letter of their own. */
 export const BANK_NAMES = Object.keys(BANKS);
+
+/** A bank's letter, as its badge shows it. */
+export const bankLetter = (bank: string) => BANKS[bank]?.letter ?? bank.charAt(0).toUpperCase();

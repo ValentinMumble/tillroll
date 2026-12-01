@@ -1,9 +1,10 @@
 /** The views, in the sidebar on wide screens, and the tab bar or its ⋯ menu on a phone. */
-export type Tab = 'overview' | 'calendar' | 'categories' | 'stores' | 'payments' | 'money' | 'trips' | 'stats';
+export type Tab =
+  'overview' | 'calendar' | 'categories' | 'stores' | 'payments' | 'money' | 'career' | 'trips' | 'stats';
 
 /**
- * Spending: where the money goes, period by period. More: what it adds up to (money in and kept, savings), the trips,
- * and the fun facts.
+ * Spending: where the money goes, period by period. More: what it adds up to (money in and kept, savings), the pay
+ * from the payslips, the trips, and the fun facts.
  */
 export type TabGroup = 'spending' | 'more';
 
@@ -30,6 +31,7 @@ export const TABS: {key: Tab; label: string; icon: string; group: TabGroup}[] = 
     icon: 'M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6',
     group: 'more',
   },
+  {key: 'career', label: 'Career', icon: 'M3 8h18v12H3zM9 8V5h6v3M3 13h18', group: 'more'},
   {
     key: 'trips',
     label: 'Trips',
@@ -42,7 +44,7 @@ export const TABS: {key: Tab; label: string; icon: string; group: TabGroup}[] = 
 export const GROUP_LABELS: Record<TabGroup, string> = {spending: 'Spending', more: 'More'};
 
 /** A phone's tab bar holds the views used most; the others open from its ⋯ menu. */
-export const MENU_ONLY: Tab[] = ['calendar', 'money', 'trips', 'stats'];
+export const MENU_ONLY: Tab[] = ['calendar', 'money', 'career', 'trips', 'stats'];
 export const PHONE_TABS = TABS.filter(item => !MENU_ONLY.includes(item.key));
 
 /** A view from the address's #: older names lead to the view that took their place. */

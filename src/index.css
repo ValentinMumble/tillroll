@@ -15,4 +15,5 @@
 @import './styles/overview-extras.css'; /* The prompts, the spend strip, fixed and flexible, pull to refresh. */
 @import './styles/menu-and-labels.css'; /* The ⋯ menu, label chips and the web search link. */
 @import './styles/stores-and-savings.css'; /* The store dialog, savings, trends and merged stores. */
+@import './styles/career.css'; /* Career: the pay from the payslips. */
 @import './styles/shell.css'; /* The app shell, the sidebar, the tab bar and the phone layout. */

@@ -8,7 +8,10 @@ import type {
   Merges,
   Paybacks,
   PaymentCategories,
+  Payslips,
   Rules,
+  TaxNotices,
+  TaxRate,
   SavingsStatements,
   SavingsValues,
   Transaction,
@@ -31,6 +34,9 @@ const PAYBACKS = 'tillroll.paybacks';
 const DISTINCT = 'tillroll.distinct';
 const SAVINGS_VALUES = 'tillroll.savings-values';
 const SAVINGS_STATEMENTS = 'tillroll.savings-statements';
+const PAYSLIPS = 'tillroll.payslips';
+const TAX_RATE = 'tillroll.tax-rate';
+const TAX_NOTICES = 'tillroll.tax-notices';
 const BUDGETS = 'tillroll.budgets';
 const GRAIN = 'tillroll.grain';
 const CHART_SPAN = 'tillroll.chart-span';
@@ -82,6 +88,9 @@ export function loadLocalSorting() {
     distinct: read<string[]>(DISTINCT) ?? [],
     savingsValues: read<SavingsValues>(SAVINGS_VALUES) ?? {},
     savingsStatements: read<SavingsStatements>(SAVINGS_STATEMENTS) ?? {},
+    payslips: read<Payslips>(PAYSLIPS) ?? {},
+    taxRate: read<TaxRate>(TAX_RATE) ?? null,
+    taxNotices: read<TaxNotices>(TAX_NOTICES) ?? {},
     budgets: read<Budgets>(BUDGETS) ?? {},
   };
 }
@@ -99,6 +108,9 @@ export function saveLocalSorting(
     distinct?: string[];
     savingsValues?: SavingsValues;
     savingsStatements?: SavingsStatements;
+    payslips?: Payslips;
+    taxRate?: TaxRate | null;
+    taxNotices?: TaxNotices;
     budgets?: Budgets;
   } | null,
 ) {
@@ -115,6 +127,9 @@ export function saveLocalSorting(
       DISTINCT,
       SAVINGS_VALUES,
       SAVINGS_STATEMENTS,
+      PAYSLIPS,
+      TAX_RATE,
+      TAX_NOTICES,
       BUDGETS,
     ])
       write(key, null);
@@ -122,6 +137,9 @@ export function saveLocalSorting(
   }
   if (sorting.savingsValues) write(SAVINGS_VALUES, sorting.savingsValues);
   if (sorting.savingsStatements) write(SAVINGS_STATEMENTS, sorting.savingsStatements);
+  if (sorting.payslips) write(PAYSLIPS, sorting.payslips);
+  if (sorting.taxRate !== undefined) write(TAX_RATE, sorting.taxRate);
+  if (sorting.taxNotices) write(TAX_NOTICES, sorting.taxNotices);
   if (sorting.budgets) write(BUDGETS, sorting.budgets);
   if (sorting.distinct) write(DISTINCT, sorting.distinct);
   if (sorting.paymentCategories) write(PAYMENT_CATEGORIES, sorting.paymentCategories);

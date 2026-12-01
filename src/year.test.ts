@@ -24,24 +24,17 @@ const rows = toRows(
   ],
   {rules: {}, categories, merges: {}, labels: {}, paymentCategories: {}},
 );
-const facts = (moneyIn: number) =>
-  yearFacts({year: '2026', rows, moneyIn, toSavings: 50, trips: {}, currency: 'EUR', categories});
+const facts = () => yearFacts({year: '2026', rows, trips: {}, currency: 'EUR', categories});
 
 describe('yearFacts', () => {
-  it('sums the year against the one before, with its months, places and biggest day', () => {
-    const byTitle = Object.fromEntries(facts(1000).map(fact => [fact.title, fact]));
-    expect(byTitle['Spent in 2026'].value).toBe('€240');
-    expect(byTitle['Spent in 2026'].detail).toContain('140% more than 2025 (€100)');
-    expect(byTitle.Kept.value).toBe('€760');
-    expect(byTitle.Kept.detail).toContain('€50 to savings');
+  it('gives the year’s months, places and biggest day, and not what the receipt gives', () => {
+    const byTitle = Object.fromEntries(facts().map(fact => [fact.title, fact]));
+    expect(byTitle['Spent in 2026']).toBeUndefined();
+    expect(byTitle.Kept).toBeUndefined();
     expect(byTitle['Biggest month'].value).toBe('February');
     expect(byTitle['Where the most went'].value).toBe('Hotel Zara Napoli');
     expect(byTitle['Your regular'].value).toBe('Boulangerie Eugénie');
     expect(byTitle['New places'].value).toBe('2');
     expect(byTitle['Biggest day'].value).toBe('Sat 14 Feb');
-  });
-
-  it('leaves what was kept out when the pay is not in the data', () => {
-    expect(facts(50).some(fact => fact.title === 'Kept')).toBe(false);
   });
 });

@@ -156,6 +156,75 @@ export interface SavingsStatement {
 /** By account key, like SavingsValues. */
 export type SavingsStatements = Record<string, SavingsStatement>;
 
+/**
+ * A payslip's figures, read from its PDF (src/payslip.ts): never the holder's details (social security number,
+ * address).
+ */
+export interface Payslip {
+  /** The month it pays, as "2026-11". */
+  month: string;
+  employer: string;
+  /** The job it names ("Senior Software Engineer"). */
+  job: string | null;
+  /** The day it was paid, when it says. */
+  paidOn: string | null;
+  /** Gross pay (brut). */
+  gross: number;
+  /** The salary the contract sets for a full month (salaire de base), before absences and extras. */
+  base: number | null;
+  /**
+   * What came on top of the base: bonuses, on-call, overtime, holiday bonus ("Prime Astreinte", 500); a tax-free one
+   * (prime de partage de la valeur) is not in the gross.
+   */
+  extras: {label: string; amount: number}[];
+  /** What comes off the gross for social security, pensions, unemployment, CSG and CRDS (cotisations salariales). */
+  contributions: number;
+  /** What the employer pays on top of the gross (cotisations patronales). */
+  employerContributions: number;
+  /** The pay income tax counts (net imposable). */
+  taxable: number;
+  /** Net before income tax (net à payer avant impôt). */
+  netBeforeTax: number;
+  /** Income tax withheld (prélèvement à la source, since 2019) and its rate in percent. */
+  tax: number;
+  taxRate: number | null;
+  /** What was paid into the account (net à payer). */
+  net: number;
+}
+
+/** The income tax rate the tax office sets now, typed from impots.gouv.fr, and the day it was typed. */
+export interface TaxRate {
+  rate: number;
+  set: string;
+}
+
+/**
+ * A tax notice's figures (avis d'impôt, src/taxNotice.ts), for the year of the income it taxes: a couple's are the
+ * household's (`joint`).
+ */
+export interface TaxNotice {
+  /** The income's year: the 2025 notice taxes 2024's. */
+  year: string;
+  shares: number | null;
+  joint: boolean;
+  /** The first declarant's salaries and the like, before the 10% deduction. */
+  salaries: number | null;
+  /** The household's taxable income (revenu imposable). */
+  taxable: number | null;
+  /** The year's income tax (impôt sur le revenu net). */
+  tax: number;
+  /** What pay had taken for it (since 2019). */
+  withheld: number;
+  /** What was left to pay (above 0) or given back (below). */
+  balance: number;
+}
+
+/** The tax notices, by the year of the income they tax. */
+export type TaxNotices = Record<string, TaxNotice>;
+
+/** The payslips, by month and employer (see payslipKey). */
+export type Payslips = Record<string, Payslip>;
+
 /** Stores merged into another, by store key: the name of the store they are now part of. */
 export type Merges = Record<string, string>;
 

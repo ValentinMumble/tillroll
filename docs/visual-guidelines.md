@@ -97,15 +97,52 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
 - Money that goes both ways (what a period kept or spent beyond what came in, what a month put aside or took back
   from savings) is a bar up from a middle line or down below it. Savings' "Put aside" chart is gold (`--saved`) both
   ways, and its tooltip splits a month by account.
-- A savings account's value over time is a smooth line through the values typed (`monotonePath`: it never swings
-  past a value nor folds back where values sit a day apart), dots at least 4% of the width apart. It goes back 3
-  months, 1 year or all the way (a year-end value from a statement would squeeze the latest into a corner), opening on
-  the shortest range with two values. The values typed fold under "Values typed (11)", open while there is none: the 6
-  latest, newest first, then "Show all 11".
+- Pay, under Money in and out's columns, hardly moves: from €0 every column would be as tall. Its green columns rise
+  from a floor under the lowest pay (half the spread below it, at least a tenth of it, rounded down, never under €0),
+  named in its head ("columns from €2,500"), so the months differ; never a bar below the floor or a negative one. The
+  usual pay (the middle of the full periods paid) is a line saying its amount, the trend on the same scale. Its tooltip
+  gives the pay and how far it is from the usual.
+- Career shows the payslips and the tax notices. A card with the latest base salary, the net after tax and the job. Then
+  Taxes (Add tax notices small at the right of its title): first the latest year's income tax for one person taxed alone
+  (the official scale, `incomeTaxAlone`, on its taxable pay to December: the months still to come at the latest base
+  salary plus what they brought on top a year before) as a receipt in a block tinted with `--up`: taxable so far, the
+  months to come, the year's tax, what pay took and will take (at the rate typed from impots.gouv.fr, else the latest
+  payslip's), what is still to pay in larger type and, when tax stopped being taken, how much to put aside a month;
+  under it, a short field for the rate (a text field that takes a decimal comma), Save and Clear. Then salary and income
+  tax, year by year: two lines on one scale (never two axes), each over a fill fading to nothing like the overview's day
+  by day: the gross salary (`--bar-strong`) and the year's tax (`--up`: its notice's, else what pay took), the years
+  taxed as a couple on a light `--fill` band labelled "taxed together" (their notice's tax is the household's), the year
+  still going without a notice ending the tax line dashed at the estimate; dots on the last year, and on the year under
+  the pointer with a guide and a money list for tooltip (gross, taxable, the tax and where it comes from, its share of
+  the taxable income, the notice's when it has one). Then the year by year table: taxable, taken from pay with its
+  share, the year's tax from its notice ("the two of you" for a couple's) and what came then (+ paid, or back in
+  `--down`), a dash with no notice. Then Pay, one chart month by month (back 1, 2 or 3 years) or year by year (each
+  year's payslips averaged a month), the rate now on its own line under its title: a column as tall as the gross, split
+  into the net after tax (`--down`, at the bottom), income tax (`--up`; before 2019, a notice of one's own spread over
+  the year) and contributions (`--cat-grey`, on top), 2px apart; a `--ink` mark across it at the base salary, above
+  which are the bonuses, on-call and back pay; its tooltip is a receipt (labels left, amounts lined up right, a dot in
+  its part's colour, totals in bold with a rule above): the base salary and each extra, the gross, contributions off,
+  meal vouchers and allowances, the net, income tax off (at its rate), the net after tax. Then the jobs: first how the
+  base salary grew ("×1.8, about +6% a year"), then each job newest first with a blue line on its left, when, how long,
+  its base salary first and last, and each raise under it (month, from, to, +%); a stretch with no payslip in grey
+  between them, named Pôle Emploi (France Travail from 2024) with its benefits when the notices show some. Last, every
+  payslip (Add payslips small at the right of its title), a year to a fold, the latest open, its extras in small grey
+  type under its month, each with its ×; taking one off says so with an Undo.
+- A savings account's value over time is a smooth line through the values typed (`monotonePath`: it never swings past a
+  value nor folds back where values sit a day apart), dots at least 4% of the width apart. It goes back 3 months, 1 year
+  or all the way (a year-end value from a statement would squeeze the latest into a corner), opening on the shortest
+  range with two values. The values typed fold under "Values typed (11)", open while there is none and always on the
+  assurance vie (its value is typed most often): the 6 latest, newest first, then "Show all 11".
 - Money shows each figure once. Money in and out's header says what was kept and how much of it went to savings; its
   three figures (came in, spent, to savings) stand alone only for all time, since the flow names them for a month or a
-  year. One Net worth card lists each bank and each savings account (≈ when estimated). Put aside alone shows savings
-  month by month; an account card gives what was paid in, in all and year by year, in one line.
+  year. One Net worth card shows where the money is: one bar split by account, each part with its bank's letter where it
+  fits (in the bank's colour on a round `--surface` chip, like a logo), the bank's in `--bar` and the savings' in
+  `--saved`, each next account of a side a lighter shade (in the order the sides list them, never by amount, so an
+  account keeps its colour; hovered or tapped, a part says its account, amount, share and where the amount comes from,
+  and the others fade), then "In the bank" and "In savings" side by side, each with its total and share and each account
+  with its amount (≈ when estimated) and share. Its months stack the savings on the bank's money, 2px apart, with both
+  in the tooltip. Put aside alone shows savings month by month; an account card gives what was paid in, in all and year
+  by year, in one line.
 - An assurance vie with statements (`StatementSection`) adds, under its value chart: a table year by year (paid in,
   fees, interest after social charges, its value at the year's end, what it grew), its funds at the latest statement
   (6, then "Show all 34 funds"), and every line of the statements, folded. Its growth counts from the first payment
@@ -199,24 +236,28 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
 
 The overview answers "how is this month going?" first, above all on a phone, so its order is fixed:
 
-1. The receipt: what the period has kept so far (money in less what was spent, the large number; its label says only
-   "Kept so far", the period is in the bar above), under it its lines, each whole and amount first: what is left once
-   the moves to savings are out, which Kept holds since they are not spending ("€1,362 left after savings", or "short"
-   when more went to savings than was kept; only when something went to savings, whose amount stays in the facts), what
-   was spent ("€1,488 spent so far") and how that compares ("▼ €1,033 vs last month"). On their right, as tall as them,
-   the period's spending day by day against the one before (`PaceCompare`: last month dashed `--muted` for all its days,
-   this one `--bar-strong` over a fill fading to nothing, up to today with a dot; no key, a day's tooltip under the
-   finger names both). Then the donut (`PaceRings`), rings outside in: how much of a usual period was spent
-   (`--bar-strong`), how much of the period has gone (`--muted`). Its key says each in a few words, percent first (the
-   amounts are above), then, only once past a usual period (or the period is over), by how much (never what is left
-   per day). Savings are no ring: a few moves early in the month would leave it
-   still for the rest. While the period waits for its pay (less than half of what usually comes in, see `waitingForPay`)
-   or nothing came in, the large number is what was spent instead. The balances (owner only) fill the space on its
-   right: their total, then each bank's balance from its last sync, Revolut first (the everyday account), then by
-   balance. Under 720px they come last in the receipt, after the facts. The facts give only what the rest does not:
-   money in, what was kept (only while the large number is what was spent), what went to savings, and last the payments
-   with what a day cost. They sit in one row, on a phone too, each as wide as it needs. Each figure shows once in the
-   receipt.
+1. The receipt, a till roll of the period, each figure once. Its large number: what the period has kept so far (money in
+   less what was spent; its label says only "Kept so far", the period is in the bar above). Under it, its money list
+   (`LedgerRow`: labels left, amounts lined up right): money in; what was spent ("Spent so far"), with under it in small
+   grey type how that compares ("▼ €1,033 vs last month") and the payments with what a day cost; then, only when there
+   are some, what went to savings ("To savings", or "Taken from savings"), the income tax to put aside in a month whose
+   pay took none (a `--up` dot), and what is left once they are out, a total in bold ("Left", or "Short" below nothing).
+   On their right, as tall as them, the period's spending day by day against the one before (`PaceCompare`: last month
+   dashed `--muted` for all its days, this one `--bar-strong` over a fill fading to nothing, up to today with a dot; no
+   key, a day's tooltip under the finger names both). Then the donut (`PaceRings`), rings outside in: how much of a
+   usual period was spent (`--bar-strong`), how much of the period has gone (`--muted`); its key says each in a few
+   words, percent first, and nothing more: the amounts and how the spending compares are in the money list. Savings are
+   no ring: a few moves early in the month would leave it still for the rest. While the period waits for its pay (less
+   than half of what usually comes in, see `waitingForPay`) or nothing came in, the large number is what was spent
+   instead, how it compares and the payments under it, and the list keeps money in so far, savings and the tax, with
+   nothing left to count. The balances (owner only) fill the space on its right: their total, then each bank's balance
+   from its last sync, Revolut first (the everyday account), then by balance. Under them, after a rule, the income tax
+   (`TaxStatus`, owner with payslips): a dot (`--down` taken from pay, `--up` not) and a line; for the period still
+   going, the latest payslip and what the year still needs (what is still to pay and when, or what comes back; a month's
+   share to put aside only when the view is no month, since a month's list has it) and a hint while a rate typed from
+   impots.gouv.fr is not on a payslip yet; for a past month, what its payslip took; for a past year, what its payslips
+   took and its notice's tax; nothing for a past week or all time; then Career →. Under 720px the balances and the
+   income tax come last in the receipt. The strip of the categories' colours runs under both columns.
 2. The prompts, when there is something to do: stores to sort, payments to check. Each opens its deck, one store
    or one payment at a time (the payments to check start on "This payment" for a transfer to someone, else on
    "Whole store"); the payments' deck links to the same payments in the list.
@@ -233,9 +274,9 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    centred above the tab bar (24px from the bottom on wide screens); a tap scrolls the list just under the period bar.
    Once the list is on the screen, by the button or by scrolling, they slide in, and the button goes. The page never
    scrolls by itself.
-4. For a year only, "Your 2025": the year in a few numbers, as the fun stats' tiles (what it cost against the
-   year before, what was kept when the pay is in the data, the biggest month, top category and places, new places,
-   trips, trains, the biggest day and the dearest weekday).
+4. For a year only, "Your 2025": the year in a few numbers, as the fun stats' tiles, beside what the receipt gives
+   (never what it cost or kept again): the biggest month, top category and places, new places, trips, trains, the
+   biggest day and the dearest weekday.
 5. Everything else: the period chart, top categories and stores, budgets, fixed and flexible, regular payments,
    insights. Money in and out lives in Money, above the savings.
 
@@ -254,11 +295,11 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 - Wherever the tab bar shows, Tillroll also behaves like an iPhone app (the last part of `shell.css`): a large title
   in the header next to the logo (the wordmark, tillroll, on the overview; the view's name on the others), and taps
   that dim a button or grey a row while pressed.
-- The views come in two groups. Spending: Overview, Payments, Categories, Stores, Calendar (where the money goes,
-  period by period). More: Money (money in and out, then net worth and savings), Trips (the map, the trips side by
-  side, their facts, the trains) and Fun stats (the playful facts and hobbies). The sidebar shows the two groups under
-  small headings like a card's title; the phone's tab bar holds Overview, Payments, Categories and Stores, and its
-  ⋯ menu the rest. An old address keeps working: #savings opens Money.
+- The views come in two groups. Spending: Overview, Payments, Categories, Stores, Calendar (where the money goes, period
+  by period). More: Money (money in and out, then net worth and savings), Career (the payslips), Trips (the map, the
+  trips side by side, their facts, the trains) and Fun stats (the playful facts and hobbies). The sidebar shows the two
+  groups under small headings like a card's title; the phone's tab bar holds Overview, Payments, Categories and Stores,
+  and its ⋯ menu the rest. An old address keeps working: #savings opens Money.
 - On a phone the main jobs are fixing categories and labelling: a tap anywhere on a payment opens its sheet, which
   holds its labels too. So a row is light, the same in the payment list and the latest payments, as in a bank's app:
   the category's emoji in a circle tinted in its colour on the left, the store and the amount, then the category's

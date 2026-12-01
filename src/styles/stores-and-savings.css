@@ -272,18 +272,172 @@
   font-variant-numeric: tabular-nums;
 }
 
-.savings-total .savings-years {
-  gap: 8px 24px;
-  margin: 0;
-  font-size: 15px;
-}
-
-.savings-total .savings-years + .hint {
-  margin-top: 12px;
+.worth-split + .hint {
+  margin: 12px 0 0;
 }
 
 .net-worth .stat-bars {
   margin-top: 20px;
+}
+
+/* Where the money is: one bar split by account, then the bank and the savings side by side (one under the other on a
+   phone), each account with its amount and share. */
+.worth-split {
+  display: grid;
+  gap: 16px;
+}
+
+/* Holds the bar and its tooltip: the bar clips its parts to its rounded ends, never the tooltip. */
+.worth-bar-wrap {
+  position: relative;
+}
+
+.worth-bar {
+  display: flex;
+  gap: 2px;
+  height: 18px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.worth-bar-part {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-basis: 0;
+  min-width: 3px;
+  overflow: hidden;
+  background: var(--part);
+  cursor: default;
+  /* Its width decides whether its initial fits. */
+  container-type: inline-size;
+}
+
+/* Its bank's letter in the bank's colour (see .bank-badge), on a round chip of the card's surface, like a logo: the
+   colour reads the same on the blue and the gold. */
+.worth-bar .worth-bar-initial {
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--surface);
+  font-size: 9px;
+  line-height: 1;
+}
+
+@container (max-width: 20px) {
+  .worth-bar .worth-bar-initial {
+    display: none;
+  }
+}
+
+/* The part under the pointer stands out, the others step back. */
+.worth-bar:has(.is-hovered) .worth-bar-part:not(.is-hovered) {
+  opacity: 0.5;
+}
+
+.worth-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px 32px;
+}
+
+.worth-side-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.worth-parts {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+.worth-parts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.worth-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--part);
+}
+
+.worth-name {
+  overflow: hidden;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.worth-amount {
+  margin-left: auto;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.worth-side-head .worth-amount {
+  font-weight: 600;
+}
+
+.worth-parts .worth-amount {
+  font-weight: 500;
+}
+
+.worth-amount.is-negative {
+  color: var(--up);
+}
+
+.worth-amount .muted {
+  font-weight: 400;
+}
+
+/* Each month: the bank's money, the savings on top, 2px apart; only the top is rounded. */
+.worth-stack {
+  display: flex;
+  flex-direction: column;
+  align-self: end;
+  gap: 2px;
+  width: min(24px, 80%);
+  min-height: 2px;
+  overflow: hidden;
+  border-radius: 4px 4px 0 0;
+}
+
+.worth-stack-bank,
+.worth-stack-savings {
+  flex-basis: 0;
+  min-height: 1px;
+}
+
+.worth-stack-bank {
+  background: var(--bar);
+}
+
+.worth-stack-savings {
+  background: var(--saved);
+}
+
+.chart-key-swatch.is-bank {
+  background: var(--bar);
 }
 
 /* What was paid in, under the value in the header. */
@@ -538,6 +692,21 @@
   min-width: 0;
 }
 
+/* A new account: its name is what matters, its value a number. */
+.savings-form.is-account {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 200px) auto;
+}
+
+/* Its title, the hint under it, then the fields, apart. */
+.savings-add {
+  display: grid;
+  gap: 4px;
+}
+
+.savings-add .savings-form {
+  margin-top: 12px;
+}
+
 .savings-values {
   display: grid;
   gap: 4px;
@@ -561,7 +730,8 @@
 }
 
 @media (max-width: 560px) {
-  .savings-form {
+  .savings-form,
+  .savings-form.is-account {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 

@@ -189,6 +189,14 @@ h1.brand {
   cursor: pointer;
 }
 
+/* A notice's own action, as Undo: before its ✕, in the accent. */
+.notice .notice-action {
+  margin-left: auto;
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 /* The outline shown while the owner's payments load: grey blocks where the overview will be, gently pulsing. */
 .skeleton {
   display: block;

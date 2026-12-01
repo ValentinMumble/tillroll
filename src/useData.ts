@@ -15,6 +15,9 @@ import {
   savePaymentCategories,
   saveRule,
   saveRuleFrom,
+  savePayslips,
+  saveTaxNotices,
+  saveTaxRate,
   saveSavingsStatement,
   saveSavingsValues,
   signIn,
@@ -28,7 +31,7 @@ import {findDuplicates} from './duplicates';
 import {freshPayments} from './freshPayments';
 import {money} from './format';
 import {withLabel, withoutLabel} from './labels';
-import {dayLabel} from './periods';
+import {dayLabel, periodLabel, today} from './periods';
 import {forgetOwnerKey, isOwnerBrowser, keepOwnerKey, pendingOwnerKey} from './owner';
 import {forgetCachedOwnerData, loadCachedOwnerData, saveCachedOwnerData} from './ownerCache';
 import {type Row, storesToSort, toRows} from './rows';
@@ -49,7 +52,12 @@ import type {
   Merges,
   Paybacks,
   PaymentCategories,
+  Payslip,
+  Payslips,
   Rules,
+  TaxNotice,
+  TaxNotices,
+  TaxRate,
   SavingsRecord,
   SavingsStatements,
   SavingsValues,
@@ -77,6 +85,12 @@ export interface Data {
   savingsValues: SavingsValues;
   /** An assurance vie's statements read from their PDFs: the owner's only. */
   savingsStatements?: SavingsStatements;
+  /** The payslips' figures read from their PDFs. */
+  payslips?: Payslips;
+  /** The income tax rate typed from impots.gouv.fr. */
+  taxRate?: TaxRate | null;
+  /** The tax notices' figures, by the year of the income. */
+  taxNotices?: TaxNotices;
   budgets: Budgets;
   /** The bank accounts' balances: the owner's bank sync only. */
   balances?: Balance[];
@@ -86,6 +100,8 @@ export interface Data {
 export interface Notice {
   tone: 'info' | 'error';
   text: string;
+  /** A button beside the text, as Undo after something taken off. */
+  action?: {label: string; run: () => void};
 }
 
 /** How long the payments a fetch brings in stay new: long enough for their rows to slide in. */
@@ -121,6 +137,9 @@ function fromOwner(owner: OwnerData): Data {
     distinct: owner.distinct ?? [],
     savingsValues: owner.savingsValues ?? {},
     savingsStatements: owner.savingsStatements ?? {},
+    payslips: owner.payslips ?? {},
+    taxRate: owner.taxRate ?? null,
+    taxNotices: owner.taxNotices ?? {},
     budgets: owner.budgets ?? {},
     balances: owner.balances ?? [],
     connections: owner.connections ?? [],
@@ -344,6 +363,12 @@ export function useData({focus, setFocus, resetView}: View) {
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [isOwner, refresh, starting]);
+
+  // The payslips as they are now, for an undo that comes after other changes.
+  const payslipsNow = useRef<Payslips | undefined>(undefined);
+  useEffect(() => {
+    payslipsNow.current = data?.payslips;
+  }, [data?.payslips]);
 
   const categories = useMemo(() => categoriesFrom(data?.categories ?? []), [data?.categories]);
   const rows = useMemo(() => {
@@ -683,6 +708,100 @@ export function useData({focus, setFocus, resetView}: View) {
   }
 
   /**
+   * Payslip and tax notice PDFs, read on the device (src/payslip.ts, src/taxNotice.ts): their figures join the ones
+   * kept, a payslip of the same month and employer or a notice of the same year replaces the one kept. A scan has no
+   * text to read: scripts/read-payslips.ts reads those.
+   */
+  async function readPayslipFiles(files: File[]) {
+    if (!data) return;
+    const [{readPdfLines}, {payslipKey, readPayslip}, {readTaxNotice}] = await Promise.all([
+      import('./pdfLines'),
+      import('./payslip'),
+      import('./taxNotice'),
+    ]);
+    const read: Payslip[] = [];
+    const notices: TaxNotice[] = [];
+    const unread: string[] = [];
+    for (const file of files) {
+      const lines = await readPdfLines(file);
+      const payslip = readPayslip(lines);
+      const notice = payslip ? null : readTaxNotice(lines);
+      if (payslip) read.push(payslip);
+      else if (notice) notices.push(notice);
+      else unread.push(file.name);
+    }
+    if (read.length > 0) {
+      const added = Object.fromEntries(read.map(payslip => [payslipKey(payslip), payslip]));
+      await change({payslips: {...payslipsNow.current, ...added}}, () => savePayslips(added));
+    }
+    if (notices.length > 0) {
+      const added = Object.fromEntries(notices.map(notice => [notice.year, notice]));
+      await change({taxNotices: {...data.taxNotices, ...added}}, () => saveTaxNotices(added));
+    }
+    const months = read.map(payslip => payslip.month).sort();
+    const span =
+      months.length === 0
+        ? ''
+        : months.length === 1
+          ? ` (${periodLabel(months[0], 'month')})`
+          : ` (${periodLabel(months[0], 'month')} to ${periodLabel(months.at(-1) ?? months[0], 'month')})`;
+    const years = notices.map(notice => notice.year).sort();
+    setNotice({
+      tone: unread.length > 0 ? 'error' : 'info',
+      text: [
+        read.length > 0 ? `${read.length === 1 ? '1 payslip' : `${read.length} payslips`} read${span}.` : '',
+        notices.length > 0
+          ? `${notices.length === 1 ? 'The tax notice' : `${notices.length} tax notices`} for ${years.length === 1 ? `${years[0]} income` : `income from ${years[0]} to ${years.at(-1)}`} read.`
+          : '',
+        read.length + notices.length > 0 ? 'They are in Career.' : '',
+        unread.length > 0
+          ? `Not read: ${unread.join(', ')}. Tillroll reads payslips and tax notices with text in them (a scan has none).`
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    });
+  }
+
+  /** Payslip PDFs picked in Career. */
+  async function importPayslips(files: File[]) {
+    setBusy('import');
+    try {
+      await readPayslipFiles(files);
+    } catch (error) {
+      setNotice({tone: 'error', text: messageOf(error)});
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  /** A payslip taken off (see payslipKey), with an Undo in the notice: a slip of the finger costs nothing. */
+  async function removePayslip(key: string) {
+    const removed = data?.payslips?.[key];
+    if (!data || !removed) return;
+    const payslips = {...data.payslips};
+    delete payslips[key];
+    await change({payslips}, () => savePayslips({[key]: null}));
+    setNotice({
+      tone: 'info',
+      text: `The payslip of ${periodLabel(removed.month, 'month')} (${removed.employer}) is taken off.`,
+      action: {label: 'Undo', run: () => void restorePayslip(key, removed)},
+    });
+  }
+
+  /** The income tax rate typed from impots.gouv.fr, as of today; null takes it off. */
+  async function setTaxRate(rate: number | null) {
+    const taxRate = rate === null ? null : {rate, set: today()};
+    await change({taxRate}, () => saveTaxRate(taxRate));
+  }
+
+  /** A payslip put back, among the payslips as they are by then. */
+  async function restorePayslip(key: string, payslip: Payslip) {
+    setNotice(null);
+    await change({payslips: {...payslipsNow.current, [key]: payslip}}, () => savePayslips({[key]: payslip}));
+  }
+
+  /**
    * A BPCE Vie statement (a PDF) added to the assurance vie's: its lines and values join the ones kept, a statement
    * imported twice stays once. pdf.js and the reader load only now.
    */
@@ -720,7 +839,15 @@ export function useData({focus, setFocus, resetView}: View) {
     setBusy('import');
     try {
       if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
-        await importAssuranceVieStatement(file);
+        // A payslip or a tax notice goes to Career; any other PDF is an assurance vie statement.
+        const [{readPdfLines}, {isPayslip}, {isTaxNotice}] = await Promise.all([
+          import('./pdfLines'),
+          import('./payslip'),
+          import('./taxNotice'),
+        ]);
+        const lines = await readPdfLines(file);
+        if (isPayslip(lines) || isTaxNotice(lines)) await readPayslipFiles([file]);
+        else await importAssuranceVieStatement(file);
         return;
       }
       const transactions = await readStatement(file);
@@ -746,6 +873,9 @@ export function useData({focus, setFocus, resetView}: View) {
               distinct: data.distinct,
               savingsValues: data.savingsValues,
               savingsStatements: data.savingsStatements,
+              payslips: data.payslips,
+              taxRate: data.taxRate,
+              taxNotices: data.taxNotices,
               budgets: data.budgets,
             }
           : loadLocalSorting();
@@ -858,6 +988,9 @@ export function useData({focus, setFocus, resetView}: View) {
     editStore,
     addCategoryFor,
     importFile,
+    importPayslips,
+    removePayslip,
+    setTaxRate,
     showSample,
     clearLocal,
     connect,

@@ -9,7 +9,12 @@ import type {
   Merges,
   Paybacks,
   PaymentCategories,
+  Payslip,
+  Payslips,
   Rules,
+  TaxNotice,
+  TaxNotices,
+  TaxRate,
   SavingsRecord,
   SavingsStatement,
   SavingsStatements,
@@ -69,6 +74,9 @@ export interface OwnerData {
   distinct: string[];
   savingsValues: SavingsValues;
   savingsStatements?: SavingsStatements;
+  payslips?: Payslips;
+  taxRate?: TaxRate | null;
+  taxNotices?: TaxNotices;
   budgets: Budgets;
   balances: Balance[];
   connections: Connection[];
@@ -167,6 +175,21 @@ export function saveSavingsStatement(account: string, statement: SavingsStatemen
     method: 'PUT',
     body: JSON.stringify({account, statement}),
   });
+}
+
+/** Payslips' figures by month and employer (see payslipKey); null takes one off. */
+export function savePayslips(payslips: Record<string, Payslip | null>) {
+  return request<{ok: true}>('/api/sorting?part=payslips', {method: 'PUT', body: JSON.stringify({payslips})});
+}
+
+/** Tax notices' figures by the year of the income (null takes one off). */
+export function saveTaxNotices(notices: Record<string, TaxNotice | null>) {
+  return request<{ok: true}>('/api/sorting?part=tax-notices', {method: 'PUT', body: JSON.stringify({notices})});
+}
+
+/** The income tax rate typed from impots.gouv.fr (null takes it off). */
+export function saveTaxRate(taxRate: TaxRate | null) {
+  return request<{ok: true}>('/api/sorting?part=tax-rate', {method: 'PUT', body: JSON.stringify({taxRate})});
 }
 
 /** A category's monthly budget (null takes it off). */

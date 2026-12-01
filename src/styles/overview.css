@@ -67,15 +67,14 @@
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
 }
 
-/* The total, its comparison and the rings on the left, the balances on the right, the strip and the facts under both;
-   on a phone one under the other, the balances last. */
+/* The total, its money list and the rings on the left, the balances and the income tax on the right, the strip under
+   both; on a phone one under the other, the balances last. */
 .summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
     'main side'
-    'strip strip'
-    'facts facts';
+    'strip strip';
   row-gap: 6px;
 }
 
@@ -89,10 +88,6 @@
 
 .summary .spend-strip-wrap {
   grid-area: strip;
-}
-
-.summary .facts {
-  grid-area: facts;
 }
 
 .receipt-balances {
@@ -123,7 +118,6 @@
     grid-template-areas:
       'main'
       'strip'
-      'facts'
       'side';
   }
 
@@ -143,18 +137,8 @@
   line-height: 1.05;
 }
 
-/* Under what was kept: what was spent, against the period before. */
-.summary-delta {
-  color: var(--ink-soft);
-}
-
-.summary-delta strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-/* The large number with its lines under it (what is left after savings, what was spent, against the period before),
-   and on their right, as tall as them, this period day by day against the one before. */
+/* The large number with its money list under it (money in, what was spent and how it compares, savings, the income
+   tax to put aside, what is left), and on their right, as tall as them, this period day by day against the one before. */
 .summary-top {
   display: flex;
   align-items: stretch;
@@ -169,14 +153,18 @@
   max-width: 66%;
 }
 
-/* Each line whole, when there is room. */
-.summary-figures .summary-delta {
-  font-size: 15px;
+/* The money list under the large number, its amounts lined up. */
+.summary-ledger {
+  max-width: 420px;
+  margin-top: 8px;
+  color: var(--ink-soft);
 }
 
-.summary-figures .summary-delta > span {
-  display: block;
-  white-space: nowrap;
+/* While the period waits for its pay: how its spending compares, and its payments, under the large number. */
+.summary-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* A finger can run along it. */
@@ -721,4 +709,114 @@
 .notes .link-button {
   justify-self: start;
   font-size: 13px;
+}
+
+/* Income tax at a glance, under the balances: a dot (taken from pay, or not), what the year still needs. */
+.tax-status {
+  display: grid;
+  gap: 4px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.tax-status p {
+  margin: 0;
+}
+
+.tax-status-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tax-status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translateY(-1px);
+}
+
+.tax-status-dot.is-taken {
+  background: var(--down);
+}
+
+.tax-status-dot.is-not-taken {
+  background: var(--up);
+}
+
+.tax-status-figure {
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.tax-status-figure strong {
+  color: var(--ink);
+}
+
+.tax-status-go {
+  justify-self: start;
+  margin-top: 4px;
+}
+
+/* A money list, like a receipt's (the overview's, Career's tax estimate and pay tooltip): labels on the left, amounts
+   lined up on the right, totals in bold with a rule above, a note in small grey type under a line. */
+.ledger {
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+}
+
+.ledger-row {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+}
+
+.ledger-row.is-total {
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.ledger-row.is-big {
+  font-size: 17px;
+}
+
+.ledger-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.ledger-dot.is-kept {
+  background: var(--down);
+}
+
+.ledger-dot.is-tax {
+  background: var(--up);
+}
+
+.ledger-dot.is-contributions {
+  background: var(--cat-grey);
+}
+
+.ledger-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ledger-note {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
 }

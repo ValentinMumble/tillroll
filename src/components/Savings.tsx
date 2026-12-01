@@ -16,7 +16,7 @@ import {
 } from '../savings';
 import type {Balance, SavingsRecord, SavingsStatement, SavingsStatements, SavingsValue, SavingsValues} from '../types';
 import {BankBadge} from './BankBadge';
-import {BarStrip} from './BarStrip';
+import {type WorthMonth, type WorthPart, WorthChart, WorthSplit} from './NetWorth';
 import {PutAside} from './PutAside';
 import {StatementSection} from './StatementSection';
 import {ValueChart} from './ValueChart';
@@ -173,8 +173,9 @@ function AccountCard({
       )}
       <ValueChart values={sorted} currency={currency} />
       {statement && <StatementSection statement={statement} currency={currency} />}
-      {/* The values typed by hand, folded once there are some: open while there is none to type the first. */}
-      <details className="fold savings-value" open={typed.length === 0}>
+      {/* The values typed by hand, folded once there are some: open while there is none to type the first, and always
+          on the assurance vie, whose value is typed most often. */}
+      <details className="fold savings-value" open={typed.length === 0 || account.key === 'assurance-vie'}>
         <summary>{typed.length ? `Values typed (${typed.length})` : 'Type its value'}</summary>
         {growth === null && (
           <p className="muted">
@@ -285,8 +286,9 @@ export function Savings({
 
   // The net worth: each bank's balance in this currency (see bankBalances), and the savings.
   const banks = bankBalances(balances, currency);
-  const worthOn = (date: string) =>
-    [...banks.values()].reduce((sum, balance) => sum + balanceOn(balance, rows, date), 0) +
+  const bankOn = (date: string) =>
+    [...banks.values()].reduce((sum, balance) => sum + balanceOn(balance, rows, date), 0);
+  const savingsOn = (date: string) =>
     accounts.reduce((sum, account) => sum + (valueOn(account, known(account), date) ?? 0), 0);
   // At each month's end, from the first payment, over two years at most; this month's is today's.
   const thisMonth = today().slice(0, 7);
@@ -295,9 +297,39 @@ export function Savings({
   for (let month = thisMonth; month >= firstMonth && worthMonths.length < 24; month = shiftPeriod(month, 'month', -1)) {
     worthMonths.unshift(month);
   }
-  const history =
-    banks.size > 0 ? worthMonths.map(month => worthOn(month === thisMonth ? today() : periodEnd(month, 'month'))) : [];
+  const history: WorthMonth[] =
+    banks.size > 0
+      ? worthMonths.map((month, index) => {
+          const date = month === thisMonth ? today() : periodEnd(month, 'month');
+          return {
+            title: periodLabel(month, 'month'),
+            // Every third month, counted back from the last one, so the last label never runs into another.
+            label: (worthMonths.length - 1 - index) % 3 === 0 ? shortMonth(month) : '',
+            bank: bankOn(date),
+            savings: savingsOn(date),
+          };
+        })
+      : [];
   const bankTotal = [...banks.values()].reduce((sum, balance) => sum + balance.amount, 0);
+  // Where the money is now: each bank, then each savings account, in the order they always come (see WorthSplit).
+  const bankParts: WorthPart[] = [...banks.values()].sort(byBank).map(balance => ({
+    key: balance.bank,
+    name: balance.bank,
+    bank: balance.bank,
+    amount: balance.amount,
+    estimated: false,
+    detail: `Balance on ${dayLabel(balance.date, true)}`,
+  }));
+  const savingsParts: WorthPart[] = valued.map(({account, typed, estimate}) => ({
+    key: account.key,
+    name: account.name,
+    bank: bankOf(account),
+    amount: estimate?.value ?? 0,
+    estimated: Boolean(estimate?.isEstimate),
+    detail: estimate?.isEstimate
+      ? `${money(typed?.value ?? 0, currency, true)} typed on ${dayLabel(typed?.date ?? today(), true)}, and the payments since`
+      : `Typed on ${dayLabel(typed?.date ?? today(), true)}`,
+  }));
 
   function addAccount() {
     const amount = parseAmount(value);
@@ -310,58 +342,25 @@ export function Savings({
 
   return (
     <div className="savings">
-      {/* One card for what you have: each bank, then each savings account (≈ when estimated), and the total. */}
+      {/* One card for what you have: the total, where it is (the bank and the savings, each account), month by month. */}
       {(banks.size > 0 || valued.length > 0) && (
         <section className="card savings-total net-worth">
           <header className="card-head">
             <h2>{banks.size > 0 ? 'Net worth' : 'Total savings'}</h2>
             <span className="view-total">{money(bankTotal + total, currency, true)}</span>
             <span className="hint">
-              {banks.size > 0 && `${money(bankTotal, currency)} in the bank, `}
-              {money(total, currency)} in savings
               {estimated
-                ? ', estimated from the values typed and the payments since (≈)'
+                ? '≈ worked out from the latest value typed and the payments since'
                 : newest
-                  ? `, latest value on ${dayLabel(newest, true)}`
+                  ? `Savings' latest value on ${dayLabel(newest, true)}`
                   : ''}
             </span>
           </header>
-          <p className="savings-years">
-            {[...banks.values()].sort(byBank).map(balance => (
-              <span key={balance.bank} title={`Balance on ${dayLabel(balance.date, true)}`}>
-                <BankBadge bank={balance.bank} />
-                {balance.bank} <strong>{money(balance.amount, currency, true)}</strong>
-              </span>
-            ))}
-            {valued.map(({account, estimate}) => {
-              const bank = bankOf(account);
-              return (
-                <span key={account.key}>
-                  {bank && <BankBadge bank={bank} />}
-                  {account.name}{' '}
-                  <strong>
-                    {estimate?.isEstimate && '≈ '}
-                    {money(estimate?.value ?? 0, currency, true)}
-                  </strong>
-                </span>
-              );
-            })}
-          </p>
+          <WorthSplit bank={bankParts} savings={savingsParts} currency={currency} />
           {missing.length > 0 && (
             <p className="hint">Left out, with no value typed yet: {missing.join(', ')}. Type one in its card below.</p>
           )}
-          {history.length > 1 && (
-            <BarStrip
-              caption="At each month's end, worked out from today's balances and the payments since"
-              values={history.map(worth => Math.max(0, worth))}
-              // Every third month, counted back from the last one, so the last label never runs into another.
-              labels={worthMonths.map((month, index) =>
-                (worthMonths.length - 1 - index) % 3 === 0 ? shortMonth(month) : '',
-              )}
-              titles={worthMonths.map(month => periodLabel(month, 'month'))}
-              currency={currency}
-            />
-          )}
+          {history.length > 1 && <WorthChart months={history} currency={currency} />}
         </section>
       )}
       <PutAside accounts={accounts} thisMonth={thisMonth} currency={currency} span={chartSpan} onSpan={onChartSpan} />
@@ -390,14 +389,14 @@ export function Savings({
           onRemove={account.added ? () => onSave(account.key, null) : undefined}
         />
       ))}
-      <section className="card">
+      <section className="card savings-add">
         <h2>Add an account</h2>
         <p className="hint">
           One no payment shows, like a livret at another bank: its name and its value today. Payments that name it count
           as money paid in.
         </p>
         <form
-          className="savings-form"
+          className="savings-form is-account"
           onSubmit={event => {
             event.preventDefault();
             addAccount();

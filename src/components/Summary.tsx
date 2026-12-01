@@ -6,6 +6,7 @@ import {type Report, timeAndMoney, waitingForPay} from '../report';
 import {Delta} from './Delta';
 import {ChartTip} from './ChartTip';
 import {PaceCompare} from './PaceCompare';
+import {LedgerRow} from './Ledger';
 import {PaceRings} from './PaceRings';
 
 interface Props {
@@ -15,19 +16,21 @@ interface Props {
   categories: Categories;
   /** What the period put in savings accounts, less what it took back. */
   toSavings: number;
+  /** The income tax to put aside for the period, when pay took none (see TaxStatus); 0 otherwise. */
+  incomeTax?: number;
   /** The banks' balances (see Balances), beside the total on a wide screen, at the end on a phone. */
   balances?: ReactNode;
 }
 
 /**
- * The receipt's total: what the period kept of what came in, what that leaves once the moves to savings are out, then
- * what it cost against the usual period or the previous one so far; the donut (time against money) with a short key;
- * and a strip of the categories' colours, each as long as its share. The balances fill the space beside them. Under it, the facts the rest does not
- * give: payments with what a day cost, money in, and what went to savings (a few moves early in the month: a number,
- * not a ring). While a period still waits for its pay (or nothing came in), what it kept means nothing yet: the total
- * is what it cost, and a fact gives what was kept. Each figure shows once.
+ * The receipt: what the period kept of what came in, large, then the money list it comes from and what follows it, each
+ * figure once: money in, what was spent (with how it compares and the payments under it), what went to savings, the
+ * income tax to put aside in a month pay took none, and what is left once those are out. The donut (time against
+ * money) with a short key, the balances and the income tax beside, and a strip of the categories' colours, each as
+ * long as its share. While a period still waits for its pay (or nothing came in), what it kept means nothing yet: the
+ * large number is what it cost, and nothing is left to count.
  */
-export function Summary({report, grain, currency, categories, toSavings, balances}: Props) {
+export function Summary({report, grain, currency, categories, toSavings, incomeTax = 0, balances}: Props) {
   const {current, baseline, ongoing} = report;
   const parts = [...current.categories]
     .filter(([, value]) => value >= 0.5)
@@ -49,9 +52,11 @@ export function Summary({report, grain, currency, categories, toSavings, balance
   // What the period kept of what came in (Money in and out's figure), or spent beyond it.
   const kept = current.moneyIn - current.total;
   const showKept = current.moneyIn >= 0.5 && !waitingForPay(report);
-  // Moves to savings are not spending, so what was kept holds them: what it leaves on the current accounts (less than
-  // nothing when more went to savings than was kept). The amount sent stays in the facts.
-  const afterSavings = kept > 0 && toSavings >= 0.5 ? kept - toSavings : null;
+  // Moves to savings are not spending, so what was kept holds them; so does the income tax pay did not take. What is
+  // left once they are out (less than nothing: short).
+  const moved = Math.abs(toSavings) >= 0.5;
+  const tax = incomeTax >= 0.5 ? incomeTax : 0;
+  const leftOver = showKept && (moved || tax > 0) ? kept - toSavings - tax : null;
   const spentWords = ongoing ? 'Spent so far' : 'Spent';
   const rings = Boolean(pace && timeAndMoney(pace, ongoing, grain, currency).whole);
   // Against the period before, in short ("▼ €1,033 vs last month"): the small chart beside it shows "at this point",
@@ -67,6 +72,30 @@ export function Summary({report, grain, currency, categories, toSavings, balance
         {baseline.short}
       </>
     ));
+  // Under what was spent: how it compares, and the payments with what a day cost.
+  const spendingNote = (
+    <>
+      {comparison}
+      {comparison && ' · '}
+      {current.payments === 1 ? '1 payment' : `${current.payments} payments`}, {money(current.total / days, currency)} a
+      day
+    </>
+  );
+  // What follows what was kept: savings, the income tax to put aside, what is left.
+  const after = (
+    <>
+      {moved && (
+        <LedgerRow
+          label={toSavings < 0 ? 'Taken from savings' : 'To savings'}
+          value={`${toSavings < 0 ? '+' : '−'}${money(Math.abs(toSavings), currency)}`}
+        />
+      )}
+      {tax > 0 && <LedgerRow label="Income tax to put aside" value={`−${money(tax, currency)}`} swatch="tax" />}
+      {leftOver !== null && (
+        <LedgerRow label={leftOver < 0 ? 'Short' : 'Left'} value={money(Math.abs(leftOver), currency)} total />
+      )}
+    </>
+  );
   // This period's spending day by day against the one before's, small beside the large number.
   const compare = ongoing && pace && (
     <PaceCompare
@@ -89,19 +118,15 @@ export function Summary({report, grain, currency, categories, toSavings, balance
                   {kept < 0 && '−'}
                   {money(Math.abs(kept), currency)}
                 </p>
-                <p className="summary-delta">
-                  {/* Each line amount first. */}
-                  {afterSavings !== null && (
-                    <span>
-                      <strong>{money(Math.abs(afterSavings), currency)}</strong> {afterSavings < 0 ? 'short' : 'left'}{' '}
-                      after savings
-                    </span>
-                  )}
-                  <span>
-                    <strong>{money(current.total, currency)}</strong> {spentWords.toLowerCase()}
-                  </span>
-                  {comparison && <span>{comparison}</span>}
-                </p>
+                <div className="ledger summary-ledger">
+                  <LedgerRow label="Money in" value={money(current.moneyIn, currency)} />
+                  <LedgerRow
+                    label={spentWords}
+                    value={`${current.total < 0 ? '+' : '−'}${money(Math.abs(current.total), currency)}`}
+                    note={spendingNote}
+                  />
+                  {after}
+                </div>
               </div>
               {compare}
             </div>
@@ -112,10 +137,17 @@ export function Summary({report, grain, currency, categories, toSavings, balance
             <div className="summary-top">
               <div className="summary-figures">
                 <p className="hero">{money(current.total, currency)}</p>
-                {comparison && (
-                  <p className="summary-delta">
-                    <span>{comparison}</span>
-                  </p>
+                <p className="summary-note">{spendingNote}</p>
+                {(current.moneyIn >= 0.5 || moved || tax > 0) && (
+                  <div className="ledger summary-ledger">
+                    {current.moneyIn >= 0.5 && (
+                      <LedgerRow
+                        label={ongoing ? 'Money in so far' : 'Money in'}
+                        value={money(current.moneyIn, currency)}
+                      />
+                    )}
+                    {after}
+                  </div>
                 )}
               </div>
               {compare}
@@ -173,34 +205,6 @@ export function Summary({report, grain, currency, categories, toSavings, balance
           )}
         </div>
       )}
-      <dl className="facts">
-        <div>
-          <dt>Money in</dt>
-          <dd>{money(current.moneyIn, currency)}</dd>
-        </div>
-        {/* What was kept, while the total is what was spent (waiting for the pay): otherwise it is the total. */}
-        {!showKept && (
-          <div className="fact-kept">
-            <dt>{kept < 0 ? 'Spent beyond money in' : 'Kept'}</dt>
-            <dd>
-              {money(Math.abs(kept), currency)}
-              {kept > 0 && <span className="muted"> · {Math.round((kept / current.moneyIn) * 100)}%</span>}
-            </dd>
-          </div>
-        )}
-        <div>
-          <dt>{toSavings < 0 ? 'Taken from savings' : 'To savings'}</dt>
-          <dd>{money(Math.abs(toSavings), currency)}</dd>
-        </div>
-        {/* Last: the money first, then how many payments it took. */}
-        <div>
-          <dt>Payments</dt>
-          <dd>
-            {current.payments}
-            <span className="muted"> · {money(current.total / days, currency)} a day</span>
-          </dd>
-        </div>
-      </dl>
     </div>
   );
 }

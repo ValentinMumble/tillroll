@@ -25,6 +25,12 @@ export const DISTINCT = 'tillroll:distinct';
 export const SAVINGS_VALUES = 'tillroll:savings-values';
 /** An assurance vie's statements read from their PDFs, by account key (a SavingsStatement). */
 export const SAVINGS_STATEMENTS = 'tillroll:savings-statements';
+/** The payslips' figures read from their PDFs (src/payslip.ts), by month and employer ("2026-11:akeneo"). */
+export const PAYSLIPS = 'tillroll:payslips';
+/** The income tax rate typed from impots.gouv.fr (see TaxRate), or none. */
+export const TAX_RATE = 'tillroll:tax-rate';
+/** The tax notices' figures (src/taxNotice.ts), by the year of the income they tax. */
+export const TAX_NOTICES = 'tillroll:tax-notices';
 /** A monthly budget per category, by category key. */
 export const BUDGETS = 'tillroll:budgets';
 /** Each bank account's balance at its last sync, by "<bank>|<country>|<account hash>". */
