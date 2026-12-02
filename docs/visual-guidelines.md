@@ -376,7 +376,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   never on From here on (a rare choice that leaves the earlier payments as they were).
 - A label field offers the labels in use as chips to tap (`LabelSuggestions`, `suggestLabels`), under it in the sheet,
   the selection bar and the calendar, and beside it in a row: the ones matching what is typed (starting with it first),
-  the most used while it is empty, six at most. Never a browser datalist, which a phone hardly shows.
+  the last used while it is empty (the one on the latest payment first, as the Labels card's Latest), six at most.
+  Never a browser datalist, which a phone hardly shows.
 - The home-screen app has no browser around it, so it has its own pull to refresh at the top of the page
   (`PullToRefresh`): it syncs the banks for the owner and loads the page again for anyone else. The logo's bars are
   its only sign: they shorten as the finger pulls, down to dots at the line, then move while the sync runs. The

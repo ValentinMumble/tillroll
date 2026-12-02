@@ -30,7 +30,7 @@ import type {Focus} from './components/Breakdown';
 import {findDuplicates} from './duplicates';
 import {freshPayments} from './freshPayments';
 import {money} from './format';
-import {withLabel, withoutLabel} from './labels';
+import {labelsByLastUse, withLabel, withoutLabel} from './labels';
 import {dayLabel, periodLabel, today} from './periods';
 import {forgetOwnerKey, isOwnerBrowser, keepOwnerKey, pendingOwnerKey} from './owner';
 import {forgetCachedOwnerData, loadCachedOwnerData, saveCachedOwnerData} from './ownerCache';
@@ -416,14 +416,11 @@ export function useData({focus, setFocus, resetView}: View) {
     return byBank;
   }, [data?.connections]);
 
-  // Every label in use, most used first, offered while typing one.
+  // Every label in use, the one on the latest payment first, offered while typing one.
   const labelNames = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const list of Object.values(data?.labels ?? {})) {
-      for (const label of list) counts.set(label, (counts.get(label) ?? 0) + 1);
-    }
-    return [...counts].sort((first, second) => second[1] - first[1]).map(([label]) => label);
-  }, [data?.labels]);
+    const days = new Map((data?.transactions ?? []).map(transaction => [transaction.id, transaction.date]));
+    return labelsByLastUse(data?.labels ?? {}, id => days.get(id));
+  }, [data?.labels, data?.transactions]);
 
   // Look-alike stores, for the duplicates deck (pairs marked "not the same" stay out).
   const duplicates = useMemo(() => findDuplicates(rows, new Set(data?.distinct ?? [])), [rows, data?.distinct]);

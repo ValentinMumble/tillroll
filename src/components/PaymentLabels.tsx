@@ -7,7 +7,7 @@ import {LabelSuggestions} from './LabelSuggestions';
 
 interface Props {
   row: Row;
-  /** Every label in use, most used first: the field offers them. */
+  /** Every label in use, the last used first: the field offers them. */
   names: string[];
   onLabels: (changes: Labels) => void;
   onFocusLabel: (label: string) => void;
@@ -15,7 +15,7 @@ interface Props {
 
 /**
  * A payment's labels: a chip each (a click shows every payment with it, × takes it off), then a # that opens a
- * field to add one. Under the field, the labels in use that match what is typed (the most used ones while it is
+ * field to add one. Under the field, the labels in use that match what is typed (the last used ones while it is
  * empty) wait to be tapped.
  */
 export function PaymentLabels({row, names, onLabels, onFocusLabel}: Props) {
