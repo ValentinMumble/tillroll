@@ -209,93 +209,17 @@
   height: 140px;
 }
 
-/* The pay in each period, under the same columns, in money in's green, rising from a floor under the lowest pay (named
-   in the head) so the months differ, with the usual pay as a line and the month chart's dashed trend. */
-.pay-trend {
-  display: grid;
-  gap: 8px;
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-}
-
-/* The latest pay big, as a fact, with its month and trend beside it. */
-.pay-trend-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin: 0;
-  color: var(--ink-soft);
-  font-size: 14px;
-}
-
-/* A chart's name above it, as Where it went's: Kept, Pay. */
-.chart-caption,
-.pay-trend-name {
+/* A chart's name above it, as Where it went's: Kept. */
+.chart-caption {
+  margin: 0 0 10px;
   color: var(--ink-soft);
   font-size: 13px;
   font-weight: 600;
 }
 
-.chart-caption {
-  margin: 0 0 10px;
-}
-
 .flow-ledger {
   max-width: 420px;
   margin-bottom: 20px;
-}
-
-.pay-trend-value {
-  color: var(--ink);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.pay-chart {
-  position: relative;
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 4px;
-  height: 96px;
-}
-
-.pay-column {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.pay-bar {
-  width: min(18px, 62%);
-  min-height: 2px;
-  border-radius: 3px 3px 0 0;
-  background: color-mix(in srgb, var(--down) 75%, transparent);
-}
-
-.pay-column.is-partial .pay-bar {
-  opacity: 0.45;
-}
-
-/* The month labels under the pay columns, as under the columns above. */
-.pay-axis {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 4px;
-  margin-top: -2px;
-}
-
-.pay-axis span {
-  display: flex;
-  justify-content: center;
-  color: var(--muted);
-  font-size: 11px;
-  white-space: nowrap;
 }
 
 .flow-column {

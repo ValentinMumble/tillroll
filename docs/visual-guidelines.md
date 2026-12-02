@@ -97,17 +97,13 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
   shows on hover, and a tap shows and hides it on a phone. Never a `title` on a column, nor an SVG `<title>`: a phone
   never shows them. A tooltip that adds up (Career's pay, Money's kept columns) is a money list (`.ledger-tip`).
 - A chart's name sits above it, 13px semibold in `--ink-soft` (`.chart-caption`, or the figure's `figcaption`): Where it
-  went, Kept, Pay.
+  went, Kept.
 - A category's or a store's small trend line in the lists curves through its periods with a soft fill in its colour. The period
   still going joins it dashed, and a faint dashed line marks its usual (its tooltip gives the amount).
 - Money that goes both ways (what a period kept or spent beyond what came in, what a month put aside or took back
   from savings) is a bar up from a middle line or down below it. Savings' "Put aside" chart is gold (`--saved`) both
   ways, and its tooltip splits a month by account.
-- Pay, under Money in and out's columns, hardly moves: from €0 every column would be as tall. Its green columns rise
-  from a floor under the lowest pay (half the spread below it, at least a tenth of it, rounded down, never under €0),
-  named in its head ("columns from €2,500"), so the months differ; never a bar below the floor or a negative one. The
-  usual pay (the middle of the full periods paid) is a line saying its amount, the trend on the same scale. Its tooltip
-  gives the pay and how far it is from the usual.
+- Money shows no pay chart: pay month by month is Career's, from the payslips (gross, tax, net, base salary and raises).
 - Career shows the payslips and the tax notices. A card with the latest base salary, the net after tax and the job. Then
   "Income tax in 2026, taxed alone": the latest year's income tax for one person taxed alone
   (the official scale, `incomeTaxAlone`, on its taxable pay to December: the months still to come at the latest base
