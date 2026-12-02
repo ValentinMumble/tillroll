@@ -15,11 +15,12 @@ export function Landing({isOwner, busy, onSample, onImport, onConnect}: Props) {
   return (
     <section className="landing">
       <div className="landing-copy">
-        <p className="eyebrow">Your spending, on one till roll</p>
-        <h1>See where your money goes, week by week and month by month.</h1>
+        <p className="eyebrow">Your money, on one till roll</p>
+        <h1>See where your money goes.</h1>
         <p className="lede">
-          Tillroll sorts your Revolut payments by store and by category, compares each week and month with your usual
-          ones, and points out what changed.
+          Statements from Revolut, Crédit Coopératif or PayPal, read in your browser: every payment sorted by store and
+          category, each week, month and year against your usual ones, what came in and what you kept, your savings,
+          your trips and a calendar of every day.
         </p>
         <div className="landing-actions">
           {isOwner ? (
@@ -31,18 +32,17 @@ export function Landing({isOwner, busy, onSample, onImport, onConnect}: Props) {
               Try it with sample data
             </button>
           )}
-          <ImportButton label="Import a Revolut statement" busy={busy === 'import'} onFile={onImport} />
+          <ImportButton label="Import a statement" busy={busy === 'import'} onFile={onImport} />
         </div>
       </div>
       <div className="landing-side">
         <div className="card">
           <h2>Get your statement</h2>
           <ol className="steps">
-            <li>In the Revolut app, open your account and tap ···, then Statement.</li>
-            <li>Choose Excel (or CSV) and the months you want.</li>
-            <li>
-              Save the file, then import it here. Import more months any time: Tillroll skips what it already has.
-            </li>
+            <li>Revolut: in the app, open your account, tap ···, then Statement, as Excel or CSV.</li>
+            <li>Crédit Coopératif: the CSV export of your account or your card.</li>
+            <li>PayPal: Activity, Statements, Activity download, as CSV.</li>
+            <li>Import it here. Import more months any time: Tillroll skips what it already has.</li>
           </ol>
         </div>
         {!isOwner && (

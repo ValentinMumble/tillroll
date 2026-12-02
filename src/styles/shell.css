@@ -152,6 +152,12 @@
   backdrop-filter: var(--blur);
 }
 
+/* On a view with periods of its own and one currency, the bar holds only the moving logo, no space. */
+.main > .toolbar.is-bare {
+  height: 0;
+  padding: 0;
+}
+
 /* A phone's moving logo once the header has scrolled away (FetchingMark): a small circle hanging under the period
    bar, like the pull to refresh one. Wide screens have the sidebar's logo. */
 .fetching-mark {
@@ -413,6 +419,14 @@
   grid-template-columns: minmax(0, 1fr) 120px auto 84px;
 }
 
+/* A category's or a store's small trend line, its usual's amount in a tooltip above it while pointed at. */
+.trend-wrap {
+  position: relative;
+  display: block;
+  width: 120px;
+  height: 32px;
+}
+
 .trend {
   width: 120px;
   height: 32px;
@@ -601,8 +615,8 @@
     left: 5px;
     width: calc((100% - 10px - (var(--count) - 1) * 2px) / var(--count));
     border-radius: 999px;
-    background: rgba(118, 118, 128, 0.16);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    background: var(--lens);
+    box-shadow: inset 0 1px 0 var(--lens-edge);
     transform: translateX(calc(var(--index) * (100% + 2px)));
     transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
@@ -617,13 +631,6 @@
   input,
   select {
     font-size: 16px;
-  }
-}
-
-@media (max-width: 960px) and (prefers-color-scheme: dark) {
-  .tab-glow {
-    background: rgba(118, 118, 128, 0.24);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
 }
 
@@ -656,7 +663,7 @@
     display: none;
   }
 
-  .trend {
+  .trend-wrap {
     display: none;
   }
 
@@ -732,8 +739,21 @@
   }
 
   .main > .toolbar .stepper button {
+    position: relative;
     width: 30px;
     height: 30px;
+  }
+
+  /* The stepper's arrows and the chips look small but take a 44px tap, as iOS asks. */
+  .main > .toolbar .stepper button:not(.today-link)::after,
+  .chip::after {
+    position: absolute;
+    inset: -7px;
+    content: '';
+  }
+
+  .chip {
+    position: relative;
   }
 
   .main > .toolbar .stepper .today-link {
@@ -1000,8 +1020,18 @@
 }
 
 /* The iPhone look, wherever the tab bar shows: a large title in the wordmark's type (the app's name on the overview,
-   the view's name elsewhere), and taps that dim what they press. */
+   the view's name elsewhere), and taps that dim what they press. The first card's title says the view's name again: a
+   screen reader still hears it. */
 @media (max-width: 960px) {
+  .card .view-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   .main > .top > .brand {
     gap: 10px;
     font-size: 32px;

@@ -49,6 +49,14 @@
   font-size: 13px;
 }
 
+/* Between the views and the rest (the sync, the data, the account). */
+.menu-rule {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
 /* The view open now, when it is one the menu opens (Calendar, Money, Trips, Fun stats). */
 .menu-panel .button.is-current {
   color: var(--accent);

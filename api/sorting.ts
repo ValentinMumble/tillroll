@@ -1,4 +1,4 @@
-import type {CategoryEdit, Payslip, SavingsStatement, TaxNotice} from '../src/types';
+import type {CategoryEdit, Grant, Payslip, SavingsStatement, TaxNotice} from '../src/types';
 import {handle, HttpError, json, readJson} from './_lib/http.js';
 import {requireOwner} from './_lib/owner.js';
 import {
@@ -6,6 +6,7 @@ import {
   CATEGORIES,
   DISTINCT,
   EARLIER_RULES,
+  GRANTS,
   LABELS,
   MERGES,
   PAYBACKS,
@@ -56,6 +57,28 @@ function isTaxNotice(value: unknown, year: string): value is TaxNotice {
     (notice.salaries === null || isAmount(notice.salaries)) &&
     (notice.taxable === null || isAmount(notice.taxable)) &&
     [notice.tax, notice.withheld, notice.balance].every(isAmount)
+  );
+}
+
+const isShare = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;
+const isName = (value: unknown) => typeof value === 'string' && value.trim().length > 0 && value.length <= 60;
+
+/** A grant's figures (see Grant), and nothing else. */
+function isGrant(value: unknown): value is Grant {
+  const grant = value as Grant;
+  return (
+    typeof grant === 'object' &&
+    grant !== null &&
+    Object.keys(grant).length === 10 &&
+    [grant.employer, grant.plan, grant.kind].every(isName) &&
+    [grant.granted, grant.cliff, grant.expires].every(isDay) &&
+    Number.isInteger(grant.count) &&
+    grant.count > 0 &&
+    grant.count < 1e7 &&
+    isAmount(grant.price) &&
+    grant.price > 0 &&
+    isShare(grant.atCliff) &&
+    isShare(grant.quarterly)
   );
 }
 
@@ -371,6 +394,26 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
     ]);
   },
 
+  /** { grants: {"afk-2021": grant or null} }: shares an employer granted (see Grant); null takes one off. */
+  async grants({grants}) {
+    const entries = Object.entries((grants ?? {}) as Record<string, unknown>);
+    if (
+      typeof grants !== 'object' ||
+      grants === null ||
+      entries.length === 0 ||
+      entries.length > 50 ||
+      !entries.every(([key, grant]) => /^[a-z0-9-]{2,60}$/.test(key) && (grant === null || isGrant(grant)))
+    ) {
+      throw new HttpError(400, 'Expected grants by key');
+    }
+    const gone = entries.filter(([, grant]) => grant === null).map(([key]) => key);
+    const kept = Object.fromEntries(entries.filter(([, grant]) => grant !== null));
+    await Promise.all([
+      gone.length ? redis().hdel(GRANTS, ...gone) : null,
+      Object.keys(kept).length ? redis().hset(GRANTS, kept) : null,
+    ]);
+  },
+
   /** { taxRate: {rate, set} }: the income tax rate typed from impots.gouv.fr; null takes it off. */
   async 'tax-rate'({taxRate}) {
     if (taxRate === null) return redis().del(TAX_RATE);
@@ -450,7 +493,7 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
 
 /**
  * PUT /api/sorting?part=<rules|earlier-rules|categories|merges|payment-categories|labels|trips|distinct|savings-values|
- * savings-statements|payslips|tax-notices|tax-rate|budgets>, with that part's body.
+ * savings-statements|payslips|tax-notices|tax-rate|grants|budgets>, with that part's body.
  */
 export function PUT(request: Request) {
   return handle(async () => {

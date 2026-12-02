@@ -1,4 +1,3 @@
-import type {Categories} from './categories';
 import {money} from './format';
 import {periodLabel, WEEKDAYS, weekdayLabel, weekdayOf} from './periods';
 import type {Row} from './rows';
@@ -13,15 +12,14 @@ interface YearInput {
   rows: Row[];
   trips: Trips;
   currency: string;
-  categories: Categories;
 }
 
 /**
- * A year in a few numbers, beside the receipt that gives what it cost, kept and saved: the biggest and cheapest months,
- * the top category and places, the new places, the trips, the train tickets and the biggest day. Only the facts the
- * year has something for.
+ * A year in a few numbers, beside the receipt that gives what it cost, kept and saved, and the top categories and
+ * stores under it: the biggest and cheapest months, the regular place, the new places, the trips, the train tickets
+ * and the biggest day. Only the facts the year has something for.
  */
-export function yearFacts({year, rows, trips, currency, categories}: YearInput): Fact[] {
+export function yearFacts({year, rows, trips, currency}: YearInput): Fact[] {
   const amount = (value: number) => money(value, currency);
   const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
   const ofYear = (value: string) => rows.filter(row => row.date.startsWith(value) && row.spend !== 0);
@@ -44,18 +42,7 @@ export function yearFacts({year, rows, trips, currency, categories}: YearInput):
       detail: `${amount(top[1])}; the cheapest, ${periodLabel(low[0], 'month').split(' ')[0]}, ${amount(low[1])}`,
     });
   }
-  const byCategory = new Map<string, number>();
-  for (const row of spending) byCategory.set(row.category, (byCategory.get(row.category) ?? 0) + row.spend);
-  const [category] = [...byCategory].sort((first, second) => second[1] - first[1]);
-  if (category) {
-    facts.push({
-      icon: categories.byKey[category[0]]?.icon ?? '🧾',
-      value: categories.byKey[category[0]]?.label ?? category[0],
-      title: 'Top category',
-      detail: `${amount(category[1])}, ${Math.round((category[1] / spent) * 100)}% of the spending`,
-    });
-  }
-  // Places by money, then by visits.
+  // Places by visits: the top stores by money are in their card.
   const stores = new Map<string, {name: string; total: number; visits: number}>();
   for (const row of spending) {
     const store = stores.get(row.storeKey) ?? {name: row.store, total: 0, visits: 0};
@@ -63,17 +50,8 @@ export function yearFacts({year, rows, trips, currency, categories}: YearInput):
     if (row.spend > 0) store.visits += 1;
     stores.set(row.storeKey, store);
   }
-  const [richest] = [...stores.values()].sort((first, second) => second.total - first.total);
   const [regular] = [...stores.values()].sort((first, second) => second.visits - first.visits);
-  if (richest) {
-    facts.push({
-      icon: '🏪',
-      value: richest.name,
-      title: 'Where the most went',
-      detail: `${amount(richest.total)} over ${plural(richest.visits, 'payment')}`,
-    });
-  }
-  if (regular && regular.visits >= 3 && regular !== richest) {
+  if (regular && regular.visits >= 3) {
     facts.push({
       icon: '🔁',
       value: regular.name,

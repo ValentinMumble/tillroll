@@ -1,7 +1,7 @@
 import {type CSSProperties, useContext, useEffect, useRef, useState} from 'react';
 import {type Categories, colourStyle} from '../categories';
 import {money} from '../format';
-import {tidyLabel, withLabel} from '../labels';
+import {suggestLabels, tidyLabel, withLabel} from '../labels';
 import {dayLabel, recentDayLabel} from '../periods';
 import {
   bankOf,
@@ -31,6 +31,8 @@ import {BankBadge} from './BankBadge';
 import type {Focus} from './Breakdown';
 import {CategoryFilter} from './CategoryFilter';
 import {CategorySheet, MOST_USED, type Scope} from './CategorySheet';
+import {LabelSuggestions} from './LabelSuggestions';
+import {PaymentDetail} from './PaymentDetail';
 import {ListSwitches} from './ListSwitches';
 import {PaymentLabels} from './PaymentLabels';
 import {PaidBackBy, PaybackPicker} from './PaybackPicker';
@@ -39,7 +41,7 @@ import {WebSearch} from './WebSearch';
 import {paymentCount} from '../text';
 import {FreshPayments} from '../freshPayments';
 import {TripLabels} from '../tripLabels';
-import {opensCategory} from '../device';
+import {onPhone, opensCategory} from '../device';
 
 interface Props {
   rows: Row[];
@@ -70,8 +72,6 @@ interface Props {
   onPayback: (row: Row, paymentId: string | null) => void;
   /** The payments come from more than one bank: each shows its bank's letter. */
   showBanks: boolean;
-  /** The payments that put money in a savings account or take it back, by id (see savingsAccounts). */
-  savingsMoves: Set<string>;
   /** Money in whose payment (the one it pays back or refunds) the list opens around, from the overview's tag. */
   openAt?: Row | null;
   /** The list has opened around it: it is not for the next time the list opens. */
@@ -145,7 +145,6 @@ export function Payments({
   onFocusCheck,
   onPayback,
   showBanks,
-  savingsMoves,
   openAt,
   onOpenedAt,
 }: Props) {
@@ -261,8 +260,6 @@ export function Payments({
     (sum, row) => sum + (!row.counts && !row.leftOut && row.amount > 0 ? row.amount : 0),
     0,
   );
-  // What the listed moves put in savings, less what they took back (the moves show with "My accounts" on).
-  const toSavings = visible.filter(row => savingsMoves.has(row.id)).reduce((sum, row) => sum - row.amount, 0);
   // The money in that gave each payment back, refunds and paybacks, for their tags and the payment's sheet.
   const given = givenBack(allRows);
   // Moves between one's own accounts are in no total: their switch counts the period's.
@@ -469,15 +466,13 @@ export function Payments({
   return (
     <section className="card payments">
       <header className="card-head">
-        <h2>Payments</h2>
+        <h2 className="view-title">Payments</h2>
         {/* In context the list covers every period: no totals, no filter, no sort. */}
         {!around && <span className="view-total">{money(spent, currency)}</span>}
         {!around && (
           <span className="hint">
             {paymentCount(paid)}
             {moneyIn && movedOut > 0 && ` · ${money(movedOut, currency)} moved out`}
-            {Math.abs(toSavings) >= 0.5 &&
-              ` · ${money(Math.abs(toSavings), currency)} ${toSavings > 0 ? 'to savings' : 'taken from savings'}`}
             {moneyIn && cameIn > 0 && ` · ${money(cameIn, currency)} in`}
             {focus?.type === 'label' && ' · all time'}
           </span>
@@ -521,8 +516,8 @@ export function Payments({
           <input
             className="text-input"
             type="search"
-            aria-label="Search payments"
-            placeholder="Search a store, the bank's text, a label or an amount"
+            aria-label="Search payments: a store, the bank's text, a label or an amount"
+            placeholder="Store, label, amount"
             value={query}
             onChange={event => {
               setQuery(event.target.value);
@@ -607,7 +602,7 @@ export function Payments({
                   savePaymentsEverything(true);
                 }}
               >
-                {hidden.moneyIn} under 💶 Money in
+                {hidden.moneyIn} under 💶 Not spending
               </button>
             ),
             hidden.own > 0 && (
@@ -754,7 +749,10 @@ export function Payments({
                         type="button"
                         className="payment-store-name"
                         title={`${row.description}\nRename ${row.store} or change its category`}
-                        onClick={() => onOpenStore({key: row.storeKey, name: row.store})}
+                        // On a phone a tap anywhere on a payment opens its sheet, its name too: the sheet holds all.
+                        onClick={() =>
+                          onPhone() ? setSheet([row]) : onOpenStore({key: row.storeKey, name: row.store})
+                        }
                       >
                         {row.store}
                       </button>
@@ -862,7 +860,6 @@ export function Payments({
           >
             <input
               className="text-input"
-              list="tillroll-labels"
               aria-label="Label for the ticked payments"
               placeholder="Label them"
               value={pickedLabel}
@@ -872,6 +869,15 @@ export function Payments({
             <button type="submit" className="button" disabled={!tidyLabel(pickedLabel)}>
               Add label
             </button>
+            {pickedLabel.trim() && (
+              <LabelSuggestions
+                labels={suggestLabels(labelNames, pickedLabel)}
+                onPick={label => {
+                  onLabels(Object.fromEntries(selection.map(row => [row.id, withLabel(row.labels, label)])));
+                  setPickedLabel('');
+                }}
+              />
+            )}
           </form>
           <button type="button" className="link-button" onClick={() => setPicked(new Set())}>
             Untick all
@@ -882,13 +888,15 @@ export function Payments({
         <CategorySheet
           title={sheet.length === 1 ? sheet[0].store : `${sheet.length} payments`}
           detail={
-            sheet.length === 1
-              ? `${dayLabel(sheet[0].date, true)} · ${money(sheet[0].amount, sheet[0].currency, true)}`
-              : `${sheetStores.length === 1 ? sheetStores[0] : `${sheetStores.length} stores`} · ${money(
-                  sheet.reduce((sum, row) => sum + row.spend, 0),
-                  currency,
-                  true,
-                )}`
+            sheet.length === 1 ? (
+              <PaymentDetail row={sheet[0]} />
+            ) : (
+              `${sheetStores.length === 1 ? sheetStores[0] : `${sheetStores.length} stores`} · ${money(
+                sheet.reduce((sum, row) => sum + row.spend, 0),
+                currency,
+                true,
+              )}`
+            )
           }
           scopes={scopes}
           categories={categories}

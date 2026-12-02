@@ -2,11 +2,12 @@ import {type CSSProperties, useContext, useEffect, useRef, useState} from 'react
 import {createPortal} from 'react-dom';
 import {type Categories, colourStyle} from '../categories';
 import {money} from '../format';
-import {dayLabel, recentDayLabel} from '../periods';
+import {recentDayLabel} from '../periods';
 import {givenBack, givenTitle, isListed, isIncoming, isUnsure, partlyGivenBack, type Row, topCategories} from '../rows';
 import type {CategoryKey, Labels} from '../types';
 import {BankBadge} from './BankBadge';
 import {CategorySheet, MOST_USED} from './CategorySheet';
+import {PaymentDetail} from './PaymentDetail';
 import {PaymentLabels} from './PaymentLabels';
 import {PaidBackBy, PaybackPicker} from './PaybackPicker';
 import {RefundTags} from './RefundTags';
@@ -240,7 +241,7 @@ export function LatestPayments({
       {sheet && (
         <CategorySheet
           title={sheet.store}
-          detail={`${dayLabel(sheet.date, true)} · ${money(sheet.amount, sheet.currency, true)}`}
+          detail={<PaymentDetail row={sheet} />}
           scopes={[
             {key: 'store', label: 'Whole store', hint: `Every payment at ${sheet.store}, past and future`},
             {

@@ -1,6 +1,16 @@
 import {describe, expect, it} from 'vitest';
 import type {PdfLine} from './bpce';
-import {baseGrowth, careerGaps, careerJobs, careerRaises, careerYears, lengthOf, untaxedMonths} from './career';
+import {
+  allExercisableFrom,
+  baseGrowth,
+  careerGaps,
+  careerJobs,
+  careerRaises,
+  careerYears,
+  exercisable,
+  lengthOf,
+  untaxedMonths,
+} from './career';
 import {employerName, payslipKey, payslipProblems, readPayslip, scannedAmount} from './payslip';
 import type {Payslip} from './types';
 
@@ -376,5 +386,34 @@ describe('raises', () => {
     // 2,000 to 3,300 in two years: ×1.65, about +28% a year.
     expect(baseGrowth(payslips)?.times).toBeCloseTo(1.65);
     expect(baseGrowth(payslips)?.yearly).toBeCloseTo(Math.sqrt(1.65) - 1);
+  });
+});
+
+describe('grants', () => {
+  // Made-up: a quarter at the cliff, then 6.25% at the end of each full three months.
+  const grant = {
+    employer: 'Acme',
+    plan: 'Plan 2023',
+    kind: 'BSPCE',
+    granted: '2023-03-01',
+    count: 1000,
+    price: 10,
+    cliff: '2024-01-01',
+    atCliff: 0.25,
+    quarterly: 0.0625,
+    expires: '2033-03-01',
+  };
+
+  it('counts what can be bought on a day, rounded down', () => {
+    expect(exercisable(grant, '2023-12-31')).toBe(0);
+    expect(exercisable(grant, '2024-01-01')).toBe(250);
+    expect(exercisable(grant, '2024-03-31')).toBe(250);
+    expect(exercisable(grant, '2024-04-01')).toBe(312);
+    expect(exercisable(grant, '2030-01-01')).toBe(1000);
+  });
+
+  it('says when all of it can be bought', () => {
+    expect(allExercisableFrom(grant)).toBe('2027-01-01');
+    expect(allExercisableFrom({...grant, atCliff: 0.4375})).toBe('2026-04-01');
   });
 });

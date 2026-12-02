@@ -129,6 +129,7 @@ export default function App() {
     saveCategoryList: saveCategories,
     mergeStores,
     setSavings,
+    removeSavings,
     setBudget,
     markDistinct,
     categorize,
@@ -404,7 +405,23 @@ export default function App() {
         {!isOwner && status && <span className="status">{status}</span>}
         {reconnectActions}
         {!homeScreenApp && syncButton}
+        {/* The views first (the phone's tab bar has only four), then the data and the account, after a rule. */}
         <Menu label="More">
+          {hasData &&
+            TABS.filter(item => MENU_ONLY.includes(item.key)).map(item => (
+              <button
+                key={item.key}
+                type="button"
+                className={`button is-quiet${tab === item.key ? ' is-current' : ''}`}
+                onClick={() => {
+                  openTab(item.key);
+                  window.scrollTo({top: 0});
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
+          {hasData && <hr className="menu-rule" />}
           {isOwner && status && <p className="menu-status">{status}</p>}
           {homeScreenApp && canSync && (
             <button type="button" className="button is-quiet" disabled={busy !== null} onClick={() => void sync()}>
@@ -424,20 +441,6 @@ export default function App() {
               </select>
             </label>
           )}
-          {hasData &&
-            TABS.filter(item => MENU_ONLY.includes(item.key)).map(item => (
-              <button
-                key={item.key}
-                type="button"
-                className={`button is-quiet${tab === item.key ? ' is-current' : ''}`}
-                onClick={() => {
-                  openTab(item.key);
-                  window.scrollTo({top: 0});
-                }}
-              >
-                {item.label}
-              </button>
-            ))}
           {addBank}
           {dataActions}
           {linkList}
@@ -552,6 +555,7 @@ export default function App() {
           currency={currency}
           onCurrency={changeCurrency}
           fetching={fetching}
+          periods={tab !== 'calendar'}
         />
 
         <main className="view">
@@ -641,7 +645,14 @@ export default function App() {
                   }}
                 />
               )}
-              {tab === 'stats' && <FunStats rows={currencyRows} currency={currency} categories={categories} />}
+              {tab === 'stats' && (
+                <FunStats
+                  rows={currencyRows}
+                  currency={currency}
+                  categories={categories}
+                  onEditCategories={() => setDialog({type: 'categories', store: null})}
+                />
+              )}
               {tab === 'career' && (
                 <Career
                   payslips={data?.payslips ?? {}}
@@ -651,6 +662,7 @@ export default function App() {
                   busy={busy === 'import'}
                   onAdd={files => void importPayslips(files)}
                   onRemove={key => void removePayslip(key)}
+                  grants={data?.grants ?? {}}
                 />
               )}
               {tab === 'trips' && (
@@ -662,6 +674,13 @@ export default function App() {
                   onOpenLabel={label => focusOn({type: 'label', key: label})}
                   onTrip={(label, trip) => void setTrip(label, trip)}
                   onLabels={changes => void setLabels(changes)}
+                  onShowLabels={() => {
+                    openTab('categories');
+                    window.setTimeout(
+                      () => document.querySelector('.card.labels')?.scrollIntoView({block: 'start'}),
+                      50,
+                    );
+                  }}
                 />
               )}
               {tab === 'money' && (
@@ -684,6 +703,7 @@ export default function App() {
                   holders={holders}
                   balances={data?.balances ?? []}
                   onSave={(account, record) => void setSavings(account, record)}
+                  onRemove={(account, date) => void removeSavings(account, date)}
                   chartSpan={chartSpan}
                   onChartSpan={changeChartSpan}
                 />
@@ -702,6 +722,7 @@ export default function App() {
                     budgets={data?.budgets ?? {}}
                     currency={currency}
                     onSave={(category, amount) => void setBudget(category, amount)}
+                    onMonth={() => changeGrain('month')}
                   />
                   <LabelList
                     rows={currencyRows}
@@ -723,8 +744,6 @@ export default function App() {
                   onOpenStore={store => setDialog({type: 'store', store})}
                   duplicates={duplicates.length}
                   onDuplicates={() => setDialog({type: 'duplicates', pairs: duplicates})}
-                  merges={Object.keys(data?.merges ?? {}).length}
-                  onMerges={() => setDialog({type: 'merges'})}
                 />
               )}
               {tab === 'payments' && (
@@ -732,7 +751,6 @@ export default function App() {
                   key={paymentsRun}
                   rows={focus?.type === 'label' ? currencyRows : periodRows}
                   allRows={currencyRows}
-                  savingsMoves={savingsMoves}
                   onAllTime={() => changeGrain('all')}
                   categories={categories}
                   focus={focus}
@@ -861,7 +879,7 @@ export default function App() {
           rows={periodRows}
           categories={categories}
           showBanks={showBanks}
-          onPick={(row, category, scope) => void categorize([row], category, scope)}
+          onPick={(row, category, scope) => void categorize([row], category, scope, false)}
           onShowList={() => {
             setDialog(null);
             focusOn({type: 'check'});

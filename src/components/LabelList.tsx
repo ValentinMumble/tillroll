@@ -49,6 +49,8 @@ export function LabelList({rows, currency, onOpen, onRename, onDelete, categorie
   const [renaming, setRenaming] = useState<{label: string; text: string} | null>(null);
   // The trip whose dialog is open, by its label.
   const [openTrip, setOpenTrip] = useState<string | null>(null);
+  // The label whose actions (trip, rename, delete) show, after its Edit.
+  const [actionsFor, setActionsFor] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<LabelSort>(loadLabelSort);
   const lines = new Map<string, LabelLine>();
@@ -166,43 +168,42 @@ export function LabelList({rows, currency, onOpen, onRename, onDelete, categorie
                     <span className="muted">
                       {paymentCount(line.payments)} ·{' '}
                       {days?.from
-                        ? `${daysLabel(days.from, days.to)}, ${dayCount(days.from, days.to)} days`
+                        ? `${daysLabel(days.from, days.to)}, ${dayCount(days.from, days.to) === 1 ? '1 day' : `${dayCount(days.from, days.to)} days`}`
                         : daysLabel(line.from, line.to)}
                     </span>
                     <strong className="label-total">{money(line.total, currency)}</strong>
                   </button>
                 )}
-                {renaming?.label !== line.name && (
-                  <span className="label-actions">
-                    <button
-                      type="button"
-                      className="link-button"
-                      onClick={() => {
-                        if (!days) onTrip(line.name, {});
-                        setOpenTrip(line.name);
-                      }}
-                    >
-                      {days ? 'Trip days' : 'Make it a trip'}
-                    </button>
-                    <button
-                      type="button"
-                      className="link-button"
-                      onClick={() => setRenaming({label: line.name, text: line.name})}
-                    >
-                      Rename
-                    </button>
-                    <button
-                      type="button"
-                      className="link-button"
-                      onClick={() => {
-                        const count = line.payments === 1 ? 'its payment' : `its ${line.payments} payments`;
-                        if (window.confirm(`Take the label "${line.name}" off ${count}?`)) onDelete(line.name);
-                      }}
-                    >
-                      Delete
-                    </button>
-                  </span>
-                )}
+                {/* One quiet Edit a row; its actions only once it is tapped. */}
+                {renaming?.label !== line.name &&
+                  (actionsFor === line.name ? (
+                    <span className="label-actions">
+                      <button type="button" className="link-button" onClick={() => setOpenTrip(line.name)}>
+                        {days ? 'Trip days' : 'Make it a trip'}
+                      </button>
+                      <button
+                        type="button"
+                        className="link-button"
+                        onClick={() => setRenaming({label: line.name, text: line.name})}
+                      >
+                        Rename
+                      </button>
+                      <button type="button" className="link-button" onClick={() => onDelete(line.name)}>
+                        Delete
+                      </button>
+                    </span>
+                  ) : (
+                    <span className="label-actions">
+                      <button
+                        type="button"
+                        className="link-button"
+                        aria-label={`Edit the label ${line.name}`}
+                        onClick={() => setActionsFor(line.name)}
+                      >
+                        Edit
+                      </button>
+                    </span>
+                  ))}
               </li>
             );
           })}
@@ -216,6 +217,7 @@ export function LabelList({rows, currency, onOpen, onRename, onDelete, categorie
           currency={currency}
           categories={categories}
           onSave={trip => onTrip(openTrip, trip)}
+          isNew={tripKeyOf(trips, openTrip) === undefined}
           onLabels={onLabels}
           onClose={() => setOpenTrip(null)}
         />

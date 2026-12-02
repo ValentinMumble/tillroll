@@ -110,6 +110,17 @@
 }
 
 /* The categories that are not spending: what went out and came in, no bar. */
+/* A store's category emoji, after its colour dot. */
+.store-cat-icon {
+  flex: none;
+  font-size: 14px;
+}
+
+/* "Show what is not spending", under the categories. */
+.bars-more {
+  margin: 12px 10px 0;
+}
+
 .bars-heading {
   margin: 18px 10px 6px;
   color: var(--muted);

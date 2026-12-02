@@ -269,7 +269,7 @@ export function Sorter({queues, categories, rules, onPick, onNewCategory, onRena
           >
             Back
           </button>
-          <button type="button" className="button" onClick={next}>
+          <button type="button" className="button is-quiet" onClick={next}>
             Later
           </button>
         </footer>

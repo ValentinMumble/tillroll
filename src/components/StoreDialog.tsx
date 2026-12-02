@@ -7,6 +7,7 @@ import type {StoreInfo} from '../duplicates';
 import type {CategoryKey, Merges, Rules} from '../types';
 import {useDialog} from '../useDialog';
 import {BankBadge} from './BankBadge';
+import {LedgerRow} from './Ledger';
 import {BarStrip} from './BarStrip';
 import {WebSearch} from './WebSearch';
 import {paymentCount} from '../text';
@@ -87,11 +88,6 @@ export function StoreDialog({
   const monthly = facts.months.length
     ? facts.months.reduce((sum, item) => sum + item.total, 0) / facts.months.length
     : 0;
-  // The month it cost the most, of those the chart shows.
-  const biggest = facts.months.reduce<(typeof facts.months)[number] | null>(
-    (best, item) => (!best || item.total > best.total ? item : best),
-    null,
-  );
 
   function save() {
     const newName = name.trim() || store.name;
@@ -123,7 +119,7 @@ export function StoreDialog({
           </button>
           <p className="hint">
             {paymentCount(facts.payments)}
-            {facts.spent > 0 && ` · ${money(facts.spent, facts.currency)}`}
+            {facts.spent > 0 && ` · ${money(facts.spent, facts.currency)} spent in all`}
           </p>
         </header>
         <div className="store-fields">
@@ -166,41 +162,19 @@ export function StoreDialog({
             />
           </section>
         )}
-        {/* Its usual level and its peaks: a month on average and the biggest one (of the chart's), a usual payment and
-            the biggest one. Two by two on a phone. */}
+        {/* Its usual level and its peak, as a money list: a month on average (its months are in the strip above, the
+            biggest among them), a usual payment and the biggest one. */}
         {facts.biggestPayment && (
-          <dl className="facts store-facts">
+          <div className="ledger store-ledger">
             {facts.months.length > 1 && (
-              <div>
-                <dt>A month</dt>
-                <dd>{money(monthly, facts.currency)}</dd>
-              </div>
+              <LedgerRow label="A month, on average" value={money(monthly, facts.currency)} />
             )}
-            {facts.months.length > 1 && biggest && (
-              <div>
-                <dt>Biggest month</dt>
-                <dd>
-                  {money(biggest.total, facts.currency)}{' '}
-                  <span className="muted">{periodLabel(biggest.month, 'month')}</span>
-                </dd>
-              </div>
-            )}
-            <div>
-              <dt>Usually</dt>
-              <dd>
-                {money(facts.usual, facts.currency)} <span className="muted">a payment</span>
-              </dd>
-            </div>
-            <div>
-              <dt>Biggest payment</dt>
-              <dd>
-                {money(-facts.biggestPayment.amount, facts.currency)}{' '}
-                <span className="muted">
-                  {dayLabel(facts.biggestPayment.date, facts.biggestPayment.date.slice(0, 4) !== thisYear)}
-                </span>
-              </dd>
-            </div>
-          </dl>
+            <LedgerRow label="A payment, usually" value={money(facts.usual, facts.currency)} />
+            <LedgerRow
+              label={`Biggest payment, ${dayLabel(facts.biggestPayment.date, facts.biggestPayment.date.slice(0, 4) !== thisYear)}`}
+              value={money(-facts.biggestPayment.amount, facts.currency)}
+            />
+          </div>
         )}
         <div className="folds">
           <details className="fold" open>

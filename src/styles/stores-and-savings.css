@@ -20,15 +20,10 @@
   font-weight: 500;
 }
 
-/* The store's facts, like the receipt's: four in a row, two by two on a phone. A date or month after an amount wraps
-   under it when the cell is narrow. */
-.store-facts {
-  margin: 0 20px;
-}
-
-.store-facts .muted {
-  font-weight: 400;
-  white-space: nowrap;
+/* The store's usual level and its peak, a money list under its months. */
+.store-ledger {
+  max-width: 420px;
+  margin: 0 20px 14px;
 }
 
 /* What the dialog can fold away (its payments, what the bank writes, merged names, look-alikes): one quiet line each
@@ -255,6 +250,15 @@
   margin-bottom: 12px;
 }
 
+/* The closed accounts, folded under the open ones: their cards full width, as the open ones. */
+.savings-closed > :not(summary) {
+  margin: 0 0 16px;
+}
+
+.savings-closed > .hint {
+  margin-bottom: 12px;
+}
+
 /* The total, the page's headline: a big figure, each account under it. */
 .savings-total {
   padding-block: 24px;
@@ -441,23 +445,10 @@
 }
 
 /* What was paid in, under the value in the header. */
-.savings-years {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 18px;
+/* What was paid in and what it grew, as a money list under its value. */
+.savings-ledger {
+  max-width: 440px;
   margin: 0 0 14px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.savings-years strong {
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-/* What it grew beyond what was paid in, under its value. */
-.savings-growth {
-  margin: -4px 0 10px;
 }
 
 .savings-card .value-chart {
@@ -530,6 +521,14 @@
 .statement-years th:first-child {
   padding-left: 0;
   text-align: left;
+}
+
+/* On a phone a table keeps the columns that fit, so it never scrolls sideways: an assurance vie's fees and interest
+   (in its lines below), the payslips' contributions (in the pay chart's tooltip). */
+@media (max-width: 560px) {
+  .statement-years .is-wide {
+    display: none;
+  }
 }
 
 .statement-years thead th {

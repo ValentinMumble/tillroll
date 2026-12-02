@@ -43,7 +43,7 @@ describe('trips', () => {
   it('sums up each trip and compares them', () => {
     const [napoli] = tripSummaries(rows, {Napoli: {}});
     expect([napoli.total, napoli.days, napoli.payments]).toEqual([370, 3, 3]);
-    const facts = tripFacts([napoli], 'EUR', categoriesFrom([]), '2026');
+    const facts = tripFacts([napoli], 'EUR', '2026');
     expect(facts[0].detail).toBe('1 trip, 3 days away, about €123 a day');
     expect(facts.find(fact => fact.title === 'Trips in 2026')?.value).toBe('€370');
   });

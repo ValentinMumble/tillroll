@@ -126,7 +126,6 @@ export function Overview({
           report={report}
           grain={grain}
           currency={currency}
-          categories={categories}
           toSavings={toSavings}
           incomeTax={putAside}
           balances={
@@ -181,14 +180,7 @@ export function Overview({
         onShowPaid={onShowPaid}
       />
       {grain === 'year' && (
-        <YourYear
-          year={period}
-          rows={allRows}
-          trips={trips}
-          currency={currency}
-          categories={categories}
-          ongoing={report.ongoing}
-        />
+        <YourYear year={period} rows={allRows} trips={trips} currency={currency} ongoing={report.ongoing} />
       )}
       <section className="card period-card">
         <header className="card-head">

@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useRef} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {money} from '../format';
 import {daysLabel, type TripSummary} from '../trips';
 
@@ -15,6 +15,7 @@ const escape = (text: string) => text.replace(/[&<>"']/g, character => `&#${char
  * The trips with a place on a map (Leaflet, with Esri's light or dark grey tiles to match the page): one violet bubble a
  * trip, its area as big as what it cost against the biggest. A bubble's tooltip says the trip, its days and cost; a
  * tap or a click shows its payments. It opens on the trips in and around Europe; zooming out shows the farther ones.
+ * On a phone one finger scrolls the page, not the map (two pinch it, its buttons zoom). With no connection it says so.
  * Leaflet loads only when there is a trip to show.
  */
 export function TripMap({trips, currency, onOpen}: Props) {
@@ -25,6 +26,8 @@ export function TripMap({trips, currency, onOpen}: Props) {
     open.current = onOpen;
   });
   const placed = useMemo(() => trips.filter(trip => trip.place), [trips]);
+  // Leaflet or its tiles could not load: no network.
+  const [offline, setOffline] = useState(false);
   useEffect(() => {
     const element = holder.current;
     if (!element || placed.length === 0) return;
@@ -35,7 +38,8 @@ export function TripMap({trips, currency, onOpen}: Props) {
       await import('leaflet/dist/leaflet.css');
       if (cancelled) return;
       const dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const map = L.map(element, {scrollWheelZoom: false, worldCopyJump: true});
+      // A swipe on a phone scrolls the page: dragging the map would hold it (Leaflet's touch-action: none).
+      const map = L.map(element, {scrollWheelZoom: false, worldCopyJump: true, dragging: !L.Browser.mobile});
       remove = () => map.remove();
       // Esri's grey canvas, as in Statva: no key needed (CARTO's tiles now want one).
       L.tileLayer(
@@ -43,7 +47,12 @@ export function TripMap({trips, currency, onOpen}: Props) {
           dark ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base'
         }/MapServer/tile/{z}/{y}/{x}`,
         {attribution: 'Tiles © Esri, DeLorme, NAVTEQ', maxZoom: 16},
-      ).addTo(map);
+      )
+        .on('tileerror', () => {
+          if (!navigator.onLine) setOffline(true);
+        })
+        .on('tileload', () => setOffline(false))
+        .addTo(map);
       const top = Math.max(...placed.map(trip => trip.total));
       // The biggest first, so the small ones sit on top and stay easy to reach.
       for (const trip of [...placed].sort((first, second) => second.total - first.total)) {
@@ -69,8 +78,11 @@ export function TripMap({trips, currency, onOpen}: Props) {
         maxZoom: 6,
       });
     };
-    // A map that cannot load (no network, a stale dev cache) leaves the space empty: say why in the console.
-    draw().catch((error: unknown) => console.error('The trips map could not load', error));
+    // A map that cannot load (no network, a stale dev cache) leaves the space empty: say why.
+    draw().catch((error: unknown) => {
+      setOffline(true);
+      console.error('The trips map could not load', error);
+    });
     return () => {
       cancelled = true;
       remove();
@@ -80,6 +92,7 @@ export function TripMap({trips, currency, onOpen}: Props) {
   return (
     <figure className="trip-map">
       <figcaption>Where you went</figcaption>
+      {offline && <p className="hint">The map needs a connection.</p>}
       <div
         ref={holder}
         className="trip-map-canvas"

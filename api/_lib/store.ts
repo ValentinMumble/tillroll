@@ -33,6 +33,8 @@ export const TAX_RATE = 'tillroll:tax-rate';
 export const TAX_NOTICES = 'tillroll:tax-notices';
 /** A monthly budget per category, by category key. */
 export const BUDGETS = 'tillroll:budgets';
+/** Hash: shares an employer granted (BSPCE, stock options), by a key of their own (see Grant). */
+export const GRANTS = 'tillroll:grants';
 /** Each bank account's balance at its last sync, by "<bank>|<country>|<account hash>". */
 export const BALANCES = 'tillroll:balances';
 /** Categories picked for one payment only, by transaction id. */

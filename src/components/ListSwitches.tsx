@@ -10,7 +10,8 @@ interface Props {
 }
 
 /**
- * What the payment list shows besides spending: money in, and the moves between one's own accounts.
+ * What the payment list shows besides spending: what is not spending (money in, payments ignored), and the moves
+ * between one's own accounts.
  * Both choices are remembered in each browser. The overview's latest payments always show both.
  */
 export function ListSwitches({moneyIn, own, moves, onMoneyIn, onOwn}: Props) {
@@ -20,15 +21,15 @@ export function ListSwitches({moneyIn, own, moves, onMoneyIn, onOwn}: Props) {
         type="button"
         className="chip"
         aria-pressed={moneyIn}
-        aria-label="Money in"
-        title="Money in: pay, a friend paying back, a sale"
+        aria-label="Not spending"
+        title="Not spending: money in (pay, a friend paying back, a sale) and payments ignored"
         onClick={() => {
           onMoneyIn(!moneyIn);
           savePaymentsEverything(!moneyIn);
         }}
       >
         <span aria-hidden="true">💶</span>
-        <span className="long">Money in</span>
+        <span className="long">Not spending</span>
       </button>
       <button
         type="button"

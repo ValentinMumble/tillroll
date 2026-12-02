@@ -222,6 +222,34 @@ export interface TaxNotice {
 /** The tax notices, by the year of the income they tax. */
 export type TaxNotices = Record<string, TaxNotice>;
 
+/**
+ * Shares an employer granted (BSPCE, stock options), as their grant letter gives them: how many, the price to pay for
+ * each, and when they can be bought: a share of them at the cliff, then a share at the end of each full three months
+ * after it, until all of them.
+ */
+export interface Grant {
+  employer: string;
+  /** Its plan's name in the letter ("AFK 2021"). */
+  plan: string;
+  /** The kind of shares: BSPCE or stock options. */
+  kind: string;
+  /** The day of the grant (YYYY-MM-DD). */
+  granted: string;
+  count: number;
+  /** What each costs to buy (the strike price), in euros. */
+  price: number;
+  /** The first day some can be bought. */
+  cliff: string;
+  /** The share that can be bought from the cliff, then the share added each full three months after it (0 to 1). */
+  atCliff: number;
+  quarterly: number;
+  /** The day they lapse if not bought. */
+  expires: string;
+}
+
+/** The grants, by a key of their own (their plan's name, tidied). */
+export type Grants = Record<string, Grant>;
+
 /** The payslips, by month and employer (see payslipKey). */
 export type Payslips = Record<string, Payslip>;
 

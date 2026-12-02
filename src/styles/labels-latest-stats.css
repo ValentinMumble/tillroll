@@ -35,9 +35,10 @@
   background: var(--surface-sunk);
 }
 
+/* A row's name, as every list's: ink, medium weight. */
 .label-name {
-  color: var(--accent);
-  font-weight: 600;
+  color: var(--ink);
+  font-weight: 500;
 }
 
 .label-open .muted {
@@ -425,6 +426,31 @@
 .fact-detail {
   color: var(--muted);
   font-size: 13px;
+}
+
+/* Two tiles a row on a phone, smaller: one a row made Fun stats very long. */
+@media (max-width: 560px) {
+  .facts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .facts-grid li {
+    padding: 12px;
+  }
+
+  .fact-icon {
+    font-size: 18px;
+  }
+
+  .fact-value {
+    font-size: 17px;
+  }
+
+  .fact-title,
+  .fact-detail {
+    font-size: 12px;
+  }
 }
 
 /* A trip: its first and last days side by side, then the payments of those days to label, ticked or not. */

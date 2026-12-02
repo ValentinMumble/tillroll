@@ -1,4 +1,3 @@
-import type {Categories} from './categories';
 import {money} from './format';
 import {addDays, dayLabel} from './periods';
 import type {Row} from './rows';
@@ -106,10 +105,10 @@ export function tripSummaries(rows: Row[], trips: Trips): TripSummary[] {
 }
 
 /**
- * The trips together and side by side: what they cost (and a day of them, over the trips labelled day by day), this
- * year's against last year's, where the money goes, the biggest and the longest, the cheapest and priciest a day.
+ * The trips together: what they cost (and a day of them, over the trips labelled day by day), and this year's against
+ * last year's. The trips side by side (biggest, longest, a day, by category) are in their list and its sorts.
  */
-export function tripFacts(trips: TripSummary[], currency: string, categories: Categories, year: string): Fact[] {
+export function tripFacts(trips: TripSummary[], currency: string, year: string): Fact[] {
   if (trips.length === 0) return [];
   const amount = (value: number) => money(value, currency);
   const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -118,7 +117,6 @@ export function tripFacts(trips: TripSummary[], currency: string, categories: Ca
   const total = sum(trips, trip => trip.total);
   // A day of a trip, over the trips of two days or more whose days are labelled.
   const full = trips.filter(trip => !trip.sparse && trip.days >= 2);
-  const perDay = (trip: TripSummary) => trip.total / trip.days;
   const facts: Fact[] = [
     {
       icon: '🧳',
@@ -141,40 +139,6 @@ export function tripFacts(trips: TripSummary[], currency: string, categories: Ca
         before.length ? `, against ${amount(sum(before, trip => trip.total))} in ${Number(year) - 1}` : ''
       }`,
     });
-  }
-  const spent = new Map<CategoryKey, number>();
-  for (const trip of trips) for (const [key, value] of trip.categories) spent.set(key, (spent.get(key) ?? 0) + value);
-  const [first, ...rest] = [...spent].sort((one, other) => other[1] - one[1]);
-  const share = ([key, value]: [CategoryKey, number]) =>
-    `${categories.byKey[key]?.label ?? key} ${Math.round((value / total) * 100)}%`;
-  facts.push({
-    icon: categories.byKey[first[0]]?.icon ?? '🧾',
-    value: share(first),
-    title: 'Where the money goes',
-    detail: rest.length ? `then ${rest.slice(0, 2).map(share).join(', ')}` : 'all of it',
-  });
-  if (trips.length < 2) return facts;
-  const biggest = trips.reduce((top, trip) => (trip.total > top.total ? trip : top));
-  facts.push({
-    icon: '💰',
-    value: biggest.name,
-    title: 'Biggest trip',
-    detail: `${amount(biggest.total)} over ${plural(biggest.days, 'day')}`,
-  });
-  const longest = trips.reduce((top, trip) => (trip.days > top.days ? trip : top));
-  facts.push({
-    icon: '📆',
-    value: longest.name,
-    title: 'Longest trip',
-    detail: `${longest.days} days, ${daysLabel(longest.from, longest.to)}`,
-  });
-  if (full.length > 1) {
-    const cheapest = full.reduce((low, trip) => (perDay(trip) < perDay(low) ? trip : low));
-    const priciest = full.reduce((high, trip) => (perDay(trip) > perDay(high) ? trip : high));
-    facts.push(
-      {icon: '🪙', value: `${amount(perDay(cheapest))} a day`, title: 'Cheapest trip a day', detail: cheapest.name},
-      {icon: '💸', value: `${amount(perDay(priciest))} a day`, title: 'Priciest trip a day', detail: priciest.name},
-    );
   }
   return facts;
 }

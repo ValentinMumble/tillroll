@@ -71,6 +71,15 @@
   color: var(--ink);
 }
 
+/* A payment sheet's line of what the bank writes, under its day and amount. */
+.sheet-bank-text {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
 .dialog > .text-input,
 .category-add,
 .keep-name {
@@ -99,13 +108,14 @@
   background: var(--fill);
 }
 
+/* The emoji field, like every field: on the grey fill, no border. */
 .icon-input {
   width: 44px;
   height: 38px;
   padding: 0;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 10px;
-  background: var(--surface-sunk);
+  background: var(--fill);
   font-size: 20px;
   text-align: center;
 }

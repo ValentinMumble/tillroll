@@ -67,14 +67,12 @@
   mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
 }
 
-/* The total, its money list and the rings on the left, the balances and the income tax on the right, the strip under
-   both; on a phone one under the other, the balances last. */
+/* The total, its money list and the rings on the left, the balances and the income tax on the right; on a phone
+   one under the other, the balances last. */
 .summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    'main side'
-    'strip strip';
+  grid-template-areas: 'main side';
   row-gap: 6px;
 }
 
@@ -84,10 +82,6 @@
   align-content: start;
   gap: 6px;
   min-width: 0;
-}
-
-.summary .spend-strip-wrap {
-  grid-area: strip;
 }
 
 .receipt-balances {
@@ -117,7 +111,6 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'main'
-      'strip'
       'side';
   }
 
@@ -243,7 +236,9 @@
   pointer-events: none;
 }
 
+/* Where the period stands, under the money list, when there are no rings: its day, and the days left. */
 .summary-pace {
+  margin: 10px 0 0;
   color: var(--muted);
   font-size: 13px;
 }
@@ -749,13 +744,11 @@
   background: var(--up);
 }
 
+/* Why, in grey under the line, lined up with its text after the dot. */
 .tax-status-figure {
-  color: var(--ink-soft);
-  font-size: 14px;
-}
-
-.tax-status-figure strong {
-  color: var(--ink);
+  padding-left: 16px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .tax-status-go {
@@ -819,4 +812,26 @@
   color: var(--muted);
   font-size: 13px;
   font-weight: 400;
+}
+
+/* A chart's tooltip as a money list (Career's pay, Money's kept columns), on the dark tooltip: its rule and its notes in
+   its own text colour, faint. */
+.chart-tip.ledger-tip {
+  gap: 3px;
+  min-width: 200px;
+  font-size: 13px;
+}
+
+.ledger-tip .ledger-row.is-total {
+  border-top-color: color-mix(in srgb, var(--page) 30%, transparent);
+  color: inherit;
+}
+
+.ledger-tip .ledger-note,
+.ledger-tip-note {
+  max-width: 260px;
+  margin-top: 4px;
+  color: inherit;
+  opacity: 0.75;
+  white-space: normal;
 }

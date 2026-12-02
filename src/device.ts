@@ -6,11 +6,14 @@ export function isHomeScreenApp() {
   return window.matchMedia('(display-mode: standalone)').matches || navigatorWithStandalone.standalone === true;
 }
 
+/** The phone layout's width, as the stylesheet has it. */
+export const onPhone = () => window.matchMedia('(max-width: 560px)').matches;
+
 /**
  * On a phone the payment lists are for fixing categories: a tap anywhere on a payment, off its own buttons, links and
- * fields, opens its category. True for such a tap (the phone layout's width, as the stylesheet has it).
+ * fields, opens its category. True for such a tap.
  */
 export function opensCategory(event: MouseEvent) {
-  if (!window.matchMedia('(max-width: 560px)').matches) return false;
+  if (!onPhone()) return false;
   return !(event.target as HTMLElement).closest('button, a, input, form');
 }

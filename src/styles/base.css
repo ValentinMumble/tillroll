@@ -56,6 +56,17 @@
   --heat-3: #7fb4f5;
   --heat-4: #3d8deb;
   --heat-5: #006ae0;
+  /* The banks' letters, in each bank's own colour (Revolut's is the ink). */
+  --bank-paypal: #0070e0;
+  --bank-credit-cooperatif: #d1203a;
+  --bank-la-nef: #23408e;
+  /* The tab bar's lens under the chosen tab: a grey fill with a bright top edge. */
+  --lens: rgba(118, 118, 128, 0.16);
+  --lens-edge: rgba(255, 255, 255, 0.5);
+  /* A day's number on the ramp: on the lighter steps, on the middle one, on the darker ones. */
+  --on-heat-low: var(--ink-soft);
+  --on-heat-mid: #ffffff;
+  --on-heat-high: #ffffff;
   /* The categories' colours: the eight hues of the categorical palette, in their validated order, and a grey for Cash,
      Other and what is not spending. Text never wears them: they go on dots, bars and tints. */
   --cat-1: #2a78d6;
@@ -126,6 +137,14 @@
     --heat-3: #1a5fad;
     --heat-4: #2f80e0;
     --heat-5: #64abff;
+    --bank-paypal: #4f9bff;
+    --bank-credit-cooperatif: #ff5c70;
+    --bank-la-nef: #8aa8ff;
+    --lens: rgba(118, 118, 128, 0.24);
+    --lens-edge: rgba(255, 255, 255, 0.12);
+    --on-heat-low: #f0efec;
+    --on-heat-mid: #f0efec;
+    --on-heat-high: #0b0b0b;
     --cat-1: #3987e5;
     --cat-2: #d95926;
     --cat-3: #199e70;

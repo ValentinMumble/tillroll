@@ -25,6 +25,8 @@ interface Props {
   /** A trip's days and place as set in its dialog; null makes it a plain label again. */
   onTrip: (label: string, trip: Trip | null) => void;
   onLabels: (changes: Labels) => void;
+  /** Opens the Labels card (Categories), where a label becomes a trip: the way out of an empty Trips. */
+  onShowLabels: () => void;
 }
 
 function ticketCount(count: number) {
@@ -134,18 +136,12 @@ function TripList({
               >
                 {trip.name}
               </button>
-              {trip.sparse && (
-                <span
-                  className="tag"
-                  title={`Payments on ${trip.paidDays} of its ${trip.days} days: add the others from its days`}
-                >
-                  to complete
-                </span>
-              )}
+              {trip.sparse && <span className="tag">to complete</span>}
             </span>
             <strong className="trip-line-total">{money(trip.total, currency)}</strong>
             <span className="muted trip-line-days">
               {daysLabel(trip.from, trip.to)} · {trip.days} day{trip.days === 1 ? '' : 's'}
+              {trip.sparse && ` · payments on ${trip.paidDays} of them: add the others from its days`}
             </span>
             {/* A day trip, or one known only by its booking, has no cost a day to speak of. */}
             <span className="muted trip-line-day">{perDay(trip) ? `${money(perDay(trip), currency)} a day` : ''}</span>
@@ -193,7 +189,7 @@ function TripList({
           .map(key => (
             <span key={key}>
               <span className="cat-dot" style={colourStyle(categories.colours[key])} aria-hidden="true" />{' '}
-              {categories.byKey[key]?.label}
+              {categories.byKey[key]?.icon} {categories.byKey[key]?.label}
             </span>
           ))}
         {keys.includes('other') && (
@@ -210,7 +206,7 @@ function TripList({
  * The trips: where they went on a map, side by side, and together as facts; a trip's name or bubble opens its dialog
  * (days, place, payments). Then the train tickets on their own, when there are some.
  */
-export function TripsView({rows, currency, categories, trips, onOpenLabel, onTrip, onLabels}: Props) {
+export function TripsView({rows, currency, categories, trips, onOpenLabel, onTrip, onLabels, onShowLabels}: Props) {
   const tripList = useMemo(() => tripSummaries(rows, trips), [rows, trips]);
   const trains = useMemo(() => trainStats(rows, currency), [rows, currency]);
   // The trip whose dialog is open, by its label.
@@ -219,18 +215,23 @@ export function TripsView({rows, currency, categories, trips, onOpenLabel, onTri
     <>
       <section className="card fun-stats">
         <header className="card-head">
-          <h2>Trips</h2>
+          <h2 className="view-title">Trips</h2>
           <span className="hint">
             {tripList.length > 0
               ? 'from the labels marked as trips; a trip costs what its payments cost once refunds and paybacks are off'
-              : 'Pick "Make it a trip" on a label in Labels, on the Categories tab: each trip gets a line here.'}
+              : 'Pick "Make it a trip" on a label in Labels: each trip gets a line here.'}
           </span>
+          {tripList.length === 0 && (
+            <button type="button" className="link-button" onClick={onShowLabels}>
+              Go to Labels
+            </button>
+          )}
         </header>
         {tripList.length > 0 && <TripMap trips={tripList} currency={currency} onOpen={setOpenTrip} />}
         {tripList.length > 0 && (
           <TripList trips={tripList} currency={currency} categories={categories} onOpen={setOpenTrip} />
         )}
-        {tripList.length > 0 && <FactList facts={tripFacts(tripList, currency, categories, today().slice(0, 4))} />}
+        {tripList.length > 0 && <FactList facts={tripFacts(tripList, currency, today().slice(0, 4))} />}
       </section>
       {trains && (
         <section className="card fun-stats">

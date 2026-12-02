@@ -16,8 +16,8 @@ interface Props {
  * What refunds and paybacks change, as tags after the store: money in names the payment it gives back, by its label
  * when it has one ("refund of 3 Aug", "refund of Amazon, 19 Oct", "pays back Lisbon, 22 Sept"), and shows that
  * payment among the ones around it,
- * or says none was found ("refund"); a payment says how much came back ("€286 paid back", "refunded"), names who gave
- * it back on hover, and opens its sheet, which lists them. The payment list and the overview's latest payments show
+ * or says none was found ("refund"); a payment says it came back ("paid back", "refunded", "partly paid back": its net
+ * is under its amount, the sheet lists how much each gave back), names who gave it back on hover, and opens its sheet. The payment list and the overview's latest payments show
  * the same tags.
  */
 export function RefundTags({row, givenBack, onOpen, onShowPaid}: Props) {
@@ -68,7 +68,7 @@ export function RefundTags({row, givenBack, onOpen, onShowPaid}: Props) {
             onOpen();
           }}
         >
-          {`${row.spend === 0 ? '' : `${money(row.refunded, row.currency, true)} `}${paidBack ? 'paid back' : 'refunded'}`}
+          {`${row.spend === 0 ? '' : 'partly '}${paidBack ? 'paid back' : 'refunded'}`}
         </button>
       )}
     </>

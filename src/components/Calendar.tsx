@@ -1,11 +1,13 @@
-import {type MouseEvent, useEffect, useMemo, useRef, useState} from 'react';
+import {type MouseEvent, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import type {Categories} from '../categories';
 import {money} from '../format';
-import {tidyLabel, withLabel} from '../labels';
+import {suggestLabels, tidyLabel, withLabel} from '../labels';
 import {dayLabel, periodEnd, today, weekdayLabel, weekdayOf} from '../periods';
 import {momentOf, type Row} from '../rows';
 import type {CategoryKey, Labels} from '../types';
 import {paymentCount} from '../text';
+import {TripLabels} from '../tripLabels';
+import {LabelSuggestions} from './LabelSuggestions';
 
 interface Props {
   /** The payments of one currency, newest first. */
@@ -63,6 +65,7 @@ export function Calendar({rows, categories, currency, initialYear, onOpenMonth, 
   const [unticked, setUnticked] = useState<Set<string>>(new Set());
   const [labelText, setLabelText] = useState('');
   const [withoutFixed, setWithoutFixed] = useState(false);
+  const trips = useContext(TripLabels);
   const now = today();
 
   // What went out each day, over every year, and the payments behind it.
@@ -116,8 +119,8 @@ export function Calendar({rows, categories, currency, initialYear, onOpenMonth, 
     setUnticked(new Set());
   }
 
-  function label() {
-    const name = tidyLabel(labelText);
+  function label(typed = labelText) {
+    const name = tidyLabel(typed);
     if (!name || ticked.length === 0) return;
     onLabels(Object.fromEntries(ticked.map(row => [row.id, withLabel(row.labels, name)])));
     setLabelText('');
@@ -134,7 +137,7 @@ export function Calendar({rows, categories, currency, initialYear, onOpenMonth, 
   return (
     <section className="card calendar">
       <header className="card-head">
-        <h2>Calendar</h2>
+        <h2 className="view-title">Calendar</h2>
         <div className="segmented is-small calendar-years" role="group" aria-label="Year" ref={yearsRef}>
           {years.map(item => (
             <button
@@ -153,7 +156,7 @@ export function Calendar({rows, categories, currency, initialYear, onOpenMonth, 
       </header>
       <p className="calendar-summary">
         <strong>{money(yearTotal, currency)}</strong> in {year}
-        {withoutFixed && ' without bills and rent'} · {payments} payments
+        {withoutFixed && ' without bills and rent'} · {paymentCount(payments)}
         {busiest && busiest[1].total > 0 && (
           <>
             {' '}
@@ -162,6 +165,7 @@ export function Calendar({rows, categories, currency, initialYear, onOpenMonth, 
         )}
       </p>
 
+      <p className="hint calendar-tap">Tap a day to see its payments.</p>
       <div className="calendar-body">
         <div className="calendar-main">
           <div className="months">
@@ -266,7 +270,7 @@ export function Calendar({rows, categories, currency, initialYear, onOpenMonth, 
                     ? weekdayLabel(range.from, true)
                     : `${dayLabel(range.from, range.from.slice(0, 4) !== range.to.slice(0, 4))} to ${dayLabel(range.to, true)}`}
                 </h3>
-                <button type="button" className="link-button" aria-label="Close" onClick={() => setRange(null)}>
+                <button type="button" className="dialog-close" aria-label="Close" onClick={() => setRange(null)}>
                   ✕
                 </button>
               </header>
@@ -301,8 +305,8 @@ export function Calendar({rows, categories, currency, initialYear, onOpenMonth, 
                         </span>
                         {row.store}
                         {row.labels.map(item => (
-                          <span key={item} className="label-tag">
-                            # {item}
+                          <span key={item} className={`label-chip${trips.has(item.toLowerCase()) ? ' is-trip' : ''}`}>
+                            {trips.has(item.toLowerCase()) ? item : `# ${item}`}
                           </span>
                         ))}
                       </span>
@@ -321,7 +325,6 @@ export function Calendar({rows, categories, currency, initialYear, onOpenMonth, 
                 >
                   <input
                     className="text-input"
-                    list="tillroll-calendar-labels"
                     aria-label="Label for the ticked payments"
                     placeholder="Label, like Italy trip"
                     value={labelText}
@@ -331,11 +334,7 @@ export function Calendar({rows, categories, currency, initialYear, onOpenMonth, 
                   <button type="submit" className="button" disabled={!tidyLabel(labelText) || ticked.length === 0}>
                     Label {ticked.length}
                   </button>
-                  <datalist id="tillroll-calendar-labels">
-                    {labelNames.map(item => (
-                      <option key={item} value={item} />
-                    ))}
-                  </datalist>
+                  <LabelSuggestions labels={suggestLabels(labelNames, labelText)} onPick={item => label(item)} />
                 </form>
               )}
             </>

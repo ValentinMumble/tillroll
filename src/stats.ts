@@ -1,6 +1,6 @@
 import type {Categories} from './categories';
 import {money} from './format';
-import {addDays, dayLabel, daysBetween, WEEKDAYS, weekdayOf} from './periods';
+import {addDays, dayLabel, daysBetween, weekdayOf} from './periods';
 import {findSubscriptions} from './report';
 import type {Row} from './rows';
 
@@ -75,15 +75,6 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
     value: amount(biggestDay[1].total),
     title: 'Biggest day',
     detail: `${dayLabel(biggestDay[0], true)}, ${plural(biggestDay[1].count, 'payment')}`,
-  });
-
-  const busiest = weekdays.reduce((best, day, index) => (day.average > weekdays[best].average ? index : best), 0);
-  const quietest = weekdays.reduce((best, day, index) => (day.average < weekdays[best].average ? index : best), 0);
-  facts.push({
-    icon: '📅',
-    value: WEEKDAYS[busiest],
-    title: 'Your big spending day',
-    detail: `${amount(weekdays[busiest].average)} on an average ${WEEKDAYS[busiest]}, against ${amount(weekdays[quietest].average)} on a ${WEEKDAYS[quietest]}`,
   });
 
   const weekend = weekdays[5].total + weekdays[6].total;
@@ -220,12 +211,12 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
     const cardTotal = hours.reduce((sum, value) => sum + value, 0);
     const night =
       hours.slice(22).reduce((sum, value) => sum + value, 0) + hours.slice(0, 5).reduce((sum, value) => sum + value, 0);
-    const peak = hours.indexOf(Math.max(...hours));
+    // The busiest hour is the tallest bar of the chart above: the night is not.
     facts.push({
       icon: night / cardTotal > 0.1 ? '🦉' : '🌅',
-      value: `${String(peak).padStart(2, '0')}:00`,
-      title: 'Your spending hour',
-      detail: `${Math.round((night / cardTotal) * 100)}% of card spending happens between 22:00 and 5:00`,
+      value: `${Math.round((night / cardTotal) * 100)}%`,
+      title: 'Late at night',
+      detail: 'of card spending happens between 22:00 and 5:00',
     });
   }
 

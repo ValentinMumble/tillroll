@@ -24,15 +24,16 @@ const rows = toRows(
   ],
   {rules: {}, categories, merges: {}, labels: {}, paymentCategories: {}},
 );
-const facts = () => yearFacts({year: '2026', rows, trips: {}, currency: 'EUR', categories});
+const facts = () => yearFacts({year: '2026', rows, trips: {}, currency: 'EUR'});
 
 describe('yearFacts', () => {
-  it('gives the year’s months, places and biggest day, and not what the receipt gives', () => {
+  it('gives the year’s months, places and biggest day, and not what the receipt or the top lists give', () => {
     const byTitle = Object.fromEntries(facts().map(fact => [fact.title, fact]));
     expect(byTitle['Spent in 2026']).toBeUndefined();
     expect(byTitle.Kept).toBeUndefined();
     expect(byTitle['Biggest month'].value).toBe('February');
-    expect(byTitle['Where the most went'].value).toBe('Hotel Zara Napoli');
+    expect(byTitle['Where the most went']).toBeUndefined();
+    expect(byTitle['Top category']).toBeUndefined();
     expect(byTitle['Your regular'].value).toBe('Boulangerie Eugénie');
     expect(byTitle['New places'].value).toBe('2');
     expect(byTitle['Biggest day'].value).toBe('Sat 14 Feb');

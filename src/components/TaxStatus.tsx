@@ -28,26 +28,19 @@ const rateText = (rate: number) => `${rate.toLocaleString('en-GB', {maximumFract
 /** Income tax was taken from pay from January 2019 on; before, it was paid apart. */
 const WITHHELD_FROM = '2019';
 
-/** The status's frame: its title, a dot (taken from pay, or not), the line beside it, what follows, the way to Career. */
-function Frame({
-  taken,
-  line,
-  children,
-  onCareer,
-}: {
-  taken: boolean;
-  line: string;
-  children?: ReactNode;
-  onCareer: () => void;
-}) {
+/**
+ * The status's frame: its title, a dot (red when something is still to pay, green when pay took it), the line beside
+ * it, a short grey line under it, the way to Career.
+ */
+function Frame({ok, line, detail, onCareer}: {ok: boolean; line: ReactNode; detail?: string; onCareer: () => void}) {
   return (
     <div className="tax-status">
       <p className="eyebrow">Income tax</p>
       <p className="tax-status-line">
-        <span className={`tax-status-dot ${taken ? 'is-taken' : 'is-not-taken'}`} aria-hidden="true" />
-        {line}
+        <span className={`tax-status-dot ${ok ? 'is-taken' : 'is-not-taken'}`} aria-hidden="true" />
+        <span>{line}</span>
       </p>
-      {children}
+      {detail && <p className="tax-status-figure">{detail}</p>}
       <button type="button" className="link-button tax-status-go" onClick={onCareer}>
         Career →
       </button>
@@ -55,11 +48,11 @@ function Frame({
   );
 }
 
-/** "Taken from pay: €410 in April, at 8.2%", or "Not taken from pay in June". */
+/** "€410 taken from pay in April, at 8.2%", or "None taken from pay in June". */
 const monthLine = (payslip: Payslip) =>
   payslip.tax >= 0.5
-    ? `Taken from pay: ${eur(payslip.tax)} in ${monthName(payslip.month)}, at ${rateText(payslip.taxRate ?? 0)}`
-    : `Not taken from pay in ${monthName(payslip.month)}`;
+    ? `${eur(payslip.tax)} taken from pay in ${monthName(payslip.month)}, at ${rateText(payslip.taxRate ?? 0)}`
+    : `None taken from pay in ${monthName(payslip.month)}`;
 
 /** A past year: what its payslips had taken, and what its notice says of it. */
 function PastYear({
@@ -77,31 +70,29 @@ function PastYear({
   const notice = notices[year];
   return (
     <Frame
-      taken={taken >= 0.5}
-      line={taken >= 0.5 ? `Taken from pay: ${eur(taken)} in ${year}` : `Not taken from pay in ${year}`}
-      onCareer={onCareer}
-    >
-      {notice && (
-        <p className="tax-status-figure">
-          The year's tax was {eur(notice.tax)}
-          {notice.joint ? ' for the two of you' : ''}
-          {Math.abs(notice.balance) < 1
+      ok={!notice || notice.balance < 1}
+      line={taken >= 0.5 ? `${eur(taken)} taken from pay in ${year}` : `None taken from pay in ${year}`}
+      detail={
+        notice &&
+        `The year's tax: ${eur(notice.tax)}${notice.joint ? ' for the two of you' : ''}` +
+          (Math.abs(notice.balance) < 1
             ? ''
             : notice.balance > 0
-              ? `: ${eur(notice.balance)} more paid after`
-              : `: ${eur(-notice.balance)} came back`}
-        </p>
-      )}
-    </Frame>
+              ? `, ${eur(notice.balance)} paid after`
+              : `, ${eur(-notice.balance)} back`)
+      }
+      onCareer={onCareer}
+    />
   );
 }
 
 /**
- * Income tax at a glance, under the balances: whether pay takes it (a green dot) or not (a red dot). For the period
- * still going, the latest payslip and what the year still needs (see yearEstimate, taxed alone): what is still to pay
- * and when, or what comes back; a month's share to put aside only when the view is no month, since a month's money list
- * has it. For a past month, what its payslip took; for a past year, what its payslips took and its notice's tax.
- * Nothing before 2019, for a past week or all time, or with no payslip.
+ * Income tax at a glance, under the balances. For the period still going, what the year still needs (see yearEstimate,
+ * taxed alone) in one line, with a red dot while something is to pay and a green one when pay takes it all; under it in
+ * grey, why: what the latest payslip took, or since when pay takes none, and a rate typed from impots.gouv.fr that no
+ * payslip shows yet; a month's share to put aside only when the view is no month, since a month's money list has it.
+ * For a past month, what its payslip took; for a past year, what its payslips took and its notice's tax. Nothing
+ * before 2019, for a past week or all time, or with no payslip.
  */
 export function TaxStatus({payslips, taxNotices, taxRate, period, grain, ongoing, onCareer}: Props) {
   const list = byMonth(Object.values(payslips));
@@ -110,7 +101,7 @@ export function TaxStatus({payslips, taxNotices, taxRate, period, grain, ongoing
   if (!ongoing) {
     if (grain === 'month' && period >= WITHHELD_FROM) {
       const payslip = list.find(item => item.month === period);
-      return payslip ? <Frame taken={payslip.tax >= 0.5} line={monthLine(payslip)} onCareer={onCareer} /> : null;
+      return payslip ? <Frame ok={payslip.tax >= 0.5} line={monthLine(payslip)} onCareer={onCareer} /> : null;
     }
     if (grain === 'year' && period >= WITHHELD_FROM) {
       const ofYear = list.filter(item => item.month.startsWith(period));
@@ -125,31 +116,27 @@ export function TaxStatus({payslips, taxNotices, taxRate, period, grain, ongoing
   const taken = (latest.taxRate ?? 0) > 0;
   // A rate typed from impots.gouv.fr that no payslip shows yet.
   const coming = taxRate && taxRate.rate > 0 && taxRate.rate !== latest.taxRate ? taxRate.rate : null;
-  return (
-    <Frame
-      taken={taken}
-      line={
-        taken
-          ? monthLine(latest)
-          : estimate.untaxed
-            ? `Not taken from pay since ${monthName(estimate.untaxed.from)}`
-            : monthLine(latest)
-      }
-      onCareer={onCareer}
-    >
-      {estimate.toPay >= 50 ? (
-        <p className="tax-status-figure">
-          <strong>{eur(estimate.toPay)}</strong> still to pay for {estimate.year}, taken from next September
-          {grain !== 'month' && estimate.perMonth !== null && `: put aside ${eur(estimate.perMonth)} a month`}
-        </p>
-      ) : estimate.toPay <= -50 ? (
-        <p className="tax-status-figure">About {eur(-estimate.toPay)} back next summer</p>
-      ) : (
-        <p className="tax-status-figure">About right for {estimate.year}: nothing to put aside</p>
-      )}
-      {coming !== null && (
-        <p className="hint">Your rate is {rateText(coming)} now: pay takes it again within two or three months.</p>
-      )}
-    </Frame>
-  );
+  const line =
+    estimate.toPay >= 50 ? (
+      <>
+        <strong>{eur(estimate.toPay)}</strong> to pay from September
+      </>
+    ) : estimate.toPay <= -50 ? (
+      `About ${eur(-estimate.toPay)} back next summer`
+    ) : (
+      `Nothing more to pay for ${estimate.year}`
+    );
+  const why = taken
+    ? monthLine(latest)
+    : estimate.untaxed
+      ? `None taken from pay since ${monthName(estimate.untaxed.from)}`
+      : monthLine(latest);
+  const detail = [
+    why,
+    coming !== null ? `${rateText(coming)} again soon` : '',
+    grain !== 'month' && estimate.perMonth !== null ? `put aside ${eur(estimate.perMonth)} a month` : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+  return <Frame ok={estimate.toPay < 50} line={line} detail={detail} onCareer={onCareer} />;
 }

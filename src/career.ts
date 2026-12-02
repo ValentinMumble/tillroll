@@ -1,6 +1,6 @@
 import {incomeTaxAlone} from './incomeTax';
 import {shiftPeriod} from './periods';
-import type {Payslip, TaxNotices, TaxRate} from './types';
+import type {Grant, Payslip, TaxNotices, TaxRate} from './types';
 
 /** The payslips oldest first. */
 export const byMonth = (payslips: Payslip[]) =>
@@ -241,4 +241,30 @@ export function lengthOf(from: string, to: string) {
     rest > 0 ? `${rest} ${rest === 1 ? 'month' : 'months'}` : '',
   ];
   return words.filter(Boolean).join(' ');
+}
+
+/** The full three months from a grant's cliff to a day (none before it), as the letters count them. */
+function quartersSince(cliff: string, day: string) {
+  const months =
+    (Number(day.slice(0, 4)) - Number(cliff.slice(0, 4))) * 12 +
+    Number(day.slice(5, 7)) -
+    Number(cliff.slice(5, 7)) -
+    (day.slice(8) < cliff.slice(8) ? 1 : 0);
+  return Math.floor(months / 3);
+}
+
+/**
+ * How many of a grant can be bought on a day: none before its cliff, its share at the cliff, then a share more at the
+ * end of each full three months after it, rounded down, all of them at most.
+ */
+export function exercisable(grant: Grant, day: string) {
+  if (day < grant.cliff) return 0;
+  const share = Math.min(1, grant.atCliff + quartersSince(grant.cliff, day) * grant.quarterly);
+  return Math.floor(grant.count * share + 1e-9);
+}
+
+/** The first day all of a grant can be bought. */
+export function allExercisableFrom(grant: Grant) {
+  const quarters = grant.quarterly > 0 ? Math.max(0, Math.ceil((1 - grant.atCliff) / grant.quarterly - 1e-9)) : 0;
+  return `${shiftPeriod(grant.cliff.slice(0, 7), 'month', quarters * 3)}-${grant.cliff.slice(8)}`;
 }

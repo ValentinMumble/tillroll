@@ -21,7 +21,7 @@ export interface Scope {
 
 interface Props {
   title: string;
-  detail: string;
+  detail: ReactNode;
   /** Where the choice applies, the first one picked to start with: two or three, side by side. */
   scopes: Scope[];
   categories: Categories;

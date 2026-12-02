@@ -36,34 +36,36 @@ Eight views, under a period bar that stays at the top: in a sidebar on wide scre
 Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, Money, Trips and Fun stats:
 
 - **Overview**: what you kept, as a till roll of money in, spent (day by day against last month), savings, the income
-  tax to put aside when pay takes none, and what is left; beside the balances, whether income tax is taken from your pay
-  and what the year still needs, the chart (spending, with what went to savings on top), the top categories and stores,
-  the latest payments (each with its category to change, new ones sliding in as a sync brings them, and a "new payments"
-  button to reach them when they are off the screen) and a few quiet notes on what stands out.
+  tax to put aside when pay takes none, and what is left; beside the balances, the income tax in one line (what the year
+  still needs, and why); the chart (spending, with what went to savings on top), the top categories and stores, the
+  budgets to watch, the latest payments (each with its category to change, new ones sliding in as a sync brings them,
+  and a "new payments" button to reach them when they are off the screen) and a few quiet notes on what stands out.
 - **Calendar**: a whole year, one square per day, darker the more was spent, any year with data. A day lists its
   payments beside the months (at the bottom on a phone); a shift-click, or "Extend to another day", picks a run of
   days, like a trip, and its payments can get one label together, unticking the ones that do not belong. A month's
   name opens it in the overview.
-- **Categories**: the total, each category with its trend over the chart's periods, and the **Labels**: each label with
-  its total, payments and dates, to open, rename or delete everywhere. **Trends** shows a small bar chart per category
+- **Categories**: the total, each category with its trend over the chart's periods (what is not spending on request),
+  the budgets, and the **Labels**: each label with its total, payments and dates, to open, and after Edit, to make a
+  trip, rename or delete everywhere. **Trends** shows a small bar chart per category
   instead (twelve months in the month view, each its own scale, two by two on a phone); one opens the category: its
   month by month, its average and where the money went over the last twelve months.
 - **Stores**: with a search, a pencil on each store (name and category, the stores merged into it, look-alikes to merge
-  in), and the **possible duplicates** deck.
+  in), and the **possible duplicates** deck, offered above the list when some stores may be the same.
 - **Payments**: the total, by day like a bank statement or by amount or store, with a search ("lidl or aldi" finds
   either) and filters by category (one or more) and by bank.
 - **Money**: where each period's money went (a flow from what came in to each category and to savings), the net worth
-  (where the money is: in the bank and in savings, each account with its share, and month by month), what went to
-  savings month by month, and each savings account (an assurance vie, a livret, Revolut's savings): what was paid in,
-  year by year, and, from a value typed now and then, how much it grew. An assurance vie's yearly statements add every
+  (where the money is: in the bank and in savings, each account with its amount, and month by month), what went to
+  savings month by month, and each savings account (an assurance vie, a livret, Revolut's savings, a flat's share added
+  by hand): what was paid in, year by year, and, from a value typed now and then, how much it grew (counted from the
+  first value the bank's payments in Tillroll cover, so an old statement's value only draws the chart). An assurance vie's yearly statements add every
   payment, fee and interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)).
-  An account no payment shows can be added by hand; a closed one leaves the list. Open Banking only reaches payment
-  accounts, so an assurance vie or a livret cannot be connected itself.
+  An account no payment shows can be added by hand; a closed one leaves the total for a folded "Closed accounts" list.
+  Open Banking only reaches payment accounts, so an assurance vie or a livret cannot be connected itself.
 - **Career**: your payslips and tax notices back to your first job (see [Payslips](#payslips)): this year's income tax
-  taken alone and what is still to pay (with the rate impots.gouv.fr gives you now), salary and income tax year by year
-  in one chart, each year's tax from its notice beside what pay took; the pay month by month or year by year, split into
-  net after tax, income tax and contributions, with the base salary marked; each job with its raises, and time on Pôle
-  Emploi; every payslip.
+  taken alone and what is still to pay (with the rate impots.gouv.fr gives you now); salary and income tax year by year
+  in one chart, each year's tax from its notice beside what pay took; the pay month by month, split into net after tax,
+  income tax and contributions, with the base salary marked; each job with its raises, its employer's BSPCE or stock
+  options (how many can be bought now), and time on Pôle Emploi; every payslip.
 - **Trips**: the labels marked as trips, on a map and side by side (what each cost, by category and by day), then the
   train tickets.
 - **Fun stats**: your year in a few numbers, an average day by weekday, spending by hour, the biggest day, the longest
@@ -90,7 +92,8 @@ Edit stores lists every store: rename it, pick its category, or tick the ones th
 under one name (the store it was opened from keeps its name, and the merge keeps a category picked by hand). The
 **possible duplicates** deck shows stores whose names share a rare word ("Ar Roue Morvan" and "Tavarn Ar Roue"), most
 payments first: merge them, or mark them "not the same" and they never come back. A rename is a merge into the new
-name, so both can be undone; renaming a store to another store's name asks first.
+name, so both can be undone; renaming a store to another store's name asks first. A change of category, and taking
+off a label, a budget, a savings account or a value, says so in a notice at the bottom of the screen with an Undo.
 
 **Refunds** are money back from a store: the bank calls it a refund, or it is exactly what a card payment there cost.
 Each one is matched with the payment it gives back (the latest one at that store in the 180 days before, the same
@@ -111,8 +114,8 @@ and shows it among the ones around it.
   connected, the other side of such a move (the same amount the other way at the other bank, up to 3 days apart) goes
   there too, like a card payment to Revolut from the other bank. A payee put in Transfers by hand still goes there for
   those payments: Transfers is for money sent to other people.
-- **Ignored**: tick payments in Payments and press Ignore (Count again undoes it), or pick Ignored as a category, for
-  a store or one payment: a deposit, a purchase made for someone who paid it back, the sale of a flat. An ignored move
+- **Ignored**: tick payments in Payments and press Ignore (its notice's Undo, or Count again, undoes it), or pick
+  Ignored as a category, for a store or one payment (the "Not spending" switch shows them in the list): a deposit, a purchase made for someone who paid it back, the sale of a flat. An ignored move
   to a savings account still counts in what that account was paid in, but not in "to savings" or Put aside.
 
 **Labels** go on single payments: the # next to a payment adds one (the labels already in use show as chips to tap, found by their words in any order).
@@ -219,6 +222,10 @@ an address. It knows Akeneo's two payslip layouts and Sage's. A scan has no text
 payslip adds up, and `--import <site>` sends them in owner mode; `--out` writes them to a file to fix by hand, and
 `--from` sends that file.
 
+BSPCE and stock options an employer granted show under its newest job, from their grant letter's figures (how many, the
+price of each, the cliff, the share then and each quarter after it, when they lapse). There is no form for them: the
+owner sends them with `PUT /api/sorting?part=grants`.
+
 ## How it works
 
 - `api/`: Vercel functions. `login` and `logout` start and end owner mode, `banks` lists the banks for the picker,
@@ -226,7 +233,8 @@ payslip adds up, and `--import <site>` sends them in owner mode; `--out` writes 
   sync (the daily cron, or the owner's page, which gets the data back with it, or "unchanged" when the version of
   the data it sent is still the latest), `data` returns the owner's
   transactions, `sorting` saves the owner's choices (categories per store and per payment, categories, merges, labels,
-  trips, stores marked not the same, savings values and statements, budgets), `import` saves the owner's statement
+  trips, stores marked not the same, savings values and statements, payslips, tax notices, grants, budgets), `import`
+  saves the owner's statement
   rows, `disconnect` ends the access.
   `_lib/bank.ts` talks to Enable Banking: requests are signed with the application's key (an RS256 token made with
   `node:crypto`, no library).

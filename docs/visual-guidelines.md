@@ -91,7 +91,10 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
 - The tooltip says everything a column shows, plus its top three categories. The keys sit in one wrapping row under
   the chart.
 - Every chart's tooltip is a `ChartTip`: the period or part first, in bold, then one line per fact, as wide as its text. It
-  shows on hover, and a tap shows and hides it on a phone. Never a `title` on a column.
+  shows on hover, and a tap shows and hides it on a phone. Never a `title` on a column, nor an SVG `<title>`: a phone
+  never shows them. A tooltip that adds up (Career's pay, Money's kept columns) is a money list (`.ledger-tip`).
+- A chart's name sits above it, 13px semibold in `--ink-soft` (`.chart-caption`, or the figure's `figcaption`): Where it
+  went, Kept, Pay.
 - A category's or a store's small trend line in the lists curves through its periods with a soft fill in its colour. The period
   still going joins it dashed, and a faint dashed line marks its usual (its tooltip gives the amount).
 - Money that goes both ways (what a period kept or spent beyond what came in, what a month put aside or took back
@@ -103,21 +106,22 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
   usual pay (the middle of the full periods paid) is a line saying its amount, the trend on the same scale. Its tooltip
   gives the pay and how far it is from the usual.
 - Career shows the payslips and the tax notices. A card with the latest base salary, the net after tax and the job. Then
-  Taxes (Add tax notices small at the right of its title): first the latest year's income tax for one person taxed alone
+  "Income tax in 2026, taxed alone": the latest year's income tax for one person taxed alone
   (the official scale, `incomeTaxAlone`, on its taxable pay to December: the months still to come at the latest base
   salary plus what they brought on top a year before) as a receipt in a block tinted with `--up`: taxable so far, the
   months to come, the year's tax, what pay took and will take (at the rate typed from impots.gouv.fr, else the latest
   payslip's), what is still to pay in larger type and, when tax stopped being taken, how much to put aside a month;
-  under it, a short field for the rate (a text field that takes a decimal comma), Save and Clear. Then salary and income
-  tax, year by year: two lines on one scale (never two axes), each over a fill fading to nothing like the overview's day
+  under it, a short field for the rate (a text field that takes a decimal comma), Save and Clear. Then a card of its own,
+  "Salary and income tax, year by year" (Add tax notices small at the right of its title): two lines on one scale (never
+  two axes), each over a fill fading to nothing like the overview's day
   by day: the gross salary (`--bar-strong`) and the year's tax (`--up`: its notice's, else what pay took), the years
   taxed as a couple on a light `--fill` band labelled "taxed together" (their notice's tax is the household's), the year
   still going without a notice ending the tax line dashed at the estimate; dots on the last year, and on the year under
   the pointer with a guide and a money list for tooltip (gross, taxable, the tax and where it comes from, its share of
   the taxable income, the notice's when it has one). Then the year by year table: taxable, taken from pay with its
   share, the year's tax from its notice ("the two of you" for a couple's) and what came then (+ paid, or back in
-  `--down`), a dash with no notice. Then Pay, one chart month by month (back 1, 2 or 3 years) or year by year (each
-  year's payslips averaged a month), the rate now on its own line under its title: a column as tall as the gross, split
+  `--down`), a dash with no notice. Then Pay, one chart month by month (back 1, 2 or 3 years; the years are the salary
+  and tax chart's), the rate now on its own line under its title: a column as tall as the gross, split
   into the net after tax (`--down`, at the bottom), income tax (`--up`; before 2019, a notice of one's own spread over
   the year) and contributions (`--cat-grey`, on top), 2px apart; a `--ink` mark across it at the base salary, above
   which are the bonuses, on-call and back pay; its tooltip is a receipt (labels left, amounts lined up right, a dot in
@@ -125,28 +129,36 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
   meal vouchers and allowances, the net, income tax off (at its rate), the net after tax. Then the jobs: first how the
   base salary grew ("×1.8, about +6% a year"), then each job newest first with a blue line on its left, when, how long,
   its base salary first and last, and each raise under it (month, from, to, +%); a stretch with no payslip in grey
-  between them, named Pôle Emploi (France Travail from 2024) with its benefits when the notices show some. Last, every
-  payslip (Add payslips small at the right of its title), a year to a fold, the latest open, its extras in small grey
-  type under its month, each with its ×; taking one off says so with an Undo.
+  between them, named Pôle Emploi (France Travail from 2024) with its benefits when the notices show some. Under an
+  employer's newest job, its grants (BSPCE, stock options): how many, at what price, how many can be bought today and
+  from when all of them, then each grant in grey. Last, every payslip (Add payslips small at the right of its title), a
+  year to a fold, the latest open, its extras in small grey type under its month, each with its ×; taking one off says
+  so with an Undo. On a phone the table drops its contributions column.
 - A savings account's value over time is a smooth line through the values typed (`monotonePath`: it never swings past a
   value nor folds back where values sit a day apart), dots at least 4% of the width apart. It goes back 3 months, 1 year
   or all the way (a year-end value from a statement would squeeze the latest into a corner), opening on the shortest
   range with two values. The values typed fold under "Values typed (11)", open while there is none and always on the
-  assurance vie (its value is typed most often): the 6 latest, newest first, then "Show all 11".
-- Money shows each figure once. Money in and out's header says what was kept and how much of it went to savings; its
-  three figures (came in, spent, to savings) stand alone only for all time, since the flow names them for a month or a
-  year. One Net worth card shows where the money is: one bar split by account, each part with its bank's letter where it
+  assurance vie (its value is typed most often): the 6 latest, newest first, then "Show all 11". A value from before
+  the bank's payments Tillroll has (an old statement) draws the chart, but what it grew counts from the first value
+  those payments cover: what was paid in before them is unknown.
+- Money shows each figure once. Money in and out's header says what was kept and its share of what came in; for all
+  time, a money list (came in, spent, to savings, left in bold), since there is no flow to name them. Its kept columns
+  are named "Kept, month by month" above them. One Net worth card shows where the money is: one bar split by account, each part with its bank's letter where it
   fits (in the bank's colour on a round `--surface` chip, like a logo), the bank's in `--bar` and the savings' in
   `--saved`, each next account of a side a lighter shade (in the order the sides list them, never by amount, so an
   account keeps its colour; hovered or tapped, a part says its account, amount, share and where the amount comes from,
   and the others fade), then "In the bank" and "In savings" side by side, each with its total and share and each account
-  with its amount (≈ when estimated) and share. Its months stack the savings on the bank's money, 2px apart, with both
-  in the tooltip. Put aside alone shows savings month by month; an account card gives what was paid in, in all and year
-  by year, in one line.
+  with its amount alone (≈ when estimated), lined up on the right. Its months stack the savings on the bank's money, 2px
+  apart, with both in the tooltip. Put aside alone shows savings month by month. An account card's money list: what was
+  paid in (year by year under it, unless a statement's table has the years), what it grew, and its value now as a total
+  when the two add up to it (growth counted from the first payment). An account emptied (under €1 now, after money
+  taken out, or with no move a value before: a flat paid out) is closed: out of the total, its card under a folded
+  "Closed accounts (1)" after the open ones, saying "closed on" its day instead of a value; its past stays in the
+  months.
 - An assurance vie with statements (`StatementSection`) adds, under its value chart: a table year by year (paid in,
   fees, interest after social charges, its value at the year's end, what it grew), its funds at the latest statement
   (6, then "Show all 34 funds"), and every line of the statements, folded. Its growth counts from the first payment
-  when the statements start at nothing.
+  when the statements start at nothing. On a phone the table drops fees and interest, so it never scrolls sideways.
 - Where it went (Money in and out, for a month or a year) is a flow: what came in on the left (pay in
   `--bar-strong`, other money in in `--bar`, what was taken from savings or the balance in grey) runs through one
   `--axis` pool to each category in its colour, to savings (`--saved`) and to what is left (`--bar`) on the right. Bands are the
@@ -158,15 +170,18 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
   is set in its dialog (a name, found with OpenStreetMap); a note under the map counts the trips with none.
 - Trips side by side (Trips) are one bar each, as long as the trip cost against the biggest, split by category in
   the categories' colours with 2px gaps; categories under 8% of a trip join one grey "Other" part. Each part has its
-  tooltip, the categories are named under the bars, the list sorts by Latest, Biggest or A day, and a trip's name
-  opens its payments. A trip with payments on few of its days says "to complete" and is left out of the costs a day.
+  tooltip, the categories are named under the bars with their emoji, the list sorts by Latest, Biggest or A day, and a trip's name
+  opens its payments. A trip with payments on few of its days says "to complete" (its line says on how many) and is
+  left out of the costs a day. The facts under them say only what the list does not: the trips' total and this
+  year's.
 
 ### Tags
 
 - Refund and payback tags (`RefundTags`) look the same wherever a payment shows: the payment list and the overview's
-  latest payments. A payment's "paid back" or "refunded" tag names what gave it back on hover and opens its sheet,
-  which lists them ("Paid back by", with Unlink). What a payment partly paid back or refunded still costs shows in
-  small grey text under its amount ("€186.25 net"), not in the tag; on a phone it takes the time's place, so the
+  latest payments. A payment's "paid back" or "refunded" tag ("partly paid back" when some is left) names what gave it
+  back on hover and opens its sheet, which lists them with their amounts ("Paid back by", with Unlink). What a payment
+  partly paid back or refunded still costs shows in small grey text under its amount ("€18.50 net"), never in the
+  tag; on a phone it takes the time's place, so the
   row stays two lines.
 - A label marked as a trip wears a light orange tint (`.label-chip.is-trip`, the `--trip` token at 26% with the text
   in `--ink`) wherever its chip shows, apart from the other labels' accent, and drops the # (its colour says it is a
@@ -180,6 +195,15 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
 - `.button.is-quiet`: a secondary answer in a deck (Back, Later). Never Cancel or Close: the ✕ does that.
 - `.link-button`: secondary actions, in card heads, inside lists (Separate, Undo, Merge into this) and on the left of
   a dialog footer for "go somewhere else" (`.store-dialog-more`: "Merge with other stores…", "See its payments").
+
+### Notices and Undo
+
+- A notice floats at the bottom of the screen, above the tab bar on a phone, in the selection bar's glass, so it is in
+  reach wherever the page is scrolled. One that says what was done goes by itself after 10 seconds; an error stays
+  until its ✕.
+- Taking something off happens at once and says so with an Undo in its notice: a label, a budget, a savings account or
+  a value typed, a payslip; so does a change of category ("Lidl is in Groceries now", "3 payments are ignored"). Never
+  a browser "are you sure" box. The decks have their own Back, so their picks say nothing.
 
 ### Dialogs
 
@@ -202,6 +226,10 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
   Close button: the ✕ closes without saving. A dialog with nothing left to do has no footer.
 - One dialog at a time: a dialog that opens another gives it its place (`setDialog({type: ...})`), it never stacks.
 - Two short fields (a name and a category) sit side by side on a wide screen and one above the other on a phone.
+- A payment's sheet says under its title its day and time, its amount (and what it still costs when partly given back),
+  then what the bank writes, with the bank's name, in the monospaced type.
+- A store's dialog says its payments and what they cost in all, then under its months a money list: a month on
+  average, a usual payment, the biggest one with its day.
 - Keep a dialog's first screen to what it is for. What comes after it (a store's payments, what the bank writes,
   merged names, look-alike stores) goes in `<details className="fold" open>`: one quiet line each with a chevron, under a hairline,
   open at first and folded with a tap.
@@ -209,7 +237,10 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
 ### Lists of stores, payments, labels
 
 - A row is: the name (in `--ink`, 500), then `N payments · €X` in `.muted`, then its action as a `.link-button` at
-  the right end. Write "1 payment", never "1 payments".
+  the right end. Write "1 payment", never "1 payments" (and "1 day"). A row with several actions (a label: trip,
+  rename, delete) shows one Edit, and its actions once it is tapped.
+- A store's row shows its category as its colour dot and its emoji. Look-alike stores are a prompt above the Stores
+  card (like the overview's stores to sort), not a link in its head.
 - A ranked list only to read (the train lines in Trips) uses the breakdown's bars as `.bar-row.is-static`: no
   hover, no pointer.
 - Groups of rows are split by a 1px `--line` hairline. A sub-list (the stores merged into one) is indented with a 2px
@@ -223,6 +254,7 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
 - Every dropdown has the `.select` look closed: same height, border, radius and caret. One choice is a plain
   `<select>` (a phone opens its own picker); several choices are a button opening a menu where a tick adds a choice
   and the name picks it alone (`CategoryFilter`), reading "All categories", one choice, or the first and "+ 2".
+- "Make it a trip" opens the trip's dialog, and only its Save makes the label a trip: its ✕ leaves it a label.
 - The Labels card sorts by Latest, Biggest, Most used or A to Z (a small segmented control in its head), with its
   search under it once there are more than 8. A label made a trip keeps its line there; the trips themselves are in
   Trips, where a trip's name or bubble opens its dialog, and the count of payments in the dialog's head shows them.
@@ -239,25 +271,28 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 1. The receipt, a till roll of the period, each figure once. Its large number: what the period has kept so far (money in
    less what was spent; its label says only "Kept so far", the period is in the bar above). Under it, its money list
    (`LedgerRow`: labels left, amounts lined up right): money in; what was spent ("Spent so far"), with under it in small
-   grey type how that compares ("▼ €1,033 vs last month") and the payments with what a day cost; then, only when there
-   are some, what went to savings ("To savings", or "Taken from savings"), the income tax to put aside in a month whose
-   pay took none (a `--up` dot), and what is left once they are out, a total in bold ("Left", or "Short" below nothing).
+   grey type how that compares ("▼ €1,033 vs last month"), nothing more; then, only when there are some, what went to
+   savings ("To savings", or "Taken from savings"), the income tax to put aside in a month whose pay took none ("Income
+   tax", a `--up` dot), and what is left once they are out, a total in bold ("Left", or "Short" below nothing). Every
+   label fits one line on a phone.
    On their right, as tall as them, the period's spending day by day against the one before (`PaceCompare`: last month
    dashed `--muted` for all its days, this one `--bar-strong` over a fill fading to nothing, up to today with a dot; no
    key, a day's tooltip under the finger names both). Then the donut (`PaceRings`), rings outside in: how much of a
    usual period was spent (`--bar-strong`), how much of the period has gone (`--muted`); its key says each in a few
    words, percent first, and nothing more: the amounts and how the spending compares are in the money list. Savings are
-   no ring: a few moves early in the month would leave it still for the rest. While the period waits for its pay (less
+   no ring: a few moves early in the month would leave it still for the rest. With no rings, one grey line says the day
+   and the days left ("Day 18 of 31 · 13 days left"). While the period waits for its pay (less
    than half of what usually comes in, see `waitingForPay`) or nothing came in, the large number is what was spent
-   instead, how it compares and the payments under it, and the list keeps money in so far, savings and the tax, with
+   instead, how it compares under it, and the list keeps money in so far, savings and the tax, with
    nothing left to count. The balances (owner only) fill the space on its right: their total, then each bank's balance
    from its last sync, Revolut first (the everyday account), then by balance. Under them, after a rule, the income tax
-   (`TaxStatus`, owner with payslips): a dot (`--down` taken from pay, `--up` not) and a line; for the period still
-   going, the latest payslip and what the year still needs (what is still to pay and when, or what comes back; a month's
-   share to put aside only when the view is no month, since a month's list has it) and a hint while a rate typed from
-   impots.gouv.fr is not on a payslip yet; for a past month, what its payslip took; for a past year, what its payslips
-   took and its notice's tax; nothing for a past week or all time; then Career →. Under 720px the balances and the
-   income tax come last in the receipt. The strip of the categories' colours runs under both columns.
+   (`TaxStatus`, owner with payslips), two lines at most: a dot (`--up` while something is still to pay, `--down` when
+   pay takes it all) and what the year still needs ("€2,400 to pay from September", "About €300 back next summer",
+   "Nothing more to pay for 2026"), then in small grey type why (what the latest payslip took, or since when pay takes
+   none, a rate typed from impots.gouv.fr not on a payslip yet, and a month's share to put aside only when the view is
+   no month); for a past month, what its payslip took; for a past year, what its payslips took and its notice's tax;
+   nothing for a past week or all time; then Career →. Under 720px the balances and the income tax come last in the
+   receipt. The categories are the Top categories card's, under it: no strip of their colours on the receipt.
 2. The prompts, when there is something to do: stores to sort, payments to check. Each opens its deck, one store
    or one payment at a time (the payments to check start on "This payment" for a transfer to someone, else on
    "Whole store"); the payments' deck links to the same payments in the list.
@@ -275,10 +310,14 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    Once the list is on the screen, by the button or by scrolling, they slide in, and the button goes. The page never
    scrolls by itself.
 4. For a year only, "Your 2025": the year in a few numbers, as the fun stats' tiles, beside what the receipt gives
-   (never what it cost or kept again): the biggest month, top category and places, new places, trips, trains, the
-   biggest day and the dearest weekday.
-5. Everything else: the period chart, top categories and stores, budgets, fixed and flexible, regular payments,
-   insights. Money in and out lives in Money, above the savings.
+   (never what it cost or kept again, nor the top category or store, which the cards under it give): the biggest month,
+   the regular place, new places, trips, trains, the biggest day and the dearest weekday.
+5. Everything else: the period chart, top categories and stores, the budgets to watch (only the ones over or spending
+   fast, with "All budgets" to Categories, where they are all set), fixed and flexible, regular payments, insights.
+   Money in and out lives in Money, above the savings.
+6. A budget's row: its category (dot, emoji, name), "€300 of €500", the bar with a tick where spending would be by
+   today on pace (said once above the bars), and one short word: On pace, Spending fast, €40 over, or €200 under for a
+   past period. A week or all time has no budgets: the card says so with "See this month".
 
 ## Phone (560px and below)
 
@@ -294,22 +333,30 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   its top, and closes when let go far enough (`useDialog`). A pull up or sideways scrolls its content as usual.
 - Wherever the tab bar shows, Tillroll also behaves like an iPhone app (the last part of `shell.css`): a large title
   in the header next to the logo (the wordmark, tillroll, on the overview; the view's name on the others), and taps
-  that dim a button or grey a row while pressed.
+  that dim a button or grey a row while pressed. The first card's title that says the view's name again
+  (`.view-title`) is hidden there, still read by a screen reader.
+- Every tap target is 44px at least: the stepper's arrows and the chips look smaller, and take the rest around them.
+- Two tiles a row for the facts (Fun stats, Trips, Your year), smaller; two months a row in the calendar, under "Tap a
+  day to see its payments"; a table keeps the columns that fit and never scrolls sideways (`.is-wide` columns go).
 - The views come in two groups. Spending: Overview, Payments, Categories, Stores, Calendar (where the money goes, period
   by period). More: Money (money in and out, then net worth and savings), Career (the payslips), Trips (the map, the
   trips side by side, their facts, the trains) and Fun stats (the playful facts and hobbies). The sidebar shows the two
   groups under small headings like a card's title; the phone's tab bar holds Overview, Payments, Categories and Stores,
-  and its ⋯ menu the rest. An old address keeps working: #savings opens Money.
+  and its ⋯ menu the rest: the views first, then after a rule the sync, the currency, the banks and the data. An old
+  address keeps working: #savings opens Money.
+- Calendar picks its own year: the period bar keeps only the currency there (or nothing but the moving logo).
 - On a phone the main jobs are fixing categories and labelling: a tap anywhere on a payment opens its sheet, which
   holds its labels too. So a row is light, the same in the payment list and the latest payments, as in a bank's app:
-  the category's emoji in a circle tinted in its colour on the left, the store and the amount, then the category's
+  the category's emoji in a circle tinted in its colour on the left, the store and the amount (its name opens the
+  sheet too, not the store's dialog), then the category's
   name and the time in small grey text under them. A row is always two lines: the store's name is cut short when
   long, and its tags and labels go on the second line after the category, on one line, each cut short when they do
   not fit (the sheet shows them whole, and takes a label off: no × on a row's chips). The bank's letter sits on the
   circle's corner. No pill, no tick, no search link, no #. A pending payment has its
   amount in grey and "pending" after its category instead of a tag. Day headings drop their colour strip.
-- On a phone the payment list has one row of controls above it: the search, "to check" and Filters, which opens the
-  sort, the switches, the category and the bank under them, with a count of the ones not at their usual setting.
+- On a phone the payment list has one row of controls above it: the search ("Store, label, amount": short enough to
+  show whole), "to check" and Filters, which opens the sort, the switches ("Not spending": money in and payments
+  ignored; "My accounts"), the category and the bank under them, with a count of the ones not at their usual setting.
 - On a phone the period bar is one row: the lengths on the left, the stepper on the right. Keep it narrow enough for
   a 360px screen.
 - Anything a row's buttons do on a computer must also be reachable from the sheet or the store's dialog: the sheet
@@ -317,9 +364,9 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 - The category sheet for one payment asks where the choice applies in one switch, equal parts side by side: Whole
   store, From here on, This payment, with a line under it saying what changes. It starts on the choice picked last,
   never on From here on (a rare choice that leaves the earlier payments as they were).
-- A label field offers the labels in use as chips to tap, under it in the sheet and beside it in a row: the ones
-  matching what is typed (starting with it first), the most used while it is empty, six at most. Never a browser
-  datalist, which a phone hardly shows.
+- A label field offers the labels in use as chips to tap (`LabelSuggestions`, `suggestLabels`), under it in the sheet,
+  the selection bar and the calendar, and beside it in a row: the ones matching what is typed (starting with it first),
+  the most used while it is empty, six at most. Never a browser datalist, which a phone hardly shows.
 - The home-screen app has no browser around it, so it has its own pull to refresh at the top of the page
   (`PullToRefresh`): it syncs the banks for the owner and loads the page again for anyone else. The logo's bars are
   its only sign: they shorten as the finger pulls, down to dots at the line, then move while the sync runs. The

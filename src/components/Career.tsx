@@ -1,5 +1,6 @@
 import {type PointerEvent, useId, useRef, useState} from 'react';
 import {
+  allExercisableFrom,
   baseGrowth,
   benefitsBetween,
   byMonth,
@@ -8,14 +9,15 @@ import {
   careerJobs,
   careerRaises,
   careerYears,
+  exercisable,
   lengthOf,
   yearEstimate,
 } from '../career';
 import {monotonePath} from '../curve';
 import {money, parseAmount} from '../format';
 import {payslipKey} from '../payslip';
-import {dayLabel, periodLabel, shiftPeriod, shortMonth} from '../periods';
-import type {Payslip, Payslips, TaxNotices, TaxRate} from '../types';
+import {dayLabel, periodLabel, shiftPeriod, shortMonth, today} from '../periods';
+import type {Grant, Grants, Payslip, Payslips, TaxNotices, TaxRate} from '../types';
 import {ChartSpan} from './ChartSpan';
 import {LedgerRow} from './Ledger';
 import {ChartTip} from './ChartTip';
@@ -31,6 +33,8 @@ interface Props {
   /** Payslip PDFs picked: read on the device (see readPayslip). */
   onAdd: (files: File[]) => void;
   onRemove: (key: string) => void;
+  /** Shares an employer granted (BSPCE, stock options), under that employer's latest job. */
+  grants?: Grants;
 }
 
 /** Payslips are in euros: French ones. */
@@ -101,8 +105,6 @@ interface PayColumn {
   /** Under the column, when there is room. */
   label: string;
   title: string;
-  /** How many payslips it averages (1 for a month). */
-  payslips: number;
   gross: number;
   base: number | null;
   contributions: number;
@@ -112,11 +114,9 @@ interface PayColumn {
   extras: {label: string; amount: number}[];
   /** No income tax was taken from pay before 2019. */
   taxedApart: boolean;
-  /** The month's income tax rate (none for a year). */
+  /** The month's income tax rate. */
   rate: number | null;
 }
-
-const average = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length);
 
 /** Each payslip a column, back `span` years from the latest. */
 function monthColumns(payslips: Payslip[], span: number): PayColumn[] {
@@ -128,7 +128,6 @@ function monthColumns(payslips: Payslip[], span: number): PayColumn[] {
     key: payslip.month + payslip.employer,
     label: (shown.length - 1 - index) % every === 0 ? shortMonth(payslip.month) : '',
     title: periodLabel(payslip.month, 'month'),
-    payslips: 1,
     gross: payslip.gross,
     base: payslip.base,
     contributions: payslip.contributions,
@@ -141,88 +140,31 @@ function monthColumns(payslips: Payslip[], span: number): PayColumn[] {
   }));
 }
 
-/** Each year a column, its payslips averaged a month (a year with few of them compares with a full one). */
-function yearColumns(payslips: Payslip[], notices: TaxNotices): PayColumn[] {
-  const years = [...new Set(payslips.map(payslip => payslip.month.slice(0, 4)))];
-  // Every year's label while they fit, else every other one counted back from the last.
-  const step = years.length > 8 ? 2 : 1;
-  return years.map((year, index) => {
-    const ofYear = payslips.filter(payslip => payslip.month.startsWith(year));
-    const extras = new Map<string, number>();
-    for (const extra of ofYear.flatMap(payslip => payslip.extras)) {
-      extras.set(extra.label, (extras.get(extra.label) ?? 0) + extra.amount);
-    }
-    const bases = ofYear.flatMap(payslip => (payslip.base === null ? [] : [payslip.base]));
-    // Before 2019 the tax was paid apart: a notice of one's own (not a couple's) gives it, spread over the year's pay.
-    const notice = notices[year];
-    const apart = year < WITHHELD_FROM && notice && !notice.joint ? notice.tax / ofYear.length : 0;
-    return {
-      key: year,
-      label: (years.length - 1 - index) % step === 0 ? year : '',
-      title: year,
-      payslips: ofYear.length,
-      gross: average(ofYear.map(payslip => payslip.gross)),
-      base: bases.length > 0 ? average(bases) : null,
-      contributions: average(ofYear.map(payslip => payslip.contributions)),
-      tax: average(ofYear.map(payslip => payslip.tax)) + apart,
-      netBeforeTax: average(ofYear.map(payslip => payslip.netBeforeTax)),
-      net: average(ofYear.map(payslip => payslip.net)) - apart,
-      // A year's extras in all, not a month's.
-      extras: [...extras].map(([label, amount]) => ({label, amount})),
-      taxedApart: year < WITHHELD_FROM,
-      rate: null,
-    };
-  });
-}
-
 /**
- * The pay, month by month (back 1, 2 or 3 years) or year by year (a month's average): a column as tall as the gross,
+ * The pay, month by month (back 1, 2 or 3 years; the years are in the salary and tax chart): a column as tall as the
+ * gross,
  * split into what was left after income tax (`--down`, at the bottom), the income tax (`--up`) and the contributions
  * (`--cat-grey`, on top), 2px apart; so the green's top is the net after tax and the red's the net. A mark across it
  * (`--ink`) at the base salary: above it, bonuses, on-call, overtime, the holiday bonus, back pay. Its tooltip names
  * each, with the net before and after tax.
  */
-function PayChart({
-  payslips,
-  taxRate,
-  taxNotices,
-}: {
-  payslips: Payslip[];
-  taxRate: TaxRate | null;
-  taxNotices: TaxNotices;
-}) {
+function PayChart({payslips, taxRate}: {payslips: Payslip[]; taxRate: TaxRate | null}) {
   const rateNow = rateNowOf(payslips, taxRate);
   const [hovered, setHovered] = useState<number | null>(null);
-  const [mode, setMode] = useState<'months' | 'years'>('months');
   const [span, setSpan] = useState(2);
-  const columns = mode === 'months' ? monthColumns(payslips, span) : yearColumns(payslips, taxNotices);
+  const columns = monthColumns(payslips, span);
   const top = Math.max(1, ...columns.map(column => column.gross));
   const best = columns.findIndex(column => column.gross === top);
   return (
     <section className="card career-pay">
       <header className="card-head">
-        <h2>Pay</h2>
-        <div className="segmented is-small" role="group" aria-label="Pay by">
-          {(['months', 'years'] as const).map(item => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={mode === item}
-              onClick={() => {
-                setMode(item);
-                setHovered(null);
-              }}
-            >
-              {item === 'months' ? 'Month by month' : 'Year by year'}
-            </button>
-          ))}
-        </div>
-        {mode === 'months' && <ChartSpan grain="month" span={span} onChange={setSpan} />}
+        <h2>Pay, month by month</h2>
+        <ChartSpan grain="month" span={span} onChange={setSpan} />
         {rateNow && <span className="hint career-rate-now">Income tax rate: {rateNow.words}</span>}
       </header>
       <figure
         className="stat-bars career-chart"
-        aria-label={`Gross pay ${mode === 'months' ? 'month by month' : 'a month, year by year'}: net after tax, income tax and contributions`}
+        aria-label="Gross pay month by month: net after tax, income tax and contributions"
       >
         <div className="stat-bars-plot" onPointerLeave={() => setHovered(null)}>
           {columns.map((column, index) => {
@@ -256,28 +198,20 @@ function PayChart({
                 {hovered === index && (
                   // A receipt: what makes the gross, then what comes off it, down to the net after tax.
                   <ChartTip
-                    className="career-tip"
+                    className="ledger-tip"
                     column={index}
                     columns={columns.length}
                     bottom={`calc(24px + (100% - 34px) * ${column.gross / top})`}
                   >
-                    <strong>
-                      {column.title}
-                      {mode === 'years' &&
-                        `, a month (${column.payslips === 1 ? '1 payslip' : `${column.payslips} payslips`})`}
-                    </strong>
+                    <strong>{column.title}</strong>
                     {column.base !== null && column.base <= column.gross + 0.5 && (
                       <>
                         <LedgerRow label="Base salary" value={eur(column.base)} />
-                        {mode === 'months' &&
-                          column.extras.map(extra => (
-                            <LedgerRow key={extra.label} label={extra.label} value={`+${eur(extra.amount)}`} />
-                          ))}
-                        {(mode === 'years' ? above : above - named) >= 1 && (
-                          <LedgerRow
-                            label={mode === 'years' ? 'Bonuses and the rest' : 'Back pay, holiday pay'}
-                            value={`+${eur(mode === 'years' ? above : above - named)}`}
-                          />
+                        {column.extras.map(extra => (
+                          <LedgerRow key={extra.label} label={extra.label} value={`+${eur(extra.amount)}`} />
+                        ))}
+                        {above - named >= 1 && (
+                          <LedgerRow label="Back pay, holiday pay" value={`+${eur(above - named)}`} />
                         )}
                       </>
                     )}
@@ -295,7 +229,7 @@ function PayChart({
                         column.taxedApart
                           ? 'Income tax, paid apart'
                           : column.tax > 0
-                            ? mode === 'months' && column.rate !== null
+                            ? column.rate !== null
                               ? `Income tax at ${rateText(column.rate)}`
                               : 'Income tax'
                             : 'No income tax taken'
@@ -304,11 +238,6 @@ function PayChart({
                       swatch="tax"
                     />
                     <LedgerRow label="Net after tax" value={eur(column.net)} total swatch="kept" />
-                    {mode === 'years' && column.extras.length > 0 && (
-                      <span className="career-tip-note">
-                        In the year: {column.extras.map(extra => `${extra.label} ${eur(extra.amount)}`).join(', ')}
-                      </span>
-                    )}
                   </ChartTip>
                 )}
               </div>
@@ -342,8 +271,47 @@ function PayChart({
  * Each job, newest first, with each raise of its base salary (when, from, to, by how much) and the stretches with no
  * payslip between them; first, how the base salary grew since the first payslip.
  */
-function JobList({payslips, taxNotices}: {payslips: Payslip[]; taxNotices: TaxNotices}) {
+/**
+ * An employer's grants (BSPCE, stock options) under its newest job: how many, at what price, how many can be bought
+ * today and from when all of them; under it in grey, each grant's count, month and plan, and when they lapse.
+ */
+function GrantLine({grants}: {grants: Grant[]}) {
+  if (grants.length === 0) return null;
+  const sorted = [...grants].sort((first, second) => (first.granted < second.granted ? -1 : 1));
+  const count = (value: number) => value.toLocaleString('en-GB');
+  const total = sorted.reduce((sum, grant) => sum + grant.count, 0);
+  const now = sorted.reduce((sum, grant) => sum + exercisable(grant, today()), 0);
+  const kinds = new Set(sorted.map(grant => grant.kind));
+  const prices = new Set(sorted.map(grant => grant.price));
+  const allFrom = sorted.map(allExercisableFrom).sort().at(-1) ?? today();
+  const lapse = sorted.map(grant => grant.expires).sort()[0];
+  return (
+    <div className="career-grants">
+      <p>
+        <strong>
+          {count(total)} {kinds.size === 1 ? sorted[0].kind : 'shares'}
+        </strong>
+        {prices.size === 1 && ` at ${money(sorted[0].price, 'EUR')}`}: {now >= total ? 'all' : count(now)} can be bought
+        now{now < total && `, all from ${dayLabel(allFrom, true)}`}
+      </p>
+      <p className="muted">
+        {sorted
+          .map(
+            grant =>
+              `${count(grant.count)} granted ${periodLabel(grant.granted.slice(0, 7), 'month')} (${grant.plan}${prices.size > 1 ? `, ${money(grant.price, 'EUR')}` : ''})`,
+          )
+          .join(', ')}{' '}
+        · {sorted.length === 1 ? 'they lapse' : 'the first lapse'} in {periodLabel(lapse.slice(0, 7), 'month')}
+      </p>
+    </div>
+  );
+}
+
+function JobList({payslips, taxNotices, grants}: {payslips: Payslip[]; taxNotices: TaxNotices; grants: Grant[]}) {
   const latest = payslips.at(-1)?.month ?? '';
+  // Each employer's newest job holds its grants.
+  const newestJob = new Map<string, string>();
+  for (const job of careerJobs(payslips)) newestJob.set(job.employer, job.from);
   const raises = careerRaises(payslips);
   const growth = baseGrowth(payslips);
   const items = [
@@ -420,6 +388,9 @@ function JobList({payslips, taxNotices}: {payslips: Payslip[]; taxNotices: TaxNo
                     ))}
                 </ul>
               )}
+              {newestJob.get(job.employer) === job.from && (
+                <GrantLine grants={grants.filter(grant => grant.employer === job.employer)} />
+              )}
             </li>
           );
         })}
@@ -429,8 +400,10 @@ function JobList({payslips, taxNotices}: {payslips: Payslip[]; taxNotices: TaxNo
 }
 
 /**
- * Year by year, what the tax return starts from: the gross, the taxable pay (net imposable, the salary line the tax
- * office fills in), the income tax taken from pay and its share of the taxable, and what was paid.
+ * Two cards. This year's income tax for one person taxed alone (see yearEstimate), as a receipt down to what is still to
+ * pay, with the rate typed from impots.gouv.fr. Then year by year, what the tax return starts from: the salary and the
+ * tax over the years as a chart, then the taxable pay (net imposable, the salary line the tax office fills in), the
+ * income tax taken from pay and its share of the taxable, and what the notices say.
  */
 function TaxTable({
   years,
@@ -447,99 +420,104 @@ function TaxTable({
   const newestFirst = [...years].reverse();
   const estimate = yearEstimate(payslips, taxRate);
   return (
-    <section className="card career-taxes">
-      <header className="card-head">
-        <h2>Taxes</h2>
-        <AddPayslips busy={busy} onAdd={onAdd} small label="Add tax notices" />
-      </header>
+    <>
       {estimate && (
         // The latest year's income tax for one person taxed alone, on its pay to December, and what is still to pay.
-        <div className="career-estimate">
-          <h3 className="career-subhead">{estimate.year}, taxed alone</h3>
-          <div className="ledger">
-            <LedgerRow label={`Taxable to ${monthName(estimate.latest)}`} value={eur(estimate.taxableSoFar)} />
-            {estimate.coming > 0 && (
+        <section className="card career-taxes">
+          <header className="card-head">
+            <h2>Income tax in {estimate.year}</h2>
+            <span className="hint">taxed alone</span>
+          </header>
+          <div className="career-estimate">
+            <div className="ledger">
+              <LedgerRow label={`Taxable to ${monthName(estimate.latest)}`} value={eur(estimate.taxableSoFar)} />
+              {estimate.coming > 0 && (
+                <LedgerRow
+                  label={`${estimate.coming === 1 ? 'December' : `${monthName(estimate.next)} to December`}, at the latest base${estimate.comingExtras > 0 ? ' with last year’s extras' : ''}`}
+                  value={`+${eur(estimate.projected - estimate.taxableSoFar)}`}
+                />
+              )}
+              <LedgerRow label="Taxable in the year" value={eur(estimate.projected)} total />
+              <LedgerRow label="Income tax for the year" value={eur(estimate.tax)} />
               <LedgerRow
-                label={`${estimate.coming === 1 ? 'December' : `${monthName(estimate.next)} to December`}, at the latest base${estimate.comingExtras > 0 ? ' with last year’s extras' : ''}`}
-                value={`+${eur(estimate.projected - estimate.taxableSoFar)}`}
+                label={`Taken from pay${estimate.untaxed ? `, none since ${monthName(estimate.untaxed.from)}` : ''}`}
+                value={`−${eur(estimate.taken)}`}
+                swatch="tax"
               />
-            )}
-            <LedgerRow label="Taxable in the year" value={eur(estimate.projected)} total />
-            <LedgerRow label="Income tax for the year" value={eur(estimate.tax)} />
-            <LedgerRow
-              label={`Taken from pay${estimate.untaxed ? `, none since ${monthName(estimate.untaxed.from)}` : ''}`}
-              value={`−${eur(estimate.taken)}`}
-              swatch="tax"
-            />
-            {estimate.toBeTaken >= 0.5 && (
-              <LedgerRow label="Still to be taken from pay" value={`−${eur(estimate.toBeTaken)}`} swatch="tax" />
-            )}
-            {estimate.toPay >= 0.5 ? (
-              <LedgerRow label="Still to pay" value={eur(estimate.toPay)} total big />
-            ) : (
-              <LedgerRow label="Back from the tax office" value={eur(-estimate.toPay)} total big />
-            )}
-            {estimate.perMonth !== null && (
-              <LedgerRow
-                label={`To put aside a month since ${monthName(estimate.untaxed?.from ?? estimate.latest)}`}
-                value={eur(estimate.perMonth)}
-              />
-            )}
+              {estimate.toBeTaken >= 0.5 && (
+                <LedgerRow label="Still to be taken from pay" value={`−${eur(estimate.toBeTaken)}`} swatch="tax" />
+              )}
+              {estimate.toPay >= 0.5 ? (
+                <LedgerRow label="Still to pay" value={eur(estimate.toPay)} total big />
+              ) : (
+                <LedgerRow label="Back from the tax office" value={eur(-estimate.toPay)} total big />
+              )}
+              {estimate.perMonth !== null && (
+                <LedgerRow
+                  label={`To put aside a month since ${monthName(estimate.untaxed?.from ?? estimate.latest)}`}
+                  value={eur(estimate.perMonth)}
+                />
+              )}
+            </div>
+            <RateField taxRate={taxRate} onTaxRate={onTaxRate} latest={payslips.at(-1)} />
+            <p className="hint">
+              For one person on this pay alone (single, or in the year of a separation), on the{' '}
+              {Number(estimate.scaleYear) + 1} scale{estimate.proposed ? ', still to be voted' : ''}. A couple taxed
+              together pays less, and credits or other income change it: the tax office's notice has the real figure.
+              What is still to pay is taken from September next year.
+            </p>
           </div>
-          <RateField taxRate={taxRate} onTaxRate={onTaxRate} latest={payslips.at(-1)} />
-          <p className="hint">
-            For one person on this pay alone (single, or in the year of a separation), on the{' '}
-            {Number(estimate.scaleYear) + 1} scale{estimate.proposed ? ', still to be voted' : ''}. A couple taxed
-            together pays less, and credits or other income change it: the tax office's notice has the real figure. What
-            is still to pay is taken from September next year.
-          </p>
-        </div>
+        </section>
       )}
-      <h3 className="career-subhead">Salary and income tax, year by year</h3>
-      <SalaryTaxChart years={years} payslips={payslips} taxNotices={taxNotices} taxRate={taxRate} />
-      <h3 className="career-subhead">Year by year</h3>
-      <div className="statement-table-wrap">
-        <table className="statement-years">
-          <thead>
-            <tr>
-              <th scope="col">Year</th>
-              <th scope="col">Taxable</th>
-              <th scope="col">Taken from pay</th>
-              <th scope="col">Year's tax</th>
-              <th scope="col">Then</th>
-            </tr>
-          </thead>
-          <tbody>
-            {newestFirst.map(year => (
-              <tr key={year.year}>
-                <th scope="row">
-                  {year.year}
-                  {year.payslips < 12 && (
-                    <span className="muted"> · {year.payslips === 1 ? '1 month' : `${year.payslips} months`}</span>
-                  )}
-                </th>
-                <td>{eur(year.taxable)}</td>
-                <td>
-                  {year.year < WITHHELD_FROM ? (
-                    <span className="muted">none</span>
-                  ) : (
-                    <>
-                      {eur(year.tax)} <span className="muted">· {percent(year.tax, year.taxable)}</span>
-                    </>
-                  )}
-                </td>
-                <NoticeCells notice={taxNotices[year.year]} />
+      <section className="card career-taxes">
+        <header className="card-head">
+          <h2>Salary and income tax, year by year</h2>
+          <AddPayslips busy={busy} onAdd={onAdd} small label="Add tax notices" />
+        </header>
+        <SalaryTaxChart years={years} payslips={payslips} taxNotices={taxNotices} taxRate={taxRate} />
+        <div className="statement-table-wrap">
+          <table className="statement-years">
+            <thead>
+              <tr>
+                <th scope="col">Year</th>
+                <th scope="col">Taxable</th>
+                <th scope="col">Taken from pay</th>
+                <th scope="col">Year's tax</th>
+                <th scope="col">Then</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="hint">
-        Taxable is the net imposable: the salary the tax office puts on your return. Pay has had income tax taken since
-        2019, at the rate the tax office sets; before, it was all paid apart. The year's tax and what came then (paid
-        after the return, or given back) are from the tax notices: a couple's are the household's.
-      </p>
-    </section>
+            </thead>
+            <tbody>
+              {newestFirst.map(year => (
+                <tr key={year.year}>
+                  <th scope="row">
+                    {year.year}
+                    {year.payslips < 12 && (
+                      <span className="muted"> · {year.payslips === 1 ? '1 month' : `${year.payslips} months`}</span>
+                    )}
+                  </th>
+                  <td>{eur(year.taxable)}</td>
+                  <td>
+                    {year.year < WITHHELD_FROM ? (
+                      <span className="muted">none</span>
+                    ) : (
+                      <>
+                        {eur(year.tax)} <span className="muted">· {percent(year.tax, year.taxable)}</span>
+                      </>
+                    )}
+                  </td>
+                  <NoticeCells notice={taxNotices[year.year]} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="hint">
+          Taxable is the net imposable: the salary the tax office puts on your return. Pay has had income tax taken
+          since 2019, at the rate the tax office sets; before, it was all paid apart. The year's tax and what came then
+          (paid after the return, or given back) are from the tax notices: a couple's are the household's.
+        </p>
+      </section>
+    </>
   );
 }
 
@@ -671,7 +649,7 @@ function SalaryTaxChart({
                 style={{left: `${x(hovered)}%`, top: `${y(shown.tax)}%`}}
               />
               <ChartTip
-                className="career-tip"
+                className="ledger-tip"
                 edge={x(hovered) < 20 ? 'start' : x(hovered) > 80 ? 'end' : null}
                 left={`${x(hovered)}%`}
                 bottom={`calc(${100 - y(shown.gross)}% + 10px)`}
@@ -689,7 +667,7 @@ function SalaryTaxChart({
                   total
                 />
                 {shown.tax >= 0.5 && !shown.joint && (
-                  <span className="career-tip-note">
+                  <span className="ledger-tip-note">
                     {percent(shown.tax, shown.base)} of the taxable {shown.base === shown.taxable ? 'pay' : 'income'}
                   </span>
                 )}
@@ -849,7 +827,9 @@ function PayslipList({
                   <tr>
                     <th scope="col">Month</th>
                     <th scope="col">Gross</th>
-                    <th scope="col">Contributions</th>
+                    <th scope="col" className="is-wide">
+                      Contributions
+                    </th>
                     <th scope="col">Income tax</th>
                     <th scope="col">Paid</th>
                     <th scope="col">
@@ -869,7 +849,7 @@ function PayslipList({
                         )}
                       </th>
                       <td>{eur(payslip.gross)}</td>
-                      <td>{eur(payslip.contributions)}</td>
+                      <td className="is-wide">{eur(payslip.contributions)}</td>
                       <td>{payslip.month < WITHHELD_FROM ? '' : eur(payslip.tax)}</td>
                       <td>{eur(payslip.net)}</td>
                       <td>
@@ -898,14 +878,14 @@ function PayslipList({
  * Career: the payslips back to the first job, read from their PDFs. Where the pay stands now, the pay a month year by
  * year and where the gross goes, each job with its raise, the taxes year by year, and every payslip.
  */
-export function Career({payslips, taxRate, onTaxRate, taxNotices, busy, onAdd, onRemove}: Props) {
+export function Career({payslips, taxRate, onTaxRate, taxNotices, busy, onAdd, onRemove, grants = {}}: Props) {
   const list = byMonth(Object.values(payslips));
   const first = list[0];
   const latest = list.at(-1);
   if (!first || !latest) {
     return (
       <section className="card career-empty">
-        <h2>Career</h2>
+        <h2 className="view-title">Career</h2>
         <p className="hint">
           Your payslips, back to your first job: the pay a month year by year, each job and its raises, and the income
           tax. Add their PDFs: Tillroll reads them on this device and keeps only the figures.
@@ -919,7 +899,7 @@ export function Career({payslips, taxRate, onTaxRate, taxNotices, busy, onAdd, o
     <div className="career">
       <section className="card career-now">
         <header className="card-head">
-          <h2>Career</h2>
+          <h2 className="view-title">Career</h2>
           <span className="view-total">{eur(latest.base ?? latest.gross)}</span>
           <span className="hint">
             {latest.base === null ? 'gross' : 'base salary'} in {periodLabel(latest.month, 'month')}, {eur(latest.net)}{' '}
@@ -941,8 +921,8 @@ export function Career({payslips, taxRate, onTaxRate, taxNotices, busy, onAdd, o
         busy={busy}
         onAdd={onAdd}
       />
-      <PayChart payslips={list} taxRate={taxRate} taxNotices={taxNotices} />
-      <JobList payslips={list} taxNotices={taxNotices} />
+      <PayChart payslips={list} taxRate={taxRate} />
+      <JobList payslips={list} taxNotices={taxNotices} grants={Object.values(grants)} />
       <PayslipList payslips={list} busy={busy} onAdd={onAdd} onRemove={onRemove} />
     </div>
   );

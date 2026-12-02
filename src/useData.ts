@@ -40,6 +40,7 @@ import {readStatement} from './statement';
 import {loadLocalData, loadLocalSorting, saveLocalData, saveLocalSorting} from './storage';
 import {mergedInto, storeKey as keyOfStore} from './stores';
 import {withoutCoveredTotals, withoutOverlap} from './transactions';
+import {paymentCount} from './text';
 import {tripKeyOf} from './trips';
 import type {
   Balance,
@@ -48,6 +49,7 @@ import type {
   CategoryKey,
   Connection,
   EarlierRules,
+  Grants,
   Labels,
   Merges,
   Paybacks,
@@ -91,6 +93,8 @@ export interface Data {
   taxRate?: TaxRate | null;
   /** The tax notices' figures, by the year of the income. */
   taxNotices?: TaxNotices;
+  /** Shares an employer granted (BSPCE, stock options): the owner's only. */
+  grants?: Grants;
   budgets: Budgets;
   /** The bank accounts' balances: the owner's bank sync only. */
   balances?: Balance[];
@@ -106,6 +110,9 @@ export interface Notice {
 
 /** How long the payments a fetch brings in stay new: long enough for their rows to slide in. */
 const FRESH_MS = 6000;
+
+/** How long a notice that says what was done stays, long enough to read it and tap its Undo. */
+const NOTICE_MS = 10_000;
 
 /**
  * A sync older than this runs again when the owner opens the page (the server has the same rule, see api/sync.ts): so
@@ -140,6 +147,7 @@ function fromOwner(owner: OwnerData): Data {
     payslips: owner.payslips ?? {},
     taxRate: owner.taxRate ?? null,
     taxNotices: owner.taxNotices ?? {},
+    grants: owner.grants ?? {},
     budgets: owner.budgets ?? {},
     balances: owner.balances ?? [],
     connections: owner.connections ?? [],
@@ -364,11 +372,18 @@ export function useData({focus, setFocus, resetView}: View) {
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [isOwner, refresh, starting]);
 
-  // The payslips as they are now, for an undo that comes after other changes.
-  const payslipsNow = useRef<Payslips | undefined>(undefined);
+  // The data as it is now, for an undo that comes after other changes (its closure would hold the data of its day).
+  const dataNow = useRef<Data | null>(data);
   useEffect(() => {
-    payslipsNow.current = data?.payslips;
-  }, [data?.payslips]);
+    dataNow.current = data;
+  }, [data]);
+
+  // A notice that says what was done goes by itself after a while; an error stays until closed.
+  useEffect(() => {
+    if (!notice || notice.tone === 'error') return;
+    const timer = window.setTimeout(() => setNotice(shown => (shown === notice ? null : shown)), NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const categories = useMemo(() => categoriesFrom(data?.categories ?? []), [data?.categories]);
   const rows = useMemo(() => {
@@ -420,6 +435,7 @@ export function useData({focus, setFocus, resetView}: View) {
   async function change(update: Partial<Data>, saveOnServer: () => Promise<unknown>) {
     if (!data) return;
     setData(previous => previous && {...previous, ...update});
+    if (dataNow.current) dataNow.current = {...dataNow.current, ...update};
     if (data.source !== 'owner') {
       saveLocalSorting(update);
       return;
@@ -486,13 +502,55 @@ export function useData({focus, setFocus, resetView}: View) {
     await change({savingsValues}, () => saveSavingsValues(account, record));
   }
 
-  /** A category's monthly budget (null takes it off). */
+  /** An account added by hand taken off with its values, or a value typed taken off; its Undo puts it back. */
+  async function removeSavings(account: string, date: string | null) {
+    const record = data?.savingsValues[account];
+    if (!record) return;
+    const removed = date === null ? null : record.values.find(item => item.date === date);
+    if (date !== null && !removed) return;
+    const values = record.values.filter(item => item.date !== date);
+    await setSavings(account, date === null ? null : record.name || values.length ? {...record, values} : null);
+    setNotice({
+      tone: 'info',
+      text: removed
+        ? `The value of ${dayLabel(removed.date, true)} is taken off.`
+        : `${record.name ?? 'The account'} is taken off, with its values.`,
+      action: {
+        label: 'Undo',
+        run: () => {
+          setNotice(null);
+          const now = dataNow.current?.savingsValues[account];
+          const back = removed
+            ? {...record, ...now, values: [...(now?.values ?? []).filter(item => item.date !== removed.date), removed]}
+            : record;
+          const savingsValues = {...dataNow.current?.savingsValues, [account]: back};
+          void change({savingsValues}, () => saveSavingsValues(account, back));
+        },
+      },
+    });
+  }
+
+  /** A category's monthly budget (null takes it off, with an Undo). */
   async function setBudget(category: CategoryKey, amount: number | null) {
     if (!data) return;
+    const before = data.budgets[category];
     const budgets = {...data.budgets};
     if (amount === null) delete budgets[category];
     else budgets[category] = amount;
     await change({budgets}, () => saveBudget(category, amount));
+    if (amount !== null || before === undefined) return;
+    setNotice({
+      tone: 'info',
+      text: `The budget of ${categories.byKey[category]?.label ?? category} is taken off.`,
+      action: {
+        label: 'Undo',
+        run: () => {
+          setNotice(null);
+          const restored = {...dataNow.current?.budgets, [category]: before};
+          void change({budgets: restored}, () => saveBudget(category, before));
+        },
+      },
+    });
   }
 
   /** A pair of stores marked "not the same" in the duplicates deck. */
@@ -504,10 +562,12 @@ export function useData({focus, setFocus, resetView}: View) {
   /**
    * The category of some payments: for their stores (every payment there, past and future, and the payments given
    * back to their store), for their stores from these payments on (the earlier ones keep the category they had), or
-   * for these payments only. null goes back to the automatic category.
+   * for these payments only. null goes back to the automatic category. A notice says what changed, with an Undo
+   * (not in the deck, which has its own Back).
    */
-  async function categorize(targets: Row[], category: CategoryKey | null, scope: string) {
+  async function categorize(targets: Row[], category: CategoryKey | null, scope: string, undo = true) {
     if (!data) return;
+    if (undo) noteCategorized(targets, category, scope);
     const paymentCategories = {...data.paymentCategories};
     const paymentChanges: Record<string, CategoryKey | null> = {};
     if (scope === 'from') {
@@ -568,6 +628,63 @@ export function useData({focus, setFocus, resetView}: View) {
     });
   }
 
+  /**
+   * Says what a change of category did ("3 payments ignored", "Lidl is in Groceries now"), with an Undo that puts the
+   * stores' categories and the payments' own back as they were.
+   */
+  function noteCategorized(targets: Row[], category: CategoryKey | null, scope: string) {
+    if (!data || targets.length === 0) return;
+    const before = {rules: data.rules, earlierRules: data.earlierRules, paymentCategories: data.paymentCategories};
+    const stores = scope === 'payment' ? [] : [...new Set(targets.map(row => row.storeKey))];
+    const payments = targets.map(row => row.id);
+    const label = category ? (categories.byKey[category]?.label ?? category) : null;
+    const names = [...new Set(targets.map(row => row.store))];
+    const who =
+      scope === 'payment' ? paymentCount(targets.length) : names.length === 1 ? names[0] : `${names.length} stores`;
+    const plural = scope === 'payment' ? targets.length > 1 : names.length > 1;
+    const from = scope === 'from' ? ` from ${dayLabel([...targets].map(row => row.date).sort()[0], true)} on` : '';
+    const text =
+      category === 'ignored'
+        ? `${who} ${plural ? 'are' : 'is'} ignored${from}.`
+        : label
+          ? `${who} ${plural ? 'are' : 'is'} in ${label} now${from}.`
+          : `${who} ${plural ? 'go' : 'goes'} back to the automatic category${from}.`;
+    setNotice({
+      tone: 'info',
+      text,
+      action: {
+        label: 'Undo',
+        run: () => {
+          setNotice(null);
+          const now = dataNow.current;
+          if (!now) return;
+          const rules = {...now.rules};
+          const earlierRules = {...now.earlierRules};
+          const paymentCategories = {...now.paymentCategories};
+          const paymentChanges: Record<string, CategoryKey | null> = {};
+          for (const key of stores) {
+            if (before.rules[key]) rules[key] = before.rules[key];
+            else delete rules[key];
+            if (before.earlierRules[key]) earlierRules[key] = before.earlierRules[key];
+            else delete earlierRules[key];
+          }
+          for (const id of payments) {
+            const own = before.paymentCategories[id] ?? null;
+            if (own) paymentCategories[id] = own;
+            else delete paymentCategories[id];
+            paymentChanges[id] = own;
+          }
+          void change({rules, earlierRules, paymentCategories}, async () => {
+            await Promise.all(
+              stores.map(key => saveRuleFrom(key, before.rules[key] ?? null, before.earlierRules[key] ?? [])),
+            );
+            await savePaymentCategories(paymentChanges);
+          });
+        },
+      },
+    });
+  }
+
   /** Money in linked to the payment it pays back, which then costs that much less; null takes the link off. */
   async function setPayback(row: Row, paymentId: string | null) {
     if (!data) return;
@@ -612,7 +729,7 @@ export function useData({focus, setFocus, resetView}: View) {
     await setLabels(changes);
   }
 
-  /** Takes a label off every payment that has it. */
+  /** Takes a label off every payment that has it; its Undo puts it back on them, and its trip with it. */
   async function deleteLabel(label: string) {
     if (!data) return;
     const changes: Labels = {};
@@ -620,8 +737,30 @@ export function useData({focus, setFocus, resetView}: View) {
       if (list.some(item => item.toLowerCase() === label.toLowerCase())) changes[id] = withoutLabel(list, label);
     }
     if (focus?.type === 'label' && focus.key.toLowerCase() === label.toLowerCase()) setFocus(null);
-    if (tripKeyOf(data.trips, label) !== undefined) await setTrip(label, null);
+    const tripKey = tripKeyOf(data.trips, label);
+    const trip = tripKey === undefined ? null : data.trips[tripKey];
+    if (tripKey !== undefined) await setTrip(label, null);
     await setLabels(changes);
+    const count = Object.keys(changes).length;
+    setNotice({
+      tone: 'info',
+      text: `The label "${label}" is taken off ${paymentCount(count)}.`,
+      action: {
+        label: 'Undo',
+        run: () => {
+          setNotice(null);
+          const now = dataNow.current;
+          if (!now) return;
+          const back: Labels = Object.fromEntries(
+            Object.keys(changes).map(id => [id, withLabel(now.labels[id] ?? [], label)]),
+          );
+          void change({labels: {...now.labels, ...back}}, () => saveLabels(back));
+          if (tripKey !== undefined && trip) {
+            void change({trips: {...now.trips, [tripKey]: trip}}, () => saveTrip(tripKey, trip));
+          }
+        },
+      },
+    });
   }
 
   /** Marks a label as a trip, with its days when set by hand (null unmarks it). */
@@ -732,7 +871,7 @@ export function useData({focus, setFocus, resetView}: View) {
     }
     if (read.length > 0) {
       const added = Object.fromEntries(read.map(payslip => [payslipKey(payslip), payslip]));
-      await change({payslips: {...payslipsNow.current, ...added}}, () => savePayslips(added));
+      await change({payslips: {...dataNow.current?.payslips, ...added}}, () => savePayslips(added));
     }
     if (notices.length > 0) {
       const added = Object.fromEntries(notices.map(notice => [notice.year, notice]));
@@ -798,7 +937,7 @@ export function useData({focus, setFocus, resetView}: View) {
   /** A payslip put back, among the payslips as they are by then. */
   async function restorePayslip(key: string, payslip: Payslip) {
     setNotice(null);
-    await change({payslips: {...payslipsNow.current, [key]: payslip}}, () => savePayslips({[key]: payslip}));
+    await change({payslips: {...dataNow.current?.payslips, [key]: payslip}}, () => savePayslips({[key]: payslip}));
   }
 
   /**
@@ -990,6 +1129,7 @@ export function useData({focus, setFocus, resetView}: View) {
     importFile,
     importPayslips,
     removePayslip,
+    removeSavings,
     setTaxRate,
     showSample,
     clearLocal,

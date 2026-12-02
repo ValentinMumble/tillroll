@@ -286,8 +286,14 @@
 .selection-label {
   display: flex;
   flex: 1;
+  flex-wrap: wrap;
   gap: 8px;
   min-width: 220px;
+}
+
+.selection-label .label-suggestions {
+  flex-basis: 100%;
+  margin-left: 0;
 }
 
 .selection-label .text-input {

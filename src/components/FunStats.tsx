@@ -12,13 +12,15 @@ interface Props {
   rows: Row[];
   currency: string;
   categories: Categories;
+  /** Opens the category editor, where a category is ticked as a hobby. */
+  onEditCategories: () => void;
 }
 
 /**
  * Playful facts about all the spending: weekdays, hours, seasons, records, streaks, friends, hobbies, labels. Then a
  * tile per hobby (the categories marked so). The trips and the trains have their own view (see TripsView).
  */
-export function FunStats({rows, currency, categories}: Props) {
+export function FunStats({rows, currency, categories, onEditCategories}: Props) {
   const stats = useMemo(() => funStats(rows, currency, categories), [rows, currency, categories]);
   const hobbies = useMemo(() => hobbyStats(rows, currency, categories), [rows, currency, categories]);
   if (!stats) {
@@ -32,7 +34,7 @@ export function FunStats({rows, currency, categories}: Props) {
     <>
       <section className="card fun-stats">
         <header className="card-head">
-          <h2>Fun stats</h2>
+          <h2 className="view-title">Fun stats</h2>
           <span className="hint">
             all time, {dayLabel(stats.from, true)} to {dayLabel(stats.to, true)}
           </span>
@@ -71,8 +73,13 @@ export function FunStats({rows, currency, categories}: Props) {
           <span className="hint">
             {hobbies.length > 0
               ? 'what each cost once resales, refunds and paybacks are taken off'
-              : 'Tick "Hobby" for your hobby categories in Edit categories: each gets a tile here.'}
+              : 'Tick "Hobby" for your hobby categories: each gets a tile here.'}
           </span>
+          {hobbies.length === 0 && (
+            <button type="button" className="link-button" onClick={onEditCategories}>
+              Edit categories
+            </button>
+          )}
         </header>
         {hobbies.length > 0 && <FactList facts={hobbies} />}
       </section>

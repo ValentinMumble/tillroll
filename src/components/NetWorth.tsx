@@ -13,7 +13,7 @@ export interface WorthPart {
   amount: number;
   /** Worked out from a value typed and the payments since (≈). */
   estimated: boolean;
-  /** Where the amount comes from ("Balance on 1 Dec 2026"), in its tooltip and on hover in the list. */
+  /** Where the amount comes from ("Balance on 1 Dec 2026"), in its tooltip. */
   detail: string;
 }
 
@@ -38,8 +38,9 @@ function shade(side: 'bank' | 'savings', index: number) {
 const share = (amount: number, total: number) => (total > 0 ? Math.round((Math.max(0, amount) / total) * 100) : 0);
 
 /**
- * Where the money is: one bar split by part, the bank's in blue and the savings' in gold, each part with a tooltip,
- * then the two sides with their total and share, and each part with its amount and share.
+ * Where the money is: one bar split by part, the bank's in blue and the savings' in gold, each part with a tooltip
+ * (its share and where its amount comes from), then the two sides with their total and share, and each part with its
+ * amount alone, lined up on the right like a money list.
  */
 export function WorthSplit({bank, savings, currency}: {bank: WorthPart[]; savings: WorthPart[]; currency: string}) {
   // The part under the pointer (or tapped), with a tooltip like the charts'.
@@ -117,13 +118,13 @@ export function WorthSplit({bank, savings, currency}: {bank: WorthPart[]; saving
               </h3>
               <ul className="worth-parts">
                 {parts.map((part, index) => (
-                  <li key={part.key} title={`${money(part.amount, currency, true)}: ${part.detail}`}>
+                  <li key={part.key}>
                     <span className="worth-dot" style={{'--part': shade(side, index)} as CSSProperties} />
                     {part.bank && <BankBadge bank={part.bank} />}
                     <span className="worth-name">{part.name}</span>
                     <span className={`worth-amount${part.amount < 0 ? ' is-negative' : ''}`}>
                       {part.estimated && '≈ '}
-                      {money(part.amount, currency)} <span className="muted">· {share(part.amount, whole)}%</span>
+                      {money(part.amount, currency)}
                     </span>
                   </li>
                 ))}

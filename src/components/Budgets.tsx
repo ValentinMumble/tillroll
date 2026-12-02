@@ -13,19 +13,37 @@ interface Props {
   currency: string;
   /** Sets a budget, or takes it off (null). Without it the card only shows them (the overview). */
   onSave?: (category: CategoryKey, amount: number | null) => void;
-  /** The overview's link to where budgets are set. */
+  /** The overview's link to where budgets are set: the overview then lists only the budgets over or spending fast. */
   onEdit?: () => void;
+  /** Shows this month, from a week or all time, where budgets have nothing to say. */
+  onMonth?: () => void;
 }
 
 /**
  * Monthly budgets per category: what the period spent against each (twelve months' worth for a year), and while the
  * period runs, whether it is on pace: the share of the budget spent against the share of the period gone, marked on
- * the bar. A month or a year only.
+ * the bar. A month or a year only: on a week or all time, a way to a month. The overview (onEdit) lists only the
+ * budgets to watch (over, or spending fast), and nothing when all keep to them: Categories has them all.
  */
-export function BudgetCard({report, grain, categories, budgets, currency, onSave, onEdit}: Props) {
+export function BudgetCard({report, grain, categories, budgets, currency, onSave, onEdit, onMonth}: Props) {
   const [category, setCategory] = useState('');
   const [amount, setAmount] = useState('');
-  if (grain !== 'month' && grain !== 'year') return null;
+  if (grain !== 'month' && grain !== 'year') {
+    if (!onSave) return null;
+    return (
+      <section className="card budgets">
+        <header className="card-head">
+          <h2>Budgets</h2>
+          <span className="hint">Budgets are a month's: they show on a month or a year.</span>
+          {onMonth && (
+            <button type="button" className="link-button" onClick={onMonth}>
+              See this month
+            </button>
+          )}
+        </header>
+      </section>
+    );
+  }
   const months = grain === 'year' ? 12 : 1;
   const pace = report.ongoing ? daysBetween(report.from, today()) / daysBetween(report.from, report.to) : 1;
   const items = Object.entries(budgets)
@@ -37,7 +55,8 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
       const status = spent > budget ? 'over' : report.ongoing && spent > budget * pace * 1.1 ? 'fast' : 'ok';
       return {key, budget, spent, status};
     })
-    .sort((first, second) => second.spent / second.budget - first.spent / first.budget);
+    .sort((first, second) => second.spent / second.budget - first.spent / first.budget)
+    .filter(item => !onEdit || item.status !== 'ok');
   if (items.length === 0 && !onSave) return null;
   const spending = categories.alphabetical.filter(item => item.spending);
 
@@ -52,8 +71,8 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
   return (
     <section className="card budgets">
       <header className="card-head">
-        <h2>Budgets</h2>
-        {items.length > 0 && (
+        <h2>{onEdit ? 'Budgets to watch' : 'Budgets'}</h2>
+        {items.length > 0 && !onEdit && (
           <>
             <span className="view-total">
               {money(
@@ -73,10 +92,13 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
         )}
         {onEdit && (
           <button type="button" className="link-button" onClick={onEdit}>
-            Edit budgets
+            All budgets
           </button>
         )}
       </header>
+      {report.ongoing && items.length > 0 && (
+        <p className="hint budget-key">The line on each bar is where spending would be by today, on pace.</p>
+      )}
       {items.length === 0 ? (
         <p className="empty">
           No budget yet: give a category a monthly amount below, and see how each month keeps to it.
@@ -88,7 +110,7 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
             return (
               <li key={key} style={colourStyle(categories.colours[key])}>
                 <span className="budget-name">
-                  <span className="cat-dot" aria-hidden="true" /> {details.label}
+                  <span className="cat-dot" aria-hidden="true" /> {details.icon} {details.label}
                 </span>
                 <span className="budget-figures">
                   {money(spent, currency)} <small>of {money(budget, currency)}</small>
@@ -114,9 +136,9 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
                   {status === 'over'
                     ? `${money(spent - budget, currency)} over`
                     : status === 'fast'
-                      ? `Spending fast: ${money(budget * pace, currency)} would be on pace by today`
+                      ? 'Spending fast'
                       : report.ongoing
-                        ? `On pace, ${money(budget - spent, currency)} left`
+                        ? 'On pace'
                         : `${money(budget - spent, currency)} under`}
                 </span>
               </li>

@@ -5,6 +5,8 @@ import type {
   CategoryKey,
   Connection,
   EarlierRules,
+  Grant,
+  Grants,
   Labels,
   Merges,
   Paybacks,
@@ -77,6 +79,7 @@ export interface OwnerData {
   payslips?: Payslips;
   taxRate?: TaxRate | null;
   taxNotices?: TaxNotices;
+  grants?: Grants;
   budgets: Budgets;
   balances: Balance[];
   connections: Connection[];
@@ -190,6 +193,11 @@ export function saveTaxNotices(notices: Record<string, TaxNotice | null>) {
 /** The income tax rate typed from impots.gouv.fr (null takes it off). */
 export function saveTaxRate(taxRate: TaxRate | null) {
   return request<{ok: true}>('/api/sorting?part=tax-rate', {method: 'PUT', body: JSON.stringify({taxRate})});
+}
+
+/** Shares an employer granted, by key (null takes one off). */
+export function saveGrants(grants: Record<string, Grant | null>) {
+  return request<{ok: true}>('/api/sorting?part=grants', {method: 'PUT', body: JSON.stringify({grants})});
 }
 
 /** A category's monthly budget (null takes it off). */

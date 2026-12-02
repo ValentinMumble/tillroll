@@ -61,7 +61,6 @@ export function CategoryTrends({report, categories, currency, onOpen}: Props) {
                       key={series[index].period}
                       className={`trend-card-bar${index === marked ? ' is-marked' : ''}`}
                       style={{height: `${(value / top) * 100}%`}}
-                      title={`${periodLabel(series[index].period, chartGrain)}: ${money(value, currency)}`}
                     />
                   ))}
                 </span>

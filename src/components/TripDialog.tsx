@@ -18,6 +18,8 @@ interface Props {
   categories: Categories;
   /** The trip's days as set here (none set: the days of its payments); null makes the label a plain one again. */
   onSave: (trip: Trip | null) => void;
+  /** A label not yet a trip: Save makes it one, and the ✕ leaves it a plain label. */
+  isNew?: boolean;
   onLabels: (changes: Labels) => void;
   /** Shows the trip's payments in the payment list, from the count in its heading. */
   onShowPayments?: () => void;
@@ -47,6 +49,7 @@ export function TripDialog({
   currency,
   categories,
   onSave,
+  isNew = false,
   onLabels,
   onShowPayments,
   onClose,
@@ -258,18 +261,21 @@ export function TripDialog({
           )}
         </section>
         <footer className="dialog-foot">
-          <button
-            type="button"
-            className="link-button trip-unmark"
-            onClick={() => {
-              onSave(null);
-              closeDialog();
-            }}
-          >
-            Not a trip
-          </button>
+          {!isNew && (
+            <button
+              type="button"
+              className="link-button trip-unmark"
+              onClick={() => {
+                onSave(null);
+                closeDialog();
+              }}
+            >
+              Not a trip
+            </button>
+          )}
           <button type="submit" className="button is-primary" disabled={!valid}>
-            {chosen.length ? `Save and label ${paymentCount(chosen.length)}` : 'Save'}
+            {isNew ? 'Make it a trip' : 'Save'}
+            {chosen.length ? ` and label ${paymentCount(chosen.length)}` : ''}
           </button>
         </footer>
       </form>

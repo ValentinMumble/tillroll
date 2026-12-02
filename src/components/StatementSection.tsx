@@ -95,8 +95,12 @@ export function StatementSection({statement, currency}: {statement: SavingsState
             <tr>
               <th scope="col">Year</th>
               <th scope="col">Paid in</th>
-              <th scope="col">Fees</th>
-              <th scope="col">Interest</th>
+              <th scope="col" className="is-wide">
+                Fees
+              </th>
+              <th scope="col" className="is-wide">
+                Interest
+              </th>
               <th scope="col">Value at its end</th>
               <th scope="col">Grown</th>
             </tr>
@@ -106,8 +110,8 @@ export function StatementSection({statement, currency}: {statement: SavingsState
               <tr key={year.label}>
                 <th scope="row">{year.label}</th>
                 <td>{money(year.paidIn, currency)}</td>
-                <td>{money(year.fees, currency)}</td>
-                <td>{money(year.interest, currency)}</td>
+                <td className="is-wide">{money(year.fees, currency)}</td>
+                <td className="is-wide">{money(year.interest, currency)}</td>
                 <td>{money(year.value, currency)}</td>
                 <td className={year.grown >= 0 ? 'is-up-good' : 'is-down-bad'}>{signed(year.grown)}</td>
               </tr>
@@ -117,8 +121,8 @@ export function StatementSection({statement, currency}: {statement: SavingsState
             <tr>
               <th scope="row">In all</th>
               <td>{money(total('paidIn'), currency)}</td>
-              <td>{money(total('fees'), currency)}</td>
-              <td>{money(total('interest'), currency)}</td>
+              <td className="is-wide">{money(total('fees'), currency)}</td>
+              <td className="is-wide">{money(total('interest'), currency)}</td>
               <td>{money(latest.value, currency)}</td>
               <td className={total('grown') >= 0 ? 'is-up-good' : 'is-down-bad'}>{signed(total('grown'))}</td>
             </tr>

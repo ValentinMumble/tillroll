@@ -1,5 +1,4 @@
 import {useMemo} from 'react';
-import type {Categories} from '../categories';
 import type {Row} from '../rows';
 import type {Trips} from '../types';
 import {yearFacts} from '../year';
@@ -11,17 +10,13 @@ interface Props {
   rows: Row[];
   trips: Trips;
   currency: string;
-  categories: Categories;
   /** The year is still going: its facts are so far. */
   ongoing: boolean;
 }
 
 /** The year picked, in a few numbers (see yearFacts), as the fun stats' tiles. */
-export function YourYear({year, rows, trips, currency, categories, ongoing}: Props) {
-  const facts = useMemo(
-    () => yearFacts({year, rows, trips, currency, categories}),
-    [year, rows, trips, currency, categories],
-  );
+export function YourYear({year, rows, trips, currency, ongoing}: Props) {
+  const facts = useMemo(() => yearFacts({year, rows, trips, currency}), [year, rows, trips, currency]);
   if (facts.length === 0) return null;
   return (
     <section className="card fun-stats your-year">

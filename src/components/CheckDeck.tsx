@@ -196,7 +196,7 @@ export function CheckDeck({ids, rows, categories, showBanks, onPick, onShowList,
           >
             Back
           </button>
-          <button type="button" className="button" onClick={next}>
+          <button type="button" className="button is-quiet" onClick={next}>
             Later
           </button>
         </footer>

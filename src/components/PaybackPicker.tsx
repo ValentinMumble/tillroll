@@ -1,7 +1,8 @@
-import {useState} from 'react';
+import {useContext, useState} from 'react';
 import {money} from '../format';
 import {addDays, dayLabel, today} from '../periods';
 import {matchesSearch, type Row, searchTerms} from '../rows';
+import {TripLabels} from '../tripLabels';
 
 interface Props {
   /** The money in. */
@@ -23,6 +24,7 @@ const SHOWN = 6;
  * at any date. That payment then costs that much less.
  */
 export function PaybackPicker({row, rows, onLink}: Props) {
+  const trips = useContext(TripLabels);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const linked = row.refundOf?.byHand ? row.refundOf : null;
@@ -95,8 +97,8 @@ export function PaybackPicker({row, rows, onLink}: Props) {
                   {payment.store}
                   {/* Its labels, as in the calendar: a search may have found it by one. */}
                   {payment.labels.map(label => (
-                    <span key={label} className="label-tag">
-                      # {label}
+                    <span key={label} className={`label-chip${trips.has(label.toLowerCase()) ? ' is-trip' : ''}`}>
+                      {trips.has(label.toLowerCase()) ? label : `# ${label}`}
                     </span>
                   ))}
                 </span>
