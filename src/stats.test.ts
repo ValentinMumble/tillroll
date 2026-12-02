@@ -87,7 +87,7 @@ describe('train stats', () => {
 
 describe('hobby stats', () => {
   it('shows each hobby with what came back from resales', () => {
-    const bike = categoriesFrom([{key: 'bike', label: 'Bike', icon: '🚲', spending: true, hobby: true}]);
+    const bike = categoriesFrom([{key: 'bike', label: 'Bike', icon: '🚲', spending: true, group: 'hobbies'}]);
     const wheels = payment({description: 'Bike shop', amount: -300, date: '2026-01-10'});
     const sold = payment({description: 'Leboncoin', kind: 'income', amount: 120, date: '2026-05-10'});
     const rows = toRows([wheels, sold], {

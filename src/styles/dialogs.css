@@ -160,10 +160,11 @@
   border-top: 1px solid var(--line);
 }
 
-/* Counts as spending, and Hobby, side by side; under the name on a phone. */
+/* Counts as spending and the group, side by side; under the name on a phone. */
 .category-checks {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px 12px;
 }
 

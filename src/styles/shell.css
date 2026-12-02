@@ -331,6 +331,32 @@
   cursor: pointer;
 }
 
+/* The categories under their groups: a group's line in bold, its categories indented under it, a hairline between
+   groups, then what is not spending under a small heading. */
+.category-filter-group + .category-filter-group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.category-filter-option.is-group .category-filter-name {
+  font-weight: 600;
+}
+
+.category-filter-option.is-in-group {
+  padding-left: 28px;
+}
+
+.category-filter-heading {
+  margin: 0;
+  padding: 8px 8px 4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 /* The name and its count: a button that shows this category alone. */
 .category-filter-only {
   display: grid;

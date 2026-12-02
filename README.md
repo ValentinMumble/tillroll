@@ -44,7 +44,8 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   payments beside the months (at the bottom on a phone); a shift-click, or "Extend to another day", picks a run of
   days, like a trip, and its payments can get one label together, unticking the ones that do not belong. A month's
   name opens it in the overview.
-- **Categories**: the total, each category with its trend over the chart's periods (what is not spending on request),
+- **Categories**: the total, each group of categories (Food, Hobbies...) with its trend over the chart's periods, opening
+  on its categories (what is not spending on request),
   the budgets, and the **Labels**: each label with its total, payments and dates, to open, and after Edit, to make a
   trip, rename or delete everywhere. **Trends** shows a small bar chart per category
   instead (twelve months in the month view, each its own scale, two by two on a phone); one opens the category: its
@@ -52,7 +53,7 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 - **Stores**: with a search, a pencil on each store (name and category, the stores merged into it, look-alikes to merge
   in), and the **possible duplicates** deck, offered above the list when some stores may be the same.
 - **Payments**: the total, by day like a bank statement or by amount or store, with a search ("lidl or aldi" finds
-  either) and filters by category (one or more) and by bank.
+  either) and filters by category (one or more, or a whole group) and by bank.
 - **Money**: where each period's money went (a flow from what came in to each category and to savings), the net worth
   (where the money is: in the bank and in savings, each account with its amount, and month by month), what went to
   savings month by month, and each savings account (an assurance vie, a livret, Revolut's savings, a flat's share added
@@ -87,7 +88,8 @@ or every store still on a guessed category, biggest first: Keep accepts the gues
 store, and on a keyboard 1 to 9 pick a category and Enter keeps. **Payments to check**, on the Overview, does the same
 one payment at a time.
 
-**Editing.** Edit categories renames a category, changes its icon or whether it counts as spending, and adds new ones.
+**Editing.** Edit categories renames a category, changes its icon, its group or whether it counts as spending, and
+adds new ones. A category's colour is its group's; the Hobbies group gives each of its categories a tile in Fun stats.
 Edit stores lists every store: rename it, pick its category, or tick the ones that are the same place to merge them
 under one name (the store it was opened from keeps its name, and the merge keeps a category picked by hand). The
 **possible duplicates** deck shows stores whose names share a rare word ("Ar Roue Morvan" and "Tavarn Ar Roue"), most

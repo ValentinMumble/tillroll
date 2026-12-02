@@ -1,30 +1,73 @@
 import type {CSSProperties} from 'react';
-import type {BuiltInCategory, CategoryEdit, CategoryKey, Transaction} from './types';
+import type {BuiltInCategory, CategoryEdit, CategoryKey, GroupKey, Transaction} from './types';
 import {plain} from './text';
 
-export interface Category extends CategoryEdit {
+export interface Category extends Omit<CategoryEdit, 'group' | 'hobby'> {
   /** Added by hand: it can be deleted. */
   custom: boolean;
+  /** The group it is in; none when it is not spending. */
+  group: GroupKey | null;
 }
 
-export const BUILT_IN: Category[] = [
-  {key: 'groceries', label: 'Groceries', icon: '🛒', spending: true, custom: false},
-  {key: 'eating-out', label: 'Eating out', icon: '🍽️', spending: true, custom: false},
-  {key: 'transport', label: 'Transport', icon: '🚆', spending: true, custom: false},
-  {key: 'shopping', label: 'Shopping', icon: '🛍️', spending: true, custom: false},
-  {key: 'bills', label: 'Bills and subscriptions', icon: '🧾', spending: true, custom: false},
-  {key: 'fun', label: 'Going out and fun', icon: '🎟️', spending: true, custom: false},
-  {key: 'travel', label: 'Travel', icon: '✈️', spending: true, custom: false},
-  {key: 'health', label: 'Health and sport', icon: '💊', spending: true, custom: false},
-  {key: 'home', label: 'Home and rent', icon: '🏠', spending: true, custom: false},
-  {key: 'cash', label: 'Cash', icon: '🏧', spending: true, custom: false},
-  {key: 'other', label: 'Other', icon: '📦', spending: true, custom: false},
-  // Money sent to people mostly pays for something (a share of a meal, a gift): it counts. Money from them is money in.
-  {key: 'transfers', label: 'Transfers', icon: '↔️', spending: true, custom: false},
-  {key: 'own', label: 'Between my accounts', icon: '🔁', spending: false, custom: false},
-  {key: 'income', label: 'Money in', icon: '💶', spending: false, custom: false},
-  {key: 'ignored', label: 'Ignored', icon: '🙈', spending: false, custom: false},
+/** A group of categories: what the zoomed-out lists show, each category in one. */
+export interface Group {
+  key: GroupKey;
+  label: string;
+  icon: string;
+  /** Its slot in the categorical palette (--cat-1 to --cat-8 in base.css); none for grey. */
+  slot: number | null;
+}
+
+/**
+ * The groups, a fixed list. Their colours are the slots their main category had before groups (Home's blue,
+ * Groceries' orange, Transport's amber, Shopping's pink, Going out and fun's violet), Hobbies takes the teal, and
+ * Everything else (cash, other, transfers) is grey.
+ */
+export const GROUPS: Group[] = [
+  {key: 'food', label: 'Food', icon: '🍴', slot: 2},
+  {key: 'home', label: 'Home and bills', icon: '🏡', slot: 1},
+  {key: 'transport', label: 'Transport and travel', icon: '🧳', slot: 4},
+  {key: 'going-out', label: 'Going out', icon: '🎉', slot: 7},
+  {key: 'hobbies', label: 'Hobbies', icon: '🎨', slot: 3},
+  {key: 'personal', label: 'Shopping and personal', icon: '👜', slot: 5},
+  {key: 'other', label: 'Everything else', icon: '🗂️', slot: null},
 ];
+
+export const BUILT_IN: Category[] = [
+  {key: 'groceries', label: 'Groceries', icon: '🛒', spending: true, custom: false, group: 'food'},
+  {key: 'eating-out', label: 'Eating out', icon: '🍽️', spending: true, custom: false, group: 'food'},
+  {key: 'transport', label: 'Transport', icon: '🚆', spending: true, custom: false, group: 'transport'},
+  {key: 'shopping', label: 'Shopping', icon: '🛍️', spending: true, custom: false, group: 'personal'},
+  {key: 'bills', label: 'Bills and subscriptions', icon: '🧾', spending: true, custom: false, group: 'home'},
+  {key: 'fun', label: 'Going out and fun', icon: '🎟️', spending: true, custom: false, group: 'going-out'},
+  {key: 'travel', label: 'Travel', icon: '✈️', spending: true, custom: false, group: 'transport'},
+  {key: 'health', label: 'Health and sport', icon: '💊', spending: true, custom: false, group: 'personal'},
+  {key: 'home', label: 'Home and rent', icon: '🏠', spending: true, custom: false, group: 'home'},
+  {key: 'cash', label: 'Cash', icon: '🏧', spending: true, custom: false, group: 'other'},
+  {key: 'other', label: 'Other', icon: '📦', spending: true, custom: false, group: 'other'},
+  // Money sent to people mostly pays for something (a share of a meal, a gift): it counts. Money from them is money in.
+  {key: 'transfers', label: 'Transfers', icon: '↔️', spending: true, custom: false, group: 'other'},
+  {key: 'own', label: 'Between my accounts', icon: '🔁', spending: false, custom: false, group: null},
+  {key: 'income', label: 'Money in', icon: '💶', spending: false, custom: false, group: null},
+  {key: 'ignored', label: 'Ignored', icon: '🙈', spending: false, custom: false, group: null},
+];
+
+/** The group a category is in when none is set: a built-in one's own, Everything else for one added by hand. */
+export function usualGroup(key: CategoryKey): GroupKey {
+  return BUILT_IN.find(category => category.key === key)?.group ?? 'other';
+}
+
+/** A saved category's group: the one set, else Hobbies for one ticked as a hobby before groups, else its usual. */
+function groupOf(edit: CategoryEdit): GroupKey | null {
+  if (!edit.spending) return null;
+  if (edit.group && GROUPS.some(group => group.key === edit.group)) return edit.group;
+  return edit.hobby ? 'hobbies' : usualGroup(edit.key);
+}
+
+/** A group's spending in a list of category totals: what its categories spent, refunds beyond it left out. */
+export function groupTotal(totals: Map<CategoryKey, number>, keys: CategoryKey[]) {
+  return keys.reduce((sum, key) => sum + Math.max(0, totals.get(key) ?? 0), 0);
+}
 
 /**
  * Left out of every total, spending and money in or out alike: money moved between one's own accounts (savings,
@@ -56,46 +99,40 @@ export interface Categories {
   /** The same, by name, for the dropdowns. */
   alphabetical: Category[];
   byKey: Record<CategoryKey, Category>;
-  /** Each one's colour, a CSS value (see colourOf). */
+  /** Each one's colour, a CSS value: its group's (see groupColour). */
   colours: Record<CategoryKey, string>;
+  /** Each group's categories, in the list's order. */
+  members: Record<GroupKey, CategoryKey[]>;
 }
 
 /**
- * The built-in spending categories' slots in the categorical palette (--cat-1 to --cat-8 in index.css, stepped for
- * light and dark). Travel shares Going out and fun's violet: eight hues, nine categories, the two closest share.
+ * A group's colour, which its categories share: eight hues and seven groups, so no two groups share one. A colour
+ * always comes with a name, so two categories of a group are told apart by theirs.
  */
-const SLOTS: Record<CategoryKey, number> = {
-  home: 1,
-  groceries: 2,
-  'eating-out': 3,
-  transport: 4,
-  shopping: 5,
-  bills: 6,
-  fun: 7,
-  travel: 7,
-  health: 8,
-};
-
-/** The slots the categories added by hand take, in turn: the ones the eye mixes up least with the built-in ones first. */
-const ADDED_SLOTS = [5, 7, 3, 4, 6, 2, 8, 1];
-
-/**
- * A category's colour: its own slot for a built-in spending one, the next in turn for one added by hand (by its
- * place among those, so it keeps it whatever it costs), and grey for Cash, Other and what is not spending. A
- * colour always comes with the category's name, so two sharing one are never told apart by it alone.
- */
-function colourOf(category: Category, added: Category[]) {
-  if (!category.spending) return 'var(--cat-grey)';
-  if (category.custom) return `var(--cat-${ADDED_SLOTS[added.indexOf(category) % ADDED_SLOTS.length]})`;
-  return SLOTS[category.key] ? `var(--cat-${SLOTS[category.key]})` : 'var(--cat-grey)';
+export function groupColour(key: GroupKey | null) {
+  const slot = GROUPS.find(group => group.key === key)?.slot;
+  return slot ? `var(--cat-${slot})` : 'var(--cat-grey)';
 }
+
+/** A category as saved, made whole. */
+const fromEdit = (edit: CategoryEdit, custom: boolean): Category => ({
+  key: edit.key,
+  label: edit.label,
+  icon: edit.icon,
+  spending: edit.spending,
+  custom,
+  group: groupOf(edit),
+});
 
 export function categoriesFrom(edits: CategoryEdit[]): Categories {
   const edited = new Map(edits.map(edit => [edit.key, edit]));
-  const builtIn = BUILT_IN.map(category => ({...category, ...edited.get(category.key), custom: false}));
+  const builtIn = BUILT_IN.map(category => {
+    const edit = edited.get(category.key);
+    return edit ? fromEdit(edit, false) : category;
+  });
   const added = edits
     .filter(edit => !BUILT_IN.some(category => category.key === edit.key))
-    .map(edit => ({...edit, custom: true}));
+    .map(edit => fromEdit(edit, true));
   const other = builtIn.findIndex(category => category.key === 'other');
   const list = [...builtIn.slice(0, other), ...added, ...builtIn.slice(other)];
   return {
@@ -104,9 +141,15 @@ export function categoriesFrom(edits: CategoryEdit[]): Categories {
       first.label.localeCompare(second.label, 'en', {sensitivity: 'base'}),
     ),
     byKey: Object.fromEntries(list.map(category => [category.key, category])),
-    colours: Object.fromEntries(list.map(category => [category.key, colourOf(category, added)])),
+    colours: Object.fromEntries(list.map(category => [category.key, groupColour(category.group)])),
+    members: Object.fromEntries(
+      GROUPS.map(group => [group.key, list.filter(category => category.group === group.key).map(({key}) => key)]),
+    ) as Record<GroupKey, CategoryKey[]>,
   };
 }
+
+/** Whether a category's group is not its usual one (spending only: the rest have none). */
+export const movedGroup = (category: Category) => category.spending && category.group !== usualGroup(category.key);
 
 /** What to save: the new categories and the built-in ones that differ from their defaults. */
 export function editsFrom(list: Category[]): CategoryEdit[] {
@@ -118,10 +161,13 @@ export function editsFrom(list: Category[]): CategoryEdit[] {
         original.label !== category.label ||
         original.icon !== category.icon ||
         original.spending !== category.spending ||
-        Boolean(category.hobby)
+        movedGroup(category)
       );
     })
-    .map(({key, label, icon, spending, hobby}) => ({key, label, icon, spending, ...(hobby ? {hobby} : {})}));
+    .map(category => {
+      const {key, label, icon, spending, group} = category;
+      return {key, label, icon, spending, ...(movedGroup(category) && group ? {group} : {})};
+    });
 }
 
 export function newCategoryKey(label: string) {

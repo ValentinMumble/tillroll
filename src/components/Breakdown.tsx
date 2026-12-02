@@ -1,10 +1,10 @@
-import {useState} from 'react';
-import {type Categories, colourStyle} from '../categories';
+import {type CSSProperties, useState} from 'react';
+import {type Categories, colourStyle, GROUPS, groupColour, groupTotal} from '../categories';
 import {smoothPath} from '../curve';
 import {money} from '../format';
 import type {Report} from '../report';
 import {type CategoryView, loadCategoryView, saveCategoryView} from '../storage';
-import type {CategoryKey} from '../types';
+import type {CategoryKey, GroupKey} from '../types';
 import {CategoryTrends} from './CategoryTrends';
 import {ChartTip} from './ChartTip';
 import {Delta} from './Delta';
@@ -99,6 +99,32 @@ function Trend({
   );
 }
 
+/** How strong each part of a group's bar is, biggest first: the group's colour, then lighter steps. */
+const SHADES = [100, 72, 52, 38, 28];
+
+const shade = (colour: string, index: number) => {
+  const strength = SHADES[Math.min(index, SHADES.length - 1)];
+  return strength === 100 ? colour : `color-mix(in srgb, ${colour} ${strength}%, transparent)`;
+};
+
+/** A part of a group's bar: one category, or the small ones (under 3% of the group) together at the end. */
+interface Part {
+  keys: CategoryKey[];
+  value: number;
+  colour: string;
+}
+
+function partsOf(inside: [CategoryKey, number][], total: number, colour: string): Part[] {
+  const small = inside.filter(([, value]) => value < total * 0.03);
+  const together = small.length > 1;
+  const parts = (together ? inside.filter(([, value]) => value >= total * 0.03) : inside).map(([key, value]) => ({
+    keys: [key],
+    value,
+  }));
+  if (together) parts.push({keys: small.map(([key]) => key), value: small.reduce((sum, [, value]) => sum + value, 0)});
+  return parts.map((part, index) => ({...part, colour: shade(colour, index)}));
+}
+
 function SeeAll({count, noun, onClick}: {count: number; noun: string; onClick: () => void}) {
   return (
     <button type="button" className="link-button" onClick={onClick}>
@@ -107,7 +133,11 @@ function SeeAll({count, noun, onClick}: {count: number; noun: string; onClick: (
   );
 }
 
-/** Spending by category, with the change against the baseline. One color for every bar: the length is the value. */
+/**
+ * Spending by group of categories, biggest first, with the change against the baseline; each group opens on its
+ * categories (the full view only). A group's bar is split by its categories, biggest first, from its colour to
+ * lighter steps, each part naming itself under the pointer. A row narrows the payments to its group or category.
+ */
 export function CategoryBreakdown({
   report,
   categories,
@@ -123,17 +153,111 @@ export function CategoryBreakdown({
   const [everyCategory, setEveryCategory] = useState(false);
   // A list, or a small chart per category (the full view only).
   const [view, setView] = useState<CategoryView>(loadCategoryView);
+  // The groups opened on their categories.
+  const [open, setOpen] = useState<GroupKey[]>([]);
+  // The part of a group's bar under the pointer, by its categories' keys.
+  const [tip, setTip] = useState<string | null>(null);
   const trends = !preview && onOpenCategory && view === 'trends';
   const items = [...current.categories]
     .filter(([, value]) => value >= 0.5)
     .sort((first, second) => second[1] - first[1]);
+  // Each group with spending, its categories that spent inside it.
+  const groups = GROUPS.map(group => {
+    const keys = categories.members[group.key];
+    const inside = items.filter(([key]) => keys.includes(key));
+    return {group, keys, inside, value: inside.reduce((sum, [, value]) => sum + value, 0)};
+  })
+    .filter(entry => entry.inside.length > 0)
+    .sort((first, second) => second.value - first.value);
   const others = [...current.others]
     .filter(([, value]) => value.out + value.in >= 0.5)
     .sort((first, second) => second[1].out + second[1].in - (first[1].out + first[1].in));
-  const shown = preview ? items.slice(0, preview.limit) : items;
-  const max = Math.max(1, ...items.map(([, value]) => value));
+  const shown = preview ? groups.slice(0, preview.limit) : groups;
+  const max = Math.max(1, ...groups.map(entry => entry.value));
   // The chosen period's place in the chart's series (all time marks nothing).
   const marked = series.findIndex(item => item.period === report.period);
+  const focused = focus?.type === 'category' ? focus.keys : [];
+  const isFocused = (keys: CategoryKey[]) => keys.length === focused.length && keys.every(key => focused.includes(key));
+
+  /** A group's or a category's row: its name, its trend, what it spent, the change, its bar (a group's in parts). */
+  function row(icon: string, label: string, keys: CategoryKey[], value: number, active: boolean, parts?: Part[]) {
+    return (
+      <button
+        type="button"
+        className={`bar-row${active ? ' is-active' : ''}${preview ? '' : ' has-trend'}`}
+        aria-pressed={active}
+        onClick={() => onFocus(active ? null : {type: 'category', keys})}
+      >
+        <span className="bar-label">
+          <span className="bar-icon" aria-hidden="true">
+            {icon}
+          </span>
+          <span className="bar-name">{label}</span>
+        </span>
+        {!preview && (
+          <Trend
+            values={series.map(item => groupTotal(item.categories, keys))}
+            partial={series.map(item => item.partial !== null)}
+            marked={marked}
+            currency={currency}
+          />
+        )}
+        <span className="bar-value">
+          {money(value, currency)} <small>{share(value, current.total)}</small>
+        </span>
+        <span className="bar-change">
+          {baseline && <Delta value={value - groupTotal(baseline.categories, keys)} currency={currency} compact />}
+        </span>
+        <span className={`bar-track${parts ? ' is-split' : ''}`}>
+          {parts ? (
+            <span
+              className="bar-fill is-split"
+              style={{width: `${(value / max) * 100}%`}}
+              onPointerLeave={() => setTip(null)}
+            >
+              {parts.map(part => {
+                const id = part.keys.join(' ');
+                const category = categories.byKey[part.keys[0]];
+                return (
+                  <span
+                    key={id}
+                    className="bar-part"
+                    style={{flexGrow: part.value, '--part': part.colour} as CSSProperties}
+                    onPointerEnter={event => {
+                      if (event.pointerType === 'mouse') setTip(id);
+                    }}
+                  >
+                    {/* Its emoji, when the part is wide enough to hold it (see .bar-part-icon). */}
+                    {part.keys.length === 1 && (
+                      <span className="bar-part-icon" aria-hidden="true">
+                        {category.icon}
+                      </span>
+                    )}
+                    {tip === id && (
+                      <ChartTip bottom="12px">
+                        <strong>
+                          {part.keys.length > 1 ? `${part.keys.length} more` : `${category.icon} ${category.label}`}
+                        </strong>
+                        <span>
+                          {money(part.value, currency)} · {share(part.value, value)}
+                        </span>
+                        {part.keys.length > 1 && (
+                          <span>{part.keys.map(key => categories.byKey[key]?.label ?? key).join(', ')}</span>
+                        )}
+                      </ChartTip>
+                    )}
+                  </span>
+                );
+              })}
+            </span>
+          ) : (
+            <span className="bar-fill" style={{width: `${(value / max) * 100}%`}} />
+          )}
+        </span>
+      </button>
+    );
+  }
+
   return (
     <section className={`card${preview ? ' is-preview' : ''}`}>
       <header className="card-head">
@@ -141,7 +265,7 @@ export function CategoryBreakdown({
         {!preview && <span className="view-total">{money(current.total, currency)}</span>}
         {baseline && !preview && <span className="hint">change vs {baseline.label}</span>}
         {preview ? (
-          items.length > preview.limit && <SeeAll count={items.length} noun="categories" onClick={preview.onSeeAll} />
+          items.length > shown.length && <SeeAll count={items.length} noun="categories" onClick={preview.onSeeAll} />
         ) : (
           <>
             {onOpenCategory && (
@@ -173,43 +297,45 @@ export function CategoryBreakdown({
         <p className="empty">No spending in this period.</p>
       ) : (
         <ul className="bars">
-          {shown.map(([key, value]) => {
-            const category = categories.byKey[key];
-            const active = focus?.type === 'category' && focus.keys.includes(key);
+          {shown.map(({group, keys, inside, value}) => {
+            const active = isFocused(keys);
+            const opened = !preview && open.includes(group.key);
+            const toggle = `${opened ? 'Hide' : 'Show'} the categories in ${group.label}`;
+            const parts = partsOf(inside, value, groupColour(group.key));
             return (
-              <li key={key} style={colourStyle(categories.colours[key])}>
-                <button
-                  type="button"
-                  className={`bar-row${active ? ' is-active' : ''}${preview ? '' : ' has-trend'}`}
-                  aria-pressed={active}
-                  onClick={() => onFocus(active ? null : {type: 'category', keys: [key]})}
-                >
-                  <span className="bar-label">
-                    <span className="bar-icon" aria-hidden="true">
-                      {category.icon}
-                    </span>
-                    {category.label}
-                  </span>
+              <li key={group.key} style={colourStyle(groupColour(group.key))}>
+                <div className="bar-item">
+                  {row(group.icon, group.label, keys, value, active, parts)}
                   {!preview && (
-                    <Trend
-                      values={series.map(item => item.categories.get(key) ?? 0)}
-                      partial={series.map(item => item.partial !== null)}
-                      marked={marked}
-                      currency={currency}
-                    />
+                    <button
+                      type="button"
+                      className="row-edit bar-open"
+                      aria-expanded={opened}
+                      aria-controls={`group-${group.key}`}
+                      aria-label={toggle}
+                      title={toggle}
+                      onClick={() => setOpen(opened ? open.filter(key => key !== group.key) : [...open, group.key])}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M9 6l6 6-6 6" />
+                      </svg>
+                    </button>
                   )}
-                  <span className="bar-value">
-                    {money(value, currency)} <small>{share(value, current.total)}</small>
-                  </span>
-                  <span className="bar-change">
-                    {baseline && (
-                      <Delta value={value - (baseline.categories.get(key) ?? 0)} currency={currency} compact />
-                    )}
-                  </span>
-                  <span className="bar-track">
-                    <span className="bar-fill" style={{width: `${(value / max) * 100}%`}} />
-                  </span>
-                </button>
+                </div>
+                {opened && (
+                  <ul className="bars bar-sub" id={`group-${group.key}`}>
+                    {inside.map(([key, spent]) => {
+                      const category = categories.byKey[key];
+                      // Its bar in its part's shade, so the list under the group reads its bar.
+                      const part = parts.find(item => item.keys.includes(key));
+                      return (
+                        <li key={key} style={{'--part': part?.colour} as CSSProperties}>
+                          {row(category.icon, category.label, [key], spent, !active && focused.includes(key))}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
               </li>
             );
           })}

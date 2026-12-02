@@ -171,6 +171,7 @@ function isEdit(value: unknown): value is CategoryEdit {
     item.icon.length > 0 &&
     item.icon.length <= 16 &&
     typeof item.spending === 'boolean' &&
+    (item.group === undefined || (typeof item.group === 'string' && /^[a-z-]{2,20}$/.test(item.group))) &&
     (item.hobby === undefined || typeof item.hobby === 'boolean')
   );
 }
@@ -252,11 +253,12 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
     }
     return redis().set(
       CATEGORIES,
-      categories.map(({key, label, icon, spending, hobby}) => ({
+      categories.map(({key, label, icon, spending, group, hobby}) => ({
         key,
         label: label.trim(),
         icon: icon.trim(),
         spending,
+        ...(group ? {group} : {}),
         ...(hobby ? {hobby} : {}),
       })),
     );

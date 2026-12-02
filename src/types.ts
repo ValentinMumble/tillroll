@@ -263,9 +263,14 @@ export interface CategoryEdit {
   icon: string;
   /** False for money that only moves or comes in: it is not counted as spending. */
   spending: boolean;
-  /** A hobby: it has its own tile in the fun stats' Hobbies section. */
+  /** The group it is in, when not its usual one (see GROUPS in src/categories.ts). Spending only. */
+  group?: GroupKey;
+  /** Saved before groups: ticked as a hobby, so in the Hobbies group unless a group is set. Read, never written. */
   hobby?: boolean;
 }
+
+/** A group of categories, for the zoomed-out view (see GROUPS in src/categories.ts). */
+export type GroupKey = 'food' | 'home' | 'transport' | 'going-out' | 'hobbies' | 'personal' | 'other';
 
 /** One of the owner's bank connections, as the page sees it. */
 export interface Connection {

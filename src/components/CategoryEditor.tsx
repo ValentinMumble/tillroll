@@ -1,6 +1,17 @@
 import {useState} from 'react';
-import {BUILT_IN, type Categories, type Category, DEFAULT_ICON, LEFT_OUT, newCategoryKey, oneIcon} from '../categories';
-import type {CategoryKey} from '../types';
+import {
+  BUILT_IN,
+  type Categories,
+  type Category,
+  DEFAULT_ICON,
+  GROUPS,
+  LEFT_OUT,
+  movedGroup,
+  newCategoryKey,
+  oneIcon,
+  usualGroup,
+} from '../categories';
+import type {CategoryKey, GroupKey} from '../types';
 import {useDialog} from '../useDialog';
 
 interface Props {
@@ -18,13 +29,13 @@ function differs(category: Category) {
     (original.label !== category.label ||
       original.icon !== category.icon ||
       original.spending !== category.spending ||
-      Boolean(category.hobby))
+      movedGroup(category))
   );
 }
 
 /**
- * Rename categories, change their icon, whether they count as spending and whether they are a hobby (with a tile in
- * the fun stats), add new ones and delete those.
+ * Rename categories, change their icon, whether they count as spending and their group (Hobbies gives each a tile in
+ * the fun stats), add new ones and delete those. A new one starts in Everything else.
  */
 export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
   const {ref: dialogRef, onKeyDown: onDialogKeyDown, close: closeDialog} = useDialog();
@@ -46,6 +57,7 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
       icon: icon || DEFAULT_ICON,
       spending: true,
       custom: true,
+      group: 'other',
     };
     const other = list.findIndex(item => item.key === 'other');
     return {list: [...list.slice(0, other), category, ...list.slice(other)], key: category.key};
@@ -89,7 +101,7 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
         <p className="hint">
           {forStore
             ? `Add a category for ${forStore}: it will be picked for all its payments.`
-            : 'Rename them, change their icon or add your own. A category that is not spending (like money in) is left out of the totals.'}
+            : 'Rename them, change their icon or group, or add your own. A category that is not spending (like money in) is left out of the totals and has no group.'}
         </p>
       </header>
       <form
@@ -142,20 +154,30 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
                   checked={category.spending && !LEFT_OUT.includes(category.key)}
                   // Money between one's accounts and ignored payments stay out of every total.
                   disabled={LEFT_OUT.includes(category.key)}
-                  onChange={event => update(category.key, {spending: event.target.checked})}
+                  // Only spending has a group: one counted again goes back to the group it had, else its usual.
+                  onChange={event =>
+                    update(category.key, {
+                      spending: event.target.checked,
+                      group: event.target.checked ? (category.group ?? usualGroup(category.key)) : null,
+                    })
+                  }
                 />
                 Counts as spending
               </label>
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={Boolean(category.hobby) && category.spending}
-                  // A hobby is spending: money in or moves have no hobby tile.
-                  disabled={!category.spending || LEFT_OUT.includes(category.key)}
-                  onChange={event => update(category.key, {hobby: event.target.checked})}
-                />
-                Hobby
-              </label>
+              <select
+                className="select"
+                aria-label={`Group of ${category.label}`}
+                value={category.group ?? ''}
+                disabled={!category.spending}
+                onChange={event => update(category.key, {group: event.target.value as GroupKey})}
+              >
+                {!category.spending && <option value="">No group</option>}
+                {GROUPS.map(group => (
+                  <option key={group.key} value={group.key}>
+                    {group.icon} {group.label}
+                  </option>
+                ))}
+              </select>
             </span>
             {category.custom ? (
               <button
@@ -170,7 +192,10 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
                 type="button"
                 className="link-button"
                 onClick={() =>
-                  update(category.key, {...BUILT_IN.find(item => item.key === category.key)!, hobby: false})
+                  update(
+                    category.key,
+                    BUILT_IN.find(item => item.key === category.key)!,
+                  )
                 }
               >
                 Reset

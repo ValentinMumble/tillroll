@@ -8,12 +8,12 @@ function plural(count: number, word: string) {
 }
 
 /**
- * A tile for each category marked as a hobby (rows of one currency, all time), the costliest first: what it really
+ * A tile for each category in the Hobbies group (rows of one currency, all time), the costliest first: what it really
  * cost once refunds, paybacks and things sold on are taken off, what came back, since when, the biggest purchase and
  * the label bought most under it. Then all hobbies together, against all the spending. None with no hobby marked.
  */
 export function hobbyStats(rows: Row[], currency: string, categories: Categories): Fact[] {
-  const hobbies = categories.list.filter(category => category.hobby && category.spending);
+  const hobbies = categories.list.filter(category => category.group === 'hobbies');
   if (hobbies.length === 0) return [];
   const amount = (value: number) => money(value, currency);
   const tiles = hobbies.flatMap(category => {

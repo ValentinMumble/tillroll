@@ -8,9 +8,12 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - Use the tokens on `:root` (`--page`, `--surface`, `--surface-sunk`, `--ink`, `--ink-soft`, `--muted`, `--line`,
   `--axis`, `--accent`, `--up`, `--down`, ...). Never write a hex value in a component or a new rule. Each token has a
   light and a dark value (`prefers-color-scheme`), so a screen built from tokens works in both themes.
-- **Categories have colours** (`--cat-1` to `--cat-8`, `--cat-grey`): built-in categories have a fixed slot, new
-  categories take the next slot in turn, and Cash, Other and anything that is not spending are grey. Get one with
-  `colourStyle(categories.colours[key])`, which sets `--cat` on the element.
+- **Categories have colours, their group's** (`--cat-1` to `--cat-8`, `--cat-grey`): each spending category is in one
+  of seven fixed groups (`GROUPS` in `src/categories.ts`: Food, Home and bills, Transport and travel, Going out,
+  Hobbies, Shopping and personal, Everything else), each group has its own slot, Everything else (cash, other,
+  transfers) and anything that is not spending are grey. Categories of one group share its colour and are told apart
+  by their names. Get one with `colourStyle(categories.colours[key])` (a group's with `groupColour`), which sets
+  `--cat` on the element.
 - Category colours go on **dots, bars and tinted pills** only (`.cat-dot`, a bar's fill, a chip's background at
   `--tint`). Text never wears them: it stays in `--ink`, `--ink-soft` or `--muted`.
 - Never let colour carry meaning alone: a category's colour always comes with its emoji or its name, and up or down
@@ -253,7 +256,10 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
   that one marked, with "← Back to the list".
 - Every dropdown has the `.select` look closed: same height, border, radius and caret. One choice is a plain
   `<select>` (a phone opens its own picker); several choices are a button opening a menu where a tick adds a choice
-  and the name picks it alone (`CategoryFilter`), reading "All categories", one choice, or the first and "+ 2".
+  and the name picks it alone (`CategoryFilter`), reading "All categories", one choice, or the first and "+ 2". The
+  category filter lists the categories under their groups (a group's line in bold, its tick and name picking all of
+  it, its categories indented under it), then what is not spending under a small heading; a whole group picked
+  reads as the group ("🍴 Food").
 - "Make it a trip" opens the trip's dialog, and only its Save makes the label a trip: its ✕ leaves it a label.
 - The Labels card sorts by Latest, Biggest, Most used or A to Z (a small segmented control in its head), with its
   search under it once there are more than 8. A label made a trip keeps its line there; the trips themselves are in
@@ -263,6 +269,14 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
 - In a dialog, a few short names that each take an action (merged names, look-alike stores) are chips with the
   action inside (`.name-chip`: ✕ to separate, Merge), not rows with the action at the far end of a wide line.
 - A category always shows as its emoji and its name, with its colour as a dot or a tint.
+- Spending by category is shown by group first, biggest first (Top categories and Categories): a group's row narrows
+  the payments to all its categories, and in Categories a chevron beside it (turning down when open) shows its
+  categories under it, indented with the sub-list's rule, their bars on the same scale as the groups'. A group's bar
+  is split by its categories, biggest first, 2px apart, from the group's colour to lighter steps (categories under 3%
+  of the group join one last part), 20px high so each part wide enough shows its category's emoji (a container query
+  hides it in a narrower one), each part naming itself and its share under the pointer; a category's own bar
+  under the group wears its part's shade, so the list reads the bar. The Top categories card shows the top five
+  groups, no chevrons.
 
 ## Overview
 

@@ -12,13 +12,13 @@ interface Props {
   rows: Row[];
   currency: string;
   categories: Categories;
-  /** Opens the category editor, where a category is ticked as a hobby. */
+  /** Opens the category editor, where a category is put in the Hobbies group. */
   onEditCategories: () => void;
 }
 
 /**
  * Playful facts about all the spending: weekdays, hours, seasons, records, streaks, friends, hobbies, labels. Then a
- * tile per hobby (the categories marked so). The trips and the trains have their own view (see TripsView).
+ * tile per hobby (the categories in the Hobbies group). The trips and the trains have their own view (see TripsView).
  */
 export function FunStats({rows, currency, categories, onEditCategories}: Props) {
   const stats = useMemo(() => funStats(rows, currency, categories), [rows, currency, categories]);
@@ -73,7 +73,7 @@ export function FunStats({rows, currency, categories, onEditCategories}: Props) 
           <span className="hint">
             {hobbies.length > 0
               ? 'what each cost once resales, refunds and paybacks are taken off'
-              : 'Tick "Hobby" for your hobby categories: each gets a tile here.'}
+              : 'Put your hobby categories in the Hobbies group: each gets a tile here.'}
           </span>
           {hobbies.length === 0 && (
             <button type="button" className="link-button" onClick={onEditCategories}>
