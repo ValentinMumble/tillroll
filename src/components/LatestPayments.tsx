@@ -13,6 +13,7 @@ import {PaidBackBy, PaybackPicker} from './PaybackPicker';
 import {RefundTags} from './RefundTags';
 import {opensCategory} from '../device';
 import {FreshPayments} from '../freshPayments';
+import {Logo} from './Logo';
 
 interface Props {
   /** The period's payments, newest first. */
@@ -37,6 +38,8 @@ interface Props {
   onPayback: (row: Row, paymentId: string | null) => void;
   /** Opens the payment list around the payment a money in pays back or refunds. */
   onShowPaid: (row: Row) => void;
+  /** New payments are on their way: the moving logo shows beside the title. */
+  fetching?: boolean;
 }
 
 /** The overview shows whole days: at least this many payments, and at least this many days. */
@@ -64,6 +67,7 @@ export function LatestPayments({
   allRows,
   onPayback,
   onShowPaid,
+  fetching = false,
 }: Props) {
   const [sheet, setSheet] = useState<Row | null>(null);
   // Everything that moved, money in and moves between one's own accounts too: the payment list has the switches.
@@ -137,6 +141,7 @@ export function LatestPayments({
     <section ref={section} className="card is-preview latest">
       <header className="card-head">
         <h2>Latest payments</h2>
+        {fetching && <Logo busy />}
         {shown.length > latest.length && (
           <button type="button" className="link-button" onClick={onSeeAll}>
             All {shown.length} payments →

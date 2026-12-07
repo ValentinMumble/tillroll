@@ -620,6 +620,7 @@ export default function App() {
                   chartSpan={chartSpan}
                   onChartSpan={changeChartSpan}
                   trips={data?.trips ?? {}}
+                  fetching={fetching}
                 />
               )}
               {tab === 'calendar' && (

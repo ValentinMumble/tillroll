@@ -66,6 +66,8 @@ interface Props {
   onChartSpan: (span: number) => void;
   /** The labels marked as trips, for a year's facts. */
   trips: Trips;
+  /** New payments are on their way (see useData). */
+  fetching?: boolean;
 }
 
 /**
@@ -110,6 +112,7 @@ export function Overview({
   chartSpan,
   onChartSpan,
   trips,
+  fetching = false,
 }: Props) {
   const breakdown = {report, categories, currency, focus, onFocus};
   // A month of the latest year's run with no income tax taken from pay (and the months after it so far) puts its share
@@ -178,6 +181,7 @@ export function Overview({
         allRows={allRows}
         onPayback={onPayback}
         onShowPaid={onShowPaid}
+        fetching={fetching && report.ongoing}
       />
       {grain === 'year' && (
         <YourYear year={period} rows={allRows} trips={trips} currency={currency} ongoing={report.ongoing} />

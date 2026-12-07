@@ -76,6 +76,13 @@
 
 /* The overview's latest payments */
 
+/* While new payments come in, the moving logo sits beside the title, as in the sidebar. */
+.latest .card-head > .brand-mark {
+  align-self: center;
+  width: 20px;
+  height: 20px;
+}
+
 /* The rows share the list's columns, so days, categories and amounts line up from one row to the next. */
 .latest ul {
   display: grid;

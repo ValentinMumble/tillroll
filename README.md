@@ -124,7 +124,7 @@ and shows it among the ones around it.
 A pending payment's labels and category follow it once the bank books it. The owner's choices are kept in the site
 store, so they follow to every device; a visitor's stay in their browser. The owner's page opens at once on the
 copy kept on the device, even with no network (a service worker keeps the page and its files, `public/sw.js`), and the
-logo's bars move while the new payments come in. On opening, and back at the front after a minute or more away, one
+logo's bars move while the new payments come in (beside Latest payments too). On opening, and back at the front after a minute or more away, one
 call syncs the banks (all at once) when their last sync is over 5 minutes old and brings the data, or only "unchanged"
 when the copy on screen is still current, so a slow connection downloads it once at most. No pull to refresh needed.
 
