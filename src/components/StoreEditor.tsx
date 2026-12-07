@@ -43,8 +43,8 @@ export function StoreEditor(props: Props) {
   const {ref: dialogRef, onKeyDown: onDialogKeyDown, close: closeDialog} = useDialog();
   const [query, setQuery] = useState('');
   const [picked, setPicked] = useState<string[]>(preselected ? [preselected] : []);
-  // The name kept when merging: the store the editor was opened from, unless another is chosen.
-  const [kept, setKept] = useState<string | null>(preselected);
+  // The name kept when merging, when chosen by hand (see target).
+  const [kept, setKept] = useState<string | null>(null);
   const [editing, setEditing] = useState<{key: string; name: string} | null>(null);
 
   const stores = useMemo(() => {
@@ -75,7 +75,12 @@ export function StoreEditor(props: Props) {
   const matching = stores.filter(store => words.every(word => plain(store.name).includes(word)));
   const opened = preselected ? stores.find(store => store.key === preselected) : undefined;
   const shown = opened ? [opened, ...matching.filter(store => store.key !== opened.key)] : matching;
-  const target = pickedStores.find(store => store.key === kept) ?? pickedStores[0];
+  // The name kept: the one chosen, else the second store ticked (the first is the odd one being tidied, often the store
+  // the editor was opened from, and the second the place it belongs to).
+  const target =
+    pickedStores.find(store => store.key === kept) ??
+    pickedStores.find(store => store.key === picked[1]) ??
+    pickedStores[0];
   // What the merge gives: all their payments under one name, with the category the store kept has.
   const mergedPayments = pickedStores.reduce((sum, store) => sum + store.payments, 0);
   const keptRule = target ? rules[target.key] : undefined;

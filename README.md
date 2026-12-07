@@ -91,8 +91,8 @@ one payment at a time.
 **Editing.** Edit categories renames a category, changes its icon, its group or whether it counts as spending, and
 adds new ones. A category's colour is its group's; the Hobbies group gives each of its categories a tile in Fun stats.
 Edit stores lists every store: rename it, pick its category, or tick the ones that are the same place to merge them
-under one name (the store it was opened from keeps its name, and the merge keeps a category picked by hand). The
-**possible duplicates** deck shows stores whose names share a rare word ("Ar Roue Morvan" and "Tavarn Ar Roue"), most
+under one name (the second one ticked keeps its name unless another is picked, and the merge keeps a category
+picked by hand). The **possible duplicates** deck shows stores whose names share a rare word ("Ar Roue Morvan" and "Tavarn Ar Roue"), most
 payments first: merge them, or mark them "not the same" and they never come back. A rename is a merge into the new
 name, so both can be undone; renaming a store to another store's name asks first. A change of category, and taking
 off a label, a budget, a savings account or a value, says so in a notice at the bottom of the screen with an Undo.
