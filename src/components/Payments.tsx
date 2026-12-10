@@ -34,7 +34,7 @@ import type {Focus} from './Breakdown';
 import {CategoryFilter} from './CategoryFilter';
 import {CategorySheet, MOST_USED, type Scope} from './CategorySheet';
 import {LabelSuggestions} from './LabelSuggestions';
-import {OrderPhoto} from './OrderPhoto';
+import {PaymentOrder} from './PaymentOrder';
 import {SuggestedCategory} from './OrderSuggestion';
 import {PaymentDetail} from './PaymentDetail';
 import {ListSwitches} from './ListSwitches';
@@ -766,7 +766,7 @@ export function Payments({
                       <WebSearch name={row.store} />
                       {/* The tags and labels: after the name, or on a phone's second line, after the category. */}
                       <span className="payment-extras">
-                        <OrderPhoto row={row} />
+                        <PaymentOrder row={row} />
                         <SuggestedCategory
                           row={row}
                           categories={categories}

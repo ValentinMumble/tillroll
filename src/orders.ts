@@ -10,14 +10,45 @@ import type {CategoryKey, ShopOrder} from './types';
  * payment it gives back.
  */
 
-/** The orders by payment, for the lists' rows (see OrderPhoto). */
+/** The orders by payment, for the lists' rows (see PaymentOrder). */
 export const PaymentOrders = createContext<Map<string, ShopOrder>>(new Map());
+
+/** A title's separators: a comma, a bracket, a bar or a dash between spaces. */
+const SEPARATOR = /\s*(,|\(|\[|\||\s[-\u2013\u2014]\s)/;
+/** A short title keeps at least this many characters: "Acme - pièces..." does not stop at "Acme". */
+const SHORTEST = 12;
+
+/** A short title's words at most. */
+const WORDS = 3;
+/** Small words that say nothing at the end of a short title ("Support Mural pour", "Pièces de"). */
+const CONNECTORS = new Set('a à and avec de des du en et for in la le les of pour the with'.split(' '));
+
+/**
+ * An order's title for a small label: its first three words, before its first separator after a few words
+ * ("Lampe Frontale Rechargeable, 1200 Lumens" gives "Lampe Frontale Rechargeable"). A lone dash is not a word, and a
+ * small word does not end it. The label cuts what is still too long.
+ */
+export function shortTitle(title: string) {
+  const cut = title.slice(SHORTEST).search(SEPARATOR);
+  const words = (cut < 0 ? title : title.slice(0, SHORTEST + cut))
+    .split(/\s+/)
+    .filter(word => /[\p{L}\d]/u.test(word))
+    .slice(0, WORDS);
+  while (words.length > 1 && CONNECTORS.has(words[words.length - 1].toLowerCase())) words.pop();
+  return words.join(' ');
+}
 
 /** Days a payment can come before its order (a time zone, the order saved late) and after it (charged on shipping). */
 const BEFORE = 3;
 const AFTER = 14;
 /** How far a price turned into euros can be from its payment: the card's rate is not the day's. */
 const RATE_GAP = 0.04;
+/**
+ * Sites that keep a balance of one's sales: a purchase there can take part of its price from it, so the card pays less
+ * than the order. Such a payment goes with the order only within this many days of it (paid at once).
+ */
+const BALANCES = new Set(['vinted']);
+const BALANCE_DAYS = 2;
 
 /** A name as letters and digits only, for finding a shop in a store's name ("Materiel.Net" has "materielnet"). */
 const letters = (text: string) => plain(text).replace(/[^a-z0-9]/g, '');
@@ -29,31 +60,40 @@ export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
   const found = new Map<string, ShopOrder>();
   if (orders.length === 0) return found;
   const shops = [...new Set(orders.map(order => letters(order.shop)))].filter(shop => shop.length >= 3);
-  // The payments at each shop, in euros: not a bank payment that only topped up PayPal, nor a refund of a payment.
+  // The payments at each shop, in euros: not a bank payment that only topped up PayPal, nor a refund of a payment (money
+  // in linked by hand to a payment, like a sale that pays back its purchase, has its own order).
   const atShop = new Map<string, Row[]>();
   for (const row of rows) {
-    if (row.currency !== 'EUR' || row.viaPayPal || row.refundOf) continue;
+    if (row.currency !== 'EUR' || row.viaPayPal || (row.refundOf && !row.refundOf.byHand)) continue;
     const names = [row.store, row.ownStore, row.description].map(letters);
     for (const shop of shops) {
       if (names.some(name => name.includes(shop))) atShop.set(shop, [...(atShop.get(shop) ?? []), row]);
     }
   }
-  const pairs: {order: ShopOrder; row: Row; gap: number}[] = [];
+  const pairs: {order: ShopOrder; row: Row; gap: number; part: boolean}[] = [];
   for (const order of orders) {
     for (const row of atShop.get(letters(order.shop)) ?? []) {
       if ((order.side === 'purchase') !== row.amount < 0) continue;
       const gap = daysBetween(order.date, row.date);
       if (gap < -BEFORE || gap > AFTER) continue;
       const off = Math.abs(Math.abs(row.amount) * 100 - order.cents);
-      if (order.exact ? off >= 0.5 : off > order.cents * RATE_GAP) continue;
-      pairs.push({order, row, gap: Math.abs(gap)});
+      const part =
+        order.side === 'purchase' &&
+        order.exact &&
+        BALANCES.has(letters(order.shop)) &&
+        -row.amount * 100 < order.cents &&
+        gap >= 0 &&
+        gap <= BALANCE_DAYS;
+      if (!part && (order.exact ? off >= 0.5 : off > order.cents * RATE_GAP)) continue;
+      pairs.push({order, row, gap: Math.abs(gap), part: part && off >= 0.5});
     }
   }
-  // Prices in euros first, then the closest days, then an order that went through over one cancelled (often ordered
-  // again the same day: the payment is the new one's).
+  // Prices in euros first, then whole prices before part of one, then the closest days, then an order that went
+  // through over one cancelled (often ordered again the same day: the payment is the new one's).
   pairs.sort(
     (first, second) =>
       Number(second.order.exact) - Number(first.order.exact) ||
+      Number(first.part) - Number(second.part) ||
       first.gap - second.gap ||
       Number(Boolean(first.order.cancelled)) - Number(Boolean(second.order.cancelled)),
   );

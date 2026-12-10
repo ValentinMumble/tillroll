@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
-import {ordersByPayment, suggestCategories, SURE, titleWords} from './orders';
+import {ordersByPayment, shortTitle, suggestCategories, SURE, titleWords} from './orders';
 import {toRows} from './rows';
 import type {ShopOrder, Transaction} from './types';
 
@@ -123,5 +123,50 @@ describe('cancelled orders', () => {
     const ordered = order({shop: 'decathlon', cents: 2000, date: '2026-05-02'});
     const paid = payment({description: 'DECATHLON', amount: -20, date: '2026-05-02'});
     expect(ordersByPayment(toRows([paid], sorting), [cancelled, ordered]).get(paid.id)).toBe(ordered);
+  });
+});
+
+describe('shortTitle', () => {
+  it.each([
+    ['Lampe Frontale Rechargeable, 1200 Lumens (Noir)', 'Lampe Frontale Rechargeable'],
+    ['Câble USB-C 2m (Lot de 2)', 'Câble USB-C 2m'],
+    ['Kit Outils Vélo - 24 pièces', 'Kit Outils Vélo'],
+    // Not before a few words: one word says too little. Three words at most, never ending on a small one.
+    ['Acme – pièces de rechange pour vélo', 'Acme pièces'],
+    ['Support Mural pour Vélo', 'Support Mural'],
+    ['Zelto Pocket Radio FM AM Rechargeable', 'Zelto Pocket Radio'],
+    ['Gourde 750 ml', 'Gourde 750 ml'],
+  ])('%s is %s', (title, short) => {
+    expect(shortTitle(title)).toBe(short);
+  });
+});
+
+describe('payments that are not the whole story', () => {
+  it('gives a sale its order when its money in pays back a purchase, linked by hand', () => {
+    const bought = payment({description: 'Bike Shop', amount: -90, date: '2024-06-03'});
+    const sold = order({shop: 'leboncoin', side: 'sale', cents: 4000, date: '2026-02-09'});
+    const payout = payment({description: 'Leboncoin', kind: 'income', amount: 40, date: '2026-02-16'});
+    const rows = toRows([bought, payout], {...sorting, paybacks: {[payout.id]: bought.id}});
+    expect(rows.find(row => row.id === payout.id)?.refundOf?.byHand).toBe(true);
+    expect(ordersByPayment(rows, [sold]).get(payout.id)).toBe(sold);
+  });
+
+  it('takes a Vinted payment below the price at once: the rest came from the Vinted balance', () => {
+    const jacket = order({shop: 'vinted', cents: 6000, date: '2026-03-14'});
+    const paid = payment({description: 'Mgp*vinted', amount: -42.5, date: '2026-03-15'});
+    expect(ordersByPayment(toRows([paid], sorting), [jacket]).get(paid.id)).toBe(jacket);
+    const later = payment({description: 'Mgp*vinted', amount: -42.5, date: '2026-03-18'});
+    expect(ordersByPayment(toRows([later], sorting), [jacket]).has(later.id)).toBe(false);
+    // Only a site that keeps a balance: elsewhere a smaller payment is another one.
+    const lamp = order({shop: 'amazon', cents: 6000, date: '2026-03-14'});
+    const other = payment({description: 'Amazon', amount: -42.5, date: '2026-03-15'});
+    expect(ordersByPayment(toRows([other], sorting), [lamp]).has(other.id)).toBe(false);
+  });
+
+  it('gives a Vinted payment of the whole price before one of part of it', () => {
+    const big = order({shop: 'vinted', cents: 5000, date: '2026-03-14'});
+    const small = order({shop: 'vinted', cents: 3000, date: '2026-03-14'});
+    const paid = payment({description: 'Mgp*vinted', amount: -30, date: '2026-03-14'});
+    expect(ordersByPayment(toRows([paid], sorting), [big, small]).get(paid.id)).toBe(small);
   });
 });

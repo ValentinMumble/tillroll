@@ -18,7 +18,7 @@ import {useFromOrder} from '../orders';
 import type {CategoryKey, Labels} from '../types';
 import {BankBadge} from './BankBadge';
 import {CategorySheet, MOST_USED} from './CategorySheet';
-import {OrderPhoto} from './OrderPhoto';
+import {PaymentOrder} from './PaymentOrder';
 import {SuggestedCategory} from './OrderSuggestion';
 import {PaymentDetail} from './PaymentDetail';
 import {PaymentLabels} from './PaymentLabels';
@@ -202,7 +202,7 @@ export function LatestPayments({
                   </button>
                   {/* The tags and labels: after the name, or on a phone's second line, after the category. */}
                   <span className="payment-extras">
-                    <OrderPhoto row={row} />
+                    <PaymentOrder row={row} />
                     <SuggestedCategory
                       row={row}
                       categories={categories}

@@ -267,6 +267,28 @@
   object-fit: cover;
 }
 
+/* The order's short title after its photo: a tag in the title's own case (not the tags' capitals), cut with an
+   ellipsis when still long. The whole title shows on hover; a tap opens the order in Colisée like the photo. */
+.tag.is-order {
+  display: inline-block;
+  max-width: 140px;
+  overflow: hidden;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  text-transform: none;
+  letter-spacing: 0;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.order-photo + .tag.is-order {
+  margin-left: 6px;
+}
+
+.tag.is-order:hover {
+  color: var(--ink);
+}
+
 /* The category a payment's order surely belongs to, when the payment is filed elsewhere: a dashed pill in that
    category's colour, like a guess to check, "Bike?". A tap files the payment under it. */
 .suggested-category {

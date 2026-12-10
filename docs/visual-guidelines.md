@@ -367,6 +367,9 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   shows that order's photo before its tags: a 28px rounded square (22px on a phone, on the second line) with a faint
   `--line` ring so a product shot on white stays apart from the card, the order's title on hover, and a tap opens the
   order in Colisée. A refund of it shows the same photo. A photo that fails to load is left out, never a broken image.
+  A small label follows the photo: the order title's first three words (before its first comma, bracket or dash), in
+  a muted tag in the title's own case (the other tags are in capitals), 140px at most with an ellipsis; it opens the
+  order too.
 - When an order's title surely belongs to another category than its payment's (one not picked for that payment), the
   row shows that category after the photo as a dashed pill tinted in its colour with a question mark ("🚲 Bike?",
   `.suggested-category`, like a guess to check); a tap files that payment alone under it. The payment's category
