@@ -308,7 +308,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    "Whole store"); the payments' deck links to the same payments in the list.
 3. The latest payments, whole days only (at least the last 3 days, and more days until there are at least 8
    payments), under day headings like the payment list's ("Today", "Yesterday", "Mon 12 Oct"), with what
-   went out that day on the right when it had more than one payment. They show everything that moved, money in
+   the day spent on the right when it had more than one payment (as in the payment list: a refund counts on the day
+   it came and cancels its payment, so a day of refunds only shows green). They show everything that moved, money in
    and moves between my accounts too, with no switches: those are the payment list's. Payments a fetch brings in (a
    sync, or the refresh after the cached copy) slide down into the top of their day, since each day lists its
    payments newest first (by time, else by when the sync first saw them): their slot opens, pushing the list down,

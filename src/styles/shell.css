@@ -491,7 +491,7 @@
 
 .payments tr.day-row th,
 .payments tr.day-row td {
-  padding: 18px 6px 6px;
+  padding: 26px 6px 6px;
   border-top: 0;
   color: var(--muted);
   font-size: 12px;
@@ -697,11 +697,11 @@
     grid-template-areas: none;
     grid-template-columns: minmax(0, 1fr) auto;
     min-height: 0;
-    padding: 14px 0 6px;
+    padding: 22px 0 6px;
     border-top: 0;
   }
 
-  /* The day on the left, what went out that day on the right. */
+  /* The day on the left, what the day spent on the right. */
   .payments tr.day-row th,
   .payments tr.day-row td {
     grid-row: 1;

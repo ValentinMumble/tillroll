@@ -3,7 +3,17 @@ import {createPortal} from 'react-dom';
 import {type Categories, colourStyle} from '../categories';
 import {money} from '../format';
 import {recentDayLabel} from '../periods';
-import {givenBack, givenTitle, isListed, isIncoming, isUnsure, partlyGivenBack, type Row, topCategories} from '../rows';
+import {
+  givenBack,
+  givenTitle,
+  isListed,
+  isIncoming,
+  isUnsure,
+  partlyGivenBack,
+  type Row,
+  topCategories,
+  totalsByDay,
+} from '../rows';
 import type {CategoryKey, Labels} from '../types';
 import {BankBadge} from './BankBadge';
 import {CategorySheet, MOST_USED} from './CategorySheet';
@@ -130,13 +140,10 @@ export function LatestPayments({
       .filter(row => arrived.has(row.id) || (fresh.has(row.id) && place === 'in' && !waiting.includes(row.id)))
       .map((row, index) => [row.id, index]),
   );
-  // What went out each day, over every listed payment of the day, not only the ones shown.
-  const dayTotals = new Map<string, number>();
+  // What each day spent, refunds taken off, over every listed payment of the day, not only the ones shown.
+  const dayTotals = totalsByDay(shown);
   const dayCounts = new Map<string, number>();
-  for (const row of shown) {
-    dayCounts.set(row.date, (dayCounts.get(row.date) ?? 0) + 1);
-    if (row.amount < 0 && !row.leftOut) dayTotals.set(row.date, (dayTotals.get(row.date) ?? 0) - row.amount);
-  }
+  for (const row of shown) dayCounts.set(row.date, (dayCounts.get(row.date) ?? 0) + 1);
   return (
     <section ref={section} className="card is-preview latest">
       <header className="card-head">
@@ -154,16 +161,15 @@ export function LatestPayments({
         <ul>
           {latest.map((row, index) => {
             const category = categories.byKey[row.category];
+            // A day with one payment already shows its amount on the row.
+            const dayTotal = (dayCounts.get(row.date) ?? 0) > 1 ? dayTotals.get(row.date) : undefined;
             return [
               // A heading above each day's payments, as in the payment list.
               row.date !== latest[index - 1]?.date && (
                 <li key={`day-${row.date}`} className="latest-day-head">
                   <h3>{recentDayLabel(row.date)}</h3>
-                  <span className="payment-amount">
-                    {/* A day with one payment already shows its amount on the row. */}
-                    {(dayCounts.get(row.date) ?? 0) > 1 && dayTotals.get(row.date)
-                      ? money(-(dayTotals.get(row.date) ?? 0), row.currency, true)
-                      : ''}
+                  <span className={`payment-amount${(dayTotal ?? 0) > 0 ? ' is-in' : ''}`}>
+                    {dayTotal ? money(dayTotal, row.currency, true) : ''}
                   </span>
                 </li>
               ),

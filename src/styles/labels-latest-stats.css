@@ -222,9 +222,9 @@
   color: var(--muted);
 }
 
-/* A day's heading, as in the payment list: the day on the left, what went out that day under the amounts. */
+/* A day's heading, as in the payment list: the day on the left, what the day spent under the amounts. */
 .latest li.latest-day-head {
-  padding: 14px 0 4px;
+  padding: 22px 0 4px;
   border-top: 0;
   color: var(--muted);
   font-size: 12px;

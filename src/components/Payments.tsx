@@ -16,6 +16,7 @@ import {
   partlyGivenBack,
   searchTerms,
   topCategories,
+  totalsByDay,
 } from '../rows';
 import {
   loadPaymentSort,
@@ -302,13 +303,12 @@ export function Payments({
   // years, not only the ones a search or a filter leaves, so one match over all time still says its year. A week, a
   // month or a year has its year in the period picker already.
   const withYears = new Set([...rows, ...visible].map(row => row.date.slice(0, 4))).size > 1;
-  const dayTotals = new Map<string, number>();
+  const dayTotals = totalsByDay(visible);
   const dayCounts = new Map<string, number>();
   // What each day spent by category, for the strip of colours beside its heading.
   const dayParts = new Map<string, Map<CategoryKey, number>>();
   for (const row of visible) {
     dayCounts.set(row.date, (dayCounts.get(row.date) ?? 0) + 1);
-    if (row.amount < 0 && !row.leftOut) dayTotals.set(row.date, (dayTotals.get(row.date) ?? 0) - row.amount);
     if (row.spend > 0) {
       const parts = dayParts.get(row.date) ?? new Map<CategoryKey, number>();
       parts.set(row.category, (parts.get(row.category) ?? 0) + row.spend);
@@ -674,6 +674,8 @@ export function Payments({
             <tbody>
               {page.map((row, index) => {
                 const category = categories.byKey[row.category];
+                // A day with one payment already shows its amount on the row.
+                const dayTotal = (dayCounts.get(row.date) ?? 0) > 1 ? dayTotals.get(row.date) : undefined;
                 return [
                   byDay && row.date !== page[index - 1]?.date && (
                     <tr key={`day-${row.date}`} id={`payments-day-${row.date}`} className="day-row">
@@ -699,11 +701,8 @@ export function Payments({
                           </button>
                         )}
                       </th>
-                      <td className="payment-amount">
-                        {/* A day with one payment already shows its amount on the row. */}
-                        {(dayCounts.get(row.date) ?? 0) > 1 && dayTotals.get(row.date)
-                          ? money(-(dayTotals.get(row.date) ?? 0), row.currency, true)
-                          : ''}
+                      <td className={`payment-amount${(dayTotal ?? 0) > 0 ? ' is-in' : ''}`}>
+                        {dayTotal ? money(dayTotal, row.currency, true) : ''}
                       </td>
                     </tr>
                   ),

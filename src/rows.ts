@@ -673,6 +673,18 @@ export const isListed = (row: Row, {moneyIn, own}: {moneyIn: boolean; own: boole
 /** Money that came in (pay, a refund, a friend paying back), not from another account of one's own nor ignored. */
 export const isIncoming = (row: Row) => row.amount > 0 && !row.leftOut;
 
+/**
+ * What each day's payments add up to, negative for money out: the payments that count as spending, and the money given
+ * back for them on the day it came, so a refund cancels its payment. Moves between one's accounts, money in and ignored
+ * payments are not in it, and a day that comes to nothing has no total.
+ */
+export function totalsByDay(rows: Row[]) {
+  const totals = new Map<string, number>();
+  for (const row of rows) if (row.counts) totals.set(row.date, (totals.get(row.date) ?? 0) + row.amount);
+  for (const [day, total] of totals) if (Math.abs(total) < 0.005) totals.delete(day);
+  return totals;
+}
+
 /** A store whose category is a weak guess, waiting to be sorted by hand. */
 export interface StoreToSort {
   key: string;

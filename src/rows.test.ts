@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
 import {localDay, localTime} from './periods';
-import {bankMergeKey, matchesSearch, type Row, searchTerms, toRows} from './rows';
+import {bankMergeKey, matchesSearch, type Row, searchTerms, toRows, totalsByDay} from './rows';
 import type {Transaction} from './types';
 
 let lastId = 0;
@@ -225,6 +225,29 @@ describe('sales', () => {
     });
     expect(rows.find(item => item.id === refund.id)?.refundOf?.id).toBe(ticket.id);
     expect(rows.find(item => item.id === ticket.id)?.spend).toBe(88);
+  });
+});
+
+describe('day totals', () => {
+  const sorting = {rules: {}, categories: categoriesFrom([]), merges: {}, labels: {}, paymentCategories: {}};
+
+  it('takes a refund off on the day it came, and leaves money in out', () => {
+    const book = payment({description: 'FNAC', amount: -20, date: '2026-09-09'});
+    const bookBack = payment({description: 'FNAC', kind: 'refund', amount: 20, date: '2026-09-09'});
+    const coffee = payment({description: 'Cafe Lune', amount: -4.5, date: '2026-09-09'});
+    const lamp = payment({description: 'Habitat', amount: -35, date: '2026-09-02'});
+    const lampBack = payment({description: 'Habitat', kind: 'refund', amount: 35, date: '2026-09-10'});
+    const pay = payment({description: 'Salary', kind: 'income', amount: 2000, date: '2026-09-10'});
+    const totals = totalsByDay(toRows([book, bookBack, coffee, lamp, lampBack, pay], sorting));
+    expect(totals.get('2026-09-09')).toBeCloseTo(-4.5);
+    expect(totals.get('2026-09-02')).toBeCloseTo(-35);
+    expect(totals.get('2026-09-10')).toBeCloseTo(35);
+  });
+
+  it('gives no total to a day that comes to nothing', () => {
+    const book = payment({description: 'FNAC', amount: -19.99, date: '2026-09-09'});
+    const bookBack = payment({description: 'FNAC', kind: 'refund', amount: 19.99, date: '2026-09-09'});
+    expect(totalsByDay(toRows([book, bookBack], sorting)).has('2026-09-09')).toBe(false);
   });
 });
 
