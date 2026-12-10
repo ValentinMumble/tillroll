@@ -1,9 +1,11 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import {
   BUILT_IN,
   type Categories,
   type Category,
+  colourStyle,
   DEFAULT_ICON,
+  groupColour,
   GROUPS,
   LEFT_OUT,
   movedGroup,
@@ -41,11 +43,30 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
   const {ref: dialogRef, onKeyDown: onDialogKeyDown, close: closeDialog} = useDialog();
   const [draft, setDraft] = useState<Category[]>(categories.list);
   const [added, setAdded] = useState<CategoryKey | null>(null);
+  // The category opened for editing: the list reads as names only, one opens at a time.
+  const [open, setOpen] = useState<CategoryKey | null>(null);
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('');
 
   const update = (key: CategoryKey, change: Partial<Category>) =>
     setDraft(draft.map(category => (category.key === key ? {...category, ...change} : category)));
+
+  // The categories under their groups, in the groups' order, then those that are not spending: where each one stands.
+  // A category given another group moves under it at once.
+  const sections = [
+    ...GROUPS.map(group => ({
+      key: group.key,
+      title: `${group.icon} ${group.label}`,
+      colour: groupColour(group.key),
+      items: draft.filter(category => category.spending && (category.group ?? usualGroup(category.key)) === group.key),
+    })),
+    {key: 'not-spending', title: 'Not spending', colour: null, items: draft.filter(category => !category.spending)},
+  ].filter(section => section.items.length > 0);
+
+  // A category just added shows where it landed, in Everything else.
+  useEffect(() => {
+    if (added) dialogRef.current?.querySelector('.category-list .is-new')?.scrollIntoView({block: 'nearest'});
+  }, [added, dialogRef]);
 
   /** The list with the category typed in the add row (before Other), if a name is typed. */
   function withTyped(list: Category[]) {
@@ -68,6 +89,7 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
     if (!typed.key) return;
     setDraft(typed.list);
     setAdded(typed.key);
+    setOpen(typed.key);
     setName('');
     setIcon('');
   }
@@ -101,7 +123,7 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
         <p className="hint">
           {forStore
             ? `Add a category for ${forStore}: it will be picked for all its payments.`
-            : 'Rename them, change their icon or group, or add your own. A category that is not spending (like money in) is left out of the totals and has no group.'}
+            : 'Tap a category to rename it, change its icon or move it to another group. Not spending is left out of the totals.'}
         </p>
       </header>
       <form
@@ -131,81 +153,108 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
           Add
         </button>
       </form>
-      <ul className="category-list">
-        {draft.map(category => (
-          <li key={category.key} className={category.key === added ? 'is-new' : undefined}>
-            <input
-              className="icon-input"
-              aria-label={`Icon of ${category.label}`}
-              value={category.icon}
-              onChange={event => update(category.key, {icon: oneIcon(event.target.value, category.icon)})}
-            />
-            <input
-              className="text-input"
-              aria-label={`Name of ${category.label}`}
-              value={category.label}
-              maxLength={40}
-              onChange={event => update(category.key, {label: event.target.value})}
-            />
-            <span className="category-checks">
-              <label className="check">
-                <input
-                  type="checkbox"
-                  checked={category.spending && !LEFT_OUT.includes(category.key)}
-                  // Money between one's accounts and ignored payments stay out of every total.
-                  disabled={LEFT_OUT.includes(category.key)}
-                  // Only spending has a group: one counted again goes back to the group it had, else its usual.
-                  onChange={event =>
-                    update(category.key, {
-                      spending: event.target.checked,
-                      group: event.target.checked ? (category.group ?? usualGroup(category.key)) : null,
-                    })
-                  }
-                />
-                Counts as spending
-              </label>
-              <select
-                className="select"
-                aria-label={`Group of ${category.label}`}
-                value={category.group ?? ''}
-                disabled={!category.spending}
-                onChange={event => update(category.key, {group: event.target.value as GroupKey})}
-              >
-                {!category.spending && <option value="">No group</option>}
-                {GROUPS.map(group => (
-                  <option key={group.key} value={group.key}>
-                    {group.icon} {group.label}
-                  </option>
-                ))}
-              </select>
-            </span>
-            {category.custom ? (
-              <button
-                type="button"
-                className="link-button"
-                onClick={() => setDraft(draft.filter(item => item.key !== category.key))}
-              >
-                Delete
-              </button>
-            ) : differs(category) ? (
-              <button
-                type="button"
-                className="link-button"
-                onClick={() =>
-                  update(
-                    category.key,
-                    BUILT_IN.find(item => item.key === category.key)!,
-                  )
-                }
-              >
-                Reset
-              </button>
-            ) : (
-              <span />
-            )}
-          </li>
+      <div className="category-list">
+        {sections.map(section => (
+          <section key={section.key} className="category-group" aria-label={section.title}>
+            <h3 className="category-group-head">
+              {section.colour && <span className="category-group-dot" style={colourStyle(section.colour)} />}
+              {section.title}
+              <span className="category-group-count">{section.items.length}</span>
+            </h3>
+            <div className="chip-grid">
+              {section.items.map(category => {
+                const isOpen = open === category.key;
+                const shown = categories.byKey[category.key];
+                return (
+                  <button
+                    key={category.key}
+                    type="button"
+                    className={`category-chip${isOpen ? ' is-current' : ''}${category.key === added ? ' is-new' : ''}`}
+                    aria-expanded={isOpen}
+                    style={colourStyle(section.colour ?? undefined)}
+                    onClick={() => setOpen(isOpen ? null : category.key)}
+                  >
+                    <span aria-hidden="true">{category.icon.trim() || shown?.icon || DEFAULT_ICON}</span>
+                    {category.label.trim() || shown?.label}
+                  </button>
+                );
+              })}
+            </div>
+            {section.items
+              .filter(category => category.key === open)
+              .map(category => (
+                <div key={category.key} className="category-edit" style={colourStyle(section.colour ?? undefined)}>
+                  <input
+                    className="icon-input"
+                    aria-label={`Icon of ${category.label}`}
+                    value={category.icon}
+                    onChange={event => update(category.key, {icon: oneIcon(event.target.value, category.icon)})}
+                  />
+                  <input
+                    className="text-input"
+                    aria-label={`Name of ${category.label}`}
+                    value={category.label}
+                    maxLength={40}
+                    onChange={event => update(category.key, {label: event.target.value})}
+                  />
+                  {LEFT_OUT.includes(category.key) ? (
+                    // Money between one's accounts and ignored payments stay out of every total.
+                    <p className="category-edit-note">Always left out of the totals.</p>
+                  ) : (
+                    <select
+                      className="select"
+                      aria-label={`Group of ${category.label}`}
+                      value={category.spending ? (category.group ?? usualGroup(category.key)) : ''}
+                      // Only spending has a group: "Not spending" takes it out of the totals.
+                      onChange={event =>
+                        update(
+                          category.key,
+                          event.target.value
+                            ? {spending: true, group: event.target.value as GroupKey}
+                            : {spending: false, group: null},
+                        )
+                      }
+                    >
+                      {GROUPS.map(group => (
+                        <option key={group.key} value={group.key}>
+                          {group.icon} {group.label}
+                        </option>
+                      ))}
+                      <option value="">Not spending, left out of the totals</option>
+                    </select>
+                  )}
+                  {category.custom ? (
+                    <button
+                      type="button"
+                      className="link-button category-edit-action"
+                      onClick={() => setDraft(draft.filter(item => item.key !== category.key))}
+                    >
+                      Delete
+                    </button>
+                  ) : differs(category) ? (
+                    <button
+                      type="button"
+                      className="link-button category-edit-action"
+                      onClick={() =>
+                        update(
+                          category.key,
+                          BUILT_IN.find(item => item.key === category.key)!,
+                        )
+                      }
+                    >
+                      Reset
+                    </button>
+                  ) : (
+                    <span className="category-edit-action" />
+                  )}
+                  <button type="button" className="link-button category-edit-done" onClick={() => setOpen(null)}>
+                    Done
+                  </button>
+                </div>
+              ))}
+          </section>
         ))}
-      </ul>
+      </div>
       <footer className="dialog-foot">
         <button type="button" className="button is-primary" onClick={save}>
           Save

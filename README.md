@@ -88,8 +88,9 @@ or every store still on a guessed category, biggest first: Keep accepts the gues
 store, and on a keyboard 1 to 9 pick a category and Enter keeps. **Payments to check**, on the Overview, does the same
 one payment at a time.
 
-**Editing.** Edit categories renames a category, changes its icon, its group or whether it counts as spending, and
-adds new ones. A category's colour is its group's; the Hobbies group gives each of its categories a tile in Fun stats.
+**Editing.** Edit categories shows each group's categories as chips in its colour: a tap renames one, changes its icon,
+moves it to another group or out of spending; it also adds new ones. The Hobbies group gives each of its categories a
+tile in Fun stats.
 Edit stores lists every store: rename it, pick its category, or tick the ones that are the same place to merge them
 under one name (the second one ticked keeps its name unless another is picked, and the merge keeps a category
 picked by hand). The **possible duplicates** deck shows stores whose names share a rare word ("Ar Roue Morvan" and "Tavarn Ar Roue"), most

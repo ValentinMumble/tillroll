@@ -151,36 +151,92 @@
   list-style: none;
 }
 
-.category-list li {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) auto 52px;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0;
+/* Each group is a block: its heading, then its categories as chips in its colour (grey when not spending), like the
+   category picker's. A tap on a chip opens its fields under the group's chips. */
+.category-group {
+  padding: 14px 0;
+}
+
+.category-group + .category-group {
   border-top: 1px solid var(--line);
 }
 
-/* Counts as spending and the group, side by side; under the name on a phone. */
-.category-checks {
+.category-group-head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
 }
 
-@media (max-width: 560px) {
-  .category-list li {
-    grid-template-columns: 44px minmax(0, 1fr) 52px;
-  }
-
-  .category-checks {
-    grid-row: 2;
-    grid-column: 2 / 4;
-  }
+.category-group-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cat);
 }
 
-.category-list li.is-new .text-input {
-  border-color: var(--accent);
+.category-group-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.category-list .category-chip {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--cat, var(--cat-grey)) var(--tint), var(--surface));
+}
+
+.category-list .category-chip:hover,
+.category-list .category-chip.is-current {
+  border-color: var(--cat, var(--accent));
+}
+
+/* The open category's fields: icon, name and Done, then its group menu (Not spending last) and Delete or Reset. */
+.category-edit {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon name done'
+    'group group action';
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1.5px solid var(--cat, var(--accent));
+  border-radius: 14px;
+}
+
+.category-edit .icon-input {
+  grid-area: icon;
+}
+
+.category-edit .text-input {
+  grid-area: name;
+  min-width: 0;
+}
+
+.category-edit .select,
+.category-edit-note {
+  grid-area: group;
+}
+
+.category-edit-action {
+  grid-area: action;
+}
+
+.category-edit-done {
+  grid-area: done;
+}
+
+.category-edit-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .category-list .link-button {

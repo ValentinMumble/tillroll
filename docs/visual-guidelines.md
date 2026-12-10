@@ -227,6 +227,11 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
 - Two short fields (a name and a category) sit side by side on a wide screen and one above the other on a phone.
 - A payment's sheet says under its title its day and time, its amount (and what it still costs when partly given back),
   then what the bank writes, with the bank's name, in the monospaced type.
+- Edit categories shows each group as a block, in the groups' order, then "Not spending": a heading (the group's
+  colour dot, emoji, name and how many it holds) over its categories as chips tinted in its colour (grey when not
+  spending), like the category picker's. A tap on a chip outlines it and opens its fields under the group's chips,
+  one at a time, framed in the group's colour: icon, name and Done, then one group menu where "Not spending" is the
+  last choice, and Delete or Reset. A category given another group moves into that block at once.
 - A store's dialog says its payments and what they cost in all, then under its months a money list: a month on
   average, a usual payment, the biggest one with its day.
 - Keep a dialog's first screen to what it is for. What comes after it (a store's payments, what the bank writes,
