@@ -33,6 +33,7 @@ import type {Focus} from './Breakdown';
 import {CategoryFilter} from './CategoryFilter';
 import {CategorySheet, MOST_USED, type Scope} from './CategorySheet';
 import {LabelSuggestions} from './LabelSuggestions';
+import {OrderPhoto} from './OrderPhoto';
 import {PaymentDetail} from './PaymentDetail';
 import {ListSwitches} from './ListSwitches';
 import {PaymentLabels} from './PaymentLabels';
@@ -762,6 +763,7 @@ export function Payments({
                       <WebSearch name={row.store} />
                       {/* The tags and labels: after the name, or on a phone's second line, after the category. */}
                       <span className="payment-extras">
+                        <OrderPhoto row={row} />
                         {row.pending && <span className="tag is-pending">pending</span>}
                         {row.viaPayPal && (
                           <span

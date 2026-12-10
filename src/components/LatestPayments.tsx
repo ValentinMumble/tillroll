@@ -17,6 +17,7 @@ import {
 import type {CategoryKey, Labels} from '../types';
 import {BankBadge} from './BankBadge';
 import {CategorySheet, MOST_USED} from './CategorySheet';
+import {OrderPhoto} from './OrderPhoto';
 import {PaymentDetail} from './PaymentDetail';
 import {PaymentLabels} from './PaymentLabels';
 import {PaidBackBy, PaybackPicker} from './PaybackPicker';
@@ -198,6 +199,7 @@ export function LatestPayments({
                   </button>
                   {/* The tags and labels: after the name, or on a phone's second line, after the category. */}
                   <span className="payment-extras">
+                    <OrderPhoto row={row} />
                     {row.pending && <span className="tag is-pending">pending</span>}
                     {row.viaPayPal && (
                       <span

@@ -8,6 +8,8 @@ export const SESSIONS = 'tillroll:sessions';
 export const SESSION = 'tillroll:session';
 /** Booked transactions, by id. */
 export const TRANSACTIONS = 'tillroll:transactions';
+/** Colisée's orders: the owner's other app keeps them on the same store (read only, see orders.ts). */
+export const COLISEE_ORDERS = 'colisee:orders';
 /**
  * Pending transactions from the last sync of each bank ({ "<bank>|<country>": [...] }): they have no lasting id, so
  * each sync replaces its bank's. (An older version kept one list under tillroll:pending, left for it to read.)

@@ -24,6 +24,7 @@ import type {
   Transaction,
   Trip,
   Trips,
+  ShopOrder,
 } from './types';
 
 export class RequestError extends Error {
@@ -83,6 +84,8 @@ export interface OwnerData {
   budgets: Budgets;
   balances: Balance[];
   connections: Connection[];
+  /** Colisée's orders, to show on the payments that paid them (see orders.ts). */
+  orders?: ShopOrder[];
   /** A fingerprint of the data (see api/_lib/data.ts): a sync answers "unchanged" when the page has this one. */
   version?: string;
 }

@@ -943,6 +943,14 @@
     display: none;
   }
 
+  /* On the second line, before the tags: as tall as a label. */
+  .payment-extras .order-photo {
+    width: 22px;
+    height: 22px;
+    margin-left: 0;
+    border-radius: 6px;
+  }
+
   .payments .payment-amount {
     grid-area: amount;
     width: auto;

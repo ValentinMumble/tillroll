@@ -363,6 +363,10 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   and its ⋯ menu the rest: the views first, then after a rule the sync, the currency, the banks and the data. An old
   address keeps working: #savings opens Money.
 - Calendar picks its own year: the period bar keeps only the currency there (or nothing but the moving logo).
+- A payment Colisée knows the order of (the owner's shop and second-hand orders, matched by shop, amount and date)
+  shows that order's photo before its tags: a 28px rounded square (22px on a phone, on the second line) with a faint
+  `--line` ring so a product shot on white stays apart from the card, the order's title on hover, and a tap opens the
+  order in Colisée. A refund of it shows the same photo. A photo that fails to load is left out, never a broken image.
 - On a phone the main jobs are fixing categories and labelling: a tap anywhere on a payment opens its sheet, which
   holds its labels too. So a row is light, the same in the payment list and the latest payments, as in a bank's app:
   the category's emoji in a circle tinted in its colour on the left, the store and the amount (its name opens the

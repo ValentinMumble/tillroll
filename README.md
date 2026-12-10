@@ -129,6 +129,10 @@ logo's bars move while the new payments come in (beside Latest payments too). On
 call syncs the banks (all at once) when their last sync is over 5 minutes old and brings the data, or only "unchanged"
 when the copy on screen is still current, so a slow connection downloads it once at most. No pull to refresh needed.
 
+**Order photos**: the owner's payments at a shop show what they bought, the photo of the order from
+[Colisée](https://github.com/ValentinMumble/colisee) (his app for shop and second-hand orders, on the same Redis
+store), matched by shop, amount and date; a tap opens the order there.
+
 ## On the iPhone
 
 In Safari, Share, then Add to Home Screen: Tillroll opens full screen like an app, with a tab bar for its four
@@ -242,7 +246,8 @@ owner sends them with `PUT /api/sorting?part=grants`.
   `_lib/bank.ts` talks to Enable Banking: requests are signed with the application's key (an RS256 token made with
   `node:crypto`, no library).
 - Redis keys, all `tillroll:*`: the bank session, the booked transactions by id, the pending ones from the last sync,
-  the owner's choices saved by `sorting`, and the time of the last sync.
+  the owner's choices saved by `sorting`, and the time of the last sync. `data` also reads Colisée's `colisee:orders`
+  (read only, `_lib/orders.ts`), and `src/orders.ts` matches them to payments.
 - `src/`: the React page. `statement.ts` reads the Revolut files, `stores.ts` and `categories.ts` name and sort the
   payments, `rows.ts` turns them into rows (moves between one's own accounts and refunds paired), `report.ts` builds
   the totals, the chart series and the insights, `sample.ts` makes the sample data. `useData.ts` holds the data and

@@ -282,3 +282,23 @@ export interface Connection {
   accounts: {name: string; currency: string}[];
   syncedAt: string | null;
 }
+
+/**
+ * An order from Colisée (the owner's other app, on the same data store: his shop and second-hand orders), with what a
+ * payment needs to show it.
+ */
+export interface ShopOrder {
+  /** Colisée's key, `<site>:<order id>`. */
+  key: string;
+  /** The shop's name, as a payment's store would say it: "amazon", "vinted", or a shop of its own. */
+  shop: string;
+  side: 'purchase' | 'sale';
+  title: string;
+  photo: string;
+  /** The price in euro cents. */
+  cents: number;
+  /** Whether the price was in euros: one in another currency was turned into euros at the day's rate. */
+  exact: boolean;
+  /** The day it was ordered, `YYYY-MM-DD`. */
+  date: string;
+}

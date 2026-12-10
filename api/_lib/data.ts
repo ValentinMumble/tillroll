@@ -39,6 +39,7 @@ import {
   TRIPS,
 } from './store.js';
 import {createHash} from 'node:crypto';
+import {shopOrders} from './orders.js';
 import {connections, pendingByBank} from './sync.js';
 
 /**
@@ -83,6 +84,7 @@ async function readOwnerData() {
     budgets,
     balances,
     current,
+    orders,
   ] = await Promise.all([
     store.hvals(TRANSACTIONS) as Promise<Transaction[]>,
     pendingByBank(),
@@ -104,6 +106,7 @@ async function readOwnerData() {
     store.hgetall<Budgets>(BUDGETS),
     store.hgetall<Record<string, Balance>>(BALANCES),
     connections(),
+    shopOrders(),
   ]);
   // In a fixed order: Redis hands a hash's fields and a set's members in any order, and the same data must read the
   // same, for its version.
@@ -128,5 +131,6 @@ async function readOwnerData() {
     // The balances of the banks still connected.
     balances: Object.values(inKeyOrder(balances)).filter(balance => current.some(item => item.bank === balance.bank)),
     connections: current.sort((first, second) => byText(first.id, second.id)),
+    orders,
   };
 }

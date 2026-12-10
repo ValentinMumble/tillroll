@@ -57,12 +57,13 @@ import type {
   Payslip,
   Payslips,
   Rules,
-  TaxNotice,
-  TaxNotices,
-  TaxRate,
   SavingsRecord,
   SavingsStatements,
   SavingsValues,
+  ShopOrder,
+  TaxNotice,
+  TaxNotices,
+  TaxRate,
   Transaction,
   Trip,
   Trips,
@@ -99,6 +100,8 @@ export interface Data {
   /** The bank accounts' balances: the owner's bank sync only. */
   balances?: Balance[];
   connections: Connection[];
+  /** Colisée's orders, to show on the payments that paid them: the owner's only (see orders.ts). */
+  orders?: ShopOrder[];
 }
 
 export interface Notice {
