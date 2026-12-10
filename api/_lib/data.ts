@@ -14,7 +14,6 @@ import type {
   TaxRate,
   SavingsStatements,
   SavingsValues,
-  Transaction,
   Trips,
 } from '../../src/types';
 import {
@@ -23,6 +22,7 @@ import {
   CATEGORIES,
   DISTINCT,
   EARLIER_RULES,
+  fromStored,
   GRANTS,
   LABELS,
   MERGES,
@@ -33,6 +33,7 @@ import {
   RULES,
   SAVINGS_STATEMENTS,
   SAVINGS_VALUES,
+  type StoredTransaction,
   TAX_NOTICES,
   TAX_RATE,
   TRANSACTIONS,
@@ -86,7 +87,7 @@ async function readOwnerData() {
     current,
     orders,
   ] = await Promise.all([
-    store.hvals(TRANSACTIONS) as Promise<Transaction[]>,
+    store.hgetall<Record<string, StoredTransaction>>(TRANSACTIONS),
     pendingByBank(),
     store.hgetall<Rules>(RULES),
     store.hgetall<EarlierRules>(EARLIER_RULES),
@@ -111,7 +112,10 @@ async function readOwnerData() {
   // In a fixed order: Redis hands a hash's fields and a set's members in any order, and the same data must read the
   // same, for its version.
   return {
-    transactions: [...booked.sort((first, second) => byText(first.id, second.id)), ...Object.values(pending).flat()],
+    transactions: [
+      ...Object.entries(inKeyOrder(booked)).map(([id, stored]) => fromStored(id, stored)),
+      ...Object.values(pending).flat(),
+    ],
     rules: inKeyOrder(rules),
     earlierRules: inKeyOrder(earlierRules),
     categories: categories ?? [],

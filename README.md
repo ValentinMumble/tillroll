@@ -248,8 +248,9 @@ owner sends them with `PUT /api/sorting?part=grants`.
   rows, `disconnect` ends the access.
   `_lib/bank.ts` talks to Enable Banking: requests are signed with the application's key (an RS256 token made with
   `node:crypto`, no library).
-- Redis keys, all `tillroll:*`: the bank session, the booked transactions by id, the pending ones from the last sync,
-  the owner's choices saved by `sorting`, and the time of the last sync. `data` also reads Colisée's `colisee:orders`
+- Redis keys, all `tillroll:*`: the bank sessions, the booked transactions by id (stored lean, without their id and
+  the usual values: euros, booked, from a statement), the pending ones from the last sync, and the owner's choices
+  saved by `sorting`. `data` also reads Colisée's `colisee:orders`
   (read only, `_lib/orders.ts`), and `src/orders.ts` matches them to payments.
 - `src/`: the React page. `statement.ts` reads the Revolut files, `stores.ts` and `categories.ts` name and sort the
   payments, `rows.ts` turns them into rows (moves between one's own accounts and refunds paired), `report.ts` builds

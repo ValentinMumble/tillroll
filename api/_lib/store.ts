@@ -4,15 +4,13 @@ import {HttpError} from './http.js';
 
 /** The bank sessions (see Session in bank.ts), by "<bank>|<country>". */
 export const SESSIONS = 'tillroll:sessions';
-/** The one bank session kept before several banks were possible: moved into SESSIONS on first read. */
-export const SESSION = 'tillroll:session';
-/** Booked transactions, by id. */
+/** Booked transactions, by id, each stored lean (see toStored). */
 export const TRANSACTIONS = 'tillroll:transactions';
 /** Colisée's orders: the owner's other app keeps them on the same store (read only, see orders.ts). */
 export const COLISEE_ORDERS = 'colisee:orders';
 /**
  * Pending transactions from the last sync of each bank ({ "<bank>|<country>": [...] }): they have no lasting id, so
- * each sync replaces its bank's. (An older version kept one list under tillroll:pending, left for it to read.)
+ * each sync replaces its bank's.
  */
 export const PENDING = 'tillroll:pending-by-bank';
 /** Categories picked by hand, by store key. */
@@ -49,8 +47,6 @@ export const TRIPS = 'tillroll:trips';
 export const PAYBACKS = 'tillroll:paybacks';
 /** Stores merged into another, by store key: the name of the store they are part of. */
 export const MERGES = 'tillroll:merges';
-/** When the last sync ran, before each session kept its own (see Session.syncedAt). */
-export const SYNCED_AT = 'tillroll:synced-at';
 /** A bank authorization in progress, by its random state: proves the callback answers a request of the owner. */
 export const authState = (state: string) => `tillroll:auth:${state}`;
 
@@ -65,11 +61,37 @@ export function redis() {
   return client;
 }
 
+/** The values most payments have (from a statement, in euros, booked, with no merchant code): left out when stored. */
+const USUAL = {mcc: null, pending: false, currency: 'EUR', source: 'statement'} as const;
+type Usual = keyof typeof USUAL;
+
+/** A transaction as stored: without its id, the hash field, and without a value it shares with USUAL. */
+export type StoredTransaction = Omit<Transaction, 'id' | Usual> & Partial<Pick<Transaction, 'id' | Usual>>;
+
+/** A transaction as stored (see StoredTransaction). */
+export function toStored(transaction: Transaction): StoredTransaction {
+  const stored: StoredTransaction = {...transaction};
+  delete stored.id;
+  for (const name of Object.keys(USUAL) as Usual[]) if (stored[name] === USUAL[name]) delete stored[name];
+  return stored;
+}
+
+/**
+ * A stored transaction in full. One stored whole, with its id and every value, reads the same, with its fields in
+ * the same order.
+ */
+export function fromStored(id: string, stored: StoredTransaction): Transaction {
+  return {id, ...USUAL, ...stored};
+}
+
 /** Writes transactions by id, in chunks: Upstash caps the size of one request. */
 export async function saveTransactions(transactions: Transaction[]) {
   const store = redis();
   for (let start = 0; start < transactions.length; start += 500) {
     const chunk = transactions.slice(start, start + 500);
-    await store.hset(TRANSACTIONS, Object.fromEntries(chunk.map(transaction => [transaction.id, transaction])));
+    await store.hset(
+      TRANSACTIONS,
+      Object.fromEntries(chunk.map(transaction => [transaction.id, toStored(transaction)])),
+    );
   }
 }

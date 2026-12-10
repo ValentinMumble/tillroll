@@ -4,15 +4,15 @@ import {HttpError} from './http.js';
 import {matchBooked, replaced} from './pending.js';
 import {
   BALANCES,
+  fromStored,
   LABELS,
   PAYBACKS,
   PAYMENT_CATEGORIES,
   PENDING,
   redis,
   saveTransactions,
-  SESSION,
   SESSIONS,
-  SYNCED_AT,
+  type StoredTransaction,
   TRANSACTIONS,
 } from './store.js';
 
@@ -86,24 +86,9 @@ async function carryOver(before: Transaction[], pending: Transaction[], booked: 
   }
 }
 
-/**
- * Every bank session. The single session an older version kept is copied into the list the first time, and left in
- * place, so a site still running the older version keeps working until it is updated (disconnecting removes it).
- */
+/** Every bank session. */
 export async function sessions(): Promise<Session[]> {
-  const store = redis();
-  const [list, legacy, legacySyncedAt] = await Promise.all([
-    store.hgetall<Record<string, Session>>(SESSIONS),
-    store.get<Session>(SESSION),
-    store.get<string>(SYNCED_AT),
-  ]);
-  const all = Object.values(list ?? {});
-  if (legacy && !all.some(session => bankKey(session.bank) === bankKey(legacy.bank))) {
-    const copied = {...legacy, syncedAt: legacy.syncedAt ?? legacySyncedAt ?? null};
-    await store.hset(SESSIONS, {[bankKey(legacy.bank)]: copied});
-    all.push(copied);
-  }
-  return all;
+  return Object.values((await redis().hgetall<Record<string, Session>>(SESSIONS)) ?? {});
 }
 
 export async function saveSession(session: Session) {
@@ -144,8 +129,8 @@ async function withSeenAt(items: Transaction[], before: Transaction[]) {
   const known = new Map(before.map(item => [item.id, item]));
   for (let start = 0; start < items.length; start += 500) {
     const ids = items.slice(start, start + 500).map(item => item.id);
-    const stored = await redis().hmget<Record<string, Transaction | null>>(TRANSACTIONS, ...ids);
-    for (const [id, item] of Object.entries(stored ?? {})) if (item) known.set(id, item);
+    const stored = await redis().hmget<Record<string, StoredTransaction | null>>(TRANSACTIONS, ...ids);
+    for (const [id, item] of Object.entries(stored ?? {})) if (item) known.set(id, fromStored(id, item));
   }
   return items.map(item => {
     const old = known.get(item.id);
