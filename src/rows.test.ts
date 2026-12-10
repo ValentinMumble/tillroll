@@ -191,7 +191,7 @@ describe('sales', () => {
       categories: bike,
       merges: {},
       labels: {},
-      paymentCategories: {[racket.id]: 'fun', [sale.id]: 'bike'},
+      paymentCategories: {[racket.id]: 'health', [sale.id]: 'bike'},
     });
     const row = (transaction: Transaction) => rows.find(item => item.id === transaction.id) as Row;
     expect(row(sale).refundOf).toBeNull();

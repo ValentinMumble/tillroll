@@ -366,7 +366,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 - A payment Colisée knows the order of (the owner's shop and second-hand orders, matched by shop, amount and date)
   shows that order's photo before its tags: a 28px rounded square (22px on a phone, on the second line) with a faint
   `--line` ring so a product shot on white stays apart from the card, the order's title on hover, and a tap opens the
-  order in Colisée. A refund of it shows the same photo. A photo that fails to load is left out, never a broken image.
+  order in Colisée. A refund of it shows the same photo. A photo that fails to load, or that Colisée does not have, is left out, never a broken image; the label still shows.
   A small label follows the photo: the order title's first three words (before its first comma, bracket or dash), in
   a muted tag in the title's own case (the other tags are in capitals), 140px at most with an ellipsis; it opens the
   order too.

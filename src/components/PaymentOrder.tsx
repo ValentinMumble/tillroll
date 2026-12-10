@@ -21,7 +21,7 @@ export function PaymentOrder({row}: {row: Row}) {
   const title = `${order.title}\nOpen the order in Colisée`;
   return (
     <>
-      {!broken && (
+      {order.photo && !broken && (
         // The label after it is the same link: screen readers and the keyboard get that one only.
         <a
           className="order-photo"

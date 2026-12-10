@@ -56,7 +56,6 @@ export type BuiltInCategory =
   | 'transport'
   | 'shopping'
   | 'bills'
-  | 'fun'
   | 'travel'
   | 'health'
   | 'home'
@@ -294,6 +293,7 @@ export interface ShopOrder {
   shop: string;
   side: 'purchase' | 'sale';
   title: string;
+  /** Its first item's photo, or empty when Colisée has none. */
   photo: string;
   /** The price in euro cents. */
   cents: number;

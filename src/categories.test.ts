@@ -24,7 +24,7 @@ describe('groups', () => {
   });
 
   it('gives a category its group’s colour', () => {
-    expect(categories.colours['custom-bars-2']).toBe(categories.colours.fun);
+    expect(categories.colours['custom-bars-2']).toBe('var(--cat-7)');
     expect(categories.colours['custom-gifts-3']).toBe('var(--cat-grey)');
     expect(categories.colours.income).toBe('var(--cat-grey)');
   });

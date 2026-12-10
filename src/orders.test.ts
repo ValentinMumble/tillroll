@@ -170,3 +170,22 @@ describe('payments that are not the whole story', () => {
     expect(ordersByPayment(toRows([paid], sorting), [big, small]).get(paid.id)).toBe(small);
   });
 });
+
+describe('orders paid in parts', () => {
+  it('gives an order to the payments of one day that add up to its price', () => {
+    const films = order({shop: 'darty', cents: 5000, date: '2026-04-02'});
+    const first = payment({description: 'Darty Mktplace', amount: -32.5, date: '2026-04-02'});
+    const second = payment({description: 'Darty Mktplace', amount: -17.5, date: '2026-04-02'});
+    const found = ordersByPayment(toRows([first, second], sorting), [films]);
+    expect(found.get(first.id)).toBe(films);
+    expect(found.get(second.id)).toBe(films);
+  });
+
+  it('leaves them when two sets of payments add up to the price', () => {
+    const films = order({shop: 'darty', cents: 5000, date: '2026-04-02'});
+    const parts = [-32.5, -17.5, -30, -20].map(amount =>
+      payment({description: 'Darty Mktplace', amount, date: '2026-04-02'}),
+    );
+    expect(ordersByPayment(toRows(parts, sorting), [films]).size).toBe(0);
+  });
+});

@@ -138,7 +138,7 @@ export function CategorySheet({
           <section className="sheet-group" aria-labelledby="sheet-order">
             <h3 id="sheet-order">From the order</h3>
             <div className="sheet-order">
-              {!photoBroken && (
+              {fromOrder.photo && !photoBroken && (
                 <img
                   className="sheet-order-photo"
                   src={fromOrder.photo}

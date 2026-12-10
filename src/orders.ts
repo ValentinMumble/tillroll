@@ -55,6 +55,25 @@ const letters = (text: string) => plain(text).replace(/[^a-z0-9]/g, '');
 
 const daysBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
 
+/** The most payments an order is split into. */
+const PARTS = 3;
+
+/** The sets of two or three payments of one day that add up to a price in cents. */
+function partsOf(rows: Row[], cents: number) {
+  const sets: Row[][] = [];
+  const centsOf = (row: Row) => Math.round(Math.abs(row.amount) * 100);
+  const grow = (set: Row[], from: number, total: number) => {
+    if (set.length >= 2 && total === cents) sets.push(set);
+    if (set.length === PARTS || total >= cents) return;
+    for (let next = from; next < rows.length; next++) {
+      if (set.length > 0 && rows[next].date !== set[0].date) continue;
+      grow([...set, rows[next]], next + 1, total + centsOf(rows[next]));
+    }
+  };
+  grow([], 0, 0);
+  return sets;
+}
+
 /** The orders by the id of the payment that paid them (or of a refund of it). */
 export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
   const found = new Map<string, ShopOrder>();
@@ -101,6 +120,19 @@ export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
   for (const {order, row} of pairs) {
     if (found.has(row.id) || used.has(order.key)) continue;
     found.set(row.id, order);
+    used.add(order.key);
+  }
+  // An order paid in parts (a marketplace charges each seller apart): payments of one day at its shop, none taken yet,
+  // that add up to its price to the cent. Only one such set, or it is a guess.
+  for (const order of orders) {
+    if (used.has(order.key) || !order.exact) continue;
+    const free = (atShop.get(letters(order.shop)) ?? []).filter(row => {
+      const gap = daysBetween(order.date, row.date);
+      return !found.has(row.id) && (order.side === 'purchase') === row.amount < 0 && gap >= -BEFORE && gap <= AFTER;
+    });
+    const sets = partsOf(free, order.cents);
+    if (sets.length !== 1) continue;
+    for (const row of sets[0]) found.set(row.id, order);
     used.add(order.key);
   }
   for (const row of rows) {

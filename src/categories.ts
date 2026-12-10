@@ -20,7 +20,7 @@ export interface Group {
 
 /**
  * The groups, a fixed list. Their colours are the slots their main category had before groups (Home's blue,
- * Groceries' orange, Transport's amber, Shopping's pink, Going out and fun's violet), Hobbies takes the teal, and
+ * Groceries' orange, Transport's amber, Shopping's pink, Going out's violet), Hobbies takes the teal, and
  * Everything else (cash, other, transfers) is grey.
  */
 export const GROUPS: Group[] = [
@@ -39,7 +39,6 @@ export const BUILT_IN: Category[] = [
   {key: 'transport', label: 'Transport', icon: '🚆', spending: true, custom: false, group: 'transport'},
   {key: 'shopping', label: 'Shopping', icon: '🛍️', spending: true, custom: false, group: 'personal'},
   {key: 'bills', label: 'Bills and subscriptions', icon: '🧾', spending: true, custom: false, group: 'home'},
-  {key: 'fun', label: 'Going out and fun', icon: '🎟️', spending: true, custom: false, group: 'going-out'},
   {key: 'travel', label: 'Travel', icon: '✈️', spending: true, custom: false, group: 'transport'},
   {key: 'health', label: 'Health and sport', icon: '💊', spending: true, custom: false, group: 'personal'},
   {key: 'home', label: 'Home and rent', icon: '🏠', spending: true, custom: false, group: 'home'},
@@ -209,10 +208,6 @@ const KEYWORDS: [BuiltInCategory, RegExp][] = [
     /pharmac|apotek|docteur|\bdr\b|m[ée]decin|dentist|doctolib|optic|opticien|basic.?fit|fitness|\bgym\b|neoness|on air|coiffeur|hair|barber|sephora|nocib|osteo|phcie|clinique|h[oô]pital|kin[eé]|podolog|laborato|piscine|escalade|climbing|yoga|crossfit/i,
   ],
   [
-    'fun',
-    /cin[ée]ma|\bugc\b|path[ée]|gaumont|\bmk2\b|steam|playstation|nintendo|xbox|ticketmaster|fnac spectacles|dice\.fm|museum|museo|mus[ée]e|concert|bowling|th[ée][aâ]tre|theatre|ticket|billet|weezevent|shotgun|fever|festival|bandcamp|spectacle|\bzoo\b|aquarium|karting|escape game/i,
-  ],
-  [
     'shopping',
     /amazon|amzn|fnac|decathlon|zara|h&m|uniqlo|zalando|vinted|ebay|primark|action\b|kiabi|galeries lafayette|printemps|cultura|apple store|\bshop|store\b|boutique|librairie|\bbooks?\b|bookshop|cycling|socks|apparel|outdoor|intersport|go sport|brick|print/i,
   ],
@@ -235,7 +230,6 @@ const MCC_RANGES: [number, number, BuiltInCategory][] = [
   [5422, 5499, 'groceries'],
   [5541, 5542, 'transport'],
   [5712, 5722, 'home'],
-  [5733, 5735, 'fun'],
   [5811, 5814, 'eating-out'],
   [5815, 5818, 'bills'],
   [5912, 5912, 'health'],
@@ -249,9 +243,7 @@ const MCC_RANGES: [number, number, BuiltInCategory][] = [
   [7230, 7230, 'health'],
   [7298, 7298, 'health'],
   [7512, 7523, 'transport'],
-  [7832, 7841, 'fun'],
   [7997, 7997, 'health'],
-  [7911, 7999, 'fun'],
   [8011, 8099, 'health'],
   [5000, 5999, 'shopping'],
 ];
@@ -333,14 +325,11 @@ const BANK_CATEGORIES: Record<string, {category: BuiltInCategory; basis: Basis}>
   'frais bancaires': {category: 'bills', basis: 'code'},
   'remboursements de soins': {category: 'health', basis: 'code'},
   'transports en commun': {category: 'transport', basis: 'code'},
-  'livres magazines': {category: 'fun', basis: 'code'},
-  'video musique et jeux': {category: 'fun', basis: 'code'},
   salaires: {category: 'income', basis: 'kind'},
   alimentation: {category: 'groceries', basis: 'code'},
   sante: {category: 'health', basis: 'code'},
   transports: {category: 'transport', basis: 'code'},
   'shopping et services': {category: 'shopping', basis: 'broad-code'},
-  'loisirs et vacances': {category: 'fun', basis: 'broad-code'},
   'logement maison': {category: 'home', basis: 'broad-code'},
   'banque et assurances': {category: 'bills', basis: 'broad-code'},
 };
