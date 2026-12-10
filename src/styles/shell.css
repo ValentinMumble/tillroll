@@ -943,6 +943,12 @@
     display: none;
   }
 
+  .payment-extras .suggested-category {
+    min-height: 20px;
+    margin-left: 0;
+    font-size: 11px;
+  }
+
   /* On the second line, before the tags: as tall as a label. */
   .payment-extras .order-photo {
     width: 22px;

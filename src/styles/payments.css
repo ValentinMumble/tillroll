@@ -267,6 +267,31 @@
   object-fit: cover;
 }
 
+/* The category a payment's order surely belongs to, when the payment is filed elsewhere: a dashed pill in that
+   category's colour, like a guess to check, "Bike?". A tap files the payment under it. */
+.suggested-category {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  margin-left: 6px;
+  padding: 0 9px;
+  border: 1.5px dashed var(--cat, var(--axis));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cat, var(--cat-grey)) var(--tint), var(--surface));
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.suggested-category:hover {
+  border-style: solid;
+}
+
 /* A pending payment's word after its category: a phone's only (a computer shows its tag). */
 .category-button-pending {
   display: none;
@@ -522,6 +547,45 @@
 
 .payback-options .payment-amount {
   width: auto;
+}
+
+/* One payment's Colisée order, first in its sheet: its photo and title, then the category its title suggests. */
+.sheet-order {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sheet-order-photo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: var(--fill);
+  box-shadow: 0 0 0 1px var(--line);
+  object-fit: cover;
+}
+
+.sheet-order-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 14px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.sheet-order-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.sheet-order-pick .hint {
+  margin: 0;
+  font-size: 13px;
 }
 
 /* The categories used most: big pills in their colour. */

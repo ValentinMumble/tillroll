@@ -38,7 +38,7 @@ import {buildReport} from './report';
 import {isUnsure, type Row, rowsBetween, type StoreToSort, storesToSort} from './rows';
 import {loadChartSpan, loadGrain, saveChartSpan, saveGrain, savePaymentSort} from './storage';
 import {FreshPayments} from './freshPayments';
-import {ordersByPayment, PaymentOrders} from './orders';
+import {CategorySuggestions, ordersByPayment, PaymentOrders, suggestCategories} from './orders';
 import {TripLabels} from './tripLabels';
 import {tripNames} from './trips';
 import {MENU_ONLY, type Tab, tabOf, TABS} from './tabs';
@@ -206,6 +206,7 @@ export default function App() {
   // The labels marked as trips: their chips wear the trips' colour.
   const tripLabels = useMemo(() => tripNames(data?.trips ?? {}), [data?.trips]);
   const paymentOrders = useMemo(() => ordersByPayment(rows, data?.orders ?? []), [rows, data?.orders]);
+  const suggestions = useMemo(() => suggestCategories(rows, paymentOrders), [rows, paymentOrders]);
   // With payments from several banks, each payment shows its bank's letter.
   const showBanks = useMemo(() => new Set(rows.map(row => row.bank ?? 'Revolut')).size > 1, [rows]);
 
@@ -564,218 +565,220 @@ export default function App() {
           <TripLabels.Provider value={tripLabels}>
             <FreshPayments.Provider value={fresh}>
               <PaymentOrders.Provider value={paymentOrders}>
-                {tab === 'overview' && (
-                  <Overview
-                    report={report}
-                    period={period}
-                    grain={grain}
-                    currency={currency}
-                    categories={categories}
-                    rows={periodRows}
-                    allRows={currencyRows}
-                    balances={data?.balances ?? []}
-                    payslips={data?.payslips ?? {}}
-                    taxNotices={data?.taxNotices ?? {}}
-                    taxRate={data?.taxRate ?? null}
-                    budgets={data?.budgets ?? {}}
-                    toSort={toSort.length}
-                    toCheck={toCheck}
-                    showBanks={showBanks}
-                    labelNames={labelNames}
-                    focus={focus}
-                    onFocus={focusOn}
-                    onShow={next => {
-                      openTab(next);
-                      window.scrollTo({top: 0});
-                    }}
-                    onSeeAllPayments={() => {
-                      setFocus(null);
-                      setTab('payments');
-                      window.scrollTo({top: 0});
-                    }}
-                    onSelectPeriod={selectChartPeriod}
-                    onSort={openSorter}
-                    onCheck={() =>
-                      setDialog({
-                        type: 'check',
-                        ids: periodRows
-                          .filter(isUnsure)
-                          .sort((first, second) => first.amount - second.amount)
-                          .map(row => row.id),
-                      })
-                    }
-                    onOpenStore={store => setDialog({type: 'store', store})}
-                    onEditCategories={() => setDialog({type: 'categories', store: null})}
-                    onEditStores={() => setDialog({type: 'stores', store: null})}
-                    onCategorize={(targets, category, scope) => void categorize(targets, category, scope)}
-                    onCreateCategory={(targets, label, icon, scope) =>
-                      void createCategoryFor(targets, label, icon, scope)
-                    }
-                    onLabels={changes => void setLabels(changes)}
-                    onPayback={(row, paymentId) => void setPayback(row, paymentId)}
-                    onShowPaid={row => {
-                      setFocus(null);
-                      setPaidOf(row);
-                      setTab('payments');
-                    }}
-                    toSavings={toSavings}
-                    chartSaved={chartSaved}
-                    chartSpan={chartSpan}
-                    onChartSpan={changeChartSpan}
-                    trips={data?.trips ?? {}}
-                    fetching={fetching}
-                  />
-                )}
-                {tab === 'calendar' && (
-                  <Calendar
-                    rows={currencyRows}
-                    categories={categories}
-                    currency={currency}
-                    initialYear={(grain === 'all'
-                      ? lastDay
-                      : periodEnd(period, grain) < lastDay
-                        ? periodEnd(period, grain)
-                        : lastDay
-                    ).slice(0, 4)}
-                    labelNames={labelNames}
-                    onLabels={changes => void setLabels(changes)}
-                    onOpenMonth={month => {
-                      setGrain('month');
-                      saveGrain('month');
-                      changePeriod(month);
-                      setFocus(null);
-                      setTab('overview');
-                      window.scrollTo({top: 0});
-                    }}
-                  />
-                )}
-                {tab === 'stats' && (
-                  <FunStats
-                    rows={currencyRows}
-                    currency={currency}
-                    categories={categories}
-                    onEditCategories={() => setDialog({type: 'categories', store: null})}
-                  />
-                )}
-                {tab === 'career' && (
-                  <Career
-                    payslips={data?.payslips ?? {}}
-                    taxRate={data?.taxRate ?? null}
-                    taxNotices={data?.taxNotices ?? {}}
-                    onTaxRate={rate => void setTaxRate(rate)}
-                    busy={busy === 'import'}
-                    onAdd={files => void importPayslips(files)}
-                    onRemove={key => void removePayslip(key)}
-                    grants={data?.grants ?? {}}
-                  />
-                )}
-                {tab === 'trips' && (
-                  <TripsView
-                    rows={currencyRows}
-                    currency={currency}
-                    categories={categories}
-                    trips={data?.trips ?? {}}
-                    onOpenLabel={label => focusOn({type: 'label', key: label})}
-                    onTrip={(label, trip) => void setTrip(label, trip)}
-                    onLabels={changes => void setLabels(changes)}
-                    onShowLabels={() => {
-                      openTab('categories');
-                      window.setTimeout(
-                        () => document.querySelector('.card.labels')?.scrollIntoView({block: 'start'}),
-                        50,
-                      );
-                    }}
-                  />
-                )}
-                {tab === 'money' && (
-                  <MoneyFlow
-                    report={report}
-                    grain={grain}
-                    currency={currency}
-                    categories={categories}
-                    toSavings={toSavings}
-                    span={chartSpan}
-                    onSpan={changeChartSpan}
-                  />
-                )}
-                {tab === 'money' && (
-                  <Savings
-                    rows={currencyRows}
-                    currency={currency}
-                    values={data?.savingsValues ?? {}}
-                    statements={data?.savingsStatements ?? {}}
-                    holders={holders}
-                    balances={data?.balances ?? []}
-                    onSave={(account, record) => void setSavings(account, record)}
-                    onRemove={(account, date) => void removeSavings(account, date)}
-                    chartSpan={chartSpan}
-                    onChartSpan={changeChartSpan}
-                  />
-                )}
-                {tab === 'categories' && (
-                  <>
-                    <CategoryBreakdown
-                      {...breakdown}
-                      onEdit={() => setDialog({type: 'categories', store: null})}
-                      onOpenCategory={category => setDialog({type: 'category', category})}
-                    />
-                    <BudgetCard
+                <CategorySuggestions.Provider value={suggestions}>
+                  {tab === 'overview' && (
+                    <Overview
                       report={report}
+                      period={period}
                       grain={grain}
-                      categories={categories}
-                      budgets={data?.budgets ?? {}}
                       currency={currency}
-                      onSave={(category, amount) => void setBudget(category, amount)}
-                      onMonth={() => changeGrain('month')}
+                      categories={categories}
+                      rows={periodRows}
+                      allRows={currencyRows}
+                      balances={data?.balances ?? []}
+                      payslips={data?.payslips ?? {}}
+                      taxNotices={data?.taxNotices ?? {}}
+                      taxRate={data?.taxRate ?? null}
+                      budgets={data?.budgets ?? {}}
+                      toSort={toSort.length}
+                      toCheck={toCheck}
+                      showBanks={showBanks}
+                      labelNames={labelNames}
+                      focus={focus}
+                      onFocus={focusOn}
+                      onShow={next => {
+                        openTab(next);
+                        window.scrollTo({top: 0});
+                      }}
+                      onSeeAllPayments={() => {
+                        setFocus(null);
+                        setTab('payments');
+                        window.scrollTo({top: 0});
+                      }}
+                      onSelectPeriod={selectChartPeriod}
+                      onSort={openSorter}
+                      onCheck={() =>
+                        setDialog({
+                          type: 'check',
+                          ids: periodRows
+                            .filter(isUnsure)
+                            .sort((first, second) => first.amount - second.amount)
+                            .map(row => row.id),
+                        })
+                      }
+                      onOpenStore={store => setDialog({type: 'store', store})}
+                      onEditCategories={() => setDialog({type: 'categories', store: null})}
+                      onEditStores={() => setDialog({type: 'stores', store: null})}
+                      onCategorize={(targets, category, scope) => void categorize(targets, category, scope)}
+                      onCreateCategory={(targets, label, icon, scope) =>
+                        void createCategoryFor(targets, label, icon, scope)
+                      }
+                      onLabels={changes => void setLabels(changes)}
+                      onPayback={(row, paymentId) => void setPayback(row, paymentId)}
+                      onShowPaid={row => {
+                        setFocus(null);
+                        setPaidOf(row);
+                        setTab('payments');
+                      }}
+                      toSavings={toSavings}
+                      chartSaved={chartSaved}
+                      chartSpan={chartSpan}
+                      onChartSpan={changeChartSpan}
+                      trips={data?.trips ?? {}}
+                      fetching={fetching}
                     />
-                    <LabelList
+                  )}
+                  {tab === 'calendar' && (
+                    <Calendar
+                      rows={currencyRows}
+                      categories={categories}
+                      currency={currency}
+                      initialYear={(grain === 'all'
+                        ? lastDay
+                        : periodEnd(period, grain) < lastDay
+                          ? periodEnd(period, grain)
+                          : lastDay
+                      ).slice(0, 4)}
+                      labelNames={labelNames}
+                      onLabels={changes => void setLabels(changes)}
+                      onOpenMonth={month => {
+                        setGrain('month');
+                        saveGrain('month');
+                        changePeriod(month);
+                        setFocus(null);
+                        setTab('overview');
+                        window.scrollTo({top: 0});
+                      }}
+                    />
+                  )}
+                  {tab === 'stats' && (
+                    <FunStats
                       rows={currencyRows}
                       currency={currency}
-                      onOpen={label => focusOn({type: 'label', key: label})}
-                      onRename={(label, newLabel) => void renameLabel(label, newLabel)}
-                      onDelete={label => void deleteLabel(label)}
+                      categories={categories}
+                      onEditCategories={() => setDialog({type: 'categories', store: null})}
+                    />
+                  )}
+                  {tab === 'career' && (
+                    <Career
+                      payslips={data?.payslips ?? {}}
+                      taxRate={data?.taxRate ?? null}
+                      taxNotices={data?.taxNotices ?? {}}
+                      onTaxRate={rate => void setTaxRate(rate)}
+                      busy={busy === 'import'}
+                      onAdd={files => void importPayslips(files)}
+                      onRemove={key => void removePayslip(key)}
+                      grants={data?.grants ?? {}}
+                    />
+                  )}
+                  {tab === 'trips' && (
+                    <TripsView
+                      rows={currencyRows}
+                      currency={currency}
                       categories={categories}
                       trips={data?.trips ?? {}}
+                      onOpenLabel={label => focusOn({type: 'label', key: label})}
                       onTrip={(label, trip) => void setTrip(label, trip)}
                       onLabels={changes => void setLabels(changes)}
+                      onShowLabels={() => {
+                        openTab('categories');
+                        window.setTimeout(
+                          () => document.querySelector('.card.labels')?.scrollIntoView({block: 'start'}),
+                          50,
+                        );
+                      }}
                     />
-                  </>
-                )}
-                {tab === 'stores' && (
-                  <StoreBreakdown
-                    {...breakdown}
-                    onEdit={() => setDialog({type: 'stores', store: focus?.type === 'store' ? focus.key : null})}
-                    onOpenStore={store => setDialog({type: 'store', store})}
-                    duplicates={duplicates.length}
-                    onDuplicates={() => setDialog({type: 'duplicates', pairs: duplicates})}
-                  />
-                )}
-                {tab === 'payments' && (
-                  <Payments
-                    key={paymentsRun}
-                    rows={focus?.type === 'label' ? currencyRows : periodRows}
-                    allRows={currencyRows}
-                    onAllTime={() => changeGrain('all')}
-                    categories={categories}
-                    focus={focus}
-                    onClearFocus={() => setFocus(null)}
-                    onCategorize={(targets, category, scope) => void categorize(targets, category, scope)}
-                    onCreateCategory={(targets, label, icon, scope) =>
-                      void createCategoryFor(targets, label, icon, scope)
-                    }
-                    onEditStore={key => setDialog({type: 'stores', store: key})}
-                    onOpenStore={store => setDialog({type: 'store', store})}
-                    labelNames={labelNames}
-                    onLabels={changes => void setLabels(changes)}
-                    onFocusLabel={label => focusOn({type: 'label', key: label})}
-                    onFocusCategories={keys => setFocus(keys.length ? {type: 'category', keys} : null)}
-                    onFocusCheck={() => setFocus({type: 'check'})}
-                    onPayback={(row, paymentId) => void setPayback(row, paymentId)}
-                    showBanks={showBanks}
-                    openAt={paidOf}
-                    onOpenedAt={() => setPaidOf(null)}
-                  />
-                )}
+                  )}
+                  {tab === 'money' && (
+                    <MoneyFlow
+                      report={report}
+                      grain={grain}
+                      currency={currency}
+                      categories={categories}
+                      toSavings={toSavings}
+                      span={chartSpan}
+                      onSpan={changeChartSpan}
+                    />
+                  )}
+                  {tab === 'money' && (
+                    <Savings
+                      rows={currencyRows}
+                      currency={currency}
+                      values={data?.savingsValues ?? {}}
+                      statements={data?.savingsStatements ?? {}}
+                      holders={holders}
+                      balances={data?.balances ?? []}
+                      onSave={(account, record) => void setSavings(account, record)}
+                      onRemove={(account, date) => void removeSavings(account, date)}
+                      chartSpan={chartSpan}
+                      onChartSpan={changeChartSpan}
+                    />
+                  )}
+                  {tab === 'categories' && (
+                    <>
+                      <CategoryBreakdown
+                        {...breakdown}
+                        onEdit={() => setDialog({type: 'categories', store: null})}
+                        onOpenCategory={category => setDialog({type: 'category', category})}
+                      />
+                      <BudgetCard
+                        report={report}
+                        grain={grain}
+                        categories={categories}
+                        budgets={data?.budgets ?? {}}
+                        currency={currency}
+                        onSave={(category, amount) => void setBudget(category, amount)}
+                        onMonth={() => changeGrain('month')}
+                      />
+                      <LabelList
+                        rows={currencyRows}
+                        currency={currency}
+                        onOpen={label => focusOn({type: 'label', key: label})}
+                        onRename={(label, newLabel) => void renameLabel(label, newLabel)}
+                        onDelete={label => void deleteLabel(label)}
+                        categories={categories}
+                        trips={data?.trips ?? {}}
+                        onTrip={(label, trip) => void setTrip(label, trip)}
+                        onLabels={changes => void setLabels(changes)}
+                      />
+                    </>
+                  )}
+                  {tab === 'stores' && (
+                    <StoreBreakdown
+                      {...breakdown}
+                      onEdit={() => setDialog({type: 'stores', store: focus?.type === 'store' ? focus.key : null})}
+                      onOpenStore={store => setDialog({type: 'store', store})}
+                      duplicates={duplicates.length}
+                      onDuplicates={() => setDialog({type: 'duplicates', pairs: duplicates})}
+                    />
+                  )}
+                  {tab === 'payments' && (
+                    <Payments
+                      key={paymentsRun}
+                      rows={focus?.type === 'label' ? currencyRows : periodRows}
+                      allRows={currencyRows}
+                      onAllTime={() => changeGrain('all')}
+                      categories={categories}
+                      focus={focus}
+                      onClearFocus={() => setFocus(null)}
+                      onCategorize={(targets, category, scope) => void categorize(targets, category, scope)}
+                      onCreateCategory={(targets, label, icon, scope) =>
+                        void createCategoryFor(targets, label, icon, scope)
+                      }
+                      onEditStore={key => setDialog({type: 'stores', store: key})}
+                      onOpenStore={store => setDialog({type: 'store', store})}
+                      labelNames={labelNames}
+                      onLabels={changes => void setLabels(changes)}
+                      onFocusLabel={label => focusOn({type: 'label', key: label})}
+                      onFocusCategories={keys => setFocus(keys.length ? {type: 'category', keys} : null)}
+                      onFocusCheck={() => setFocus({type: 'check'})}
+                      onPayback={(row, paymentId) => void setPayback(row, paymentId)}
+                      showBanks={showBanks}
+                      openAt={paidOf}
+                      onOpenedAt={() => setPaidOf(null)}
+                    />
+                  )}
+                </CategorySuggestions.Provider>
               </PaymentOrders.Provider>
             </FreshPayments.Provider>
           </TripLabels.Provider>

@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
-import {ordersByPayment} from './orders';
+import {ordersByPayment, suggestCategories, SURE, titleWords} from './orders';
 import {toRows} from './rows';
 import type {ShopOrder, Transaction} from './types';
 
@@ -62,5 +62,57 @@ describe('orders by payment', () => {
     const found = ordersByPayment(toRows([paid, back, payout], sorting), [lamp, sold]);
     expect(found.get(back.id)).toBe(lamp);
     expect(found.get(payout.id)).toBe(sold);
+  });
+});
+
+describe('categories from order titles', () => {
+  /** Payments, each with its order, the ones in `picked` filed by hand for that payment alone. */
+  function suggestionsFor(items: {title: string; picked?: string; store?: string}[]) {
+    const transactions: Transaction[] = [];
+    const orders: ShopOrder[] = [];
+    const paymentCategories: Record<string, string> = {};
+    items.forEach((item, index) => {
+      const day = `2026-04-${String(index + 1).padStart(2, '0')}`;
+      const paid = payment({description: item.store ?? 'Amazon', amount: -(10 + index), date: day});
+      transactions.push(paid);
+      orders.push(order({shop: 'amazon', cents: (10 + index) * 100, date: day, title: item.title}));
+      if (item.picked) paymentCategories[paid.id] = item.picked;
+    });
+    const rows = toRows(transactions, {...sorting, paymentCategories});
+    const suggestions = suggestCategories(rows, ordersByPayment(rows, orders));
+    return transactions.map(item => suggestions.get(item.id));
+  }
+
+  it('suggests what was picked for orders saying the same words', () => {
+    const [, , blades] = suggestionsFor([
+      {title: 'Pales principales pour hélicoptère K110S', picked: 'travel'},
+      {title: 'Moteur de queue hélicoptère K110S', picked: 'travel'},
+      {title: 'Helicoptere K110S pales de rechange'},
+    ]);
+    expect(blades?.category).toBe('travel');
+    expect(blades!.score).toBeGreaterThanOrEqual(SURE);
+  });
+
+  it('learns nothing from a category that is only the store’s', () => {
+    const [, , blades] = suggestionsFor([
+      {title: 'Pales principales pour hélicoptère K110S'},
+      {title: 'Moteur de queue hélicoptère K110S'},
+      {title: 'Helicoptere K110S pales de rechange'},
+    ]);
+    expect(blades).toBeUndefined();
+  });
+
+  it('weighs a word less when several categories say it', () => {
+    const [, , , lamp] = suggestionsFor([
+      {title: 'Lampe frontale course', picked: 'health'},
+      {title: 'Lampe de bureau LED', picked: 'home'},
+      {title: 'Lampe de bureau articulée', picked: 'home'},
+      {title: 'Lampe de bureau noire'},
+    ]);
+    expect(lamp?.category).toBe('home');
+  });
+
+  it('reads a title without accents, numbers or filler words', () => {
+    expect(titleWords('Lot de 2 Pièces – Hélicoptère XK K110S pour 3,7V')).toEqual(['helicoptere', 'k110s']);
   });
 });

@@ -1,6 +1,7 @@
 import {type ReactNode, useState} from 'react';
 import {type Categories, colourStyle, DEFAULT_ICON, oneIcon} from '../categories';
 import {loadRecentPicks, loadSheetScope, saveRecentPick, saveSheetScope} from '../storage';
+import type {FromOrder} from '../orders';
 import type {CategoryKey} from '../types';
 import {useDialog} from '../useDialog';
 
@@ -31,6 +32,11 @@ interface Props {
   guess: boolean;
   /** The categories used most, offered first. */
   frequent: CategoryKey[];
+  /**
+   * One payment's Colisée order: what it bought, and the category its title suggests, picked for this payment alone
+   * whatever the scope above says (it is about this item).
+   */
+  fromOrder?: FromOrder | null;
   /** One payment's labels, to add or take off here (a phone has no label button on each row). */
   labels?: ReactNode;
   /**
@@ -57,6 +63,7 @@ export function CategorySheet({
   current,
   guess,
   frequent,
+  fromOrder,
   labels,
   payback,
   paybackTitle = 'Pays back',
@@ -71,6 +78,8 @@ export function CategorySheet({
     return scopes.find(item => item.key === saved)?.key ?? scopes[0].key;
   });
   const [adding, setAdding] = useState(false);
+  // An order's photo that fails to load is left out.
+  const [photoBroken, setPhotoBroken] = useState(false);
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('');
   // The categories picked lately first (in this browser), then the ones with the most payments, five in all.
@@ -85,13 +94,13 @@ export function CategorySheet({
   ].slice(0, MOST_USED);
   const oftenTitle = recent.length >= MOST_USED ? 'Recent' : recent.length > 0 ? 'Recent and most used' : 'Most used';
 
-  function pick(category: CategoryKey | null) {
+  function pick(category: CategoryKey | null, scopeKey = scope) {
     if (category) saveRecentPick(category);
-    onPick(category, scope);
+    onPick(category, scopeKey);
     closeDialog();
   }
 
-  function categoryButton(key: CategoryKey, big = false) {
+  function categoryButton(key: CategoryKey, big = false, scopeKey = scope) {
     const category = categories.byKey[key];
     const isCurrent = current === key;
     return (
@@ -101,7 +110,7 @@ export function CategorySheet({
         className={`category-chip${big ? ' is-big' : ''}${isCurrent ? (guess ? ' is-guess' : ' is-current') : ''}`}
         aria-pressed={isCurrent}
         style={colourStyle(categories.colours[key])}
-        onClick={() => pick(key)}
+        onClick={() => pick(key, scopeKey)}
       >
         <span aria-hidden="true">{category.icon}</span>
         {category.label}
@@ -125,6 +134,29 @@ export function CategorySheet({
         <p className="hint">{detail}</p>
       </header>
       <div className="sheet-body">
+        {fromOrder && (
+          <section className="sheet-group" aria-labelledby="sheet-order">
+            <h3 id="sheet-order">From the order</h3>
+            <div className="sheet-order">
+              {!photoBroken && (
+                <img
+                  className="sheet-order-photo"
+                  src={fromOrder.photo}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  onError={() => setPhotoBroken(true)}
+                />
+              )}
+              <p className="sheet-order-title">{fromOrder.title}</p>
+            </div>
+            {fromOrder.category && categories.byKey[fromOrder.category] && (
+              <div className="sheet-order-pick">
+                {categoryButton(fromOrder.category, true, 'payment')}
+                <span className="hint">Suggested by its title, for this payment alone</span>
+              </div>
+            )}
+          </section>
+        )}
         <div className="sheet-scope">
           <div className="scope-switch" role="group" aria-label="Apply to">
             {scopes.map(item => (

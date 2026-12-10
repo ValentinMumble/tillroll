@@ -367,6 +367,11 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   shows that order's photo before its tags: a 28px rounded square (22px on a phone, on the second line) with a faint
   `--line` ring so a product shot on white stays apart from the card, the order's title on hover, and a tap opens the
   order in Colisée. A refund of it shows the same photo. A photo that fails to load is left out, never a broken image.
+- When an order's title surely belongs to another category than its payment's (one not picked for that payment), the
+  row shows that category after the photo as a dashed pill tinted in its colour with a question mark ("🚲 Bike?",
+  `.suggested-category`, like a guess to check); a tap files that payment alone under it. The payment's category
+  sheet opens on "From the order": the photo (48px), the title on two lines at most, then the suggested category as
+  a big pill that also files that payment alone, whatever the scope switch under it says.
 - On a phone the main jobs are fixing categories and labelling: a tap anywhere on a payment opens its sheet, which
   holds its labels too. So a row is light, the same in the payment list and the latest payments, as in a bank's app:
   the category's emoji in a circle tinted in its colour on the left, the store and the amount (its name opens the

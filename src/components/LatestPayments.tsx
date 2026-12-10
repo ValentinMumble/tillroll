@@ -14,10 +14,12 @@ import {
   topCategories,
   totalsByDay,
 } from '../rows';
+import {useFromOrder} from '../orders';
 import type {CategoryKey, Labels} from '../types';
 import {BankBadge} from './BankBadge';
 import {CategorySheet, MOST_USED} from './CategorySheet';
 import {OrderPhoto} from './OrderPhoto';
+import {SuggestedCategory} from './OrderSuggestion';
 import {PaymentDetail} from './PaymentDetail';
 import {PaymentLabels} from './PaymentLabels';
 import {PaidBackBy, PaybackPicker} from './PaybackPicker';
@@ -81,6 +83,7 @@ export function LatestPayments({
   fetching = false,
 }: Props) {
   const [sheet, setSheet] = useState<Row | null>(null);
+  const fromOrder = useFromOrder(sheet ?? undefined);
   // Everything that moved, money in and moves between one's own accounts too: the payment list has the switches.
   const shown = rows.filter(row => isListed(row, {moneyIn: true, own: true}));
   // Newest first, a day at a time, until there are enough days and enough payments.
@@ -200,6 +203,11 @@ export function LatestPayments({
                   {/* The tags and labels: after the name, or on a phone's second line, after the category. */}
                   <span className="payment-extras">
                     <OrderPhoto row={row} />
+                    <SuggestedCategory
+                      row={row}
+                      categories={categories}
+                      onPick={category => onCategorize([row], category, 'payment')}
+                    />
                     {row.pending && <span className="tag is-pending">pending</span>}
                     {row.viaPayPal && (
                       <span
@@ -255,6 +263,7 @@ export function LatestPayments({
         <CategorySheet
           title={sheet.store}
           detail={<PaymentDetail row={sheet} />}
+          fromOrder={fromOrder}
           scopes={[
             {key: 'store', label: 'Whole store', hint: `Every payment at ${sheet.store}, past and future`},
             {

@@ -18,6 +18,7 @@ import {
   topCategories,
   totalsByDay,
 } from '../rows';
+import {useFromOrder} from '../orders';
 import {
   loadPaymentSort,
   loadPaymentsEverything,
@@ -34,6 +35,7 @@ import {CategoryFilter} from './CategoryFilter';
 import {CategorySheet, MOST_USED, type Scope} from './CategorySheet';
 import {LabelSuggestions} from './LabelSuggestions';
 import {OrderPhoto} from './OrderPhoto';
+import {SuggestedCategory} from './OrderSuggestion';
 import {PaymentDetail} from './PaymentDetail';
 import {ListSwitches} from './ListSwitches';
 import {PaymentLabels} from './PaymentLabels';
@@ -165,6 +167,7 @@ export function Payments({
   const [pickedLabel, setPickedLabel] = useState('');
   // The payments the category sheet is open for.
   const [sheet, setSheet] = useState<Row[] | null>(null);
+  const fromOrder = useFromOrder(sheet?.length === 1 ? sheet[0] : undefined);
   const tripLabels = useContext(TripLabels);
   const fresh = useContext(FreshPayments);
   // Categories picked on top of a label or a store (a trip's eating out): kept for that filter only, a new one drops
@@ -764,6 +767,11 @@ export function Payments({
                       {/* The tags and labels: after the name, or on a phone's second line, after the category. */}
                       <span className="payment-extras">
                         <OrderPhoto row={row} />
+                        <SuggestedCategory
+                          row={row}
+                          categories={categories}
+                          onPick={category => onCategorize([row], category, 'payment')}
+                        />
                         {row.pending && <span className="tag is-pending">pending</span>}
                         {row.viaPayPal && (
                           <span
@@ -908,6 +916,7 @@ export function Payments({
           current={sheetCategories.size === 1 ? [...sheetCategories][0] : null}
           guess={sheet.every(row => row.basis !== 'picked')}
           frequent={topCategories(rows, MOST_USED + 1)}
+          fromOrder={fromOrder}
           payback={
             sheet.length !== 1 ? null : sheet[0].amount > 0 ? (
               <PaybackPicker

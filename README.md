@@ -131,7 +131,9 @@ when the copy on screen is still current, so a slow connection downloads it once
 
 **Order photos**: the owner's payments at a shop show what they bought, the photo of the order from
 [Colisée](https://github.com/ValentinMumble/colisee) (his app for shop and second-hand orders, on the same Redis
-store), matched by shop, amount and date; a tap opens the order there.
+store), matched by shop, amount and date; a tap opens the order there. The order's title also suggests a category
+for its payment ("Bike?" next to it, and first in its category sheet), learnt from the categories picked for single
+payments with an order: an Amazon order of bike pedals goes to Bike, not to Amazon's Shopping.
 
 ## On the iPhone
 
