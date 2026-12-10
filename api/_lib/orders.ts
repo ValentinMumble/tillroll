@@ -13,6 +13,7 @@ interface ColiseeOrder {
   currency?: string;
   euros?: number;
   createdAt?: string;
+  stage?: string;
 }
 
 /** Colisée's orders with a photo and a price, cut to what a payment needs (the long titles cut too). */
@@ -43,6 +44,7 @@ export async function shopOrders(): Promise<ShopOrder[]> {
           cents,
           exact,
           date: order.createdAt.slice(0, 10),
+          ...(order.stage === 'cancelled' ? {cancelled: true} : {}),
         } satisfies ShopOrder,
       ];
     })

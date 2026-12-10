@@ -49,8 +49,14 @@ export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
       pairs.push({order, row, gap: Math.abs(gap)});
     }
   }
-  // Prices in euros first, then the closest days.
-  pairs.sort((first, second) => Number(second.order.exact) - Number(first.order.exact) || first.gap - second.gap);
+  // Prices in euros first, then the closest days, then an order that went through over one cancelled (often ordered
+  // again the same day: the payment is the new one's).
+  pairs.sort(
+    (first, second) =>
+      Number(second.order.exact) - Number(first.order.exact) ||
+      first.gap - second.gap ||
+      Number(Boolean(first.order.cancelled)) - Number(Boolean(second.order.cancelled)),
+  );
   const used = new Set<string>();
   for (const {order, row} of pairs) {
     if (found.has(row.id) || used.has(order.key)) continue;

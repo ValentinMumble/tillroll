@@ -301,4 +301,6 @@ export interface ShopOrder {
   exact: boolean;
   /** The day it was ordered, `YYYY-MM-DD`. */
   date: string;
+  /** Cancelled or sent back: its money should come back. */
+  cancelled?: boolean;
 }

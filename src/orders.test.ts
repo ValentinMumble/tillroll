@@ -116,3 +116,12 @@ describe('categories from order titles', () => {
     expect(titleWords('Lot de 2 Pièces – Hélicoptère XK K110S pour 3,7V')).toEqual(['helicoptere', 'k110s']);
   });
 });
+
+describe('cancelled orders', () => {
+  it('gives a payment to the order that went through over one cancelled the same day', () => {
+    const cancelled = order({shop: 'decathlon', cents: 2000, date: '2026-05-02', cancelled: true});
+    const ordered = order({shop: 'decathlon', cents: 2000, date: '2026-05-02'});
+    const paid = payment({description: 'DECATHLON', amount: -20, date: '2026-05-02'});
+    expect(ordersByPayment(toRows([paid], sorting), [cancelled, ordered]).get(paid.id)).toBe(ordered);
+  });
+});

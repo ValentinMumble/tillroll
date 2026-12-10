@@ -16,6 +16,9 @@ describe('storeName', () => {
     ['Mgp*vinted 0402593', 'Vinted'],
     ['MGP Vinted - Kleiderkreisel', 'Vinted'],
     ['UBER *EATS', 'Uber Eats'],
+    // A Revolut statement's refund names its shop after "Refund from".
+    ['Refund from Amz*efiredog', 'Amazon'],
+    ['Refund from Decathlon', 'Decathlon'],
     // A shop's own star keeps its name, without what follows.
     ['Superprof* Pass Eleve', 'Superprof'],
     // A French card payment: the card prefix and the deferred debit's suffix go.

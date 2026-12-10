@@ -10,7 +10,8 @@ import type {Merges} from './types';
 const BRANDS: [RegExp, string][] = [
   [/uber\s*\*?\s*eats/i, 'Uber Eats'],
   [/\buber\b/i, 'Uber'],
-  [/amzn|amazon/i, 'Amazon'],
+  // "Amz*efiredog": a Marketplace seller, in a Revolut statement's refunds.
+  [/amzn|amazon|\bamz\s*\*/i, 'Amazon'],
   [/apple\.com|itunes|apple services/i, 'Apple'],
   [/google\s*\*|google play|google one/i, 'Google'],
   [/netflix/i, 'Netflix'],
@@ -42,7 +43,7 @@ const PROCESSOR =
  */
 const CARD_PREFIX = /^CB\s+(?=\S)/;
 const CARD_SUFFIX = /\s+FACT\b.*$/i;
-const TRANSFER_WORDS = /^(to|from|payment from|transfer (to|from)|virement (à|a|de|vers)|paiement à)\s+/i;
+const TRANSFER_WORDS = /^(to|from|payment from|refund from|transfer (to|from)|virement (à|a|de|vers)|paiement à)\s+/i;
 
 /** Short all-caps names that are acronyms, not words: they stay as they are. */
 const ACRONYMS = new Set(['EDF', 'GDF', 'RATP', 'SNCF', 'UGC', 'ATM', 'TAN', 'TCL', 'MK2', 'G20', 'H&M', 'IKEA']);
