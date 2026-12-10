@@ -35,8 +35,8 @@ export function ListSwitches({moneyIn, own, moves, onMoneyIn, onOwn}: Props) {
         type="button"
         className="chip"
         aria-pressed={own}
-        aria-label={`Between my accounts${moves > 0 ? `, ${moves}` : ''}`}
-        title="Between my accounts: savings, pockets, top-ups, another bank of yours. In no total."
+        aria-label={`My accounts${moves > 0 ? `, ${moves}` : ''}`}
+        title="My accounts: moves between them, savings, pockets, top-ups, another bank of yours. In no total."
         onClick={() => {
           onOwn(!own);
           savePaymentsOwn(!own);

@@ -47,7 +47,7 @@ export const BUILT_IN: Category[] = [
   {key: 'other', label: 'Other', icon: '📦', spending: true, custom: false, group: 'other'},
   // Money sent to people mostly pays for something (a share of a meal, a gift): it counts. Money from them is money in.
   {key: 'transfers', label: 'Transfers', icon: '↔️', spending: true, custom: false, group: 'other'},
-  {key: 'own', label: 'Between my accounts', icon: '🔁', spending: false, custom: false, group: null},
+  {key: 'own', label: 'My accounts', icon: '🔁', spending: false, custom: false, group: null},
   {key: 'income', label: 'Money in', icon: '💶', spending: false, custom: false, group: null},
   {key: 'ignored', label: 'Ignored', icon: '🙈', spending: false, custom: false, group: null},
 ];

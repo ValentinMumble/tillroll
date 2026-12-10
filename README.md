@@ -111,9 +111,9 @@ and shows it among the ones around it.
 
 **Left out of every total**, spending and money in or out alike:
 
-- **Between my accounts**: pockets, savings, top-ups, currency exchanges, and transfers that name the account holder
-  (the synced accounts' names, "Valentin Dijkstra", also cut short by the bank as "DIJKSTRA VALENTI"). With two banks
-  connected, the other side of such a move (the same amount the other way at the other bank, up to 3 days apart) goes
+- **My accounts** (moves between them): pockets, savings, top-ups, currency exchanges, and transfers that name the
+  account holder (the synced accounts' names, "Valentin Dijkstra", also cut short by the bank as "DIJKSTRA VALENTI").
+  With two banks connected, the other side of such a move (the same amount the other way at the other bank, up to 3 days apart) goes
   there too, like a card payment to Revolut from the other bank. A payee put in Transfers by hand still goes there for
   those payments: Transfers is for money sent to other people.
 - **Ignored**: tick payments in Payments and press Ignore (its notice's Undo, or Count again, undoes it), or pick
@@ -161,7 +161,7 @@ card payments keep the day they were made ("FACT 270826"), not the day the card 
 
 **PayPal** connects like a bank (or comes in through its activity download) and names the shop of each payment, where
 the bank only says "PayPal". A bank payment to PayPal of the same amount, up to 4 days apart, is the money that paid
-it: it goes to Between my accounts, so the purchase counts once, at its shop. In another currency the shop's name
+it: it goes to My accounts, so the purchase counts once, at its shop. In another currency the shop's name
 matches them instead. Money between PayPal and the bank, and currency conversions, are between one's accounts too.
 Payments and the latest payments show each payment's bank as a coloured initial: R, C, P.
 
