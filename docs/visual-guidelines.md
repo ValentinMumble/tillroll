@@ -245,6 +245,8 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
 - Groups of rows are split by a 1px `--line` hairline. A sub-list (the stores merged into one) is indented with a 2px
   `--line` rule on its left.
 - Show a search field above a list once it has more than 8 items, and an `.empty` line when nothing matches.
+- The payment list's tick boxes show only on the row under the pointer (Tick all when over the filters) and on every
+  row once one is ticked; a touch screen always shows them.
 - A filtered or searched payment list offers "See in context" on each day heading (on each date when sorted by amount
   or store). It shows every payment, all periods and categories, newest first around that day, with the filter's
   matches marked by an accent bar on the left, and a "← Back to the search" button that brings the filter back. A

@@ -42,6 +42,15 @@
   width: 112px;
 }
 
+/* Sorted by amount or store, a date with its time beside it. */
+.col-day.with-time {
+  width: 96px;
+}
+
+.col-day.with-year.with-time {
+  width: 132px;
+}
+
 .col-category {
   width: 220px;
 }
@@ -256,6 +265,23 @@
   display: grid;
   place-items: center;
   width: 28px;
+}
+
+/* With a mouse, a tick box shows on the row under the pointer (Tick all over the filters), and on every row once one
+   is ticked; it keeps its place, so nothing moves. A touch screen always shows them. */
+@media (hover: hover) {
+  .payments:not(.has-picks) .payment-pick input,
+  .payments:not(.has-picks) .pick-all input {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .payments tr:hover .payment-pick input,
+  .payments .payments-filters:hover .pick-all input,
+  .payments .payment-pick input:focus-visible,
+  .payments .pick-all input:focus-visible {
+    opacity: 1;
+  }
 }
 
 .payments tr.is-picked td {

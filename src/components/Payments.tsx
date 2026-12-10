@@ -464,7 +464,7 @@ export function Payments({
   ].filter(Boolean).length;
 
   return (
-    <section className="card payments">
+    <section className={`card payments${picked.size > 0 ? ' has-picks' : ''}`}>
       <header className="card-head">
         <h2 className="view-title">Payments</h2>
         {/* In context the list covers every period: no totals, no filter, no sort. */}
@@ -657,7 +657,11 @@ export function Payments({
             {/* Fixed column widths, so the payments coming in as the list scrolls never move the columns. */}
             <colgroup>
               <col className="col-pick" />
-              {(!byDay || withTimes) && <col className={`col-day${!byDay && withYears ? ' with-year' : ''}`} />}
+              {(!byDay || withTimes) && (
+                <col
+                  className={`col-day${!byDay && withYears ? ' with-year' : ''}${!byDay && withTimes ? ' with-time' : ''}`}
+                />
+              )}
               <col />
               <col className="col-category" />
               <col className="col-amount" />
