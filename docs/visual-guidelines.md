@@ -299,8 +299,10 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    grey type how that compares ("▼ €1,033 vs last month"), nothing more; then, only when there are some, what went to
    savings ("To savings", or "Taken from savings"), the income tax to put aside in a month whose pay took none ("Income
    tax", a `--up` dot), and what is left once they are out, a total in bold ("Left", or "Short" below nothing). The tax
-   can be paid from savings: what went to savings that month covers it ("€796 in savings"), and only the rest comes off
-   ("−€296", with "€500 of €796 in savings" under it). Every label fits one line on a phone.
+   can be paid from savings: what went to savings that month covers it, said under "To savings" ("€796 of it for
+   income tax"), and the Income tax line shows only the rest ("−€296", "the rest of €796" under it), or goes. Every
+   label fits one line on a phone. A chart's tooltip stays inside the card (its torn edge cuts the rest): the day
+   chart's sits above the day's higher point, or hangs under it when that point is in the top half.
    On their right, as tall as them, the period's spending day by day against the one before (`PaceCompare`: last month
    dashed `--muted` for all its days, this one `--bar-strong` over a fill fading to nothing, up to today with a dot; no
    key, a day's tooltip under the finger names both). Then the donut (`PaceRings`), rings outside in: how much of a

@@ -31,6 +31,12 @@ export function PaceCompare({pace, currency, word}: Props) {
   const y = (value: number) => 100 - (value / top) * 100;
   const line = (values: number[]) => monotonePath(values.map((value, index) => ({x: x(index), y: y(value)})));
   const today = spent.length - 1;
+  // The tooltip sits above the day's higher point, or hangs under it when it is high up: the receipt's torn edge cuts
+  // anything that goes past the card, and the plot is near its top.
+  const tipPlace = (index: number) => {
+    const high = y(Math.max(index < spent.length ? spent[index] : 0, previous[index]));
+    return high < 50 ? {top: `calc(${high}% + 12px)`} : {bottom: `calc(${100 - high}% + 12px)`};
+  };
   /** The day under the pointer, from where it is across the chart. */
   function pick(event: PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect();
@@ -65,7 +71,7 @@ export function PaceCompare({pace, currency, word}: Props) {
         {day !== null && (
           <>
             <span className="pace-compare-cursor" style={{left: `${x(day)}%`}} />
-            <ChartTip edge={x(day) < 20 ? 'start' : x(day) > 80 ? 'end' : null} left={`${x(day)}%`} bottom="100%">
+            <ChartTip edge={x(day) < 20 ? 'start' : x(day) > 80 ? 'end' : null} left={`${x(day)}%`} {...tipPlace(day)}>
               <strong>Day {day + 1}</strong>
               {day < spent.length && (
                 <span>

@@ -65,18 +65,15 @@ export function Summary({report, grain, currency, toSavings, incomeTax = 0, bala
         <LedgerRow
           label={toSavings < 0 ? 'Taken from savings' : 'To savings'}
           value={`${toSavings < 0 ? '+' : '−'}${money(Math.abs(toSavings), currency)}`}
+          note={taxInSavings >= 0.5 ? `${money(taxInSavings, currency)} of it for income tax` : undefined}
         />
       )}
-      {tax > 0 && (
+      {taxLeft >= 0.5 && (
         <LedgerRow
           label="Income tax"
-          value={taxLeft >= 0.5 ? `−${money(taxLeft, currency)}` : `${money(tax, currency)} in savings`}
+          value={`−${money(taxLeft, currency)}`}
           swatch="tax"
-          note={
-            taxLeft >= 0.5 && taxInSavings >= 0.5
-              ? `${money(taxInSavings, currency)} of ${money(tax, currency)} in savings`
-              : undefined
-          }
+          note={taxInSavings >= 0.5 ? `the rest of ${money(tax, currency)}` : undefined}
         />
       )}
       {leftOver !== null && (
