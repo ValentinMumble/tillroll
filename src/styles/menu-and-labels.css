@@ -103,7 +103,7 @@
   margin-left: auto;
 }
 
-/* What the list also shows, beside the sort: money in, and the moves between one's own accounts. */
+/* What the list also shows, beside the sort: what is not spending, the moves between one's own accounts, money in. */
 .list-switches {
   display: inline-flex;
   gap: 6px;

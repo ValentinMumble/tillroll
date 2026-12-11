@@ -23,10 +23,12 @@ import {useFromOrder} from '../orders';
 import {
   loadPaymentSort,
   loadPaymentsEverything,
+  loadPaymentsIncoming,
   loadPaymentsOwn,
   type PaymentSort,
   savePaymentSort,
   savePaymentsEverything,
+  savePaymentsIncoming,
   savePaymentsOwn,
 } from '../storage';
 import type {CategoryKey, Labels} from '../types';
@@ -155,6 +157,7 @@ export function Payments({
 }: Props) {
   const [moneyIn, setMoneyIn] = useState(loadPaymentsEverything);
   const [own, setOwn] = useState(loadPaymentsOwn);
+  const [incoming, setIncoming] = useState(loadPaymentsIncoming);
   const [limit, setLimit] = useState(PAGE);
   const [sort, setSort] = useState<PaymentSort>(loadPaymentSort);
   const [query, setQuery] = useState('');
@@ -219,12 +222,15 @@ export function Payments({
     }
     return focus?.type !== 'store' || row.storeKey === focus.key;
   };
-  // A category picked in the filter shows its payments, even the ones that are not spending.
-  const switchedOn = (row: Row) => isListed(row, {moneyIn, own}) || pickedCategories.length > 0 || toCheck;
+  // A category picked in the filter shows its payments, even the ones that are not spending. With Money in off, a
+  // payment that brought money in is left out wherever it is (but in the payments to check).
+  const signShown = (row: Row) => incoming || row.amount <= 0;
+  const listedHere = (row: Row) => isListed(row, {moneyIn, own}) || pickedCategories.length > 0;
+  const switchedOn = (row: Row) => toCheck || (listedHere(row) && signShown(row));
   // In context, every period and every category, newest first; the switches still apply, but never to the matches.
   const visible = around
     ? allRows
-        .filter(row => isListed(row, {moneyIn, own}) || around.matches.has(row.id))
+        .filter(row => (isListed(row, {moneyIn, own}) && signShown(row)) || around.matches.has(row.id))
         .sort((first, second) => compare(first, second, NEWEST))
     : rows
         .filter(row => inFocus(row) && switchedOn(row) && matches(row))
@@ -234,11 +240,16 @@ export function Payments({
   const found = searching && !around ? rows.filter(matches) : [];
   const hiddenBySwitch = found.filter(row => inFocus(row) && !switchedOn(row));
   const hidden = {
-    moneyIn: hiddenBySwitch.filter(row => row.category !== 'own').length,
-    own: hiddenBySwitch.filter(row => row.category === 'own').length,
+    moneyIn: hiddenBySwitch.filter(row => !listedHere(row) && row.category !== 'own').length,
+    own: hiddenBySwitch.filter(row => !listedHere(row) && row.category === 'own').length,
+    incoming: hiddenBySwitch.filter(listedHere).length,
     category: pickedCategories.length
       ? found.filter(
-          row => !pickedCategories.includes(row.category) && inLabelOrStore(row) && isListed(row, {moneyIn, own}),
+          row =>
+            !pickedCategories.includes(row.category) &&
+            inLabelOrStore(row) &&
+            isListed(row, {moneyIn, own}) &&
+            signShown(row),
         ).length
       : 0,
     period: 0,
@@ -246,7 +257,7 @@ export function Payments({
   if (searching && !around) {
     const here = new Set(rows.map(row => row.id));
     hidden.period = allRows.filter(
-      row => !here.has(row.id) && inFocus(row) && isListed(row, {moneyIn, own}) && matches(row),
+      row => !here.has(row.id) && inFocus(row) && isListed(row, {moneyIn, own}) && signShown(row) && matches(row),
     ).length;
   }
   // By date, the list reads like a bank statement: a heading per day, with what went out that day.
@@ -458,7 +469,17 @@ export function Payments({
       })}
     </div>
   );
-  const switches = <ListSwitches moneyIn={moneyIn} own={own} moves={moves} onMoneyIn={setMoneyIn} onOwn={setOwn} />;
+  const switches = (
+    <ListSwitches
+      moneyIn={moneyIn}
+      own={own}
+      incoming={incoming}
+      moves={moves}
+      onMoneyIn={setMoneyIn}
+      onOwn={setOwn}
+      onIncoming={setIncoming}
+    />
+  );
   // How many of a phone's folded filters are not the usual ones: its Filters button counts them.
   const filtersOn = [
     sort.key !== 'date' || !sort.descending,
@@ -466,6 +487,7 @@ export function Payments({
     bank !== null,
     moneyIn,
     own,
+    !incoming,
   ].filter(Boolean).length;
 
   return (
@@ -593,7 +615,7 @@ export function Payments({
           </div>
         </div>
       )}
-      {(hidden.moneyIn > 0 || hidden.own > 0 || hidden.category > 0 || hidden.period > 0) && (
+      {(hidden.moneyIn > 0 || hidden.own > 0 || hidden.incoming > 0 || hidden.category > 0 || hidden.period > 0) && (
         <p className="search-hidden">
           More matches:{' '}
           {[
@@ -621,6 +643,19 @@ export function Payments({
                 }}
               >
                 {hidden.own} under 🔁 My accounts
+              </button>
+            ),
+            hidden.incoming > 0 && (
+              <button
+                key="incoming"
+                type="button"
+                className="link-button"
+                onClick={() => {
+                  setIncoming(true);
+                  savePaymentsIncoming(true);
+                }}
+              >
+                {hidden.incoming} under 📥 Money in
               </button>
             ),
             hidden.category > 0 && (

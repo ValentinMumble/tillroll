@@ -54,7 +54,8 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 - **Stores**: with a search, a pencil on each store (name and category, the stores merged into it, look-alikes to merge
   in), and the **possible duplicates** deck, offered above the list when some stores may be the same.
 - **Payments**: the total, by day like a bank statement or by amount or store, with a search ("lidl or aldi" finds
-  either) and filters by category (one or more, or a whole group) and by bank.
+  either) and filters by category (one or more, or a whole group) and by bank; switches show what is not spending and
+  the moves between your accounts, or hide money in (refunds, paybacks, sales) to see only what went out.
 - **Money**: where each period's money went (a flow from what came in to each category and to savings), the net worth
   (where the money is: in the bank and in savings, each account with its amount, and month by month), what each month
   kept (a line through it, its amount under it, the part that went to savings in gold, by account in its tooltip, and

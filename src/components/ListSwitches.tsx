@@ -1,20 +1,22 @@
-import {savePaymentsEverything, savePaymentsOwn} from '../storage';
+import {savePaymentsEverything, savePaymentsIncoming, savePaymentsOwn} from '../storage';
 
 interface Props {
   moneyIn: boolean;
   own: boolean;
+  incoming: boolean;
   /** The period's moves between one's own accounts. */
   moves: number;
   onMoneyIn: (on: boolean) => void;
   onOwn: (on: boolean) => void;
+  onIncoming: (on: boolean) => void;
 }
 
 /**
- * What the payment list shows besides spending: what is not spending (money in, payments ignored), and the moves
- * between one's own accounts.
- * Both choices are remembered in each browser. The overview's latest payments always show both.
+ * What the payment list shows besides spending: what is not spending (pay, payments ignored), the moves between one's
+ * own accounts, and the payments that brought money in (on at first: off, the list shows only money going out).
+ * The choices are remembered in each browser. The overview's latest payments always show everything.
  */
-export function ListSwitches({moneyIn, own, moves, onMoneyIn, onOwn}: Props) {
+export function ListSwitches({moneyIn, own, incoming, moves, onMoneyIn, onOwn, onIncoming}: Props) {
   return (
     <div className="list-switches" role="group" aria-label="Also show">
       <button
@@ -45,6 +47,20 @@ export function ListSwitches({moneyIn, own, moves, onMoneyIn, onOwn}: Props) {
         <span aria-hidden="true">🔁</span>
         <span className="long">My accounts</span>
         {moves > 0 && <span className="chip-count">{moves}</span>}
+      </button>
+      <button
+        type="button"
+        className="chip"
+        aria-pressed={incoming}
+        aria-label="Money in"
+        title="Money in: refunds, paybacks, sales, and pay with Not spending on. Off, only money going out."
+        onClick={() => {
+          onIncoming(!incoming);
+          savePaymentsIncoming(!incoming);
+        }}
+      >
+        <span aria-hidden="true">📥</span>
+        <span className="long">Money in</span>
       </button>
     </div>
   );

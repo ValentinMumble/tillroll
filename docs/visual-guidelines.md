@@ -395,7 +395,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   amount in grey and "pending" after its category instead of a tag. Day headings drop their colour strip.
 - On a phone the payment list has one row of controls above it: the search ("Store, label, amount": short enough to
   show whole), "to check" and Filters, which opens the sort, the switches ("Not spending": money in and payments
-  ignored; "My accounts"), the category and the bank under them, with a count of the ones not at their usual setting.
+  ignored; "My accounts"; "Money in", on at first, off to list only money going out), the category and the bank under
+  them, with a count of the ones not at their usual setting.
 - On a phone the period bar is one row: the lengths on the left, the stepper on the right. Keep it narrow enough for
   a 360px screen.
 - Anything a row's buttons do on a computer must also be reachable from the sheet or the store's dialog: the sheet

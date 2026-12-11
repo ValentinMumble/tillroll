@@ -47,6 +47,7 @@ const SHEET_SCOPE = 'tillroll.sheet-scope';
 const RECENT_PICKS = 'tillroll.recent-picks';
 const PAYMENTS_EVERYTHING = 'tillroll.payments-everything';
 const PAYMENTS_OWN = 'tillroll.payments-own';
+const PAYMENTS_INCOMING = 'tillroll.payments-incoming';
 const CATEGORY_VIEW = 'tillroll.category-view';
 
 export type LocalData = {source: 'sample'} | {source: 'statement'; transactions: Transaction[]};
@@ -214,6 +215,10 @@ export const savePaymentsEverything = (everything: boolean) => write(PAYMENTS_EV
 /** Whether the payment lists also show the moves between one's own accounts, remembered in each browser. */
 export const loadPaymentsOwn = () => read<boolean>(PAYMENTS_OWN) === true;
 export const savePaymentsOwn = (own: boolean) => write(PAYMENTS_OWN, own);
+
+/** Whether the payment list shows the payments that brought money in (on unless turned off), in each browser. */
+export const loadPaymentsIncoming = () => read<boolean>(PAYMENTS_INCOMING) !== false;
+export const savePaymentsIncoming = (incoming: boolean) => write(PAYMENTS_INCOMING, incoming);
 
 /** How the Categories view shows them: a list, or a small chart each. Remembered in each browser. */
 export type CategoryView = 'list' | 'trends';
