@@ -87,10 +87,11 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
   (3-month average): up about €95 a month", or "flat").
 - The month chart's columns: the fixed part (`--bar-strong`) at the bottom, flexible above (`--bar`); a short `--ink`
   tick at what the same period cost a year before; for the period still going, a dashed outline up to where it
-  should land. What a period put in savings is stacked on top (`--saved`, the savings gold: no category and neither
-  blue comes near it, for any eye), 2px above the spending or its dashed outline, on the same scale; only the top of the stack is rounded. A
-  period that took more back from savings has nothing on top: its tooltip says how much. The chosen period has a
-  shaded band behind its column, not a different colour.
+  should land. What a period put in savings stands beside the spending (`--saved`, the savings gold: no category and
+  neither blue comes near it, for any eye), a narrower bar 2px to its right on the same scale, never on top: the tick,
+  the outline and the trend are the spending's and must read against it alone. Every column keeps room for it once any
+  has one, so the spending bars stay in line. A period that took more back from savings has no gold bar: its tooltip
+  says how much. The chosen period has a shaded band behind its column, not a different colour.
 - The tooltip says everything a column shows, plus its top three categories. The keys sit in one wrapping row under
   the chart.
 - Every chart's tooltip is a `ChartTip`: the period or part first, in bold, then one line per fact, as wide as its text. It
@@ -144,7 +145,7 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
 - Money shows each figure once. Money in and out's header says what was kept and its share of what came in; for all
   time, a money list (came in, spent, to savings, left in bold), since there is no flow to name them. Its kept columns
   are named "Kept, month by month" above them, with a key under them ("To savings", "Left in the bank") when a month
-  saved; they are the only place savings show month by month. One Net worth card shows where the money is: one bar split by account, each part with its bank's letter where it
+  saved; they are the only card in Money that shows savings month by month. One Net worth card shows where the money is: one bar split by account, each part with its bank's letter where it
   fits (in the bank's colour on a round `--surface` chip, like a logo), the bank's in `--bar` and the savings' in
   `--saved`, each next account of a side a lighter shade (in the order the sides list them, never by amount, so an
   account keeps its colour; hovered or tapped, a part says its account, amount, share and where the amount comes from,

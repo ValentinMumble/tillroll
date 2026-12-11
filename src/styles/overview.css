@@ -434,6 +434,8 @@
 }
 
 .chart-column {
+  --bar-width: min(24px, 62%);
+  --bar-shift: 0px;
   position: relative;
   flex: 1;
   display: flex;
@@ -445,13 +447,22 @@
   cursor: pointer;
 }
 
+/* Savings beside the spending, narrower, 2px apart: the pair is centred, so the spending's tick and outline move left
+   with its bar. */
+.chart.has-saved .chart-column {
+  --bar-width: min(22px, 50%);
+  --saved-width: min(11px, 25%);
+  --bar-shift: calc((var(--saved-width) + 2px) / -2);
+  gap: 2px;
+}
+
 .chart-column:hover {
   background: linear-gradient(var(--surface-sunk), var(--surface-sunk)) bottom / 100% 100% no-repeat;
   border-radius: 6px 6px 0 0;
 }
 
 .chart-bar {
-  width: min(24px, 62%);
+  width: var(--bar-width);
   min-height: 2px;
   border-radius: 4px 4px 0 0;
   background: var(--bar);
@@ -481,8 +492,8 @@
 .chart-landing {
   position: absolute;
   bottom: 0;
-  left: 50%;
-  width: min(24px, 62%);
+  left: calc(50% + var(--bar-shift));
+  width: var(--bar-width);
   border: 1.5px dashed var(--bar-strong);
   border-bottom: 0;
   border-radius: 4px 4px 0 0;
@@ -493,23 +504,20 @@
 /* What the same period cost a year before: a short tick across the column. */
 .chart-year-before {
   position: absolute;
-  left: 50%;
-  width: calc(min(24px, 62%) + 10px);
+  left: calc(50% + var(--bar-shift));
+  width: calc(var(--bar-width) + 10px);
   border-top: 2px solid var(--ink);
   opacity: 0.8;
   transform: translateX(-50%);
   pointer-events: none;
 }
 
-/* What the period put in savings: stacked on its spending (or on where a period still going should land) after a 2px
-   gap, in the savings green, on the same scale. Only the top of the stack is rounded. */
+/* What the period put in savings: beside its spending, in the savings gold, on the same scale. */
 .chart-saved {
-  position: absolute;
-  left: 50%;
-  width: min(24px, 62%);
+  flex: none;
+  width: var(--saved-width);
   border-radius: 4px 4px 0 0;
   background: var(--saved);
-  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -519,10 +527,6 @@
     var(--saved) 0 3px,
     color-mix(in srgb, var(--saved) 40%, transparent) 3px 6px
   );
-}
-
-.chart-bar.is-stacked {
-  border-radius: 0;
 }
 
 /* Not a full period yet: striped, so it does not read as a drop. */

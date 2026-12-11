@@ -36,8 +36,9 @@ function difference(value: number, currency: string) {
 /**
  * Spending per week or month, one column each: its fixed part (decided in advance) darker at the bottom, a tick at
  * what the same period cost a year before, and for the period still going, a dashed outline up to where it should
- * land. What a period put in savings sits on top, in green: where the money went, on one scale. The chosen period has
- * a band behind it. The tooltip tells it all, with the period's top categories.
+ * land. What a period put in savings stands beside it, a narrower bar in gold on the same scale, so the spending's own
+ * marks (the tick, the outline, the trend) still read against the spending alone. The chosen period has a band behind
+ * it. The tooltip tells it all, with the period's top categories.
  */
 export function PeriodChart({series, selected, grain, currency, usual, categories, saved = [], onSelect}: Props) {
   const [hovered, setHovered] = useState<number | null>(null);
@@ -45,15 +46,15 @@ export function PeriodChart({series, selected, grain, currency, usual, categorie
   // neighbours.
   const full = series.map(item => (item.partial ? null : item.total));
   const trend = trendOf(full);
-  // What each column put aside, to stack; a column that took more back has nothing on top (its tooltip says so).
+  // What each column put aside, beside its spending; a column that took more back has no bar (its tooltip says so).
   const aside = series.map((_item, index) => ((saved[index] ?? 0) >= 0.5 ? saved[index] : 0));
+  // Every column keeps room for one when any has it, so the spending bars stay in line.
+  const anySaved = aside.some(value => value > 0);
   const ticks = ticksFor(
     Math.max(
       1,
       usual ?? 0,
-      ...series.map((item, index) =>
-        Math.max(Math.max(item.total, item.projected ?? 0) + aside[index], item.lastYear ?? 0),
-      ),
+      ...series.map((item, index) => Math.max(item.total, item.projected ?? 0, aside[index], item.lastYear ?? 0)),
     ),
   );
   const top = ticks[ticks.length - 1];
@@ -70,7 +71,7 @@ export function PeriodChart({series, selected, grain, currency, usual, categorie
     <figure
       className={`chart${series.length > 8 ? ' is-dense' : ''}${series.length > 12 ? ' is-crowded' : ''}${
         series.length > 24 ? ' is-long' : ''
-      }`}
+      }${anySaved ? ' has-saved' : ''}`}
     >
       <figcaption className="visually-hidden">Spending per {grain}</figcaption>
       <div className="chart-plot">
@@ -92,8 +93,8 @@ export function PeriodChart({series, selected, grain, currency, usual, categorie
               .sort((first, second) => second[1] - first[1])
               .slice(0, 3);
             const landing = item.projected !== null && item.projected > item.total + 1 ? item.projected : null;
-            // Savings stack on the spending, or on where a period still going should land.
-            const base = landing ?? item.total;
+            // The tooltip sits above the taller of the spending (or where it should land) and the savings.
+            const tallest = Math.max(landing ?? item.total, aside[index]);
             const movedToSavings = saved[index] ?? 0;
             return (
               <button
@@ -110,12 +111,7 @@ export function PeriodChart({series, selected, grain, currency, usual, categorie
                 onBlur={() => setHovered(null)}
               >
                 {landing !== null && <span className="chart-landing" style={{height: height(landing)}} />}
-                <span
-                  className={`chart-bar${item.partial ? ' is-partial' : ''}${
-                    aside[index] > 0 && landing === null ? ' is-stacked' : ''
-                  }`}
-                  style={{height: height(item.total)}}
-                >
+                <span className={`chart-bar${item.partial ? ' is-partial' : ''}`} style={{height: height(item.total)}}>
                   {item.fixed > 0 && item.total > 0 && (
                     <span
                       className="chart-bar-fixed"
@@ -123,21 +119,17 @@ export function PeriodChart({series, selected, grain, currency, usual, categorie
                     />
                   )}
                 </span>
-                {aside[index] > 0 && (
+                {anySaved && (
                   <span
                     className={`chart-saved${item.partial ? ' is-partial' : ''}`}
-                    style={{bottom: `calc(${height(base)} + 2px)`, height: height(aside[index])}}
+                    style={{height: height(aside[index])}}
                   />
                 )}
                 {item.lastYear !== null && (
                   <span className="chart-year-before" style={{bottom: height(item.lastYear)}} />
                 )}
                 {hovered === index && (
-                  <ChartTip
-                    column={index}
-                    columns={series.length}
-                    bottom={`calc(${height(base + aside[index])} + 10px)`}
-                  >
+                  <ChartTip column={index} columns={series.length} bottom={`calc(${height(tallest)} + 10px)`}>
                     <strong>{periodLabel(item.period, grain)}</strong>
                     <span>
                       {money(item.total, currency)} · {item.payments} payments
