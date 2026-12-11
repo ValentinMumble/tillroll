@@ -671,7 +671,10 @@ export const isUnsure = (row: Row) => row.amount < 0 && UNSURE.includes(row.basi
  * paying back, a transfer to someone) and the moves between one's own accounts each have their own switch.
  */
 export const isListed = (row: Row, {moneyIn, own}: {moneyIn: boolean; own: boolean}) =>
-  row.counts || (row.category === 'own' ? own : moneyIn);
+  row.counts || (isOwnMove(row) ? own : moneyIn);
+
+/** A move between one's own accounts: to or from savings (Savings) or any other (My accounts). */
+export const isOwnMove = (row: Pick<Row, 'category'>) => row.category === 'own' || row.category === 'savings';
 
 /** Money that came in (pay, a refund, a friend paying back), not from another account of one's own nor ignored. */
 export const isIncoming = (row: Row) => row.amount > 0 && !row.leftOut;

@@ -62,9 +62,9 @@ export function CheckDeck({ids, rows, categories, showBanks, onPick, onShowList,
     const target = event.target as HTMLElement;
     if (!row || event.defaultPrevented || target.tagName === 'INPUT') return;
     const digit = Number(event.key);
-    if (digit >= 1 && digit <= 9 && categories.alphabetical[digit - 1]) {
+    if (digit >= 1 && digit <= 9 && categories.pickable[digit - 1]) {
       event.preventDefault();
-      pick(categories.alphabetical[digit - 1].key);
+      pick(categories.pickable[digit - 1].key);
     } else if (event.key === 'Enter' && target.tagName !== 'BUTTON' && guess) {
       event.preventDefault();
       pick(picked ?? row.category);
@@ -152,7 +152,7 @@ export function CheckDeck({ids, rows, categories, showBanks, onPick, onShowList,
             )}
           </div>
           <div className="chip-grid" role="group" aria-label="Or another category">
-            {categories.alphabetical.map((category, index) => {
+            {categories.pickable.map((category, index) => {
               const current = (picked ?? row.category) === category.key;
               return (
                 <button

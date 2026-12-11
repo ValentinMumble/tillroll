@@ -47,6 +47,9 @@ export const BUILT_IN: Category[] = [
   // Money sent to people mostly pays for something (a share of a meal, a gift): it counts. Money from them is money in.
   {key: 'transfers', label: 'Transfers', icon: '↔️', spending: true, custom: false, group: 'other'},
   {key: 'own', label: 'My accounts', icon: '🔁', spending: false, custom: false, group: null},
+  // The moves between one's own accounts that put money in a savings account Money lists, or take it back: set by
+  // Tillroll from those accounts (see withSavingsCategory), never picked, and left out of the totals like My accounts.
+  {key: 'savings', label: 'Savings', icon: '🐷', spending: false, custom: false, group: null},
   {key: 'income', label: 'Money in', icon: '💶', spending: false, custom: false, group: null},
   {key: 'ignored', label: 'Ignored', icon: '🙈', spending: false, custom: false, group: null},
 ];
@@ -72,7 +75,10 @@ export function groupTotal(totals: Map<CategoryKey, number>, keys: CategoryKey[]
  * Left out of every total, spending and money in or out alike: money moved between one's own accounts (savings,
  * pockets, top-ups, another bank), and payments ignored by hand.
  */
-export const LEFT_OUT: CategoryKey[] = ['own', 'ignored'];
+export const LEFT_OUT: CategoryKey[] = ['own', 'savings', 'ignored'];
+
+/** The categories Tillroll sets itself, never offered to pick: Savings follows Money's savings accounts. */
+export const SET_BY_TILLROLL: CategoryKey[] = ['savings'];
 
 /** The icon a new category gets when none is picked. */
 export const DEFAULT_ICON = '🏷️';
@@ -97,6 +103,8 @@ export interface Categories {
   list: Category[];
   /** The same, by name, for the dropdowns. */
   alphabetical: Category[];
+  /** The same without the ones Tillroll sets itself (see SET_BY_TILLROLL), for picking a category. */
+  pickable: Category[];
   byKey: Record<CategoryKey, Category>;
   /** Each one's colour, a CSS value: its group's (see groupColour). */
   colours: Record<CategoryKey, string>;
@@ -134,13 +142,18 @@ export function categoriesFrom(edits: CategoryEdit[]): Categories {
     .map(edit => fromEdit(edit, true));
   const other = builtIn.findIndex(category => category.key === 'other');
   const list = [...builtIn.slice(0, other), ...added, ...builtIn.slice(other)];
+  const alphabetical = [...list].sort((first, second) =>
+    first.label.localeCompare(second.label, 'en', {sensitivity: 'base'}),
+  );
   return {
     list,
-    alphabetical: [...list].sort((first, second) =>
-      first.label.localeCompare(second.label, 'en', {sensitivity: 'base'}),
-    ),
+    alphabetical,
+    pickable: alphabetical.filter(category => !SET_BY_TILLROLL.includes(category.key)),
     byKey: Object.fromEntries(list.map(category => [category.key, category])),
-    colours: Object.fromEntries(list.map(category => [category.key, groupColour(category.group)])),
+    // Savings wears the savings' gold, as on the Kept chart; the rest their group's colour.
+    colours: Object.fromEntries(
+      list.map(category => [category.key, category.key === 'savings' ? 'var(--saved)' : groupColour(category.group)]),
+    ),
     members: Object.fromEntries(
       GROUPS.map(group => [group.key, list.filter(category => category.group === group.key).map(({key}) => key)]),
     ) as Record<GroupKey, CategoryKey[]>,

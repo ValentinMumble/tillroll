@@ -1,4 +1,4 @@
-import {addDays, shiftPeriod} from './periods';
+import {addDays, shiftPeriod, today} from './periods';
 import type {Row} from './rows';
 import type {Balance, SavingsGoals, SavingsStatements, SavingsValue, SavingsValues} from './types';
 import {namesMe} from './categories';
@@ -263,6 +263,23 @@ export function savingsAccounts(
       };
     })
     .filter((account): account is SavingsAccount => account !== null);
+}
+
+/**
+ * The payments with the Savings category: the moves between one's own accounts (My accounts) that Money counts as put
+ * in a savings account or taken back from one, in any currency. Only the category's name changes: Savings is left out
+ * of every total like My accounts, so no amount moves. A payment picked into another category keeps it.
+ */
+export function withSavingsCategory(rows: Row[], stored: SavingsValues, holders: Record<string, string[]>) {
+  const moves = new Set<string>();
+  for (const currency of new Set(rows.map(row => row.currency))) {
+    const inCurrency = rows.filter(row => row.currency === currency);
+    for (const account of savingsAccounts(inCurrency, today().slice(0, 7), stored, holders)) {
+      for (const row of account.moves) moves.add(row.id);
+    }
+  }
+  if (moves.size === 0) return rows;
+  return rows.map(row => (row.category === 'own' && moves.has(row.id) ? {...row, category: 'savings' as const} : row));
 }
 
 /**

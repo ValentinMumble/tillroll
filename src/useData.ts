@@ -40,6 +40,7 @@ import {type Row, storesToSort, toRows} from './rows';
 import {sampleTransactions} from './sample';
 import {readStatement} from './statement';
 import {loadLocalData, loadLocalSorting, saveLocalData, saveLocalSorting} from './storage';
+import {withSavingsCategory} from './savings';
 import {mergedInto, storeKey as keyOfStore} from './stores';
 import {withoutCoveredTotals, withoutOverlap} from './transactions';
 import {paymentCount} from './text';
@@ -398,7 +399,7 @@ export function useData({focus, setFocus, resetView}: View) {
   }, [notice]);
 
   const categories = useMemo(() => categoriesFrom(data?.categories ?? []), [data?.categories]);
-  const rows = useMemo(() => {
+  const builtRows = useMemo(() => {
     if (!data) return [];
     const transactions = withoutCoveredTotals(
       data.source === 'owner' ? withoutOverlap(data.transactions) : data.transactions,
@@ -427,6 +428,12 @@ export function useData({focus, setFocus, resetView}: View) {
     }
     return byBank;
   }, [data?.connections]);
+
+  // The moves to and from the savings accounts Money lists get the Savings category, out of the totals like the rest.
+  const rows = useMemo(
+    () => withSavingsCategory(builtRows, data?.savingsValues ?? {}, holders),
+    [builtRows, data?.savingsValues, holders],
+  );
 
   // Every label in use, the one on the latest payment first, offered while typing one.
   const labelNames = useMemo(() => {

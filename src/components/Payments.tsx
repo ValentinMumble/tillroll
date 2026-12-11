@@ -9,6 +9,7 @@ import {
   givenBack,
   givenTitle,
   isListed,
+  isOwnMove,
   isIncoming,
   isUnsure,
   type Row,
@@ -240,8 +241,8 @@ export function Payments({
   const found = searching && !around ? rows.filter(matches) : [];
   const hiddenBySwitch = found.filter(row => inFocus(row) && !switchedOn(row));
   const hidden = {
-    moneyIn: hiddenBySwitch.filter(row => !listedHere(row) && row.category !== 'own').length,
-    own: hiddenBySwitch.filter(row => !listedHere(row) && row.category === 'own').length,
+    moneyIn: hiddenBySwitch.filter(row => !listedHere(row) && !isOwnMove(row)).length,
+    own: hiddenBySwitch.filter(row => !listedHere(row) && isOwnMove(row)).length,
     incoming: hiddenBySwitch.filter(listedHere).length,
     category: pickedCategories.length
       ? found.filter(
@@ -280,7 +281,7 @@ export function Payments({
   // The money in that gave each payment back, refunds and paybacks, for their tags and the payment's sheet.
   const given = givenBack(allRows);
   // Moves between one's own accounts are in no total: their switch counts the period's.
-  const moves = rows.filter(row => row.category === 'own').length;
+  const moves = rows.filter(isOwnMove).length;
   // In context, the list starts a few newer payments above the day, so the day sits near the top.
   const anchor = around
     ? Math.max(

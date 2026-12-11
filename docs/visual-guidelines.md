@@ -8,12 +8,13 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - Use the tokens on `:root` (`--page`, `--surface`, `--surface-sunk`, `--ink`, `--ink-soft`, `--muted`, `--line`,
   `--axis`, `--accent`, `--up`, `--down`, ...). Never write a hex value in a component or a new rule. Each token has a
   light and a dark value (`prefers-color-scheme`), so a screen built from tokens works in both themes.
-- **Categories have colours, their group's** (`--cat-1` to `--cat-8`, `--cat-grey`): each spending category is in one
-  of seven fixed groups (`GROUPS` in `src/categories.ts`: Food, Home and bills, Transport and travel, Going out,
-  Hobbies, Shopping and personal, Everything else), each group has its own slot, Everything else (cash, other,
-  transfers) and anything that is not spending are grey. Categories of one group share its colour and are told apart
-  by their names. Get one with `colourStyle(categories.colours[key])` (a group's with `groupColour`), which sets
-  `--cat` on the element.
+- **Categories have colours, their group's** (`--cat-1` to `--cat-8`, `--cat-grey`): each spending category is in one of
+  seven fixed groups (`GROUPS` in `src/categories.ts`: Food, Home and bills, Transport and travel, Going out, Hobbies,
+  Shopping and personal, Everything else), each group has its own slot, Everything else (cash, other, transfers) and
+  anything that is not spending are grey, but Savings (the moves to and from the savings accounts, set by Tillroll,
+  never offered in a picker: `categories.pickable`) wears the savings' `--saved` gold, as on the Kept chart. Categories
+  of one group share its colour and are told apart by their names. Get one with `colourStyle(categories.colours[key])`
+  (a group's with `groupColour`), which sets `--cat` on the element.
 - Category colours go on **dots, bars and tinted pills** only (`.cat-dot`, a bar's fill, a chip's background at
   `--tint`). Text never wears them: it stays in `--ink`, `--ink-soft` or `--muted`.
 - Never let colour carry meaning alone: a category's colour always comes with its emoji or its name, and up or down

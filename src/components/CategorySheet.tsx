@@ -60,7 +60,7 @@ export function CategorySheet({
   detail,
   scopes,
   categories,
-  current,
+  current: given,
   guess,
   frequent,
   fromOrder,
@@ -71,6 +71,9 @@ export function CategorySheet({
   onCreate,
   onClose,
 }: Props) {
+  // Savings is the name Tillroll gives My accounts' moves to and from savings (see withSavingsCategory), never picked:
+  // the sheet shows My accounts as the category now, and keeping it keeps My accounts.
+  const current = given === 'savings' ? 'own' : given;
   const {ref: dialogRef, onKeyDown: onDialogKeyDown, close: closeDialog} = useDialog();
   // The scope picked last time, when this sheet offers it.
   const [scope, setScope] = useState(() => {
@@ -195,7 +198,7 @@ export function CategorySheet({
         )}
         <section className="sheet-group" aria-labelledby="sheet-all">
           <h3 id="sheet-all">All categories</h3>
-          <div className="chip-grid">{categories.alphabetical.map(category => categoryButton(category.key))}</div>
+          <div className="chip-grid">{categories.pickable.map(category => categoryButton(category.key))}</div>
           {!adding && (
             <button type="button" className="link-button sheet-new" onClick={() => setAdding(true)}>
               + New category

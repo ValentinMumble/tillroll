@@ -38,7 +38,7 @@ export function ListSwitches({moneyIn, own, incoming, moves, onMoneyIn, onOwn, o
         className="chip"
         aria-pressed={own}
         aria-label={`My accounts${moves > 0 ? `, ${moves}` : ''}`}
-        title="My accounts: moves between them, savings, pockets, top-ups, another bank of yours. In no total."
+        title="My accounts: moves between them, to and from savings (Savings), pockets, top-ups, another bank of yours. In no total."
         onClick={() => {
           onOwn(!own);
           savePaymentsOwn(!own);

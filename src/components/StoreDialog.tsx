@@ -140,7 +140,7 @@ export function StoreDialog({
               <option value="">
                 {auto?.icon} {auto?.label} (auto)
               </option>
-              {categories.alphabetical.map(item => (
+              {categories.pickable.map(item => (
                 <option key={item.key} value={item.key}>
                   {item.icon} {item.label}
                 </option>

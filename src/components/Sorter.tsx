@@ -91,9 +91,9 @@ export function Sorter({queues, categories, rules, onPick, onNewCategory, onRena
     const target = event.target as HTMLElement;
     if (!store || event.defaultPrevented || target.tagName === 'INPUT') return;
     const digit = Number(event.key);
-    if (digit >= 1 && digit <= 9 && categories.alphabetical[digit - 1]) {
+    if (digit >= 1 && digit <= 9 && categories.pickable[digit - 1]) {
       event.preventDefault();
-      pick(categories.alphabetical[digit - 1].key);
+      pick(categories.pickable[digit - 1].key);
     } else if (event.key === 'Enter' && target.tagName !== 'BUTTON' && guess) {
       event.preventDefault();
       pick(picked ?? store.category);
@@ -199,7 +199,7 @@ export function Sorter({queues, categories, rules, onPick, onNewCategory, onRena
             )}
           </div>
           <div className="chip-grid" role="group" aria-label="Or another category">
-            {categories.alphabetical.map((category, index) => {
+            {categories.pickable.map((category, index) => {
               const current = (picked ?? store.category) === category.key;
               return (
                 <button

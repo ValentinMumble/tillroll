@@ -2,7 +2,16 @@ import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
 import {statementYears} from './components/StatementSection';
 import {toRows} from './rows';
-import {countsAsSaved, goalFor, goalWords, growthBetween, inOrder, putAsideSplit, savingsAccounts} from './savings';
+import {
+  countsAsSaved,
+  goalFor,
+  goalWords,
+  growthBetween,
+  inOrder,
+  putAsideSplit,
+  savingsAccounts,
+  withSavingsCategory,
+} from './savings';
 import type {SavingsStatement, Transaction} from './types';
 
 /** A monthly debit to the assurance vie, as the current account's bank lists it. */
@@ -208,5 +217,54 @@ describe('inOrder', () => {
       'flat',
     ]);
     expect(inOrder(accounts, []).map(account => account.key)).toEqual(['livret-a', 'assurance-vie', 'pea', 'flat']);
+  });
+});
+
+describe('withSavingsCategory', () => {
+  const move = (id: string, description: string, amount: number): Transaction => ({
+    id,
+    date: '2026-11-20',
+    amount,
+    currency: 'EUR',
+    description,
+    kind: 'transfer',
+    mcc: null,
+    pending: false,
+    source: 'bank',
+  });
+  const rowsOf = (paymentCategories = {}) =>
+    toRows(
+      [
+        move('vault-in', 'To EUR Savings Vault', -300),
+        move('vault-out', 'From EUR Savings Vault', 120),
+        move('pocket', 'To pocket EUR Holidays', -50),
+      ],
+      {rules: {}, categories: categoriesFrom([]), merges: {}, labels: {}, paymentCategories},
+    );
+
+  it("puts the moves to and from Money's savings accounts in Savings, the other own moves staying in My accounts", () => {
+    const before = rowsOf();
+    const after = withSavingsCategory(before, {}, {});
+    const category = (id: string) => after.find(row => row.id === id)?.category;
+    expect(before.every(row => row.category === 'own')).toBe(true);
+    expect([category('vault-in'), category('vault-out'), category('pocket')]).toEqual(['savings', 'savings', 'own']);
+  });
+
+  it('changes no amount: Savings is left out of every total like My accounts', () => {
+    const before = rowsOf();
+    const after = withSavingsCategory(before, {}, {});
+    const money = ({id, amount, spend, counts, leftOut}: (typeof before)[number]) => ({
+      id,
+      amount,
+      spend,
+      counts,
+      leftOut,
+    });
+    expect(after.map(money)).toEqual(before.map(money));
+  });
+
+  it('keeps a category picked by hand', () => {
+    const after = withSavingsCategory(rowsOf({'vault-in': 'other'}), {}, {});
+    expect(after.find(row => row.id === 'vault-in')?.category).toBe('other');
   });
 });

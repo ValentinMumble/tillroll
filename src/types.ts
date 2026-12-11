@@ -65,6 +65,7 @@ export type BuiltInCategory =
   | 'other'
   | 'transfers'
   | 'own'
+  | 'savings'
   | 'income'
   | 'ignored';
 

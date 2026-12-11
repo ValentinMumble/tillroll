@@ -190,7 +190,7 @@ export function StoreEditor(props: Props) {
                 <option value="">
                   {auto?.icon} {auto?.label} (auto)
                 </option>
-                {categories.alphabetical.map(category => (
+                {categories.pickable.map(category => (
                   <option key={category.key} value={category.key}>
                     {category.icon} {category.label}
                   </option>
