@@ -56,12 +56,12 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   either) and filters by category (one or more, or a whole group) and by bank.
 - **Money**: where each period's money went (a flow from what came in to each category and to savings), the net worth
   (where the money is: in the bank and in savings, each account with its amount, and month by month), what went to
-  savings month by month, and each savings account (an assurance vie, a livret, Revolut's savings, a flat's share added
-  by hand): what was paid in, year by year, and, from a value typed now and then, how much it grew (counted from the
+  savings month by month, and each savings account (an assurance vie, a livret, Revolut's savings, a PEA, a flat's share
+  added by hand): what was paid in, year by year, and, from a value typed now and then, how much it grew (counted from the
   first value the bank's payments in Tillroll cover, so an old statement's value only draws the chart). An assurance vie's yearly statements add every
   payment, fee and interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)).
   An account no payment shows can be added by hand; a closed one leaves the total for a folded "Closed accounts" list.
-  Open Banking only reaches payment accounts, so an assurance vie or a livret cannot be connected itself.
+  Open Banking only reaches payment accounts, so an assurance vie, a livret or a PEA cannot be connected itself.
 - **Career**: your payslips and tax notices back to your first job (see [Payslips](#payslips)): this year's income tax
   taken alone and what is still to pay (with the rate impots.gouv.fr gives you now); salary and income tax year by year
   in one chart, each year's tax from its notice beside what pay took; the pay month by month, split into net after tax,

@@ -58,6 +58,22 @@ const rows = toRows([debit('2024-10-04', 250), debit('2024-09-04', 250)], {
   paymentCategories: {},
 });
 
+describe('a PEA', () => {
+  it('is found from the money moved to it', () => {
+    const toPea = {...debit('2026-12-14', 1000), id: 'pea', description: 'VIR VERS PEA', bank: 'Boursorama Banque'};
+    const rowsOf = toRows([toPea], {
+      rules: {},
+      categories: categoriesFrom([]),
+      merges: {},
+      labels: {},
+      paymentCategories: {},
+    });
+    const pea = savingsAccounts(rowsOf, '2026-12', {}).find(account => account.key === 'pea');
+    expect(pea?.paidIn).toBe(1000);
+    expect(pea?.bank).toBe('Boursorama Banque');
+  });
+});
+
 describe('an assurance vie with statements', () => {
   const [account] = savingsAccounts(rows, '2024-12', {}, {}, {'assurance-vie': statement});
 

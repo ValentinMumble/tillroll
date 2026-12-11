@@ -8,11 +8,12 @@ import {plain} from './text';
  * The savings accounts found from the bank text of the money moved to and from them, as the current accounts see
  * it: an assurance vie paid by direct debit, a livret (LDDS, LEP) paid by transfer and paid back into the current
  * account ("VIREMENT VERS COMPTE DE DEPOT" at Crédit Coopératif), Revolut's savings (Vault, Flexible Cash Funds,
- * Instant Access Savings). A pocket's round-ups are left out: they come and go.
+ * Instant Access Savings), a PEA (a stock savings plan). A pocket's round-ups are left out: they come and go.
  */
 const FOUND_ACCOUNTS: {key: string; name: string; pattern: RegExp}[] = [
   {key: 'assurance-vie', name: 'Assurance vie', pattern: /bpce vie|assurance.?vie/i},
   {key: 'livret', name: 'Livret', pattern: /\bldds?\b|\blivret\b|\blep\b|compte de depot/i},
+  {key: 'pea', name: 'PEA', pattern: /\bpea\b/i},
   {
     key: 'revolut-savings',
     name: 'Revolut savings',
