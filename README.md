@@ -57,8 +57,8 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   either) and filters by category (one or more, or a whole group) and by bank.
 - **Money**: where each period's money went (a flow from what came in to each category and to savings), the net worth
   (where the money is: in the bank and in savings, each account with its amount, and month by month), what each month
-  kept (the part that went to savings in gold, by account in its tooltip, and what stayed in the bank), and each savings
-  account (an assurance vie, a livret, Revolut's savings, a PEA, a flat's share
+  kept (a line through it, its amount under it, the part that went to savings in gold, by account in its tooltip, and
+  what stayed in the bank), and each savings account (an assurance vie, a livret, Revolut's savings, a PEA, a flat's share
   added by hand): what was paid in, year by year, and, from a value typed now and then, how much it grew (counted from the
   first value the bank's payments in Tillroll cover, so an old statement's value only draws the chart). An assurance vie's yearly statements add every
   payment, fee and interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)).

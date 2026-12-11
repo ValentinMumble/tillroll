@@ -144,9 +144,14 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
   those payments cover: what was paid in before them is unknown.
 - Money shows each figure once. Money in and out's header says what was kept and its share of what came in; for all
   time, a money list (came in, spent, to savings, left in bold), since there is no flow to name them. Its kept columns
-  are named "Kept, month by month" above them, with a key under them ("To savings", "Left in the bank") when a month
-  saved; they are the only card in Money that shows savings month by month. One Net worth card shows where the money is: one bar split by account, each part with its bank's letter where it
-  fits (in the bank's colour on a round `--surface` chip, like a logo), the bank's in `--bar` and the savings' in
+  are named "Kept, month by month" above them, with a key under them ("Kept", then "To savings" and "Left in the bank"
+  when a month saved); they are the only card in Money that shows savings month by month. Each side of the middle line
+  is as tall as its biggest column needs (one scale), so a small dip leaves no empty band. A 2px `--ink` line joins
+  what each column kept, an 8px dot on each (ringed in `--surface`, larger on the column hovered), above the middle
+  line or under it, dashed into a period still going. Under each column, above its month, what it kept in short, in
+  whole euros (`--ink-soft`, "€1.5K", "−€312", the chosen one in bold `--ink`): every column up to 13, then only the
+  labelled ones; on a phone, every other one of a year, counted back from the latest. One Net worth card shows where
+  the money is: one bar split by account, each part with its bank's letter where it fits (in the bank's colour on a round `--surface` chip, like a logo), the bank's in `--bar` and the savings' in
   `--saved`, each next account of a side a lighter shade (in the order the sides list them, never by amount, so an
   account keeps its colour; hovered or tapped, a part says its account, amount, share and where the amount comes from,
   and the others fade), then "In the bank" and "In savings" side by side, each with its total and share and each account

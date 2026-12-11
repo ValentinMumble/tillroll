@@ -626,6 +626,12 @@
   border-top: 2px dashed var(--ink);
 }
 
+/* Money's kept line: solid, as drawn. */
+.chart-key-kept {
+  width: 14px;
+  border-top: 2px solid var(--ink);
+}
+
 /* As wide as its text, whatever holds it: a value chart's tooltip sits in a 10px dot. */
 .chart-tip {
   position: absolute;

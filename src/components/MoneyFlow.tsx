@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {Categories} from '../categories';
-import {money} from '../format';
+import {compactMoney, money} from '../format';
 import {compactPeriodLabel, type Grain, periodEnd, periodLabel, periodStart} from '../periods';
 import {type Report, usualMoneyIn, waitingForPay} from '../report';
 import {countsAsSaved, type SavingsAccount} from '../savings';
@@ -30,6 +30,9 @@ interface Props {
  * figure once. Under it, what each of the chart's periods kept: a bar up, or down when the period spent more than came
  * in, its tooltip a money list too. What was kept went to savings or stayed in the bank: the savings' part in gold
  * against the middle line, the bank's beyond it (up when it grew, down when it paid for the savings or the spending).
+ * Each side of the line is as tall as its biggest column needs. A line joins what each column kept, dot to dot. Under each column, what it kept in short, in whole
+ * euros ("€1.5K", "−€312"): every column up to a year of them, then only the ones with a label, so they never run
+ * into each other.
  */
 export function MoneyFlow({report, grain, currency, categories, toSavings, savings, span, onSpan}: Props) {
   // The kept column under the pointer (or tapped), with a tooltip like the month chart's.
@@ -57,9 +60,29 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
   const showFlow = grain !== 'all' && moneyIn >= 0.5;
   const up = (item: (typeof columns)[number]) => Math.max(item.saved, 0) + Math.max(item.bank, 0);
   const down = (item: (typeof columns)[number]) => Math.max(-item.saved, 0) + Math.max(-item.bank, 0);
-  const top = Math.max(1, ...columns.map(item => Math.max(up(item), down(item))));
-  const height = (value: number) => `${(Math.abs(value) / top) * 100}%`;
+  // One scale for both sides of the middle line: each side is as tall as its biggest column needs, so a year with a
+  // small dip leaves no empty band under the line.
+  const highest = Math.max(0, ...columns.map(up));
+  const lowest = Math.max(0, ...columns.map(down));
+  const rows =
+    highest + lowest < 0.5 ? '1fr 0fr auto auto' : `minmax(0, ${highest}fr) minmax(0, ${lowest}fr) auto auto`;
+  const above = (value: number) => `${(Math.abs(value) / Math.max(highest, 1)) * 100}%`;
+  const below = (value: number) => `${(Math.abs(value) / Math.max(lowest, 1)) * 100}%`;
+  // What each column kept, as a line across them on the bars' scale, under the middle line where a month spent more than
+  // came in. A column still going (or only partly in the data) joins it dashed.
+  const keptLine =
+    highest + lowest >= 0.5
+      ? columns.map((item, index) => ({
+          period: item.period,
+          x: ((index + 0.5) / columns.length) * 100,
+          y: ((highest - item.kept) / (highest + lowest)) * 100,
+          partial: Boolean(item.partial),
+        }))
+      : [];
   const anySaved = columns.some(item => Math.abs(item.saved) >= 0.5);
+  // Every third label, counted back from the last one, so the last never runs into another.
+  const labelled = (index: number) => (columns.length - 1 - index) % 3 === 0;
+  const amountShown = (index: number) => columns.length <= 13 || labelled(index);
   const usualIn = usualMoneyIn(report);
   const waiting = waitingForPay(report);
   const words = grain === 'year' ? 'this year' : grain === 'all' ? 'over all time' : 'this month';
@@ -114,7 +137,7 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
         Kept, {report.chartGrain === 'year' ? 'year' : 'month'} by {report.chartGrain === 'year' ? 'year' : 'month'}
       </p>
       <div
-        className="flow-chart"
+        className={`flow-chart${columns.length > 8 && columns.length <= 13 ? ' is-dense' : ''}`}
         role="img"
         aria-label="What each period kept, or spent beyond what came in, and how much of it went to savings"
         onPointerLeave={() => setHoveredKept(null)}
@@ -123,6 +146,7 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
           <span
             key={item.period}
             className={`flow-column${item.period === report.period ? ' is-marked' : ''}${item.partial ? ' is-partial' : ''}${hoveredKept === index ? ' is-hovered' : ''}`}
+            style={{gridTemplateRows: rows}}
             onPointerEnter={event => {
               if (event.pointerType === 'mouse') setHoveredKept(index);
             }}
@@ -130,14 +154,14 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
             onClick={() => setHoveredKept(shown => (shown === index ? null : index))}
           >
             <span className="flow-half">
-              {item.bank >= 0.5 && <span className="flow-bar is-kept" style={{height: height(item.bank)}} />}
-              {item.saved >= 0.5 && <span className="flow-bar is-saved" style={{height: height(item.saved)}} />}
+              {item.bank >= 0.5 && <span className="flow-bar is-kept" style={{height: above(item.bank)}} />}
+              {item.saved >= 0.5 && <span className="flow-bar is-saved" style={{height: above(item.saved)}} />}
               {hoveredKept === index && (
                 <ChartTip
                   className="ledger-tip"
                   column={index}
                   columns={columns.length}
-                  bottom={`calc(${height(up(item))} + 8px)`}
+                  bottom={`calc(${above(up(item))} + 8px)`}
                 >
                   <strong>{periodLabel(item.period, report.chartGrain)}</strong>
                   <LedgerRow
@@ -180,26 +204,67 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
               )}
             </span>
             <span className="flow-half is-below">
-              {item.saved <= -0.5 && <span className="flow-bar is-taken" style={{height: height(item.saved)}} />}
-              {item.bank <= -0.5 && <span className="flow-bar is-short" style={{height: height(item.bank)}} />}
+              {item.saved <= -0.5 && <span className="flow-bar is-taken" style={{height: below(item.saved)}} />}
+              {item.bank <= -0.5 && <span className="flow-bar is-short" style={{height: below(item.bank)}} />}
             </span>
-            {/* Every third label, counted back from the last one, so the last never runs into another. */}
+            <span className="flow-amount">
+              {amountShown(index) && Math.abs(item.kept) >= 0.5
+                ? `${item.kept < 0 ? '−' : ''}${compactMoney(Math.round(Math.abs(item.kept)), currency)}`
+                : ''}
+            </span>
             <span className="flow-label">
-              {(columns.length - 1 - index) % 3 === 0 ? compactPeriodLabel(item.period, report.chartGrain) : ''}
+              {labelled(index) ? compactPeriodLabel(item.period, report.chartGrain) : ''}
             </span>
           </span>
         ))}
+        {keptLine.length > 1 && (
+          <span className="flow-line" aria-hidden="true">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+              {keptLine.slice(1).map((point, index) => {
+                const from = keptLine[index];
+                return (
+                  <line
+                    key={point.period}
+                    className={from.partial || point.partial ? 'is-partial' : undefined}
+                    x1={from.x}
+                    y1={from.y}
+                    x2={point.x}
+                    y2={point.y}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                );
+              })}
+            </svg>
+            {keptLine.map((point, index) => (
+              <span
+                key={point.period}
+                className={`flow-line-dot${hoveredKept === index ? ' is-hovered' : ''}`}
+                style={{left: `${point.x}%`, top: `${point.y}%`}}
+              />
+            ))}
+          </span>
+        )}
       </div>
-      {anySaved && (
+      {(keptLine.length > 1 || anySaved) && (
         <div className="chart-keys">
-          <p className="chart-key">
-            <span className="chart-key-swatch is-saved" aria-hidden="true" />
-            To savings
-          </p>
-          <p className="chart-key">
-            <span className="chart-key-swatch is-kept" aria-hidden="true" />
-            Left in the bank
-          </p>
+          {keptLine.length > 1 && (
+            <p className="chart-key">
+              <span className="chart-key-kept" aria-hidden="true" />
+              Kept
+            </p>
+          )}
+          {anySaved && (
+            <>
+              <p className="chart-key">
+                <span className="chart-key-swatch is-saved" aria-hidden="true" />
+                To savings
+              </p>
+              <p className="chart-key">
+                <span className="chart-key-swatch is-kept" aria-hidden="true" />
+                Left in the bank
+              </p>
+            </>
+          )}
         </div>
       )}
     </section>

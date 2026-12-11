@@ -738,6 +738,11 @@
     visibility: hidden;
   }
 
+  /* A year of kept amounts does not fit a phone: every other one, counted back from the latest, and the chosen one. */
+  .flow-chart.is-dense .flow-column:nth-last-child(even):not(.is-marked) .flow-amount {
+    visibility: hidden;
+  }
+
   /* The period bar on one row: shorter names, smaller buttons. */
   .long {
     display: none;
