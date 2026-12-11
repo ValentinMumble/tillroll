@@ -101,8 +101,9 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
 - A category's or a store's small trend line in the lists curves through its periods with a soft fill in its colour. The period
   still going joins it dashed, and a faint dashed line marks its usual (its tooltip gives the amount).
 - Money that goes both ways (what a period kept or spent beyond what came in, what a month put aside or took back
-  from savings) is a bar up from a middle line or down below it. Savings' "Put aside" chart is gold (`--saved`) both
-  ways, and its tooltip splits a month by account.
+  from savings) is a bar up from a middle line or down below it. In Money's kept columns, the savings' part is gold
+  (`--saved`) against the middle line and the bank's part beyond it, 2px apart; each part goes up or down on its own (a
+  month that took from the bank to save draws gold up and red down), and the tooltip splits the savings by account.
 - Money shows no pay chart: pay month by month is Career's, from the payslips (gross, tax, net, base salary and raises).
 - Career shows the payslips and the tax notices. A card with the latest base salary, the net after tax and the job. Then
   "Income tax in 2026, taxed alone": the latest year's income tax for one person taxed alone
@@ -142,13 +143,14 @@ shows, then the actions as `.link-button`s at the right end (`.card-actions` whe
   those payments cover: what was paid in before them is unknown.
 - Money shows each figure once. Money in and out's header says what was kept and its share of what came in; for all
   time, a money list (came in, spent, to savings, left in bold), since there is no flow to name them. Its kept columns
-  are named "Kept, month by month" above them. One Net worth card shows where the money is: one bar split by account, each part with its bank's letter where it
+  are named "Kept, month by month" above them, with a key under them ("To savings", "Left in the bank") when a month
+  saved; they are the only place savings show month by month. One Net worth card shows where the money is: one bar split by account, each part with its bank's letter where it
   fits (in the bank's colour on a round `--surface` chip, like a logo), the bank's in `--bar` and the savings' in
   `--saved`, each next account of a side a lighter shade (in the order the sides list them, never by amount, so an
   account keeps its colour; hovered or tapped, a part says its account, amount, share and where the amount comes from,
   and the others fade), then "In the bank" and "In savings" side by side, each with its total and share and each account
   with its amount alone (≈ when estimated), lined up on the right. Its months stack the savings on the bank's money, 2px
-  apart, with both in the tooltip. Put aside alone shows savings month by month. An account card's money list: what was
+  apart, with both in the tooltip. An account card's money list: what was
   paid in (year by year under it, unless a statement's table has the years), what it grew, and its value now as a total
   when the two add up to it (growth counted from the first payment). An account emptied (under €1 now, after money
   taken out, or with no move a value before: a flat paid out) is closed: out of the total, its card under a folded

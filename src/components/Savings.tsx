@@ -18,7 +18,6 @@ import type {Balance, SavingsRecord, SavingsStatement, SavingsStatements, Saving
 import {BankBadge} from './BankBadge';
 import {LedgerRow} from './Ledger';
 import {type WorthMonth, type WorthPart, WorthChart, WorthSplit} from './NetWorth';
-import {PutAside} from './PutAside';
 import {StatementSection} from './StatementSection';
 import {ValueChart} from './ValueChart';
 
@@ -37,9 +36,6 @@ interface Props {
   onSave: (account: string, record: SavingsRecord | null) => void;
   /** A value typed taken off (by its day), or with null an account added by hand, with an Undo. */
   onRemove: (account: string, date: string | null) => void;
-  /** How far back the "put aside" chart goes, shared with the overview's charts (see ChartSpan). */
-  chartSpan: number;
-  onChartSpan: (span: number) => void;
 }
 
 /** An account lists this many of its latest values; the rest on request. */
@@ -165,7 +161,7 @@ function AccountCard({
         )}
       </header>
       {/* A money list, each figure once: what was paid in (year by year under it, unless the statements' table has the
-          years; the months are in Put aside), what it grew beyond that, and its value when the two add up to it. */}
+          years; the months are in Money in and out's kept chart), what it grew beyond that, and its value when the two add up to it. */}
       {latest && (paidIn || growth !== null) && (
         <div className="ledger savings-ledger">
           {paidIn && account.first && (
@@ -284,18 +280,7 @@ function AccountCard({
  * Savings: each account money is put aside in (an assurance vie, a livret, Revolut's savings), what went in and out
  * month by month and year by year, and its value when typed by hand, with how much it grew beyond what was paid in.
  */
-export function Savings({
-  rows,
-  currency,
-  values,
-  statements,
-  holders,
-  balances,
-  onSave,
-  onRemove,
-  chartSpan,
-  onChartSpan,
-}: Props) {
+export function Savings({rows, currency, values, statements, holders, balances, onSave, onRemove}: Props) {
   const accounts = savingsAccounts(rows, today().slice(0, 7), values, holders, statements);
   // Each bank's first payment in Tillroll (rows come newest first).
   const firstDays = new Map<string, string>();
@@ -434,7 +419,6 @@ export function Savings({
           {history.length > 1 && <WorthChart months={history} currency={currency} />}
         </section>
       )}
-      <PutAside accounts={accounts} thisMonth={thisMonth} currency={currency} span={chartSpan} onSpan={onChartSpan} />
       {accounts.length === 0 && (
         <section className="card">
           <h2>Savings</h2>

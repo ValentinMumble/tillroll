@@ -1,7 +1,7 @@
 import type {ReactNode} from 'react';
 
 /** The colour of a line's part of a chart, as a dot before its label. */
-export type LedgerSwatch = 'kept' | 'tax' | 'contributions';
+export type LedgerSwatch = 'kept' | 'short' | 'saved' | 'tax' | 'contributions';
 
 /**
  * A line of a money list, like a receipt's: its label, its amount on the right, lined up with the others; a dot in the

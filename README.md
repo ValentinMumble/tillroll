@@ -55,8 +55,9 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 - **Payments**: the total, by day like a bank statement or by amount or store, with a search ("lidl or aldi" finds
   either) and filters by category (one or more, or a whole group) and by bank.
 - **Money**: where each period's money went (a flow from what came in to each category and to savings), the net worth
-  (where the money is: in the bank and in savings, each account with its amount, and month by month), what went to
-  savings month by month, and each savings account (an assurance vie, a livret, Revolut's savings, a PEA, a flat's share
+  (where the money is: in the bank and in savings, each account with its amount, and month by month), what each month
+  kept (the part that went to savings in gold, by account in its tooltip, and what stayed in the bank), and each savings
+  account (an assurance vie, a livret, Revolut's savings, a PEA, a flat's share
   added by hand): what was paid in, year by year, and, from a value typed now and then, how much it grew (counted from the
   first value the bank's payments in Tillroll cover, so an old statement's value only draws the chart). An assurance vie's yearly statements add every
   payment, fee and interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)).
@@ -119,7 +120,7 @@ and shows it among the ones around it.
   those payments: Transfers is for money sent to other people.
 - **Ignored**: tick payments in Payments and press Ignore (its notice's Undo, or Count again, undoes it), or pick
   Ignored as a category, for a store or one payment (the "Not spending" switch shows them in the list): a deposit, a purchase made for someone who paid it back, the sale of a flat. An ignored move
-  to a savings account still counts in what that account was paid in, but not in "to savings" or Put aside.
+  to a savings account still counts in what that account was paid in, but not in "to savings" or the kept chart.
 
 **Labels** go on single payments: the # next to a payment adds one (the labels already in use show as chips to tap, the last used first, found by their words in any order).
 A pending payment's labels and category follow it once the bank books it. The owner's choices are kept in the site

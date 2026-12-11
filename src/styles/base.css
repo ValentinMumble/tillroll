@@ -38,7 +38,7 @@
   --ring: rgba(0, 0, 0, 0.1);
   --bar: #6aa8f0;
   --bar-strong: #006ae0;
-  /* Money put in savings (the period chart's stack, the flow, Put aside): a gold no category and neither blue comes
+  /* Money put in savings (the period chart's stack, the flow, the kept chart): a gold no category and neither blue comes
      near, for every eye. Pale in light mode, where a deeper one would meet Shopping's amber. */
   --saved: #ffe066;
   --accent: #006ae0;

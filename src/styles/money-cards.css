@@ -235,12 +235,14 @@
 .flow-half {
   position: relative;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
 }
 
 .flow-half.is-below {
-  align-items: flex-start;
+  justify-content: flex-start;
   border-top: 1px solid var(--axis);
 }
 
@@ -271,6 +273,12 @@
 .flow-column.is-hovered .flow-bar.is-saved,
 .flow-column.is-hovered .flow-bar.is-taken {
   background: color-mix(in srgb, var(--saved) 75%, var(--ink));
+}
+
+/* Two parts in one bar: only its outer end is rounded. */
+.flow-half > .flow-bar + .flow-bar.is-saved,
+.flow-half.is-below > .flow-bar.is-taken:has(+ .flow-bar) {
+  border-radius: 0;
 }
 
 /* A period still going, or only partly in the data: lighter. */

@@ -141,7 +141,8 @@ function toOtherBanks(rows: Row[], bank: string, holders: string[], names: strin
 
 /**
  * A move to or from a savings account ignored by hand (the sale of a flat put in a livret) still counts in what the
- * account was paid in, but not in a period's "to savings" or Put aside: it would dwarf the months around it.
+ * account was paid in, but not in a period's "to savings" or the kept chart's savings: it would dwarf the months around
+ * it.
  */
 export const countsAsSaved = (row: Row) => row.category !== 'ignored';
 

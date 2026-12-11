@@ -571,6 +571,10 @@
   background: var(--saved);
 }
 
+.chart-key-swatch.is-kept {
+  background: var(--down);
+}
+
 .chart-key-tick {
   width: 14px;
   border-top: 2px solid var(--ink);
@@ -793,8 +797,13 @@
   background: var(--down);
 }
 
+.ledger-dot.is-short,
 .ledger-dot.is-tax {
   background: var(--up);
+}
+
+.ledger-dot.is-saved {
+  background: var(--saved);
 }
 
 .ledger-dot.is-contributions {

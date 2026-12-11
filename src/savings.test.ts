@@ -144,7 +144,7 @@ describe('a livret at the current account’s bank', () => {
     expect(livret?.months.find(month => month.month === '2026-11')).toMatchObject({paidIn: 500, takenOut: 0});
   });
 
-  it('keeps a move ignored by hand in what was paid in, apart for Put aside and "to savings"', () => {
+  it('keeps a move ignored by hand in what was paid in, apart for the kept chart and "to savings"', () => {
     const livret = livretOf({flat: 'ignored'});
     expect(livret?.paidIn).toBe(11_000);
     expect(livret?.months.find(month => month.month === '2026-12')).toMatchObject({paidIn: 10_000, ignored: 10_000});

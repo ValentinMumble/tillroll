@@ -223,16 +223,15 @@ export default function App() {
     [currencyRows, period, grain, categories, chartSpan],
   );
   const periodRows = useMemo(() => rowsBetween(currencyRows, report.from, report.to), [currencyRows, report]);
-  // The payments that put money in a savings account or take it back (see savingsAccounts), by id, but the ones ignored
-  // by hand (see countsAsSaved), and what the period put in, less what it took back.
-  const savingsMoves = useMemo(
-    () =>
-      new Set(
-        savingsAccounts(currencyRows, today().slice(0, 7), data?.savingsValues ?? {}, holders).flatMap(account =>
-          account.moves.filter(countsAsSaved).map(row => row.id),
-        ),
-      ),
+  // The savings accounts; the payments that put money in one or take it back, by id, but the ones ignored by hand (see
+  // countsAsSaved), and what the period put in, less what it took back.
+  const savings = useMemo(
+    () => savingsAccounts(currencyRows, today().slice(0, 7), data?.savingsValues ?? {}, holders),
     [currencyRows, data?.savingsValues, holders],
+  );
+  const savingsMoves = useMemo(
+    () => new Set(savings.flatMap(account => account.moves.filter(countsAsSaved).map(row => row.id))),
+    [savings],
   );
   const toSavings = useMemo(
     () => periodRows.filter(row => savingsMoves.has(row.id)).reduce((sum, row) => sum - row.amount, 0),
@@ -697,6 +696,7 @@ export default function App() {
                       currency={currency}
                       categories={categories}
                       toSavings={toSavings}
+                      savings={savings}
                       span={chartSpan}
                       onSpan={changeChartSpan}
                     />
@@ -711,8 +711,6 @@ export default function App() {
                       balances={data?.balances ?? []}
                       onSave={(account, record) => void setSavings(account, record)}
                       onRemove={(account, date) => void removeSavings(account, date)}
-                      chartSpan={chartSpan}
-                      onChartSpan={changeChartSpan}
                     />
                   )}
                   {tab === 'categories' && (
