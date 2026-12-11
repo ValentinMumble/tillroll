@@ -32,7 +32,7 @@ const COUNTRIES: [string, string][] = [
 ];
 
 /** Shown first when the country lists them. */
-const FAVOURITES = ['Revolut', 'Crédit Coopératif'];
+const FAVOURITES = ['Revolut', 'Crédit Coopératif', 'Boursorama Banque'];
 
 /**
  * Picks a bank to connect through Enable Banking. In its free mode the app only reads accounts its owner linked in

@@ -1,6 +1,7 @@
 import {addDays, shiftPeriod} from './periods';
 import type {Row} from './rows';
 import type {Balance, SavingsStatements, SavingsValue, SavingsValues} from './types';
+import {namesMe} from './categories';
 import {plain} from './text';
 
 /**
@@ -105,6 +106,37 @@ function namesHolder(row: Row, holders: string[]) {
   return holders.some(holder => holder.trim().includes(' ') && text.includes(holder.trim().toLowerCase()));
 }
 
+/** The two sides of a move between one's accounts at two banks are this many days apart at most. */
+const OTHER_BANK_DAYS = 3;
+
+/**
+ * The payments at the livret's bank that name the holder but went to (or came from) one's account at another bank: a
+ * transfer to a new bank's account names the holder too. That bank shows the same amount the other way, a few days
+ * apart, naming the holder (a move to a savings pocket there names none). Each one explains one payment, and only when
+ * every payment at the livret's bank that fits it names the holder: one that does not ("VIR SEPA Jean Dupont", the
+ * name typed for the other account) is that transfer.
+ */
+function toOtherBanks(rows: Row[], bank: string, holders: string[], names: string[]) {
+  const atBank = new Map<string, Row[]>();
+  for (const row of rows) {
+    if (row.pending || (row.bank ?? 'Revolut') !== bank) continue;
+    const key = `${row.currency}|${Math.round(row.amount * 100)}`;
+    atBank.set(key, [...(atBank.get(key) ?? []), row]);
+  }
+  const daysApart = (first: Row, second: Row) =>
+    Math.abs(Date.parse(first.date) - Date.parse(second.date)) / 86_400_000;
+  const found = new Set<string>();
+  for (const row of rows) {
+    if (row.pending || (row.bank ?? 'Revolut') === bank || !namesMe(row.description, names)) continue;
+    const sides = (atBank.get(`${row.currency}|${Math.round(-row.amount * 100)}`) ?? []).filter(
+      side => daysApart(side, row) <= OTHER_BANK_DAYS && !found.has(side.id),
+    );
+    if (sides.length === 0 || sides.some(side => !namesHolder(side, holders))) continue;
+    found.add(sides.reduce((closest, side) => (daysApart(side, row) < daysApart(closest, row) ? side : closest)).id);
+  }
+  return found;
+}
+
 /**
  * A move to or from a savings account ignored by hand (the sale of a flat put in a livret) still counts in what the
  * account was paid in, but not in a period's "to savings" or Put aside: it would dwarf the months around it.
@@ -138,12 +170,15 @@ export function savingsAccounts(
       );
       const bank = mostCommon(named.map(row => row.bank ?? 'Revolut'));
       const bankHolders = key === 'livret' && bank ? (holders[bank] ?? []) : [];
+      const otherBanks =
+        bank && bankHolders.length ? toOtherBanks(rows, bank, bankHolders, Object.values(holders).flat()) : null;
       const moves = bankHolders.length
         ? rows.filter(
             row =>
               !row.pending &&
               !INTEREST.test(row.description) &&
-              (pattern.test(row.description) || ((row.bank ?? 'Revolut') === bank && namesHolder(row, bankHolders))),
+              (pattern.test(row.description) ||
+                ((row.bank ?? 'Revolut') === bank && namesHolder(row, bankHolders) && !otherBanks?.has(row.id))),
           )
         : named;
       const isAdded = isAddedAccount(key);

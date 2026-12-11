@@ -365,6 +365,11 @@ describe('days and picks', () => {
     expect(rowsOf([deferred])(deferred).date).toBe('2026-08-27');
   });
 
+  it('dates a Boursorama card payment on the day its text gives', () => {
+    const late = payment({description: 'CARTE 27/08/26 CAFE POP CB*1234', amount: -4.5, date: '2026-08-29'});
+    expect(rowsOf([late])(late).date).toBe('2026-08-27');
+  });
+
   it('gives a store and amount the category picked twice for it', () => {
     const first = payment({description: 'Barbin', kind: 'transfer', amount: -852, date: '2026-08-05'});
     const second = payment({description: 'Barbin', kind: 'transfer', amount: -852, date: '2026-09-05'});

@@ -87,6 +87,10 @@
   color: var(--bank-la-nef);
 }
 
+.bank-badge.is-boursorama {
+  color: var(--bank-boursorama);
+}
+
 /* A price that went up costs more: red; down: green. */
 .tag.is-up {
   color: var(--up);

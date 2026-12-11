@@ -103,16 +103,26 @@ describe('a livret at the current account’s bank', () => {
     move('joint', '2026-11-30', 391.1, 'VIR INST M DUPONT JEAN'),
     // The sale of a flat, put in the livret and ignored by hand.
     move('flat', '2026-12-02', -10_000, 'VIR SEPA M DUPONT JEAN'),
+    // To one's new account at another bank: it names the holder too, and shows there the next day.
+    move('new-bank', '2026-12-08', -800, 'VIR SEPA M DUPONT JEAN'),
+    {...move('new-bank-in', '2026-12-09', 800, 'VIR SEPA M DUPONT JEAN'), bank: 'Boursorama Banque'},
   ];
   const livretOf = (paymentCategories = {}) =>
     savingsAccounts(
-      toRows(moves, {rules: {}, categories: categoriesFrom([]), merges: {}, labels: {}, paymentCategories}),
+      toRows(moves, {
+        rules: {},
+        categories: categoriesFrom([]),
+        merges: {},
+        labels: {},
+        paymentCategories,
+        me: ['M DUPONT JEAN'],
+      }),
       '2026-12',
       {},
-      {'Crédit Coopératif': ['M DUPONT JEAN']},
+      {'Crédit Coopératif': ['M DUPONT JEAN'], 'Boursorama Banque': ['M DUPONT JEAN']},
     ).find(account => account.key === 'livret');
 
-  it('takes a transfer naming the holder as a move, but not an instant one from another bank', () => {
+  it('takes a transfer naming the holder as a move, but not an instant one or one to another bank', () => {
     const livret = livretOf();
     expect(livret?.moves.map(row => row.id)).toEqual(['flat', 'ldds-nov', 'ldds-oct']);
     expect(livret?.months.find(month => month.month === '2026-11')).toMatchObject({paidIn: 500, takenOut: 0});

@@ -254,7 +254,8 @@ function kindOf(item: BankTransaction, amount: number, text: string): Kind {
   if (mcc) return amount < 0 ? 'card' : 'refund';
   if (/\bexchanged?\b/i.test(text)) return 'exchange';
   if (/top.?up/i.test(text)) return 'topup';
-  if (amount > 0) return /refund|rembours/i.test(text) ? 'refund' : 'income';
+  // Boursorama calls a card refund an "AVOIR".
+  if (amount > 0) return /refund|rembours|^avoir\b/i.test(text) ? 'refund' : 'income';
   // A card payment has no account on the other side: a payment to an IBAN is a transfer.
   if (item.creditor_account?.iban || /^(to|transfer to|virement|vir)\b|\b(pocket|vault|savings)\b/i.test(text)) {
     return 'transfer';

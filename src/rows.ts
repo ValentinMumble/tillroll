@@ -142,10 +142,13 @@ export const bankMergeKey = (storeKey: string, bank: string) => `${storeKey}@${b
 
 /**
  * The day a card payment was made. A deferred debit card is booked at the start of the next month, with the day of
- * the payment in the text: "CB CAFE POP FACT 270826" was paid on 27 Aug 2026.
+ * the payment in the text: "CB CAFE POP FACT 270826" was paid on 27 Aug 2026. Boursorama books a card payment a day
+ * or two late and writes its day first: "CARTE 27/08/26 CAFE POP CB*1234".
  */
 function paidOn({date, description}: Transaction) {
-  const fact = /\bFACT (\d{2})(\d{2})(\d{2})\b/.exec(description);
+  const fact =
+    /\bFACT (\d{2})(\d{2})(\d{2})\b/.exec(description) ??
+    /^(?:CARTE|AVOIR|RETRAIT DAB) (\d{2})\/(\d{2})\/(\d{2})\b/.exec(description);
   if (!fact) return date;
   const day = `20${fact[3]}-${fact[2]}-${fact[1]}`;
   return !Number.isNaN(Date.parse(day)) && day <= date && day >= addDays(date, -62) ? day : date;

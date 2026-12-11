@@ -4,6 +4,7 @@ export const BANKS: Record<string, {letter: string; tone: string}> = {
   'Crédit Coopératif': {letter: 'C', tone: 'credit-cooperatif'},
   PayPal: {letter: 'P', tone: 'paypal'},
   'La Nef': {letter: 'N', tone: 'la-nef'},
+  'Boursorama Banque': {letter: 'B', tone: 'boursorama'},
 };
 
 /** The banks with a letter of their own. */
