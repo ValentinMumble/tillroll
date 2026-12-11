@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {BANK_NAMES} from '../banks';
+import {BANK_NAMES, bankName} from '../banks';
 import {money, parseAmount} from '../format';
 import {addDays, dayLabel, periodEnd, periodLabel, shiftPeriod, shortMonth, today} from '../periods';
 import type {Row} from '../rows';
@@ -368,7 +368,7 @@ export function Savings({
   // Where the money is now: each bank, then each savings account, in the order they always come (see WorthSplit).
   const bankParts: WorthPart[] = [...banks.values()].sort(byBank).map(balance => ({
     key: balance.bank,
-    name: balance.bank,
+    name: bankName(balance.bank),
     bank: balance.bank,
     amount: balance.amount,
     estimated: false,

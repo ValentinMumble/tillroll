@@ -28,6 +28,7 @@ describe('storeName', () => {
     ['AVOIR 07/12/26 CAFE POP CB*1234', 'Cafe Pop'],
     ['CARTE 05/12/26 ETSY 25,00USD 1 EURO = 1,0918 CB*1234', 'Etsy'],
     ['CARTE 05/12/26 SUMUP *CAFE DU COIN CB*1234', 'Cafe Du Coin'],
+    ['Carte 05/12/26 Cafe Pop Cb*1234', 'Cafe Pop'],
   ])('%s is %s', (description, name) => {
     expect(storeName(description)).toBe(name);
   });

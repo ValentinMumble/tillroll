@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {fetchBanks} from '../api';
+import {bankName} from '../banks';
 import {useDialog} from '../useDialog';
 import {plain} from '../text';
 
@@ -61,13 +62,13 @@ export function BankDialog({connected, busy, onConnect, onClose}: Props) {
   const failure = loaded?.country === country ? (loaded.failure ?? null) : null;
 
   const words = plain(query).split(/\s+/).filter(Boolean);
-  const matching = (banks ?? []).filter(name => words.every(word => plain(name).includes(word)));
+  const matching = (banks ?? []).filter(name => words.every(word => plain(`${name} ${bankName(name)}`).includes(word)));
   const favourites = matching.filter(name => FAVOURITES.includes(name));
   const others = matching.filter(name => !FAVOURITES.includes(name));
 
   const line = (name: string) => (
     <li key={name}>
-      <span>{name}</span>
+      <span>{bankName(name)}</span>
       {connected.includes(name) ? (
         <span className="muted">connected</span>
       ) : (

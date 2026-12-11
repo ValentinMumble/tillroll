@@ -1,4 +1,5 @@
 import {type CSSProperties, useContext, useEffect, useRef, useState} from 'react';
+import {bankName} from '../banks';
 import {type Categories, colourStyle} from '../categories';
 import {money} from '../format';
 import {suggestLabels, tidyLabel, withLabel} from '../labels';
@@ -584,7 +585,7 @@ export function Payments({
                 {/* The bank picked stays listed in a period without its payments. */}
                 {[...new Set([...bankCounts.keys(), ...(bank ? [bank] : [])])].sort().map(name => (
                   <option key={name} value={name}>
-                    {name} ({bankCounts.get(name) ?? 0})
+                    {bankName(name)} ({bankCounts.get(name) ?? 0})
                   </option>
                 ))}
               </select>

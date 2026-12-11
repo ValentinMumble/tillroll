@@ -148,7 +148,7 @@ export const bankMergeKey = (storeKey: string, bank: string) => `${storeKey}@${b
 function paidOn({date, description}: Transaction) {
   const fact =
     /\bFACT (\d{2})(\d{2})(\d{2})\b/.exec(description) ??
-    /^(?:CARTE|AVOIR|RETRAIT DAB) (\d{2})\/(\d{2})\/(\d{2})\b/.exec(description);
+    /^(?:carte|avoir|retrait dab) (\d{2})\/(\d{2})\/(\d{2})\b/i.exec(description);
   if (!fact) return date;
   const day = `20${fact[3]}-${fact[2]}-${fact[1]}`;
   return !Number.isNaN(Date.parse(day)) && day <= date && day >= addDays(date, -62) ? day : date;

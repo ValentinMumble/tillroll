@@ -1,4 +1,5 @@
 import type {ReactNode} from 'react';
+import {bankName} from '../banks';
 import {money} from '../format';
 import {dayLabel, today} from '../periods';
 import {bankBalances, byBank} from '../savings';
@@ -33,10 +34,10 @@ export function Balances({balances, currency, onSavings, children}: Props) {
       <p className="balances-total">{money(total, currency, true)}</p>
       <ul className="balance-lines">
         {banks.map(balance => (
-          <li key={balance.bank} title={`${balance.bank}: ${money(balance.amount, currency, true)}`}>
+          <li key={balance.bank} title={`${bankName(balance.bank)}: ${money(balance.amount, currency, true)}`}>
             <span className="balance-bank">
               <BankBadge bank={balance.bank} />
-              <span>{balance.bank}</span>
+              <span>{bankName(balance.bank)}</span>
             </span>
             <span className={`balance-amount${balance.amount < 0 ? ' is-negative' : ''}`}>
               {money(balance.amount, currency)}

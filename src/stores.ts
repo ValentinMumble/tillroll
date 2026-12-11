@@ -41,9 +41,11 @@ const PROCESSOR =
  * A French bank's card payment around the store's name: "CB CAFE POP FACT 270826 378902******7" (the day it was
  * paid, then the card). The card's own statement says "CAFE POP": both make one store. Boursorama writes the day first
  * and the card last, with the amount in a foreign currency before it: "CARTE 05/12/26 CAFE POP CB*1234", "AVOIR ..."
- * for a refund, "RETRAIT DAB ..." for cash, "CARTE 05/12/26 ETSY 25,00USD 1 EURO = 1,0918 CB*1234".
+ * for a refund, "RETRAIT DAB ..." for cash, "CARTE 05/12/26 ETSY 25,00USD 1 EURO = 1,0918 CB*1234". Its sync may
+ * write them in small letters ("Carte 05/12/26 ...").
  */
-const CARD_PREFIX = /^(CB|(CARTE|AVOIR|RETRAIT DAB) \d{2}\/\d{2}\/\d{2,4})\s+(?=\S)/;
+const CARD_PREFIX = /^CB\s+(?=\S)/;
+const DATED_CARD_PREFIX = /^(carte|avoir|retrait dab) \d{2}\/\d{2}\/\d{2,4}\s+(?=\S)/i;
 const CARD_SUFFIX = /\s+(FACT\b.*|\d+,\d{2} ?[A-Z]{3}\b.*|CB\*\S*)$/i;
 const TRANSFER_WORDS = /^(to|from|payment from|refund from|transfer (to|from)|virement (à|a|de|vers)|paiement à)\s+/i;
 
@@ -63,6 +65,7 @@ export function storeName(description: string) {
   for (const [pattern, name] of BRANDS) if (pattern.test(text)) return name;
   const name = text
     .replace(CARD_PREFIX, '')
+    .replace(DATED_CARD_PREFIX, '')
     .replace(CARD_SUFFIX, '')
     .replace(PROCESSOR, '')
     .replace(TRANSFER_WORDS, '')

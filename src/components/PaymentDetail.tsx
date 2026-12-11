@@ -1,3 +1,4 @@
+import {bankName} from '../banks';
 import {money} from '../format';
 import {dayLabel} from '../periods';
 import {partlyGivenBack, type Row} from '../rows';
@@ -13,7 +14,7 @@ export function PaymentDetail({row}: {row: Row}) {
       {row.time ? `, ${row.time}` : ''} · {money(row.amount, row.currency, true)}
       {partlyGivenBack(row) ? ` · ${money(row.spend, row.currency, true)} net` : ''}
       <span className="sheet-bank-text">
-        {row.bank ?? 'Revolut'}: {row.description}
+        {bankName(row.bank ?? 'Revolut')}: {row.description}
       </span>
     </>
   );

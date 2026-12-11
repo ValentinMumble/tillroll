@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useMemo, useState} from 'react';
+import {bankName} from './banks';
 import type {Category} from './categories';
 import {BankDialog} from './components/BankDialog';
 import {CategoryBreakdown, type Focus, StoreBreakdown} from './components/Breakdown';
@@ -303,8 +304,8 @@ export default function App() {
       ? connections
           .map(item =>
             item.expired
-              ? `${item.bank}: access expired`
-              : `${item.bank} · ${item.syncedAt ? `synced ${timeAgo(item.syncedAt)}` : 'not synced yet'}`,
+              ? `${bankName(item.bank)}: access expired`
+              : `${bankName(item.bank)} · ${item.syncedAt ? `synced ${timeAgo(item.syncedAt)}` : 'not synced yet'}`,
           )
           .join(' · ')
       : !isOwner && data
@@ -324,7 +325,7 @@ export default function App() {
         disabled={busy !== null}
         onClick={() => void connect({name: item.bank, country: item.id.split('|')[1] ?? 'FR'})}
       >
-        Reconnect {item.bank}
+        Reconnect {bankName(item.bank)}
       </button>
     ));
   const canSync = isOwner && live.length > 0;
@@ -373,7 +374,7 @@ export default function App() {
             className="link-button"
             onClick={() => void disconnect(item)}
           >
-            Disconnect {item.bank}
+            Disconnect {bankName(item.bank)}
           </button>
         ))
       : []),
