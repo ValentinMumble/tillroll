@@ -214,6 +214,36 @@ export function yearEstimate(payslips: Payslip[], rateNow: TaxRate | null = null
 }
 
 /**
+ * The income tax a month puts aside (see yearEstimate): its share of what is still to pay, from the first month of the
+ * latest year pay took none of; 0 for any other month.
+ */
+export function taxPutAside(estimate: ReturnType<typeof yearEstimate>, month: string) {
+  const applies = estimate?.untaxed && month >= estimate.untaxed.from && month.startsWith(estimate.year);
+  return applies && estimate.perMonth ? estimate.perMonth : 0;
+}
+
+/**
+ * The income tax each month puts aside (see taxPutAside), each from its own year's estimate on the payslips to the end
+ * of that year: the months pay took none of keep theirs once a later year's pay takes tax again.
+ */
+export function taxPutAsideBy(payslips: Payslip[], rateNow: TaxRate | null = null) {
+  const byYear = new Map<string, ReturnType<typeof yearEstimate>>();
+  return (month: string) => {
+    const year = month.slice(0, 4);
+    if (!byYear.has(year)) {
+      byYear.set(
+        year,
+        yearEstimate(
+          payslips.filter(payslip => payslip.month.slice(0, 4) <= year),
+          rateNow,
+        ),
+      );
+    }
+    return taxPutAside(byYear.get(year) ?? null, month);
+  };
+}
+
+/**
  * The unemployment benefits of a stretch with no payslip, from the tax notices: benefits are declared with the salaries,
  * so in each of its years what the notice gives the first declarant beyond the payslips' taxable pay. 0 with no notice.
  */

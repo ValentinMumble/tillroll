@@ -1,6 +1,7 @@
 import type {
   Balance,
   Budgets,
+  SavingsGoals,
   CategoryEdit,
   EarlierRules,
   Grants,
@@ -31,6 +32,8 @@ import {
   PAYSLIPS,
   redis,
   RULES,
+  SAVINGS_GOALS,
+  SAVINGS_ORDER,
   SAVINGS_STATEMENTS,
   SAVINGS_VALUES,
   type StoredTransaction,
@@ -47,7 +50,7 @@ import {connections, pendingByBank} from './sync.js';
  * The owner's data, for GET /api/data and the answer to a sync: the transactions (bank sync and imported
  * statements), how they are sorted (categories per store, categories changed, stores merged, money in linked to what
  * it pays back, labels and the trips among them), the savings values typed by hand and the statements read from PDFs,
- * the payslips' figures, the budgets, and the bank connections with their accounts' balances. Its `version` is a fingerprint of all that:
+ * the payslips' figures, the budgets and the savings goals, and the bank connections with their accounts' balances. Its `version` is a fingerprint of all that:
  * the page sends the one it has, and a sync answers "unchanged" instead of the same few megabytes again.
  */
 export async function ownerData() {
@@ -83,6 +86,8 @@ async function readOwnerData() {
     taxNotices,
     grants,
     budgets,
+    savingsGoals,
+    savingsOrder,
     balances,
     current,
     orders,
@@ -105,6 +110,8 @@ async function readOwnerData() {
     store.hgetall<TaxNotices>(TAX_NOTICES),
     store.hgetall<Grants>(GRANTS),
     store.hgetall<Budgets>(BUDGETS),
+    store.hgetall<SavingsGoals>(SAVINGS_GOALS),
+    store.get<string[]>(SAVINGS_ORDER),
     store.hgetall<Record<string, Balance>>(BALANCES),
     connections(),
     shopOrders(),
@@ -132,6 +139,8 @@ async function readOwnerData() {
     taxNotices: inKeyOrder(taxNotices),
     grants: inKeyOrder(grants),
     budgets: inKeyOrder(budgets),
+    savingsGoals: inKeyOrder(savingsGoals),
+    savingsOrder: savingsOrder ?? [],
     // The balances of the banks still connected.
     balances: Object.values(inKeyOrder(balances)).filter(balance => current.some(item => item.bank === balance.bank)),
     connections: current.sort((first, second) => byText(first.id, second.id)),

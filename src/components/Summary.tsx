@@ -1,7 +1,8 @@
 import type {ReactNode} from 'react';
 import {money} from '../format';
-import type {Grain} from '../periods';
+import {type Grain, periodLabel, shiftPeriod} from '../periods';
 import {type Report, timeAndMoney, waitingForPay} from '../report';
+import {putAsideSplit} from '../savings';
 import {Delta} from './Delta';
 import {PaceCompare} from './PaceCompare';
 import {LedgerRow} from './Ledger';
@@ -13,6 +14,8 @@ interface Props {
   currency: string;
   /** What the period put in savings accounts, less what it took back. */
   toSavings: number;
+  /** The month's savings goal, if any: its savings line says how it does against it. */
+  savingsGoal?: number | null;
   /** The income tax to put aside for the period, when pay took none (see TaxStatus); 0 otherwise. */
   incomeTax?: number;
   /** The banks' balances (see Balances), beside the total on a wide screen, at the end on a phone. */
@@ -21,28 +24,31 @@ interface Props {
 
 /**
  * The receipt: what the period kept of what came in, large, then the money list it comes from and what follows it, each
- * figure once: money in, what was spent (with how it compares under it), what went to savings, the
- * income tax to put aside in a month pay took none, and what is left once those are out. Beside it the spending day by
+ * figure once: money in, what was spent (with how it compares under it), what went to savings, and what that left in the
+ * bank. Under it, apart, what to put aside: the income tax pay took none of and the savings goal, each ticked once
+ * what went to savings covers it. Beside it the spending day by
  * day against the period before's; under it the rings (time against money) with a short key, or one grey line with the
  * day when there are none. The balances and the income tax beside; the categories are in the Top categories card under
  * it. While a period still waits for its pay (or nothing came in), what it kept means nothing yet: the large number is
  * what it cost, and nothing is left to count.
  */
-export function Summary({report, grain, currency, toSavings, incomeTax = 0, balances}: Props) {
+export function Summary({report, grain, currency, toSavings, savingsGoal = null, incomeTax = 0, balances}: Props) {
   const {current, baseline, ongoing} = report;
   const pace = report.pace;
   const left = pace ? pace.days - pace.spent.length : 0;
   // What the period kept of what came in (Money in and out's figure), or spent beyond it.
   const kept = current.moneyIn - current.total;
   const showKept = current.moneyIn >= 0.5 && !waitingForPay(report);
-  // Moves to savings are not spending, so what was kept holds them; so does the income tax pay did not take. The tax
-  // can be paid from savings: what went to savings covers it, and only the rest still comes out of what was kept.
-  // What is left once they are out (less than nothing: short).
+  // Moves to savings are not spending, so what was kept holds them: what stays in the bank is the rest (less than
+  // nothing: the bank paid for some of them). The income tax pay did not take and the savings goal are what to put
+  // aside, not more money out; the goal comes on top of the tax.
   const moved = Math.abs(toSavings) >= 0.5;
   const tax = incomeTax >= 0.5 ? incomeTax : 0;
-  const taxInSavings = Math.min(tax, Math.max(toSavings, 0));
-  const taxLeft = tax - taxInSavings;
-  const leftOver = showKept && (moved || tax > 0) ? kept - toSavings - taxLeft : null;
+  const targets = tax > 0 || savingsGoal !== null;
+  // The tax comes first from what stayed in the bank (none while the period waits for its pay), then from savings.
+  const split = putAsideSplit(showKept ? kept : toSavings, toSavings, tax);
+  // Shown with the savings line, even when nothing moved, so the list keeps its lines from one period to the next.
+  const leftOver = showKept && (moved || targets) ? kept - toSavings : null;
   const spentWords = ongoing ? 'Spent so far' : 'Spent';
   const rings = Boolean(pace && timeAndMoney(pace, ongoing, grain, currency).whole);
   // Against the period before, in short ("▼ €1,033 vs last month"): the small chart beside it shows "at this point",
@@ -58,37 +64,39 @@ export function Summary({report, grain, currency, toSavings, incomeTax = 0, bala
         {baseline.short}
       </>
     ));
-  // What follows what was kept: savings, the income tax to put aside, what is left.
+  // What follows what was kept: savings and what stayed in the bank, then, apart, what to put aside.
   const after = (
     <>
-      {moved && (
+      {(moved || targets) && (
         <LedgerRow
           label={toSavings < 0 ? 'Taken from savings' : 'To savings'}
-          value={`${toSavings < 0 ? '+' : '−'}${money(Math.abs(toSavings), currency)}`}
-          note={taxInSavings >= 0.5 ? `${money(taxInSavings, currency)} of it for income tax` : undefined}
-        />
-      )}
-      {taxLeft >= 0.5 && (
-        <LedgerRow
-          label="Income tax"
-          value={`−${money(taxLeft, currency)}`}
-          swatch="tax"
-          note={taxInSavings >= 0.5 ? `the rest of ${money(tax, currency)}` : undefined}
+          value={moved ? `${toSavings < 0 ? '+' : '−'}${money(Math.abs(toSavings), currency)}` : money(0, currency)}
         />
       )}
       {leftOver !== null && (
-        <LedgerRow label={leftOver < 0 ? 'Short' : 'Left'} value={money(Math.abs(leftOver), currency)} total />
+        <LedgerRow
+          label={leftOver < 0 ? 'Taken from the bank' : 'Left in the bank'}
+          value={money(Math.abs(leftOver), currency)}
+          total
+        />
+      )}
+      {targets && <p className="ledger-head">Put aside</p>}
+      {tax > 0 && <Target label="Income tax" amount={tax} done={split.taxCovered} currency={currency} />}
+      {savingsGoal !== null && (
+        <Target label="Savings goal" amount={savingsGoal} done={split.towardGoal} currency={currency} />
       )}
     </>
   );
-  // This period's spending day by day against the one before's, small beside the large number.
-  const compare = ongoing && pace && (
-    <PaceCompare
-      pace={pace}
-      currency={currency}
-      word={grain === 'week' ? 'week' : grain === 'year' ? 'year' : 'month'}
-    />
-  );
+  // This period's spending day by day against the one before's, small beside the large number; a period over is drawn
+  // whole, its tooltip naming both ("Nov", "Oct").
+  const word = grain === 'week' ? 'week' : grain === 'year' ? 'year' : 'month';
+  const names = ongoing
+    ? {now: `This ${word}`, before: `Last ${word}`}
+    : {
+        now: periodLabel(report.period, grain, true),
+        before: periodLabel(shiftPeriod(report.period, grain, -1), grain, true),
+      };
+  const compare = pace && <PaceCompare pace={pace} currency={currency} names={names} ongoing={ongoing} />;
   return (
     <div className="summary">
       <div className="summary-main">
@@ -123,7 +131,7 @@ export function Summary({report, grain, currency, toSavings, incomeTax = 0, bala
               <div className="summary-figures">
                 <p className="hero">{money(current.total, currency)}</p>
                 {comparison && <p className="summary-note">{comparison}</p>}
-                {(current.moneyIn >= 0.5 || moved || tax > 0) && (
+                {(current.moneyIn >= 0.5 || moved || targets) && (
                   <div className="ledger summary-ledger">
                     {current.moneyIn >= 0.5 && (
                       <LedgerRow
@@ -150,5 +158,31 @@ export function Summary({report, grain, currency, toSavings, incomeTax = 0, bala
       </div>
       {balances}
     </div>
+  );
+}
+
+/**
+ * Something to put aside, against what covers it (see putAsideSplit), on one line: ✓ and its amount once covered, else
+ * ✗ and how far it got ("€800 of €1,200").
+ */
+function Target({label, amount, done, currency}: {label: string; amount: number; done: number; currency: string}) {
+  const met = done >= amount - 0.5;
+  return (
+    <LedgerRow
+      label={
+        <>
+          <span className={`target-mark ${met ? 'is-met' : 'is-missed'}`} aria-hidden="true">
+            {met ? '✓' : '✗'}
+          </span>
+          {label}
+          <span className="visually-hidden">{met ? ', put aside' : ', not yet put aside'}</span>
+        </>
+      }
+      value={
+        met
+          ? money(amount, currency)
+          : `${done < -0.5 ? '−' : ''}${money(Math.abs(done), currency)} of ${money(amount, currency)}`
+      }
+    />
   );
 }

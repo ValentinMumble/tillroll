@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {yearEstimate} from './career';
+import {taxPutAsideBy, yearEstimate} from './career';
 import {incomeTaxAlone} from './incomeTax';
 import type {Payslip} from './types';
 
@@ -60,5 +60,19 @@ describe('yearEstimate', () => {
     expect(yearEstimate(payslips, {rate: 15, set: '2026-10-01'})?.toBeTaken).toBeCloseTo(600);
     // Typed on 1 November: it would count from January, so December takes nothing.
     expect(yearEstimate(payslips, {rate: 15, set: '2026-11-01'})?.toBeTaken).toBe(0);
+  });
+
+  it("keeps the tax to put aside on a year's untaxed months once pay takes tax again", () => {
+    const payslips = [
+      ...['01', '02', '03', '04', '05', '06', '07', '08', '09'].map(month => payslip(`2026-${month}`, 12)),
+      ...['10', '11', '12'].map(month => payslip(`2026-${month}`, 0)),
+      payslip('2027-01', 12),
+    ];
+    const taxFor = taxPutAsideBy(payslips);
+    const perMonth = yearEstimate(payslips.slice(0, 12))?.perMonth ?? 0;
+    expect(perMonth).toBeGreaterThan(0);
+    expect(taxFor('2026-11')).toBeCloseTo(perMonth);
+    expect(taxFor('2026-09')).toBe(0);
+    expect(taxFor('2027-01')).toBe(0);
   });
 });

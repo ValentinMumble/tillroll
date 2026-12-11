@@ -1,6 +1,7 @@
 import type {
   Balance,
   Budgets,
+  SavingsGoals,
   CategoryEdit,
   CategoryKey,
   Connection,
@@ -82,6 +83,10 @@ export interface OwnerData {
   taxNotices?: TaxNotices;
   grants?: Grants;
   budgets: Budgets;
+  /** How much to put in savings each month, by the month it starts. */
+  savingsGoals?: SavingsGoals;
+  /** The savings accounts' keys in the order Money lists them. */
+  savingsOrder?: string[];
   balances: Balance[];
   connections: Connection[];
   /** Colisée's orders, to show on the payments that paid them (see orders.ts). */
@@ -196,6 +201,16 @@ export function saveTaxNotices(notices: Record<string, TaxNotice | null>) {
 /** The income tax rate typed from impots.gouv.fr (null takes it off). */
 export function saveTaxRate(taxRate: TaxRate | null) {
   return request<{ok: true}>('/api/sorting?part=tax-rate', {method: 'PUT', body: JSON.stringify({taxRate})});
+}
+
+/** How much to put in savings each month from a month on, 0 for none (null takes that change off). */
+/** The savings accounts' keys in the order Money lists them. */
+export function saveSavingsOrder(order: string[]) {
+  return request<{ok: true}>('/api/sorting?part=savings-order', {method: 'PUT', body: JSON.stringify({order})});
+}
+
+export function saveSavingsGoal(month: string, amount: number | null) {
+  return request<{ok: true}>('/api/sorting?part=savings-goal', {method: 'PUT', body: JSON.stringify({month, amount})});
 }
 
 /** Shares an employer granted, by key (null takes one off). */

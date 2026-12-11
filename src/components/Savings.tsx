@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {loadValuesOpen, saveValuesOpen} from '../storage';
 import {BANK_NAMES, bankName} from '../banks';
 import {money, parseAmount} from '../format';
 import {addDays, dayLabel, periodEnd, periodLabel, shiftPeriod, shortMonth, today} from '../periods';
@@ -10,12 +11,14 @@ import {
   byBank,
   estimateNow,
   growthBetween,
+  inOrder,
   type SavingsAccount,
   savingsAccounts,
   valueOn,
 } from '../savings';
 import type {Balance, SavingsRecord, SavingsStatement, SavingsStatements, SavingsValue, SavingsValues} from '../types';
 import {BankBadge} from './BankBadge';
+import {Info} from './Info';
 import {LedgerRow} from './Ledger';
 import {type WorthMonth, type WorthPart, WorthChart, WorthSplit} from './NetWorth';
 import {StatementSection} from './StatementSection';
@@ -36,6 +39,9 @@ interface Props {
   onSave: (account: string, record: SavingsRecord | null) => void;
   /** A value typed taken off (by its day), or with null an account added by hand, with an Undo. */
   onRemove: (account: string, date: string | null) => void;
+  /** The accounts' keys in the order chosen, and its change (see AccountOrder). */
+  order: string[];
+  onOrder: (order: string[]) => void;
 }
 
 /** An account lists this many of its latest values; the rest on request. */
@@ -89,6 +95,11 @@ function AccountCard({
   const [date, setDate] = useState(today());
   const [value, setValue] = useState('');
   const [allValues, setAllValues] = useState(false);
+  // The values typed fold as last left in this browser; else open while there is none to type the first, and always
+  // on the assurance vie, whose value is typed most often.
+  const [valuesOpen, setValuesOpen] = useState(
+    () => loadValuesOpen()[account.key] ?? (account.key === 'assurance-vie' || !values.length),
+  );
   const years = new Map<string, number>();
   for (const month of account.months) {
     years.set(month.month.slice(0, 4), (years.get(month.month.slice(0, 4)) ?? 0) + month.paidIn - month.takenOut);
@@ -137,14 +148,16 @@ function AccountCard({
         ) : latest && estimate ? (
           <>
             {!sums && <span className="view-total">{money(estimate.value, currency, true)}</span>}
-            <span className="hint">
-              {estimate.isEstimate
-                ? `estimate: ${money(latest.value, currency, true)} on ${dayLabel(latest.date, true)}, ` +
-                  (estimate.moved > 0
-                    ? `plus ${money(estimate.moved, currency, true)} paid in since`
-                    : `less ${money(-estimate.moved, currency, true)} taken out since`)
-                : `${sums ? 'value ' : ''}on ${dayLabel(latest.date, true)}`}
-            </span>
+            {estimate.isEstimate ? (
+              <Info>
+                An estimate: {money(latest.value, currency, true)} typed on {dayLabel(latest.date, true)},{' '}
+                {estimate.moved > 0
+                  ? `plus ${money(estimate.moved, currency, true)} paid in since.`
+                  : `less ${money(-estimate.moved, currency, true)} taken out since.`}
+              </Info>
+            ) : (
+              <span className="hint">{`${sums ? 'value ' : ''}on ${dayLabel(latest.date, true)}`}</span>
+            )}
           </>
         ) : paidIn ? (
           <>
@@ -152,7 +165,10 @@ function AccountCard({
             <span className="hint">{paidIn}</span>
           </>
         ) : (
-          <span className="hint">added by hand: no payment shows money moved to it</span>
+          <>
+            <span className="hint">added by hand</span>
+            <Info label="About this account">No payment shows money moved to it.</Info>
+          </>
         )}
         {onRemove && (
           <button type="button" className="link-button" onClick={onRemove}>
@@ -206,9 +222,17 @@ function AccountCard({
       )}
       <ValueChart values={sorted} currency={currency} />
       {statement && <StatementSection statement={statement} currency={currency} />}
-      {/* The values typed by hand, folded once there are some: open while there is none to type the first, and always
-          on the assurance vie, whose value is typed most often. */}
-      <details className="fold savings-value" open={typed.length === 0 || account.key === 'assurance-vie'}>
+      {/* The values typed by hand, open or folded as last left (see valuesOpen). */}
+      <details
+        className="fold savings-value"
+        open={valuesOpen}
+        onToggle={event => {
+          const open = event.currentTarget.open;
+          if (open === valuesOpen) return;
+          setValuesOpen(open);
+          saveValuesOpen(account.key, open);
+        }}
+      >
         <summary>{typed.length ? `Values typed (${typed.length})` : 'Type its value'}</summary>
         {growth === null && (
           <p className="muted">
@@ -277,11 +301,75 @@ function AccountCard({
 }
 
 /**
+ * The open accounts' order, for their cards, the net worth's bar and the savings everywhere: a link that opens the list
+ * of them, each with ↑ and ↓ to move it, saved at each move.
+ */
+function AccountOrder({accounts, onOrder}: {accounts: SavingsAccount[]; onOrder: (order: string[]) => void}) {
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return (
+      <button type="button" className="link-button account-order-open" onClick={() => setOpen(true)}>
+        Reorder accounts
+      </button>
+    );
+  }
+  const keys = accounts.map(account => account.key);
+  function move(index: number, step: number) {
+    const next = [...keys];
+    [next[index], next[index + step]] = [next[index + step], next[index]];
+    onOrder(next);
+  }
+  return (
+    <div className="account-order">
+      <ol>
+        {accounts.map((account, index) => (
+          <li key={account.key}>
+            <span>{account.name}</span>
+            <button
+              type="button"
+              className="order-button"
+              aria-label={`Move ${account.name} up`}
+              disabled={index === 0}
+              onClick={() => move(index, -1)}
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              className="order-button"
+              aria-label={`Move ${account.name} down`}
+              disabled={index === accounts.length - 1}
+              onClick={() => move(index, 1)}
+            >
+              ↓
+            </button>
+          </li>
+        ))}
+      </ol>
+      <button type="button" className="link-button" onClick={() => setOpen(false)}>
+        Done
+      </button>
+    </div>
+  );
+}
+
+/**
  * Savings: each account money is put aside in (an assurance vie, a livret, Revolut's savings), what went in and out
  * month by month and year by year, and its value when typed by hand, with how much it grew beyond what was paid in.
  */
-export function Savings({rows, currency, values, statements, holders, balances, onSave, onRemove}: Props) {
-  const accounts = savingsAccounts(rows, today().slice(0, 7), values, holders, statements);
+export function Savings({
+  rows,
+  currency,
+  values,
+  statements,
+  holders,
+  balances,
+  onSave,
+  onRemove,
+  order,
+  onOrder,
+}: Props) {
+  const accounts = inOrder(savingsAccounts(rows, today().slice(0, 7), values, holders, statements), order);
   // Each bank's first payment in Tillroll (rows come newest first).
   const firstDays = new Map<string, string>();
   for (const row of rows) firstDays.set(row.bank ?? 'Revolut', row.date);
@@ -404,15 +492,14 @@ export function Savings({rows, currency, values, statements, holders, balances, 
           <header className="card-head">
             <h2>{banks.size > 0 ? 'Net worth' : 'Total savings'}</h2>
             <span className="view-total">{money(bankTotal + total, currency, true)}</span>
-            <span className="hint">
-              {estimated
-                ? '≈ worked out from the latest value typed and the payments since'
-                : newest
-                  ? `Savings' latest value on ${dayLabel(newest, true)}`
-                  : ''}
-            </span>
+            {estimated ? (
+              <Info>Worked out from the latest value typed in each account and the payments since.</Info>
+            ) : (
+              newest && <Info>The savings at their latest value, typed on {dayLabel(newest, true)}.</Info>
+            )}
           </header>
           <WorthSplit bank={bankParts} savings={savingsParts} currency={currency} />
+          {open.length > 1 && <AccountOrder accounts={open} onOrder={onOrder} />}
           {missing.length > 0 && (
             <p className="hint">Left out, with no value typed yet: {missing.join(', ')}. Type one in its card below.</p>
           )}
@@ -432,17 +519,23 @@ export function Savings({rows, currency, values, statements, holders, balances, 
       {/* Emptied accounts, folded under the open ones: out of the total, their past still in the months above. */}
       {closed.length > 0 && (
         <details className="fold savings-closed">
-          <summary>Closed accounts ({closed.length})</summary>
-          <p className="hint">Emptied, so out of the total. Their past values still count in the months above.</p>
+          <summary>
+            Closed accounts ({closed.length}){' '}
+            <Info label="About closed accounts">
+              Emptied, so out of the total. Their past values still count in the months above.
+            </Info>
+          </summary>
           {closed.map(({account, closedOn}) => card(account, closedOn))}
         </details>
       )}
       <section className="card savings-add">
-        <h2>Add an account</h2>
-        <p className="hint">
-          One no payment shows, like a livret at another bank: its name and its value today. Payments that name it count
-          as money paid in.
-        </p>
+        <h2>
+          Add an account{' '}
+          <Info label="About adding an account">
+            One no payment shows, like a livret at another bank: its name and its value today. Payments that name it
+            count as money paid in.
+          </Info>
+        </h2>
         <form
           className="savings-form is-account"
           onSubmit={event => {

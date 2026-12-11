@@ -1,13 +1,15 @@
 import {useState} from 'react';
 import type {Categories} from '../categories';
 import {compactMoney, money} from '../format';
-import {compactPeriodLabel, type Grain, periodEnd, periodLabel, periodStart} from '../periods';
+import {compactPeriodLabel, type Grain, periodEnd, periodLabel, periodStart, today} from '../periods';
 import {type Report, usualMoneyIn, waitingForPay} from '../report';
-import {countsAsSaved, type SavingsAccount} from '../savings';
+import {countsAsSaved, goalFor, goalWords, putAsideSplit, type SavingsAccount} from '../savings';
+import type {SavingsGoals} from '../types';
 import {ChartSpan} from './ChartSpan';
 import {ChartTip} from './ChartTip';
 import {FlowChart} from './FlowChart';
 import {LedgerRow} from './Ledger';
+import {SavingsGoal} from './SavingsGoal';
 
 interface Props {
   report: Report;
@@ -18,6 +20,11 @@ interface Props {
   toSavings: number;
   /** The savings accounts, with the payments that moved money to and from them: each column's share of what it kept. */
   savings: SavingsAccount[];
+  /** How much to put in savings each month, by the month it starts, and its change (see SavingsGoal). */
+  savingsGoals: SavingsGoals;
+  /** The income tax a month puts aside (see taxPutAsideBy): its savings goal comes on top of it. */
+  taxFor: (month: string) => number;
+  onSavingsGoal: (month: string, amount: number | null) => void;
   /** How far back its columns go, shared with the month chart (see ChartSpan). */
   span: number;
   onSpan: (span: number) => void;
@@ -34,7 +41,19 @@ interface Props {
  * euros ("€1.5K", "−€312"): every column up to a year of them, then only the ones with a label, so they never run
  * into each other.
  */
-export function MoneyFlow({report, grain, currency, categories, toSavings, savings, span, onSpan}: Props) {
+export function MoneyFlow({
+  report,
+  grain,
+  currency,
+  categories,
+  toSavings,
+  savings,
+  savingsGoals,
+  taxFor,
+  onSavingsGoal,
+  span,
+  onSpan,
+}: Props) {
   // The kept column under the pointer (or tapped), with a tooltip like the month chart's.
   const [hoveredKept, setHoveredKept] = useState<number | null>(null);
   const {moneyIn, total: spent} = report.current;
@@ -52,7 +71,11 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
       .filter(part => Math.abs(part.net) >= 0.5);
     const kept = item.moneyIn - item.total;
     const saved = parts.reduce((sum, part) => sum + part.net, 0);
-    return {...item, kept, saved, bank: kept - saved, parts};
+    // A month's savings goal (none for a year: the goal is a month's), on top of the income tax it puts aside: the part
+    // of the tax what stayed in the bank did not cover comes out of the savings first (see putAsideSplit).
+    const goal = report.chartGrain === 'month' ? goalFor(savingsGoals, item.period) : null;
+    const split = putAsideSplit(kept, saved, goal !== null ? taxFor(item.period) : 0);
+    return {...item, kept, saved, bank: kept - saved, parts, goal, split};
   });
   if (grain === 'week' || columns.every(item => item.moneyIn < 0.5)) return null;
   const kept = moneyIn - spent;
@@ -62,7 +85,10 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
   const down = (item: (typeof columns)[number]) => Math.max(-item.saved, 0) + Math.max(-item.bank, 0);
   // One scale for both sides of the middle line: each side is as tall as its biggest column needs, so a year with a
   // small dip leaves no empty band under the line.
-  const highest = Math.max(0, ...columns.map(up));
+  const highest = Math.max(
+    0,
+    ...columns.map(item => Math.max(up(item), item.goal === null ? 0 : item.goal + item.split.fromSavings)),
+  );
   const lowest = Math.max(0, ...columns.map(down));
   const rows =
     highest + lowest < 0.5 ? '1fr 0fr auto auto' : `minmax(0, ${highest}fr) minmax(0, ${lowest}fr) auto auto`;
@@ -80,6 +106,7 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
         }))
       : [];
   const anySaved = columns.some(item => Math.abs(item.saved) >= 0.5);
+  const anyGoal = columns.some(item => item.goal !== null);
   // Every third label, counted back from the last one, so the last never runs into another.
   const labelled = (index: number) => (columns.length - 1 - index) % 3 === 0;
   const amountShown = (index: number) => columns.length <= 13 || labelled(index);
@@ -117,7 +144,7 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
             />
           )}
           <LedgerRow
-            label={kept - toSavings < 0 ? 'Short' : 'Left'}
+            label={kept - toSavings < 0 ? 'Taken from the bank' : 'Left in the bank'}
             value={money(Math.abs(kept - toSavings), currency)}
             total
           />
@@ -133,9 +160,12 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
           categories={categories}
         />
       )}
-      <p className="chart-caption">
-        Kept, {report.chartGrain === 'year' ? 'year' : 'month'} by {report.chartGrain === 'year' ? 'year' : 'month'}
-      </p>
+      <div className="flow-caption">
+        <p className="chart-caption">
+          Kept, {report.chartGrain === 'year' ? 'year' : 'month'} by {report.chartGrain === 'year' ? 'year' : 'month'}
+        </p>
+        <SavingsGoal goals={savingsGoals} thisMonth={today().slice(0, 7)} currency={currency} onSave={onSavingsGoal} />
+      </div>
       <div
         className={`flow-chart${columns.length > 8 && columns.length <= 13 ? ' is-dense' : ''}`}
         role="img"
@@ -156,6 +186,9 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
             <span className="flow-half">
               {item.bank >= 0.5 && <span className="flow-bar is-kept" style={{height: above(item.bank)}} />}
               {item.saved >= 0.5 && <span className="flow-bar is-saved" style={{height: above(item.saved)}} />}
+              {item.goal !== null && (
+                <span className="flow-goal" style={{bottom: above(item.goal + item.split.fromSavings)}} />
+              )}
               {hoveredKept === index && (
                 <ChartTip
                   className="ledger-tip"
@@ -179,20 +212,25 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
                         : undefined
                     }
                   />
+                  {(Math.abs(item.saved) >= 0.5 || item.goal !== null) && (
+                    <LedgerRow
+                      label={item.saved > -0.5 ? 'To savings' : 'Taken from savings'}
+                      value={money(Math.abs(item.saved), currency)}
+                      swatch="saved"
+                      note={[
+                        ...item.parts.map(part =>
+                          item.parts.length === 1
+                            ? part.name
+                            : `${part.name} ${part.net < 0 ? '−' : ''}${money(Math.abs(part.net), currency)}`,
+                        ),
+                        item.goal !== null ? goalWords(item.split.towardGoal, item.goal, currency) : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    />
+                  )}
                   {Math.abs(item.saved) >= 0.5 && (
                     <>
-                      <LedgerRow
-                        label={item.saved > 0 ? 'To savings' : 'Taken from savings'}
-                        value={money(Math.abs(item.saved), currency)}
-                        swatch="saved"
-                        note={item.parts
-                          .map(part =>
-                            item.parts.length === 1
-                              ? part.name
-                              : `${part.name} ${part.net < 0 ? '−' : ''}${money(Math.abs(part.net), currency)}`,
-                          )
-                          .join(' · ')}
-                      />
                       <LedgerRow
                         label={item.bank >= 0 ? 'Left in the bank' : 'Taken from the bank'}
                         value={money(Math.abs(item.bank), currency)}
@@ -245,12 +283,18 @@ export function MoneyFlow({report, grain, currency, categories, toSavings, savin
           </span>
         )}
       </div>
-      {(keptLine.length > 1 || anySaved) && (
+      {(keptLine.length > 1 || anySaved || anyGoal) && (
         <div className="chart-keys">
           {keptLine.length > 1 && (
             <p className="chart-key">
               <span className="chart-key-kept" aria-hidden="true" />
               Kept
+            </p>
+          )}
+          {anyGoal && (
+            <p className="chart-key">
+              <span className="chart-key-goal" aria-hidden="true" />
+              Savings goal
             </p>
           )}
           {anySaved && (

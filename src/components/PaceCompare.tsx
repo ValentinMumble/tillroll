@@ -7,8 +7,10 @@ import {ChartTip} from './ChartTip';
 interface Props {
   pace: Pace;
   currency: string;
-  /** "month", "week" or "year": the period's word for the key and the tooltip. */
-  word: string;
+  /** The two periods' names in the tooltip: "This month" and "Last month" while it goes on, "Nov" and "Oct" after. */
+  names: {now: string; before: string};
+  /** The period is still going: its line stops at today, with a dot there. */
+  ongoing: boolean;
 }
 
 /** Room above the highest line, in percent of the height, so a line never runs along the top edge. */
@@ -16,11 +18,10 @@ const HEADROOM = 8;
 
 /**
  * This period's spending day by day against the period before's, beside the receipt's large number: last period's
- * whole (dashed grey), this one up to today (blue over a fading fill, a dot on today). No key: the spent line under it says
- * "than this point last month", and a day under the pointer, or tapped, names both with their amounts. None without
- * the period before in the data.
+ * whole (dashed grey), this one up to today (blue over a fading fill, a dot on today), or whole once it is over. No key:
+ * a day under the pointer, or tapped, names both with their amounts. None without the period before in the data.
  */
-export function PaceCompare({pace, currency, word}: Props) {
+export function PaceCompare({pace, currency, names, ongoing}: Props) {
   const [day, setDay] = useState<number | null>(null);
   // Its own gradient's id: an id the page's other charts never take.
   const fill = `pace-fill-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -48,10 +49,9 @@ export function PaceCompare({pace, currency, word}: Props) {
       <div
         className="pace-compare-plot"
         role="img"
-        aria-label={`Spent day by day: ${money(spent[today], currency)} by day ${today + 1} this ${word}, ${money(
-          previous[today],
-          currency,
-        )} by the same day last ${word}`}
+        aria-label={`Spent day by day: ${names.now} ${money(spent[today], currency)} by day ${today + 1}, ${
+          names.before
+        } ${money(previous[today], currency)} by the same day`}
         onPointerMove={pick}
         onPointerDown={pick}
         onPointerLeave={() => setDay(null)}
@@ -67,7 +67,7 @@ export function PaceCompare({pace, currency, word}: Props) {
           <path className="pace-compare-before" d={line(previous)} vectorEffect="non-scaling-stroke" />
           <path className="pace-compare-now" d={line(spent)} vectorEffect="non-scaling-stroke" />
         </svg>
-        <span className="pace-compare-dot" style={{left: `${x(today)}%`, top: `${y(spent[today])}%`}} />
+        {ongoing && <span className="pace-compare-dot" style={{left: `${x(today)}%`, top: `${y(spent[today])}%`}} />}
         {day !== null && (
           <>
             <span className="pace-compare-cursor" style={{left: `${x(day)}%`}} />
@@ -75,11 +75,11 @@ export function PaceCompare({pace, currency, word}: Props) {
               <strong>Day {day + 1}</strong>
               {day < spent.length && (
                 <span>
-                  This {word} {money(spent[day], currency)}
+                  {names.now} {money(spent[day], currency)}
                 </span>
               )}
               <span>
-                Last {word} {money(previous[day], currency)}
+                {names.before} {money(previous[day], currency)}
               </span>
             </ChartTip>
           </>

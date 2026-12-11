@@ -3,6 +3,7 @@ import {money} from '../format';
 import {type Grain, periodLabel} from '../periods';
 import type {Report} from '../report';
 import type {CategoryKey} from '../types';
+import {Info} from './Info';
 
 interface Props {
   report: Report;
@@ -37,8 +38,10 @@ export function CategoryTrends({report, categories, currency, onOpen}: Props) {
   return (
     <>
       <p className="hint trends-hint">
-        {first && last && `${periodLabel(first, chartGrain)} to ${periodLabel(last, chartGrain)}. `}
-        Each chart has its own scale: compare their shapes, the amounts are under them.
+        {first && last && `${periodLabel(first, chartGrain)} to ${periodLabel(last, chartGrain)}`}{' '}
+        <Info label="About these charts">
+          Each chart has its own scale: compare their shapes, the amounts are under them.
+        </Info>
       </p>
       <ul className="trends">
         {trends.map(({category, values, total}) => {

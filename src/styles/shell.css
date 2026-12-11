@@ -395,6 +395,24 @@
 }
 
 @media (max-width: 560px) {
+  /* The receipt's figures take the whole width, so no line wraps and the list keeps its height from one period to the
+     next; the day chart goes under them, as wide. */
+  .summary-top {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .summary-figures {
+    flex: none;
+    max-width: none;
+  }
+
+  .pace-compare {
+    flex: none;
+    max-width: none;
+    height: 96px;
+  }
+
   /* One row above the list: the search, the Filters button and the "to check" switch (no tick-all box: a phone does
      not tick). Filters opens the rest under them: the sort and the switches, then the category and the bank side by
      side. In context there is no search, so the head keeps the switches. */
@@ -736,6 +754,10 @@
 
   .chart.is-dense .chart-axis span:nth-child(even) {
     visibility: hidden;
+  }
+
+  .goal-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
   /* A year of kept amounts does not fit a phone: every other one, counted back from the latest, and the chosen one. */

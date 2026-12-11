@@ -287,6 +287,75 @@
   opacity: 0.45;
 }
 
+/* The kept columns' name, with the savings goal at the right; opened, the goal's panel takes the whole width under it. */
+.flow-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 10px;
+}
+
+.flow-caption .chart-caption {
+  margin: 0;
+}
+
+.goal-panel {
+  display: grid;
+  flex-basis: 100%;
+  gap: 10px;
+}
+
+.goal-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goal-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: baseline;
+  gap: 12px;
+  max-width: 420px;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.goal-amount {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.goal-form {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 160px) auto auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.goal-form .text-input,
+.goal-form .select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* A month's savings goal: a short dashed gold tick across its column, ringed in the card's colour so it shows on a
+   gold bar too. */
+.flow-goal {
+  position: absolute;
+  left: 50%;
+  width: calc(min(100%, 22px) + 10px);
+  border-top: 2px dashed var(--saved);
+  box-shadow: 0 0 0 1px var(--surface);
+  transform: translate(-50%, 1px);
+  pointer-events: none;
+}
+
 /* What each column kept, as a line on the bars' scale, over the bars, under the tooltip and out of the pointer's way.
    It covers the bars' rows only: not the amounts' (18px) nor the labels' (22px) under them. */
 .flow-line {
@@ -436,11 +505,6 @@
   border-radius: 1px;
   background: var(--ink);
   transform: translateX(-1px);
-}
-
-/* What the tick on the bars means, once above them. */
-.budget-key {
-  margin: -6px 0 14px;
 }
 
 .budget-status {

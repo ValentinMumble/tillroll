@@ -1,6 +1,7 @@
 import type {Grain} from './periods';
 import type {
   Budgets,
+  SavingsGoals,
   CategoryEdit,
   CategoryKey,
   EarlierRules,
@@ -38,6 +39,9 @@ const PAYSLIPS = 'tillroll.payslips';
 const TAX_RATE = 'tillroll.tax-rate';
 const TAX_NOTICES = 'tillroll.tax-notices';
 const BUDGETS = 'tillroll.budgets';
+const SAVINGS_GOALS = 'tillroll.savings-goals';
+const SAVINGS_ORDER = 'tillroll.savings-order';
+const VALUES_OPEN = 'tillroll.values-open';
 const GRAIN = 'tillroll.grain';
 const CHART_SPAN = 'tillroll.chart-span';
 const PAYMENT_SORT = 'tillroll.payment-sort';
@@ -93,6 +97,8 @@ export function loadLocalSorting() {
     taxRate: read<TaxRate>(TAX_RATE) ?? null,
     taxNotices: read<TaxNotices>(TAX_NOTICES) ?? {},
     budgets: read<Budgets>(BUDGETS) ?? {},
+    savingsGoals: read<SavingsGoals>(SAVINGS_GOALS) ?? {},
+    savingsOrder: read<string[]>(SAVINGS_ORDER) ?? [],
   };
 }
 
@@ -113,6 +119,8 @@ export function saveLocalSorting(
     taxRate?: TaxRate | null;
     taxNotices?: TaxNotices;
     budgets?: Budgets;
+    savingsGoals?: SavingsGoals;
+    savingsOrder?: string[];
   } | null,
 ) {
   if (sorting === null) {
@@ -132,6 +140,8 @@ export function saveLocalSorting(
       TAX_RATE,
       TAX_NOTICES,
       BUDGETS,
+      SAVINGS_GOALS,
+      SAVINGS_ORDER,
     ])
       write(key, null);
     return;
@@ -142,6 +152,8 @@ export function saveLocalSorting(
   if (sorting.taxRate !== undefined) write(TAX_RATE, sorting.taxRate);
   if (sorting.taxNotices) write(TAX_NOTICES, sorting.taxNotices);
   if (sorting.budgets) write(BUDGETS, sorting.budgets);
+  if (sorting.savingsGoals) write(SAVINGS_GOALS, sorting.savingsGoals);
+  if (sorting.savingsOrder) write(SAVINGS_ORDER, sorting.savingsOrder);
   if (sorting.distinct) write(DISTINCT, sorting.distinct);
   if (sorting.paymentCategories) write(PAYMENT_CATEGORIES, sorting.paymentCategories);
   if (sorting.paybacks) write(PAYBACKS, sorting.paybacks);
@@ -225,3 +237,8 @@ export type CategoryView = 'list' | 'trends';
 export const loadCategoryView = (): CategoryView =>
   read<CategoryView>(CATEGORY_VIEW) === 'trends' ? 'trends' : 'list';
 export const saveCategoryView = (view: CategoryView) => write(CATEGORY_VIEW, view);
+
+/** Whether each savings account's "Values typed" fold is open, by account, as last left: remembered in each browser. */
+export const loadValuesOpen = () => read<Record<string, boolean>>(VALUES_OPEN) ?? {};
+export const saveValuesOpen = (account: string, open: boolean) =>
+  write(VALUES_OPEN, {...loadValuesOpen(), [account]: open});

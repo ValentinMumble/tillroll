@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {money} from '../format';
 import {dayLabel} from '../periods';
 import type {SavingsStatement, StatementKind, StatementMovement} from '../types';
+import {Info} from './Info';
 
 /** The insurer's lines in plain words. */
 const KIND_LABELS: Record<StatementKind, string> = {
@@ -87,7 +88,11 @@ export function StatementSection({statement, currency}: {statement: SavingsState
   return (
     <section className="statement" aria-labelledby="statement-title">
       <h3 id="statement-title">
-        {statement.contract} <span className="hint">from its statements, to {dayLabel(latest.date, true)}</span>
+        {statement.contract} <span className="hint">from its statements, to {dayLabel(latest.date, true)}</span>{' '}
+        <Info label="About these figures">
+          Interest is the euro fund's, after social charges. Grown is the change in value beyond what was paid in: the
+          funds' ups and downs, the interest and the fees together.
+        </Info>
       </h3>
       <div className="statement-table-wrap">
         <table className="statement-years">
@@ -129,10 +134,6 @@ export function StatementSection({statement, currency}: {statement: SavingsState
           </tfoot>
         </table>
       </div>
-      <p className="hint">
-        Interest is the euro fund's, after social charges. Grown is the change in value beyond what was paid in: the
-        funds' ups and downs, the interest and the fees together.
-      </p>
       <h4>Funds on {dayLabel(latest.date, true)}</h4>
       <ul className="statement-funds">
         {funds.slice(0, allFunds ? undefined : FUNDS_SHOWN).map(fund => (

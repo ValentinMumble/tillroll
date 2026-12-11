@@ -45,6 +45,68 @@
   color: var(--muted);
 }
 
+/* The ⓘ beside a title or figure (see Info): a small ring with an i in muted ink, darker on hover or while its note
+   shows, inside a 24px tap target that does not grow the line. Its note looks like a chart's tooltip: ink on the page
+   colour, wrapped at 300px. */
+.info {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: -6px -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  vertical-align: middle;
+  cursor: help;
+}
+
+.info > span {
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Right after a card's total (36px on Net worth), centred on it: on the baseline it would sit low. */
+.card-head > .view-total + .info {
+  align-self: center;
+}
+
+.info:hover,
+.info[aria-expanded='true'] {
+  color: var(--ink);
+}
+
+.info-tip {
+  position: fixed;
+  inset: auto;
+  width: max-content;
+  max-width: min(300px, calc(100vw - 16px));
+  margin: 0;
+  padding: 8px 10px;
+  overflow: visible;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--page);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  white-space: normal;
+}
+
 .eyebrow {
   color: var(--muted);
   font-size: 12px;
@@ -138,11 +200,13 @@
   gap: clamp(20px, 4vw, 40px);
 }
 
+/* One width whatever its numbers, so going from one period to the next never moves the chart beside it. */
 .summary-figures {
   display: grid;
-  flex: none;
+  flex: 0 1 290px;
   align-content: start;
   gap: 6px;
+  min-width: 0;
   max-width: 66%;
 }
 
@@ -626,6 +690,12 @@
   border-top: 2px dashed var(--ink);
 }
 
+/* Money's savings goal: a dashed gold tick, as drawn. */
+.chart-key-goal {
+  width: 14px;
+  border-top: 2px dashed var(--saved);
+}
+
 /* Money's kept line: solid, as drawn. */
 .chart-key-kept {
   width: 14px;
@@ -783,6 +853,30 @@
   grid-template-columns: 8px minmax(0, 1fr) auto;
   align-items: center;
   column-gap: 8px;
+}
+
+/* A small heading inside a money list, over a group of lines (the receipt's Put aside). */
+.ledger-head {
+  margin: 10px 0 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* A put-aside target's tick (met) or cross (not yet), before its label. */
+.target-mark {
+  display: inline-block;
+  width: 1.2em;
+}
+
+.target-mark.is-met {
+  color: var(--down);
+}
+
+.target-mark.is-missed {
+  color: var(--up);
 }
 
 .ledger-row.is-total {

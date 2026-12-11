@@ -14,6 +14,8 @@ import {
   PAYSLIPS,
   redis,
   RULES,
+  SAVINGS_GOALS,
+  SAVINGS_ORDER,
   SAVINGS_STATEMENTS,
   SAVINGS_VALUES,
   TAX_NOTICES,
@@ -478,6 +480,27 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
     return redis().hset(BUDGETS, {[category]: amount});
   },
 
+  /** { month, amount }: how much to put in savings each month from that month on (0: none); null takes it off. */
+  async 'savings-goal'({month, amount}) {
+    const valid =
+      typeof month === 'string' &&
+      /^\d{4}-(0[1-9]|1[0-2])$/.test(month) &&
+      (amount === null || (typeof amount === 'number' && Number.isFinite(amount) && amount >= 0 && amount < 1e9));
+    if (!valid) throw new HttpError(400, 'Expected a month and its monthly savings goal');
+    if (amount === null) return redis().hdel(SAVINGS_GOALS, month);
+    return redis().hset(SAVINGS_GOALS, {[month]: amount});
+  },
+
+  /** { order }: the savings accounts' keys in the order Money lists them. */
+  async 'savings-order'({order}) {
+    const valid =
+      Array.isArray(order) &&
+      order.length <= 200 &&
+      order.every(key => typeof key === 'string' && key.length > 0 && key.length <= 120);
+    if (!valid) throw new HttpError(400, 'Expected the savings accounts in order');
+    return redis().set(SAVINGS_ORDER, order);
+  },
+
   /** { pairs }: pairs of stores marked "not the same", so the duplicates deck never shows them again. */
   async distinct({pairs}) {
     if (
@@ -495,7 +518,7 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
 
 /**
  * PUT /api/sorting?part=<rules|earlier-rules|categories|merges|payment-categories|labels|trips|distinct|savings-values|
- * savings-statements|payslips|tax-notices|tax-rate|grants|budgets>, with that part's body.
+ * savings-statements|payslips|tax-notices|tax-rate|grants|budgets|savings-goal|savings-order>, with that part's body.
  */
 export function PUT(request: Request) {
   return handle(async () => {

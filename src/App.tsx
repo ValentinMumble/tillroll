@@ -33,8 +33,9 @@ import {TripsView} from './components/TripsView';
 import {isHomeScreenApp} from './device';
 import type {Pair} from './duplicates';
 import {timeAgo} from './format';
+import {taxPutAsideBy} from './career';
 import {type Grain, periodEnd, periodOf, periodStart, shiftPeriod, today} from './periods';
-import {countsAsSaved, savingsAccounts} from './savings';
+import {countsAsSaved, inOrder, savingsAccounts} from './savings';
 import {buildReport} from './report';
 import {isUnsure, type Row, rowsBetween, type StoreToSort, storesToSort} from './rows';
 import {loadChartSpan, loadGrain, saveChartSpan, saveGrain, savePaymentSort} from './storage';
@@ -149,6 +150,8 @@ export default function App() {
     importPayslips,
     removePayslip,
     setTaxRate,
+    setSavingsGoal,
+    setSavingsOrder,
     showSample,
     clearLocal,
     connect,
@@ -225,9 +228,10 @@ export default function App() {
   const periodRows = useMemo(() => rowsBetween(currencyRows, report.from, report.to), [currencyRows, report]);
   // The savings accounts; the payments that put money in one or take it back, by id, but the ones ignored by hand (see
   // countsAsSaved), and what the period put in, less what it took back.
+  const savingsOrder = useMemo(() => data?.savingsOrder ?? [], [data?.savingsOrder]);
   const savings = useMemo(
-    () => savingsAccounts(currencyRows, today().slice(0, 7), data?.savingsValues ?? {}, holders),
-    [currencyRows, data?.savingsValues, holders],
+    () => inOrder(savingsAccounts(currencyRows, today().slice(0, 7), data?.savingsValues ?? {}, holders), savingsOrder),
+    [currencyRows, data?.savingsValues, holders, savingsOrder],
   );
   const savingsMoves = useMemo(
     () => new Set(savings.flatMap(account => account.moves.filter(countsAsSaved).map(row => row.id))),
@@ -237,6 +241,10 @@ export default function App() {
     () => periodRows.filter(row => savingsMoves.has(row.id)).reduce((sum, row) => sum - row.amount, 0),
     [periodRows, savingsMoves],
   );
+  // The income tax each month puts aside: the Kept chart puts a month's savings goal on top of it.
+  const payslips = data?.payslips;
+  const taxRate = data?.taxRate ?? null;
+  const taxFor = useMemo(() => taxPutAsideBy(Object.values(payslips ?? {}), taxRate), [payslips, taxRate]);
   // The same for each column of the period chart, which stacks it on the column's spending.
   const chartSaved = useMemo(() => {
     const moves = currencyRows.filter(row => savingsMoves.has(row.id));
@@ -622,6 +630,7 @@ export default function App() {
                       }}
                       toSavings={toSavings}
                       chartSaved={chartSaved}
+                      savingsGoals={data?.savingsGoals ?? {}}
                       chartSpan={chartSpan}
                       onChartSpan={changeChartSpan}
                       trips={data?.trips ?? {}}
@@ -697,6 +706,9 @@ export default function App() {
                       categories={categories}
                       toSavings={toSavings}
                       savings={savings}
+                      savingsGoals={data?.savingsGoals ?? {}}
+                      taxFor={taxFor}
+                      onSavingsGoal={(month, amount) => void setSavingsGoal(month, amount)}
                       span={chartSpan}
                       onSpan={changeChartSpan}
                     />
@@ -711,6 +723,8 @@ export default function App() {
                       balances={data?.balances ?? []}
                       onSave={(account, record) => void setSavings(account, record)}
                       onRemove={(account, date) => void removeSavings(account, date)}
+                      order={savingsOrder}
+                      onOrder={order => void setSavingsOrder(order)}
                     />
                   )}
                   {tab === 'categories' && (

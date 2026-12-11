@@ -36,6 +36,8 @@ export type CategoryKey = string;
 
 /** A monthly budget per category, by category key. */
 export type Budgets = Record<CategoryKey, number>;
+/** How much to put in savings each month, by the first month it holds for ("2026-11"); 0: no goal from then on. */
+export type SavingsGoals = Record<string, number>;
 
 /** A bank account's balance, as the bank gave it at the last sync. */
 export interface Balance {

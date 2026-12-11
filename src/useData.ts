@@ -17,6 +17,8 @@ import {
   saveRuleFrom,
   savePayslips,
   saveTaxNotices,
+  saveSavingsGoal,
+  saveSavingsOrder,
   saveTaxRate,
   saveSavingsStatement,
   saveSavingsValues,
@@ -45,6 +47,7 @@ import {tripKeyOf} from './trips';
 import type {
   Balance,
   Budgets,
+  SavingsGoals,
   CategoryEdit,
   CategoryKey,
   Connection,
@@ -97,6 +100,10 @@ export interface Data {
   /** Shares an employer granted (BSPCE, stock options): the owner's only. */
   grants?: Grants;
   budgets: Budgets;
+  /** How much to put in savings each month, by the month it starts. */
+  savingsGoals?: SavingsGoals;
+  /** The savings accounts' keys in the order Money lists them. */
+  savingsOrder?: string[];
   /** The bank accounts' balances: the owner's bank sync only. */
   balances?: Balance[];
   connections: Connection[];
@@ -152,6 +159,8 @@ function fromOwner(owner: OwnerData): Data {
     taxNotices: owner.taxNotices ?? {},
     grants: owner.grants ?? {},
     budgets: owner.budgets ?? {},
+    savingsGoals: owner.savingsGoals ?? {},
+    savingsOrder: owner.savingsOrder ?? [],
     balances: owner.balances ?? [],
     connections: owner.connections ?? [],
   };
@@ -928,6 +937,20 @@ export function useData({focus, setFocus, resetView}: View) {
     });
   }
 
+  /** How much to put in savings each month from a month on (0: none); null takes that change off. */
+  async function setSavingsGoal(month: string, amount: number | null) {
+    if (!data) return;
+    const savingsGoals = {...data.savingsGoals};
+    if (amount === null) delete savingsGoals[month];
+    else savingsGoals[month] = amount;
+    await change({savingsGoals}, () => saveSavingsGoal(month, amount));
+  }
+
+  /** The savings accounts' keys in the order Money lists them. */
+  async function setSavingsOrder(order: string[]) {
+    await change({savingsOrder: order}, () => saveSavingsOrder(order));
+  }
+
   /** The income tax rate typed from impots.gouv.fr, as of today; null takes it off. */
   async function setTaxRate(rate: number | null) {
     const taxRate = rate === null ? null : {rate, set: today()};
@@ -1016,6 +1039,8 @@ export function useData({focus, setFocus, resetView}: View) {
               taxRate: data.taxRate,
               taxNotices: data.taxNotices,
               budgets: data.budgets,
+              savingsGoals: data.savingsGoals,
+              savingsOrder: data.savingsOrder,
             }
           : loadLocalSorting();
         setData({source: 'statement', transactions: merged, ...sorting, connections: []});
@@ -1131,6 +1156,8 @@ export function useData({focus, setFocus, resetView}: View) {
     removePayslip,
     removeSavings,
     setTaxRate,
+    setSavingsGoal,
+    setSavingsOrder,
     showSample,
     clearLocal,
     connect,

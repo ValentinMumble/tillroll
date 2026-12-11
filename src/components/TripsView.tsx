@@ -12,6 +12,7 @@ import {ChartTip} from './ChartTip';
 import {FactList} from './FactList';
 import {TripDialog} from './TripDialog';
 import {TripMap} from './TripMap';
+import {Info} from './Info';
 
 interface Props {
   /** The payments of one currency, all time. */
@@ -216,11 +217,13 @@ export function TripsView({rows, currency, categories, trips, onOpenLabel, onTri
       <section className="card fun-stats">
         <header className="card-head">
           <h2 className="view-title">Trips</h2>
-          <span className="hint">
-            {tripList.length > 0
-              ? 'from the labels marked as trips; a trip costs what its payments cost once refunds and paybacks are off'
-              : 'Pick "Make it a trip" on a label in Labels: each trip gets a line here.'}
-          </span>
+          {tripList.length > 0 ? (
+            <Info label="About trips">
+              From the labels marked as trips. A trip costs what its payments cost once refunds and paybacks are off.
+            </Info>
+          ) : (
+            <span className="hint">Pick "Make it a trip" on a label in Labels: each trip gets a line here.</span>
+          )}
           {tripList.length === 0 && (
             <button type="button" className="link-button" onClick={onShowLabels}>
               Go to Labels
@@ -237,7 +240,9 @@ export function TripsView({rows, currency, categories, trips, onOpenLabel, onTri
         <section className="card fun-stats">
           <header className="card-head">
             <h2>Trains</h2>
-            <span className="hint">from your train tickets and their route labels; distances and CO₂ are rough</span>
+            <Info label="About trains">
+              From your train tickets and their route labels. Distances and CO₂ are rough.
+            </Info>
           </header>
           <div className="stat-charts">
             <BarStrip

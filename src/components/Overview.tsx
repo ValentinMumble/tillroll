@@ -1,10 +1,11 @@
-import {byMonth, yearEstimate} from '../career';
+import {taxPutAsideBy} from '../career';
 import type {Categories} from '../categories';
 import type {Grain} from '../periods';
 import type {Report} from '../report';
 import type {Row} from '../rows';
 import type {Tab} from '../tabs';
-import type {Balance, Budgets, CategoryKey, Labels, Payslips, TaxNotices, TaxRate, Trips} from '../types';
+import {goalFor} from '../savings';
+import type {Balance, Budgets, CategoryKey, Labels, Payslips, SavingsGoals, TaxNotices, TaxRate, Trips} from '../types';
 import {Balances} from './Balances';
 import {TaxStatus} from './TaxStatus';
 import {CategoryBreakdown, type Focus, StoreBreakdown} from './Breakdown';
@@ -61,6 +62,8 @@ interface Props {
   toSavings: number;
   /** The same for each of the period chart's columns. */
   chartSaved: number[];
+  /** How much to put in savings each month, by the month it starts: the receipt says how a month does against it. */
+  savingsGoals: SavingsGoals;
   /** How far back the period chart goes: 1, 2 or 3 times its usual length. */
   chartSpan: number;
   onChartSpan: (span: number) => void;
@@ -108,6 +111,7 @@ export function Overview({
   onPayback,
   onShowPaid,
   toSavings,
+  savingsGoals,
   chartSaved,
   chartSpan,
   onChartSpan,
@@ -117,11 +121,7 @@ export function Overview({
   const breakdown = {report, categories, currency, focus, onFocus};
   // A month of the latest year's run with no income tax taken from pay (and the months after it so far) puts its share
   // of the tax still to pay aside (see yearEstimate): a line of the receipt's money list.
-  const estimate = grain === 'month' ? yearEstimate(byMonth(Object.values(payslips)), taxRate) : null;
-  const putAside =
-    estimate?.perMonth && estimate.untaxed && period >= estimate.untaxed.from && period.startsWith(estimate.year)
-      ? estimate.perMonth
-      : 0;
+  const putAside = grain === 'month' ? taxPutAsideBy(Object.values(payslips), taxRate)(period) : 0;
   return (
     <>
       <section className="receipt">
@@ -130,6 +130,7 @@ export function Overview({
           grain={grain}
           currency={currency}
           toSavings={toSavings}
+          savingsGoal={grain === 'month' ? goalFor(savingsGoals, period) : null}
           incomeTax={putAside}
           balances={
             <Balances balances={balances} currency={currency} onSavings={() => onShow('money')}>

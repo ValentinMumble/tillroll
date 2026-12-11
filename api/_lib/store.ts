@@ -33,6 +33,10 @@ export const TAX_RATE = 'tillroll:tax-rate';
 export const TAX_NOTICES = 'tillroll:tax-notices';
 /** A monthly budget per category, by category key. */
 export const BUDGETS = 'tillroll:budgets';
+/** Hash: how much to put in savings each month, by the first month it holds for ("2026-11"); 0 for none. */
+export const SAVINGS_GOALS = 'tillroll:savings-goals';
+/** The savings accounts' keys in the order Money lists them (a list); accounts not in it come after. */
+export const SAVINGS_ORDER = 'tillroll:savings-order';
 /** Hash: shares an employer granted (BSPCE, stock options), by a key of their own (see Grant). */
 export const GRANTS = 'tillroll:grants';
 /** Each bank account's balance at its last sync, by "<bank>|<country>|<account hash>". */

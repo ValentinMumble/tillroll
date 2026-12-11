@@ -1,7 +1,8 @@
 import {addDays, shiftPeriod} from './periods';
 import type {Row} from './rows';
-import type {Balance, SavingsStatements, SavingsValue, SavingsValues} from './types';
+import type {Balance, SavingsGoals, SavingsStatements, SavingsValue, SavingsValues} from './types';
 import {namesMe} from './categories';
+import {money} from './format';
 import {plain} from './text';
 
 /**
@@ -145,6 +146,43 @@ function toOtherBanks(rows: Row[], bank: string, holders: string[], names: strin
  * it.
  */
 export const countsAsSaved = (row: Row) => row.category !== 'ignored';
+
+/** How a month did against its savings goal, in short: "✓ €800 goal" when reached, else how far it got, "€540 of
+ * €800 goal" (money taken back from savings shows as less than nothing: "−€500 of €800 goal"). */
+export function goalWords(saved: number, goal: number, currency: string) {
+  if (saved >= goal - 0.5) return `✓ ${money(goal, currency)} goal`;
+  return `${saved < -0.5 ? '−' : ''}${money(Math.abs(saved), currency)} of ${money(goal, currency)} goal`;
+}
+
+/**
+ * How a month puts aside its income tax and its savings goal: the tax first from what stayed in the bank of what it
+ * kept, then from what went to savings; the goal comes on top and gets the rest of the savings (money taken back from
+ * savings counts against it). `fromSavings` is the tax's part of the savings.
+ */
+export function putAsideSplit(kept: number, saved: number, tax: number) {
+  const fromBank = Math.min(tax, Math.max(kept - saved, 0));
+  const fromSavings = Math.min(tax - fromBank, Math.max(saved, 0));
+  return {taxCovered: fromBank + fromSavings, fromSavings, towardGoal: saved - fromSavings};
+}
+
+/** The accounts in the order chosen (their keys, see Savings' Reorder); the ones not in it after, as they came. */
+export function inOrder<Account extends {key: string}>(accounts: Account[], order: string[]) {
+  const place = (account: Account) => {
+    const index = order.indexOf(account.key);
+    return index === -1 ? order.length : index;
+  };
+  return [...accounts].sort((first, second) => place(first) - place(second));
+}
+
+/** A month's savings goal: the latest one set from that month or before; none before the first, or after a 0. */
+export function goalFor(goals: SavingsGoals, month: string) {
+  const start = Object.keys(goals)
+    .filter(from => from <= month)
+    .sort()
+    .at(-1);
+  const amount = start ? goals[start] : 0;
+  return amount > 0 ? amount : null;
+}
 
 /**
  * Every savings account: the ones found from the payments (of one currency) and the ones added by hand. A found

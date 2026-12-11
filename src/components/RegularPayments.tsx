@@ -1,6 +1,7 @@
 import {money} from '../format';
 import {dayLabel} from '../periods';
 import {priceChanged, type Subscription} from '../report';
+import {Info} from './Info';
 
 interface Props {
   subscriptions: Subscription[];
@@ -22,9 +23,9 @@ export function RegularPayments({subscriptions, currency, onOpenStore}: Props) {
         <h2>Regular payments</h2>
         <span className="view-total">{money(total, currency)}</span>
         <span className="hint">
-          a month, {subscriptions.length === 1 ? '1 store' : `${subscriptions.length} stores`} charged about the same
-          each month
+          a month, {subscriptions.length === 1 ? '1 store' : `${subscriptions.length} stores`}
         </span>
+        <Info label="About regular payments">Stores that charged about the same amount each month.</Info>
       </header>
       <ul>
         {subscriptions.map(item => (

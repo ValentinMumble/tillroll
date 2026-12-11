@@ -6,6 +6,7 @@ import type {Row} from '../rows';
 import {funStats} from '../stats';
 import {BarStrip} from './BarStrip';
 import {FactList} from './FactList';
+import {Info} from './Info';
 
 interface Props {
   /** The payments of one currency, all time. */
@@ -70,11 +71,11 @@ export function FunStats({rows, currency, categories, onEditCategories}: Props) 
       <section className="card fun-stats">
         <header className="card-head">
           <h2>Hobbies</h2>
-          <span className="hint">
-            {hobbies.length > 0
-              ? 'what each cost once resales, refunds and paybacks are taken off'
-              : 'Put your hobby categories in the Hobbies group: each gets a tile here.'}
-          </span>
+          {hobbies.length > 0 ? (
+            <Info label="About hobbies">What each cost once resales, refunds and paybacks are taken off.</Info>
+          ) : (
+            <span className="hint">Put your hobby categories in the Hobbies group: each gets a tile here.</span>
+          )}
           {hobbies.length === 0 && (
             <button type="button" className="link-button" onClick={onEditCategories}>
               Edit categories

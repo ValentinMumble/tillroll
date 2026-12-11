@@ -4,6 +4,7 @@ import {money, parseAmount} from '../format';
 import {daysBetween, type Grain, today} from '../periods';
 import type {Report} from '../report';
 import type {Budgets as BudgetList, CategoryKey} from '../types';
+import {Info} from './Info';
 
 interface Props {
   report: Report;
@@ -88,6 +89,9 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
               )}
               {grain === 'year' ? ' this year (12 months of each budget)' : ' this month'}
             </span>
+            {report.ongoing && (
+              <Info label="About the bars">The line on each bar is where spending would be by today, on pace.</Info>
+            )}
           </>
         )}
         {onEdit && (
@@ -96,9 +100,6 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
           </button>
         )}
       </header>
-      {report.ongoing && items.length > 0 && (
-        <p className="hint budget-key">The line on each bar is where spending would be by today, on pace.</p>
-      )}
       {items.length === 0 ? (
         <p className="empty">
           No budget yet: give a category a monthly amount below, and see how each month keeps to it.

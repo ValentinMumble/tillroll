@@ -21,6 +21,7 @@ import type {Grant, Grants, Payslip, Payslips, TaxNotices, TaxRate} from '../typ
 import {ChartSpan} from './ChartSpan';
 import {LedgerRow} from './Ledger';
 import {ChartTip} from './ChartTip';
+import {Info} from './Info';
 
 interface Props {
   payslips: Payslips;
@@ -427,6 +428,12 @@ function TaxTable({
           <header className="card-head">
             <h2>Income tax in {estimate.year}</h2>
             <span className="hint">taxed alone</span>
+            <Info>
+              For one person on this pay alone (single, or in the year of a separation), on the{' '}
+              {Number(estimate.scaleYear) + 1} scale{estimate.proposed ? ', still to be voted' : ''}. A couple taxed
+              together pays less, and credits or other income change it: the tax office's notice has the real figure.
+              What is still to pay is taken from September next year.
+            </Info>
           </header>
           <div className="career-estimate">
             <div className="ledger">
@@ -460,18 +467,17 @@ function TaxTable({
               )}
             </div>
             <RateField taxRate={taxRate} onTaxRate={onTaxRate} latest={payslips.at(-1)} />
-            <p className="hint">
-              For one person on this pay alone (single, or in the year of a separation), on the{' '}
-              {Number(estimate.scaleYear) + 1} scale{estimate.proposed ? ', still to be voted' : ''}. A couple taxed
-              together pays less, and credits or other income change it: the tax office's notice has the real figure.
-              What is still to pay is taken from September next year.
-            </p>
           </div>
         </section>
       )}
       <section className="card career-taxes">
         <header className="card-head">
           <h2>Salary and income tax, year by year</h2>
+          <Info label="About these figures">
+            Taxable is the net imposable: the salary the tax office puts on your return. Pay has had income tax taken
+            since 2019, at the rate the tax office sets; before, it was all paid apart. The year's tax and what came
+            then (paid after the return, or given back) are from the tax notices: a couple's are the household's.
+          </Info>
           <AddPayslips busy={busy} onAdd={onAdd} small label="Add tax notices" />
         </header>
         <SalaryTaxChart years={years} payslips={payslips} taxNotices={taxNotices} taxRate={taxRate} />
@@ -511,11 +517,6 @@ function TaxTable({
             </tbody>
           </table>
         </div>
-        <p className="hint">
-          Taxable is the net imposable: the salary the tax office puts on your return. Pay has had income tax taken
-          since 2019, at the rate the tax office sets; before, it was all paid apart. The year's tax and what came then
-          (paid after the return, or given back) are from the tax notices: a couple's are the household's.
-        </p>
       </section>
     </>
   );

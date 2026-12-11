@@ -35,8 +35,9 @@ The screenshots show the sample data (Try it with sample data on the first scree
 Eight views, under a period bar that stays at the top: in a sidebar on wide screens; on a phone, a tab bar holds
 Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, Money, Trips and Fun stats:
 
-- **Overview**: what you kept, as a till roll of money in, spent (day by day against last month), savings, the income
-  tax to put aside when pay takes none (what went to savings covers it), and what is left; beside the balances, the
+- **Overview**: what you kept, as a till roll of money in, spent (day by day against the month before, past months
+  too), savings and what stayed in the bank, then what to put aside (the income tax when pay takes none, and the savings
+  goal on top), each ticked once savings cover it; beside the balances, the
   income tax in one line (what the year still needs, and why); the chart (spending, with what went to savings beside
   it), the top categories and stores, the budgets to watch, the latest payments (each with its category to change, new
   ones sliding in as a sync brings them, and a "new payments" button to reach them when they are off the screen) and a
@@ -59,9 +60,11 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 - **Money**: where each period's money went (a flow from what came in to each category and to savings), the net worth
   (where the money is: in the bank and in savings, each account with its amount, and month by month), what each month
   kept (a line through it, its amount under it, the part that went to savings in gold, by account in its tooltip, and
-  what stayed in the bank), and each savings account (an assurance vie, a livret, Revolut's savings, a PEA, a flat's share
-  added by hand): what was paid in, year by year, and, from a value typed now and then, how much it grew (counted from the
-  first value the bank's payments in Tillroll cover, so an old statement's value only draws the chart). An assurance vie's yearly statements add every
+  what stayed in the bank) against a monthly savings goal (set from any month on, so it can change over time; the
+  receipt's Put aside list ticks it, on top of the income tax to put aside), and each savings account, in the order you
+  choose (an assurance vie, a livret, Revolut's savings, a PEA, a flat's share added by hand): what was paid in, year by
+  year, and, from a value typed now and then, how much it grew (counted from the first value the bank's payments in
+  Tillroll cover, so an old statement's value only draws the chart). An assurance vie's yearly statements add every
   payment, fee and interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)).
   An account no payment shows can be added by hand; a closed one leaves the total for a folded "Closed accounts" list.
   Open Banking only reaches payment accounts, so an assurance vie, a livret or a PEA cannot be connected itself.

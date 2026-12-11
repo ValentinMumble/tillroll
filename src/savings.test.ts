@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
 import {statementYears} from './components/StatementSection';
 import {toRows} from './rows';
-import {countsAsSaved, growthBetween, savingsAccounts} from './savings';
+import {countsAsSaved, goalFor, goalWords, growthBetween, inOrder, putAsideSplit, savingsAccounts} from './savings';
 import type {SavingsStatement, Transaction} from './types';
 
 /** A monthly debit to the assurance vie, as the current account's bank lists it. */
@@ -149,5 +149,64 @@ describe('a livret at the current account’s bank', () => {
     expect(livret?.paidIn).toBe(11_000);
     expect(livret?.months.find(month => month.month === '2026-12')).toMatchObject({paidIn: 10_000, ignored: 10_000});
     expect(livret?.moves.filter(countsAsSaved).map(row => row.id)).toEqual(['ldds-nov', 'ldds-oct']);
+  });
+});
+
+describe('goalFor', () => {
+  const goals = {'2024-01': 800, '2026-11': 1200};
+
+  it('gives the latest goal set from that month or before', () => {
+    expect(goalFor(goals, '2025-06')).toBe(800);
+    expect(goalFor(goals, '2026-10')).toBe(800);
+    expect(goalFor(goals, '2026-11')).toBe(1200);
+    expect(goalFor(goals, '2027-03')).toBe(1200);
+  });
+
+  it('gives none before the first goal, or after a 0', () => {
+    expect(goalFor(goals, '2023-12')).toBeNull();
+    expect(goalFor({...goals, '2027-01': 0}, '2027-02')).toBeNull();
+    expect(goalFor({}, '2026-12')).toBeNull();
+  });
+});
+
+describe('goalWords', () => {
+  it('says how a month did against its goal', () => {
+    expect(goalWords(1000, 800, 'EUR')).toBe('✓ €800 goal');
+    expect(goalWords(540, 800, 'EUR')).toBe('€540 of €800 goal');
+  });
+
+  it('shows money taken back from savings as less than nothing', () => {
+    expect(goalWords(-500, 800, 'EUR')).toBe('−€500 of €800 goal');
+  });
+});
+
+describe('putAsideSplit', () => {
+  it('covers the income tax from what stayed in the bank first, then from savings', () => {
+    // Kept 1,700, 1,200 to savings: 500 stayed in the bank, so 400 of the 900 tax comes from savings.
+    expect(putAsideSplit(1700, 1200, 900)).toEqual({taxCovered: 900, fromSavings: 400, towardGoal: 800});
+    expect(putAsideSplit(3000, 1200, 900)).toEqual({taxCovered: 900, fromSavings: 0, towardGoal: 1200});
+  });
+
+  it('leaves the tax short when the bank and savings do not cover it', () => {
+    expect(putAsideSplit(200, 400, 900)).toEqual({taxCovered: 400, fromSavings: 400, towardGoal: 0});
+  });
+
+  it('counts money taken back from savings against the goal', () => {
+    expect(putAsideSplit(1000, -500, 900)).toEqual({taxCovered: 900, fromSavings: 0, towardGoal: -500});
+    expect(putAsideSplit(1000, -500, 0)).toEqual({taxCovered: 0, fromSavings: 0, towardGoal: -500});
+  });
+});
+
+describe('inOrder', () => {
+  const accounts = [{key: 'livret-a'}, {key: 'assurance-vie'}, {key: 'pea'}, {key: 'flat'}];
+
+  it('puts the accounts in the order chosen, the others after as they came', () => {
+    expect(inOrder(accounts, ['pea', 'livret-a']).map(account => account.key)).toEqual([
+      'pea',
+      'livret-a',
+      'assurance-vie',
+      'flat',
+    ]);
+    expect(inOrder(accounts, []).map(account => account.key)).toEqual(['livret-a', 'assurance-vie', 'pea', 'flat']);
   });
 });
