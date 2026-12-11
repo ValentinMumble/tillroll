@@ -35,11 +35,14 @@ export function Summary({report, grain, currency, toSavings, incomeTax = 0, bala
   // What the period kept of what came in (Money in and out's figure), or spent beyond it.
   const kept = current.moneyIn - current.total;
   const showKept = current.moneyIn >= 0.5 && !waitingForPay(report);
-  // Moves to savings are not spending, so what was kept holds them; so does the income tax pay did not take. What is
-  // left once they are out (less than nothing: short).
+  // Moves to savings are not spending, so what was kept holds them; so does the income tax pay did not take. The tax
+  // can be paid from savings: what went to savings covers it, and only the rest still comes out of what was kept.
+  // What is left once they are out (less than nothing: short).
   const moved = Math.abs(toSavings) >= 0.5;
   const tax = incomeTax >= 0.5 ? incomeTax : 0;
-  const leftOver = showKept && (moved || tax > 0) ? kept - toSavings - tax : null;
+  const taxInSavings = Math.min(tax, Math.max(toSavings, 0));
+  const taxLeft = tax - taxInSavings;
+  const leftOver = showKept && (moved || tax > 0) ? kept - toSavings - taxLeft : null;
   const spentWords = ongoing ? 'Spent so far' : 'Spent';
   const rings = Boolean(pace && timeAndMoney(pace, ongoing, grain, currency).whole);
   // Against the period before, in short ("▼ €1,033 vs last month"): the small chart beside it shows "at this point",
@@ -64,7 +67,18 @@ export function Summary({report, grain, currency, toSavings, incomeTax = 0, bala
           value={`${toSavings < 0 ? '+' : '−'}${money(Math.abs(toSavings), currency)}`}
         />
       )}
-      {tax > 0 && <LedgerRow label="Income tax" value={`−${money(tax, currency)}`} swatch="tax" />}
+      {tax > 0 && (
+        <LedgerRow
+          label="Income tax"
+          value={taxLeft >= 0.5 ? `−${money(taxLeft, currency)}` : `${money(tax, currency)} in savings`}
+          swatch="tax"
+          note={
+            taxLeft >= 0.5 && taxInSavings >= 0.5
+              ? `${money(taxInSavings, currency)} of ${money(tax, currency)} in savings`
+              : undefined
+          }
+        />
+      )}
       {leftOver !== null && (
         <LedgerRow label={leftOver < 0 ? 'Short' : 'Left'} value={money(Math.abs(leftOver), currency)} total />
       )}

@@ -36,7 +36,7 @@ Eight views, under a period bar that stays at the top: in a sidebar on wide scre
 Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, Money, Trips and Fun stats:
 
 - **Overview**: what you kept, as a till roll of money in, spent (day by day against last month), savings, the income
-  tax to put aside when pay takes none, and what is left; beside the balances, the income tax in one line (what the year
+  tax to put aside when pay takes none (what went to savings covers it), and what is left; beside the balances, the income tax in one line (what the year
   still needs, and why); the chart (spending, with what went to savings on top), the top categories and stores, the
   budgets to watch, the latest payments (each with its category to change, new ones sliding in as a sync brings them,
   and a "new payments" button to reach them when they are off the screen) and a few quiet notes on what stands out.
