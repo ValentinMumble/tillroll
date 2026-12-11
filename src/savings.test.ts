@@ -59,8 +59,8 @@ const rows = toRows([debit('2024-10-04', 250), debit('2024-09-04', 250)], {
 });
 
 describe('a PEA', () => {
-  it('is found from the money moved to it', () => {
-    const toPea = {...debit('2026-12-14', 1000), id: 'pea', description: 'VIR VERS PEA', bank: 'Boursorama Banque'};
+  it.each(['VIR VERS PEA', 'VIR VIREMENT CREATION COMPTE'])('is found from the money moved to it: %s', text => {
+    const toPea = {...debit('2026-12-14', 1000), id: 'pea', description: text, bank: 'Boursorama Banque'};
     const rowsOf = toRows([toPea], {
       rules: {},
       categories: categoriesFrom([]),
