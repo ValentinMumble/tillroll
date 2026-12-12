@@ -161,12 +161,13 @@ script runs (there is no iOS launch image: iOS swapped it for the page with a wh
 
 The owner can connect more than one bank (Add a bank, in the sidebar or the ⋯ menu): Revolut, Crédit Coopératif and
 BoursoBank (Enable Banking's Boursorama Banque) come first in the picker, any bank Enable Banking covers in the chosen
-country works. Each bank keeps its own session, access end date and last sync; Sync and the daily run sync them all,
-and one bank failing does not stop the others. In Enable Banking's free mode, link the bank's accounts in the Control
-Panel (Activate by linking accounts) before connecting it here. BoursoBank's card lines ("CARTE 05/12/26 CAFE POP
-CB*1234", "AVOIR" for a refund) give the store, and the day the card was used. A transfer to one's account at another
-bank is never taken for a move to the livret, though it names the holder like one. Only Revolut gives the time of a
-payment (in its id): the other banks give the day.
+country works. Each bank keeps its own session, access end date and last sync; Sync and the daily run sync them all, and
+one bank failing does not stop the others. In Enable Banking's free mode, link the bank's accounts in the Control Panel
+(Activate by linking accounts) before connecting it here. BoursoBank's card lines ("CARTE 05/12/26 CAFE POP CB*1234",
+"AVOIR" for a refund) give the store, and the day the card was used. A payment it lists on both the account and its card
+(a pending card payment) counts once. A transfer to one's account at another bank is never taken for a move to the
+livret, though it names the holder like one. Only Revolut gives the time of a payment (in its id): the other banks give
+the day.
 
 Statements fill the history before a bank's sync starts (where they overlap, the synced rows win, bank by bank).
 Import Revolut's (Excel or CSV), Crédit Coopératif's CSV export, or PayPal's activity download (paypal.com, Activity,

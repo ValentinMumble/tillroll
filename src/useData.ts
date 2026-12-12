@@ -42,7 +42,7 @@ import {readStatement} from './statement';
 import {loadLocalData, loadLocalSorting, saveLocalData, saveLocalSorting} from './storage';
 import {withSavingsCategory} from './savings';
 import {mergedInto, storeKey as keyOfStore} from './stores';
-import {withoutCoveredTotals, withoutOverlap} from './transactions';
+import {withoutCoveredTotals, withoutOverlap, withoutTwins} from './transactions';
 import {paymentCount} from './text';
 import {tripKeyOf} from './trips';
 import type {
@@ -402,7 +402,7 @@ export function useData({focus, setFocus, resetView}: View) {
   const builtRows = useMemo(() => {
     if (!data) return [];
     const transactions = withoutCoveredTotals(
-      data.source === 'owner' ? withoutOverlap(data.transactions) : data.transactions,
+      data.source === 'owner' ? withoutOverlap(withoutTwins(data.transactions)) : data.transactions,
     );
     return toRows(transactions, {
       rules: data.rules,

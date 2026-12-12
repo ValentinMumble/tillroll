@@ -57,3 +57,26 @@ export function withoutCoveredTotals(transactions: Transaction[]) {
   }
   return transactions.filter(item => !covered.has(item.id));
 }
+
+/**
+ * A payment two accounts of a bank both send keeps one copy: Boursorama lists a pending card payment on the account
+ * and on its card, with the same reference. A synced payment's id is its account's hash, then the bank's reference
+ * (see toTransaction), so twins have the same reference, day, amount and currency under two accounts. The copy kept is
+ * the first by id, so it stays the same from one load to the next (its labels and category with it).
+ */
+export function withoutTwins(transactions: Transaction[]) {
+  const keyOf = (item: Transaction) => {
+    const [, , ...reference] = item.id.split(':');
+    return `${item.bank}|${reference.join(':')}|${item.date}|${item.amount}|${item.currency}`;
+  };
+  const kept = new Map<string, string>();
+  for (const item of transactions) {
+    if (item.source !== 'bank' || item.id.split(':').length < 3) continue;
+    const key = keyOf(item);
+    const id = kept.get(key);
+    if (!id || item.id < id) kept.set(key, item.id);
+  }
+  return transactions.filter(
+    item => item.source !== 'bank' || item.id.split(':').length < 3 || kept.get(keyOf(item)) === item.id,
+  );
+}
