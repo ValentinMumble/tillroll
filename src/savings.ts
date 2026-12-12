@@ -147,10 +147,38 @@ function toOtherBanks(rows: Row[], bank: string, holders: string[], names: strin
  */
 export const countsAsSaved = (row: Row) => row.category !== 'ignored';
 
+/** Whether what went toward a savings goal reached it, to 50 cents. */
+export const goalMet = (toward: number, goal: number) => toward >= goal - 0.5;
+
+/** What went to each savings account between two days, less what came back, without the moves ignored by hand. */
+export function savedParts(accounts: SavingsAccount[], from: string, to: string) {
+  return accounts
+    .map(account => ({
+      name: account.name,
+      net: account.moves
+        .filter(row => countsAsSaved(row) && row.date >= from && row.date <= to)
+        .reduce((sum, row) => sum - row.amount, 0),
+    }))
+    .filter(part => Math.abs(part.net) >= 0.5);
+}
+
+/**
+ * What a usual day costs: the spending of the last 365 days up to a day (or since the first payment, once there are
+ * four weeks of them), a day. None without spending.
+ */
+export function dailySpending(rows: Row[], now: string) {
+  const yearAgo = addDays(now, -364);
+  const first = rows.at(-1)?.date ?? now;
+  const start = first > yearAgo ? first : yearAgo;
+  const days = (Date.parse(now) - Date.parse(start)) / 86_400_000 + 1;
+  const spent = rows.filter(row => row.date >= start && row.date <= now).reduce((sum, row) => sum + row.spend, 0);
+  return spent >= 0.5 && days >= 28 ? spent / days : null;
+}
+
 /** How a month did against its savings goal, in short: "✓ €800 goal" when reached, else how far it got, "€540 of
  * €800 goal" (money taken back from savings shows as less than nothing: "−€500 of €800 goal"). */
 export function goalWords(saved: number, goal: number, currency: string) {
-  if (saved >= goal - 0.5) return `✓ ${money(goal, currency)} goal`;
+  if (goalMet(saved, goal)) return `✓ ${money(goal, currency)} goal`;
   return `${saved < -0.5 ? '−' : ''}${money(Math.abs(saved), currency)} of ${money(goal, currency)} goal`;
 }
 

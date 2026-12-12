@@ -164,20 +164,30 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   goal", or how far it got, "€540 of €800 goal" (money taken back from savings shows as less than nothing: "−€500 of
   €800 goal"). The goal sits at the right of the columns' name: a link with this month's ("Savings goal €1,200 a month",
   or "Set a savings goal") that opens, under it, each change from the month it starts (newest first, each with a ×) and
-  a form (the month, the amount, Set, Done; 0 is no goal from then). One Net worth card shows where the money is: one
-  bar split by account, the savings in the order chosen with "Reorder accounts" under the bar (a list of the open
-  accounts, each with a round ↑ and ↓ like the period stepper's, saved at each move, then Done; the cards below and the
-  savings everywhere follow it), each part with its bank's letter where it fits (in the bank's colour on a round
-  `--surface` chip, like a logo), the bank's in `--bar` and the savings' in `--saved`, each next account of a side a
-  lighter shade (in the order the sides list them, never by amount, so an account keeps its colour; hovered or tapped, a
-  part says its account, amount, share and where the amount comes from, and the others fade), then "In the bank" and "In
-  savings" side by side, each with its total and share and each account with its amount alone (≈ when estimated), lined
-  up on the right. Its months stack the savings on the bank's money, 2px apart, with both in the tooltip. An account
-  card's money list: what was paid in (year by year under it, unless a statement's table has the years), what it grew,
-  and its value now as a total when the two add up to it (growth counted from the first payment). An account emptied
-  (under €1 now, after money taken out, or with no move a value before: a flat paid out) is closed: out of the total,
-  its card under a folded "Closed accounts (1)" after the open ones, saying "closed on" its day instead of a value; its
-  past stays in the months.
+  a form (the month, the amount, Set, Done; 0 is no goal from then). Under the chart, a Savings goal card turns the goal
+  into a game for the chosen period's year (this year's for All time; none for a year with no goal): what went toward
+  the goals as its total, "of €9,600" beside it, a 10px `--saved` bar on `--fill` with a 2px `--ink` mark where the
+  goals' pace is by today, then "€479 ahead of pace" in green or "€656 behind pace" in red (a year over: "✓ The year
+  reached its goals" or "€300 short of its goals"). Under it a punch card, the twelve months as 28px rings (22px with
+  one-letter months on a phone): a month that reached its goal filled `--saved`, a missed one a 2px `--line` ring, this
+  month dashed `--saved` until it reaches it, a month to come dotted, a month with no goal a short dash, each saying how
+  it did in its tooltip. Last, in bold, the months in a row that reached it ("🔥 5 months in a row, best 7", this year
+  only, and this month never breaks the run before it ends) or how many did ("Reached in 4 of 12 months"). One Net worth
+  card shows, under its total, freedom days: "412 days" in 17px bold `--ink`, "of freedom" in `--ink-soft`, what this
+  month added ("+31 this month" in green, or less in red) and an ⓘ saying how it is worked out (what one owns over a
+  usual day's spending, the last 12 months'). Then where the money is: one bar split by account, the savings in the
+  order chosen with "Reorder accounts" under the bar (a list of the open accounts, each with a round ↑ and ↓ like the
+  period stepper's, saved at each move, then Done; the cards below and the savings everywhere follow it), each part with
+  its bank's letter where it fits (in the bank's colour on a round `--surface` chip, like a logo), the bank's in `--bar`
+  and the savings' in `--saved`, each next account of a side a lighter shade (in the order the sides list them, never by
+  amount, so an account keeps its colour; hovered or tapped, a part says its account, amount, share and where the amount
+  comes from, and the others fade), then "In the bank" and "In savings" side by side, each with its total and share and
+  each account with its amount alone (≈ when estimated), lined up on the right. Its months stack the savings on the
+  bank's money, 2px apart, with both in the tooltip. An account card's money list: what was paid in (year by year under
+  it, unless a statement's table has the years), what it grew, and its value now as a total when the two add up to it
+  (growth counted from the first payment). An account emptied (under €1 now, after money taken out, or with no move a
+  value before: a flat paid out) is closed: out of the total, its card under a folded "Closed accounts (1)" after the
+  open ones, saying "closed on" its day instead of a value; its past stays in the months.
 - An assurance vie with statements (`StatementSection`) adds, under its value chart: a table year by year (paid in,
   fees, interest after social charges, its value at the year's end, what it grew), its funds at the latest statement
   (6, then "Show all 34 funds"), and every line of the statements, folded. Its growth counts from the first payment

@@ -61,13 +61,15 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   (where the money is: in the bank and in savings, each account with its amount, and month by month), what each month
   kept (a line through it, its amount under it, the part that went to savings in gold, by account in its tooltip, and
   what stayed in the bank) against a monthly savings goal (set from any month on, so it can change over time; the
-  receipt's Put aside list ticks it, on top of the income tax to put aside), and each savings account, in the order you
-  choose (an assurance vie, a livret, Revolut's savings, a PEA, a flat's share added by hand): what was paid in, year by
-  year, and, from a value typed now and then, how much it grew (counted from the first value the bank's payments in
-  Tillroll cover, so an old statement's value only draws the chart). An assurance vie's yearly statements add every
-  payment, fee and interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)).
-  An account no payment shows can be added by hand; a closed one leaves the total for a folded "Closed accounts" list.
-  Open Banking only reaches payment accounts, so an assurance vie, a livret or a PEA cannot be connected itself.
+  receipt's Put aside list ticks it, on top of the income tax to put aside), the goal as a game (a punch card of the
+  year's months, the months in a row that reached it, and how far ahead or behind its pace the year is), freedom days
+  (how many days what you own would last at your usual spending), and each savings account, in the order you choose (an
+  assurance vie, a livret, Revolut's savings, a PEA, a flat's share added by hand): what was paid in, year by year, and,
+  from a value typed now and then, how much it grew (counted from the first value the bank's payments in Tillroll cover,
+  so an old statement's value only draws the chart). An assurance vie's yearly statements add every payment, fee and
+  interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)). An account no
+  payment shows can be added by hand; a closed one leaves the total for a folded "Closed accounts" list. Open Banking
+  only reaches payment accounts, so an assurance vie, a livret or a PEA cannot be connected itself.
 - **Career**: your payslips and tax notices back to your first job (see [Payslips](#payslips)): this year's income tax
   taken alone and what is still to pay (with the rate impots.gouv.fr gives you now); salary and income tax year by year
   in one chart, each year's tax from its notice beside what pay took; the pay month by month, split into net after tax,

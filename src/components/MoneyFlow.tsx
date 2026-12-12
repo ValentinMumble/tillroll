@@ -3,7 +3,7 @@ import type {Categories} from '../categories';
 import {compactMoney, money} from '../format';
 import {compactPeriodLabel, type Grain, periodEnd, periodLabel, periodStart, today} from '../periods';
 import {type Report, usualMoneyIn, waitingForPay} from '../report';
-import {countsAsSaved, goalFor, goalWords, putAsideSplit, type SavingsAccount} from '../savings';
+import {goalFor, goalWords, putAsideSplit, type SavingsAccount, savedParts} from '../savings';
 import type {SavingsGoals} from '../types';
 import {ChartSpan} from './ChartSpan';
 import {ChartTip} from './ChartTip';
@@ -61,14 +61,7 @@ export function MoneyFlow({
     const from = periodStart(item.period, report.chartGrain);
     const to = periodEnd(item.period, report.chartGrain);
     // What went to each savings account in the period, less what came back, without the moves ignored by hand.
-    const parts = savings
-      .map(account => ({
-        name: account.name,
-        net: account.moves
-          .filter(row => countsAsSaved(row) && row.date >= from && row.date <= to)
-          .reduce((sum, row) => sum - row.amount, 0),
-      }))
-      .filter(part => Math.abs(part.net) >= 0.5);
+    const parts = savedParts(savings, from, to);
     const kept = item.moneyIn - item.total;
     const saved = parts.reduce((sum, part) => sum + part.net, 0);
     // A month's savings goal (none for a year: the goal is a month's), on top of the income tax it puts aside: the part

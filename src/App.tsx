@@ -16,6 +16,7 @@ import {Landing} from './components/Landing';
 import {Logo} from './components/Logo';
 import {Menu} from './components/Menu';
 import {MergesDialog} from './components/MergesDialog';
+import {GoalCard} from './components/GoalCard';
 import {MoneyFlow} from './components/MoneyFlow';
 import {Overview} from './components/Overview';
 import {Payments} from './components/Payments';
@@ -711,6 +712,17 @@ export default function App() {
                       onSavingsGoal={(month, amount) => void setSavingsGoal(month, amount)}
                       span={chartSpan}
                       onSpan={changeChartSpan}
+                    />
+                  )}
+                  {tab === 'money' && (
+                    <GoalCard
+                      rows={currencyRows}
+                      categories={categories}
+                      savings={savings}
+                      goals={data?.savingsGoals ?? {}}
+                      taxFor={taxFor}
+                      year={grain === 'all' ? today().slice(0, 4) : periodStart(period, grain).slice(0, 4)}
+                      currency={currency}
                     />
                   )}
                   {tab === 'money' && (

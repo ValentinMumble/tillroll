@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 import {money} from '../format';
 import {type Grain, periodLabel, shiftPeriod} from '../periods';
 import {type Report, timeAndMoney, waitingForPay} from '../report';
-import {putAsideSplit} from '../savings';
+import {goalMet, putAsideSplit} from '../savings';
 import {Delta} from './Delta';
 import {PaceCompare} from './PaceCompare';
 import {LedgerRow} from './Ledger';
@@ -166,7 +166,7 @@ export function Summary({report, grain, currency, toSavings, savingsGoal = null,
  * ✗ and how far it got ("€800 of €1,200").
  */
 function Target({label, amount, done, currency}: {label: string; amount: number; done: number; currency: string}) {
-  const met = done >= amount - 0.5;
+  const met = goalMet(done, amount);
   return (
     <LedgerRow
       label={

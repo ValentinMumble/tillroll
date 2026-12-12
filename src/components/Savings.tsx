@@ -10,6 +10,7 @@ import {
   bankBalances,
   byBank,
   estimateNow,
+  dailySpending,
   growthBetween,
   inOrder,
   type SavingsAccount,
@@ -438,6 +439,16 @@ export function Savings({
         })
       : [];
   const bankTotal = [...banks.values()].reduce((sum, balance) => sum + balance.amount, 0);
+  // Freedom days: how long what one owns would last at the usual spending, and what this month added (the chart's
+  // last two points, today and the end of last month, at the same spending a day).
+  const perDay = dailySpending(rows, today());
+  const worth = bankTotal + total;
+  const freedom = perDay && worth >= perDay ? Math.floor(worth / perDay) : null;
+  const [lastMonthEnd, now] = history.slice(-2);
+  const freedomGained =
+    freedom !== null && perDay && lastMonthEnd && now
+      ? Math.round((now.bank + now.savings - lastMonthEnd.bank - lastMonthEnd.savings) / perDay)
+      : null;
   // Where the money is now: each bank, then each savings account, in the order they always come (see WorthSplit).
   const bankParts: WorthPart[] = [...banks.values()].sort(byBank).map(balance => ({
     key: balance.bank,
@@ -498,6 +509,21 @@ export function Savings({
               newest && <Info>The savings at their latest value, typed on {dayLabel(newest, true)}.</Info>
             )}
           </header>
+          {freedom !== null && perDay && (
+            <p className="freedom">
+              <strong>{freedom.toLocaleString('en-GB')} days</strong> of freedom
+              {freedomGained !== null && freedomGained !== 0 && (
+                <span className={freedomGained > 0 ? 'is-up-good' : 'is-down-bad'}>
+                  {freedomGained > 0 ? '+' : '−'}
+                  {Math.abs(freedomGained).toLocaleString('en-GB')} this month
+                </span>
+              )}
+              <Info label="About freedom days">
+                How long all this would last if no money came in: it divided by what a usual day costs,{' '}
+                {money(perDay, currency)} (your spending over the last 12 months). Saving or spending less adds days.
+              </Info>
+            </p>
+          )}
           <WorthSplit bank={bankParts} savings={savingsParts} currency={currency} />
           {open.length > 1 && <AccountOrder accounts={open} onOrder={onOrder} />}
           {missing.length > 0 && (

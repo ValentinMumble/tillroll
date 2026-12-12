@@ -604,3 +604,135 @@ button.tag:hover {
 .payments > .link-button {
   margin-top: 12px;
 }
+
+/* The savings goal card (see GoalCard): a gold bar of what went toward the year's goals, with an ink mark where their
+   pace is by today, then a punch card of the twelve months, punched in gold when reached. */
+.goal-pace {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--fill);
+}
+
+.goal-pace-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: var(--saved);
+}
+
+.goal-pace-mark {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+  transform: translateX(-1px);
+}
+
+.goal-pace-words {
+  margin: 8px 0 18px;
+  font-size: 14px;
+}
+
+.punch-card {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.punch {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.punch-hole {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.punch.is-met .punch-hole {
+  background: var(--saved);
+}
+
+.punch.is-missed .punch-hole {
+  border: 2px solid var(--line);
+}
+
+.punch.is-ongoing .punch-hole {
+  border: 2px dashed var(--saved);
+}
+
+.punch.is-future .punch-hole {
+  border: 2px dotted var(--line);
+}
+
+.punch.is-none .punch-hole {
+  width: 10px;
+  height: 28px;
+  border-radius: 0;
+  background: linear-gradient(var(--line), var(--line)) center / 10px 2px no-repeat;
+}
+
+.punch-month {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.punch-short {
+  display: none;
+}
+
+.punch-streak {
+  margin: 14px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Net worth's freedom days: the days in bold, what this month added beside them. */
+.freedom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: -6px 0 14px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+.freedom strong {
+  color: var(--ink);
+  font-size: 17px;
+}
+
+@media (max-width: 560px) {
+  .punch-card {
+    gap: 2px;
+  }
+
+  .punch-hole {
+    width: 22px;
+    height: 22px;
+  }
+
+  .punch.is-none .punch-hole {
+    height: 22px;
+  }
+
+  .punch-long {
+    display: none;
+  }
+
+  .punch-short {
+    display: inline;
+  }
+}
