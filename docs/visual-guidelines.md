@@ -356,7 +356,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 2. The prompts, when there is something to do: stores to sort, payments to check. Each opens its deck, one store
    or one payment at a time (the payments to check start on "This payment" for a transfer to someone, else on
    "Whole store"); the payments' deck links to the same payments in the list.
-3. The latest payments, whole days only (at least the last 3 days, and more days until there are at least 8
+3. The latest payments, whole days only (at least the last 7 days, and more days until there are at least 8
    payments), under day headings like the payment list's ("Today", "Yesterday", "Mon 12 Oct"), with what
    the day spent on the right when it had more than one payment (as in the payment list: a refund counts on the day
    it came and cancels its payment, so a day of refunds only shows green). They show everything that moved, money in
