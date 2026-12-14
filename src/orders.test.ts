@@ -151,12 +151,16 @@ describe('payments that are not the whole story', () => {
     expect(ordersByPayment(rows, [sold]).get(payout.id)).toBe(sold);
   });
 
-  it('takes a Vinted payment below the price at once: the rest came from the Vinted balance', () => {
+  it('takes a Vinted or Leboncoin payment below the price at once: the rest came from the site balance', () => {
     const jacket = order({shop: 'vinted', cents: 6000, date: '2026-03-14'});
     const paid = payment({description: 'Mgp*vinted', amount: -42.5, date: '2026-03-15'});
     expect(ordersByPayment(toRows([paid], sorting), [jacket]).get(paid.id)).toBe(jacket);
     const later = payment({description: 'Mgp*vinted', amount: -42.5, date: '2026-03-18'});
     expect(ordersByPayment(toRows([later], sorting), [jacket]).has(later.id)).toBe(false);
+    // Leboncoin keeps one too.
+    const speaker = order({shop: 'leboncoin', cents: 30000, date: '2026-03-14'});
+    const card = payment({description: 'Leboncoin', amount: -130, date: '2026-03-14', pending: true});
+    expect(ordersByPayment(toRows([card], sorting), [speaker]).get(card.id)).toBe(speaker);
     // Only a site that keeps a balance: elsewhere a smaller payment is another one.
     const lamp = order({shop: 'amazon', cents: 6000, date: '2026-03-14'});
     const other = payment({description: 'Amazon', amount: -42.5, date: '2026-03-15'});

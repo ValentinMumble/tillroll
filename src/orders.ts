@@ -44,10 +44,11 @@ const AFTER = 14;
 /** How far a price turned into euros can be from its payment: the card's rate is not the day's. */
 const RATE_GAP = 0.04;
 /**
- * Sites that keep a balance of one's sales: a purchase there can take part of its price from it, so the card pays less
- * than the order. Such a payment goes with the order only within this many days of it (paid at once).
+ * Sites that keep a balance of one's sales (Vinted's and Leboncoin's wallets): a purchase there can take part of its
+ * price from it, so the card pays less than the order. Such a payment goes with the order only within this many days of
+ * it (paid at once).
  */
-const BALANCES = new Set(['vinted']);
+const BALANCES = new Set(['vinted', 'leboncoin']);
 const BALANCE_DAYS = 2;
 
 /** A name as letters and digits only, for finding a shop in a store's name ("Materiel.Net" has "materielnet"). */
