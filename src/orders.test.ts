@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
-import {ordersByPayment, shortTitle, suggestCategories, SURE, titleWords} from './orders';
+import {ordersByPayment, shortTitle, suggestCategories, SURE, titleTerms, titleWords} from './orders';
 import {toRows} from './rows';
 import type {ShopOrder, Transaction} from './types';
 
@@ -114,6 +114,28 @@ describe('categories from order titles', () => {
 
   it('reads a title without accents, numbers or filler words', () => {
     expect(titleWords('Lot de 2 Pièces – Hélicoptère XK K110S pour 3,7V')).toEqual(['helicoptere', 'k110s']);
+  });
+
+  it('is sure of a brand seen once, two words side by side, in a category of many orders', () => {
+    const filed = Array.from({length: 9}, () => ({title: 'Vinyle édition limitée', picked: 'travel'}));
+    const found = suggestionsFor([
+      ...filed,
+      {title: 'Enceinte Teenage Engineering OB-4', picked: 'travel'},
+      {title: 'Teenage Engineering EP–1 lecteur CD'},
+    ]);
+    expect(found.at(-1)?.category).toBe('travel');
+    expect(found.at(-1)!.score).toBeGreaterThanOrEqual(SURE);
+  });
+
+  it('reads the words side by side, leaving out those with filler or a number between', () => {
+    expect(titleTerms('Enceinte Teenage Engineering OB-4')).toEqual([
+      'enceinte',
+      'teenage',
+      'engineering',
+      'enceinte teenage',
+      'teenage engineering',
+    ]);
+    expect(titleTerms('Pales pour hélicoptère 2 pièces')).toEqual(['pales', 'helicoptere']);
   });
 });
 

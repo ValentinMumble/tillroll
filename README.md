@@ -146,7 +146,8 @@ its title; a tap opens the order there. The orders matched are saved for Colisé
 its first payment's day), where those orders link back: `#order=<key>` opens the payment list around their payments,
 marked. The order's title also suggests a category
 for its payment ("Bike?" next to it, and first in its category sheet), learnt from the categories picked for single
-payments with an order: an Amazon order of bike pedals goes to Bike, not to Amazon's Shopping.
+payments with an order: an Amazon order of bike pedals goes to Bike, not to Amazon's Shopping. Two words side by side
+(a brand, a model) count more, so one order of a brand is enough for the next one.
 
 ## On the iPhone
 
