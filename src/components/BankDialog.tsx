@@ -3,12 +3,14 @@ import {fetchBanks} from '../api';
 import {bankName} from '../banks';
 import {useDialog} from '../useDialog';
 import {plain} from '../text';
+import type {Connection} from '../types';
 
 interface Props {
-  /** Banks already connected, by name: they show as such. */
-  connected: string[];
+  /** The banks already connected: listed first, each with Disconnect, and marked in the list below. */
+  connections: Connection[];
   busy: boolean;
   onConnect: (bank: {name: string; country: string}) => void;
+  onDisconnect: (connection: Connection) => void;
   onClose: () => void;
 }
 
@@ -36,10 +38,11 @@ const COUNTRIES: [string, string][] = [
 const FAVOURITES = ['Revolut', 'Crédit Coopératif', 'Boursorama Banque'];
 
 /**
- * Picks a bank to connect through Enable Banking. In its free mode the app only reads accounts its owner linked in
- * the Enable Banking Control Panel, so a bank must be linked there first.
+ * The owner's banks: those connected, to disconnect, then a bank to connect through Enable Banking. In its free mode
+ * the app only reads accounts its owner linked in the Enable Banking Control Panel, so a bank must be linked there first.
  */
-export function BankDialog({connected, busy, onConnect, onClose}: Props) {
+export function BankDialog({connections, busy, onConnect, onDisconnect, onClose}: Props) {
+  const connected = connections.map(item => item.bank);
   const {ref: dialogRef, onKeyDown: onDialogKeyDown, close: closeDialog} = useDialog();
   const [country, setCountry] = useState('FR');
   // The list fetched for a country; while another country loads, nothing shows.
@@ -88,7 +91,7 @@ export function BankDialog({connected, busy, onConnect, onClose}: Props) {
       onClose={onClose}
     >
       <header className="dialog-head">
-        <h2 id="bank-dialog-title">Connect a bank</h2>
+        <h2 id="bank-dialog-title">{connections.length ? 'Banks' : 'Connect a bank'}</h2>
         <button type="button" className="dialog-close" aria-label="Close" onClick={closeDialog}>
           ✕
         </button>
@@ -97,6 +100,22 @@ export function BankDialog({connected, busy, onConnect, onClose}: Props) {
           there. Then pick the bank here and approve in its app.
         </p>
       </header>
+      {connections.length > 0 && (
+        <section className="bank-connected" aria-labelledby="bank-connected-title">
+          <h3 id="bank-connected-title">Connected</h3>
+          <ul>
+            {connections.map(item => (
+              <li key={item.id}>
+                <span>{bankName(item.bank)}</span>
+                <button type="button" className="button is-quiet" disabled={busy} onClick={() => onDisconnect(item)}>
+                  Disconnect
+                </button>
+              </li>
+            ))}
+          </ul>
+          <h3>Add a bank</h3>
+        </section>
+      )}
       <div className="bank-filters">
         <select
           className="select"

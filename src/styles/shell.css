@@ -103,6 +103,40 @@
   margin: 0;
 }
 
+/* The owner's banks, one a row: the bank's letter, its name, and when it last synced on the right. */
+.bank-status {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  list-style: none;
+}
+
+.bank-status li {
+  display: flex;
+  align-items: baseline;
+}
+
+.bank-status-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bank-status-time {
+  margin-left: 8px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.bank-status .is-expired .bank-status-time {
+  color: var(--up);
+}
+
 .side-actions {
   display: grid;
   gap: 8px;

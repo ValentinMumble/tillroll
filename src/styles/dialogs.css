@@ -353,6 +353,39 @@
   min-height: 32px;
 }
 
+/* The banks connected, each with Disconnect, above the ones to add. */
+.bank-connected {
+  margin: 8px 20px 0;
+}
+
+.bank-connected h3 {
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.bank-connected ul {
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.bank-connected li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+}
+
+.bank-connected .button {
+  min-height: 32px;
+}
+
 /* The duplicates deck: the two stores side by side, the one kept outlined. */
 .twin-shared {
   font-size: 14px;

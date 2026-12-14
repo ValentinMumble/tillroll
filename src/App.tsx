@@ -2,6 +2,7 @@ import {useCallback, useEffect, useMemo, useState} from 'react';
 import {bankName} from './banks';
 import type {Category} from './categories';
 import {BankDialog} from './components/BankDialog';
+import {BankStatus} from './components/BankStatus';
 import {CategoryBreakdown, type Focus, StoreBreakdown} from './components/Breakdown';
 import {BudgetCard} from './components/Budgets';
 import {Calendar} from './components/Calendar';
@@ -33,7 +34,6 @@ import {Toolbar} from './components/Toolbar';
 import {TripsView} from './components/TripsView';
 import {isHomeScreenApp} from './device';
 import type {Pair} from './duplicates';
-import {timeAgo} from './format';
 import {taxPutAsideBy} from './career';
 import {type Grain, periodEnd, periodOf, periodStart, shiftPeriod, today} from './periods';
 import {countsAsSaved, inOrder, savingsAccounts} from './savings';
@@ -330,20 +330,8 @@ export default function App() {
 
   // The account part (where the data comes from, sync, import, owner links): in the sidebar on wide screens, in the
   // header and the footer on a phone and on the first screen.
-  const status =
-    isOwner && connections.length > 0
-      ? connections
-          .map(item =>
-            item.expired
-              ? `${bankName(item.bank)}: access expired`
-              : `${bankName(item.bank)} · ${item.syncedAt ? `synced ${timeAgo(item.syncedAt)}` : 'not synced yet'}`,
-          )
-          .join(' · ')
-      : !isOwner && data
-        ? data.source === 'sample'
-          ? 'Sample data'
-          : 'Your statement'
-        : null;
+  const status = !isOwner && data ? (data.source === 'sample' ? 'Sample data' : 'Your statement') : null;
+  const bankStatus = isOwner && connections.length > 0 && <BankStatus connections={connections} />;
   // Reconnecting and syncing stay in view on a phone; adding a bank goes in the header's ⋯ menu there. The
   // home-screen app syncs with a pull at the top of the page: its header leaves the Sync button to the ⋯ menu.
   const reconnectActions =
@@ -378,7 +366,7 @@ export default function App() {
       disabled={busy !== null}
       onClick={() => setDialog({type: 'banks'})}
     >
-      {connections.length ? 'Add a bank' : 'Connect a bank'}
+      {connections.length ? 'Manage banks' : 'Connect a bank'}
     </button>
   );
   const dataActions = (
@@ -397,18 +385,6 @@ export default function App() {
         Owner key
       </button>
     ),
-    ...(isOwner
-      ? connections.map(item => (
-          <button
-            key={`disconnect-${item.id}`}
-            type="button"
-            className="link-button"
-            onClick={() => void disconnect(item)}
-          >
-            Disconnect {bankName(item.bank)}
-          </button>
-        ))
-      : []),
     isOwner && (
       <button key="leave" type="button" className="link-button" onClick={() => void leaveOwnerView()}>
         Leave owner view
@@ -436,8 +412,8 @@ export default function App() {
         </a>
       )}
       <div className="top-actions">
-        {/* The owner's sync status names every bank: too long for a phone's header, it opens the ⋯ menu there. */}
-        {!isOwner && status && <span className="status">{status}</span>}
+        {/* The owner's banks, each with its last sync: too long for a phone's header, they open the ⋯ menu there. */}
+        {status && <span className="status">{status}</span>}
         {reconnectActions}
         {!homeScreenApp && syncButton}
         {/* The views first (the phone's tab bar has only four), then the data and the account, after a rule. */}
@@ -457,7 +433,7 @@ export default function App() {
               </button>
             ))}
           {hasData && <hr className="menu-rule" />}
-          {isOwner && status && <p className="menu-status">{status}</p>}
+          {bankStatus && <div className="menu-status">{bankStatus}</div>}
           {homeScreenApp && canSync && (
             <button type="button" className="button is-quiet" disabled={busy !== null} onClick={() => void sync()}>
               {busy === 'sync' ? 'Syncing…' : 'Sync now'}
@@ -499,9 +475,10 @@ export default function App() {
 
   const bankDialog = dialog?.type === 'banks' && (
     <BankDialog
-      connected={connections.map(item => item.bank)}
+      connections={connections}
       busy={busy !== null}
       onConnect={bank => void connect(bank)}
+      onDisconnect={connection => void disconnect(connection)}
       onClose={() => setDialog(null)}
     />
   );
@@ -560,6 +537,7 @@ export default function App() {
     <div className="shell">
       <Sidebar tab={tab} onTab={openTab} toSort={toSort.length} onSort={openSorter} fetching={fetching}>
         {status && <p className="status">{status}</p>}
+        {bankStatus}
         <div className="side-actions">
           {syncAction}
           {addBank}
