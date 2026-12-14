@@ -17,9 +17,11 @@ import {
   momentOf,
   partlyGivenBack,
   searchTerms,
+  seenTimeOf,
   topCategories,
   totalsByDay,
 } from '../rows';
+import {PaymentTime} from './PaymentTime';
 import {useFromOrder} from '../orders';
 import {
   loadPaymentSort,
@@ -318,7 +320,7 @@ export function Payments({
   }, [hasMore, limit]);
   // A time column only when some payments listed have a time (statements and Revolut give one, see revolutMoment):
   // over the whole list, not only the rows drawn, so it never appears while the list scrolls.
-  const withTimes = visible.some(row => row.time);
+  const withTimes = visible.some(row => row.time || seenTimeOf(row));
   // Dates carry their year when the list covers more than one (all time, a label, the context of a day): the period's
   // years, not only the ones a search or a filter leaves, so one match over all time still says its year. A week, a
   // month or a year has its year in the period picker already.
@@ -787,10 +789,19 @@ export function Payments({
                         ) : (
                           dayLabel(row.date, withYears)
                         )}
-                        {row.time && <span className="payment-time"> {row.time}</span>}
+                        {(row.time || seenTimeOf(row)) && (
+                          <span className="payment-time">
+                            {' '}
+                            <PaymentTime row={row} />
+                          </span>
+                        )}
                       </td>
                     )}
-                    {byDay && withTimes && <td className="payment-day">{row.time ?? ''}</td>}
+                    {byDay && withTimes && (
+                      <td className="payment-day">
+                        <PaymentTime row={row} />
+                      </td>
+                    )}
                     <td className="payment-store">
                       {showBanks && <BankBadge bank={row.bank} />}
                       <button

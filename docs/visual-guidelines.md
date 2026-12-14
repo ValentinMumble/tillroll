@@ -261,6 +261,8 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
 - Two short fields (a name and a category) sit side by side on a wide screen and one above the other on a phone.
 - A payment's sheet says under its title its day and time, its amount (and what it still costs when partly given back),
   then what the bank writes, with the bank's name, in the monospaced type.
+- A payment the bank gives no time for (Boursorama gives only the day) shows, wherever a time goes, "~15:05": when
+  the sync first saw it that day (`PaymentTime`), in the time's own `--muted` style. Seen on a later day, it shows none.
 - Edit categories shows each group as a block, in the groups' order, then "Not spending": a heading (the group's
   colour dot, emoji, name and how many it holds) over its categories as chips tinted in its colour (grey when not
   spending), like the category picker's. A tap on a chip outlines it and opens its fields under the group's chips,
@@ -448,6 +450,9 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   logo is the one loader, never a spinner or a second circle.
 - So the home-screen app's header has no Sync button: a pull syncs, and "Sync now" stays in the ⋯ menu. A Safari tab
   keeps the button, since Safari's own pull only reloads the page.
+- The owner's banks show one a row above Sync (the sidebar, the ⋯ menu): the bank's letter, its name, and on the
+  right when it last synced in `--muted` ("5 min ago"; "Access expired" in `--up`). Disconnecting is rare and lives in
+  the Banks dialog ("Manage banks"), never as links under the buttons.
 - Once payments are on screen, new ones on their way (the owner's first load after the copy kept on the device, or a
   sync) show as the logo's bars shortening and growing back in turn (`<Logo busy>`), never a spinner or a banner over
   the page. The skeleton is only for a first load with nothing kept. On a phone, once the header has scrolled away,

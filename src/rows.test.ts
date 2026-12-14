@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
 import {localDay, localTime} from './periods';
-import {bankMergeKey, matchesSearch, type Row, searchTerms, toRows, totalsByDay} from './rows';
+import {bankMergeKey, matchesSearch, type Row, searchTerms, seenTimeOf, toRows, totalsByDay} from './rows';
 import type {Transaction} from './types';
 
 let lastId = 0;
@@ -505,5 +505,14 @@ describe('a day’s payments', () => {
       'Morning',
       'Never seen',
     ]);
+  });
+
+  it('show when the sync first saw one the bank gives no time for, only when that was on its own day', () => {
+    const day = '2026-11-17';
+    const noon = new Date(`${day}T12:05:00`).toISOString();
+    expect(seenTimeOf({date: day, seenAt: noon})).toBe('12:05');
+    expect(seenTimeOf({date: day, time: '09:00', seenAt: noon})).toBeUndefined();
+    expect(seenTimeOf({date: day, seenAt: new Date('2026-11-18T12:00:00').toISOString()})).toBeUndefined();
+    expect(seenTimeOf({date: day})).toBeUndefined();
   });
 });

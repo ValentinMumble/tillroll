@@ -186,6 +186,16 @@ function revolutMoment(transaction: Transaction) {
 }
 
 /**
+ * When the bank sync first saw a payment the bank gives no time for (Boursorama gives only the day), as "HH:MM": only
+ * when that was on the payment's own day, since a later day says nothing of its time.
+ */
+export function seenTimeOf({date, time, seenAt}: Pick<Transaction, 'date' | 'time' | 'seenAt'>): string | undefined {
+  if (time || !seenAt) return undefined;
+  const seen = new Date(seenAt);
+  return localDay(seen) === date ? localTime(seen) : undefined;
+}
+
+/**
  * Where a payment sits in its day, "YYYY-MM-DD HH:MM": its time, else when the bank sync first saw it (after the day's
  * other payments when that was on a later day). One with neither comes first in its day.
  */

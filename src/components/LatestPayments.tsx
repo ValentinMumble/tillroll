@@ -14,6 +14,7 @@ import {
   topCategories,
   totalsByDay,
 } from '../rows';
+import {PaymentTime} from './PaymentTime';
 import {useFromOrder} from '../orders';
 import type {CategoryKey, Labels} from '../types';
 import {BankBadge} from './BankBadge';
@@ -226,7 +227,9 @@ export function LatestPayments({
                     <PaymentLabels row={row} names={labelNames} onLabels={onLabels} onFocusLabel={onFocusLabel} />
                   </span>
                 </span>
-                <span className="latest-day">{row.time}</span>
+                <span className="latest-day">
+                  <PaymentTime row={row} />
+                </span>
                 <button
                   type="button"
                   className={`category-button${row.basis === 'picked' ? '' : ' is-auto'}${

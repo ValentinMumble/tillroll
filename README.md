@@ -82,7 +82,7 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 
 A payment shows its time when the source gives one: statements do, and a synced Revolut payment carries it in its id
 (its day comes from there too, as Revolut's own date is in UTC). Other banks only give the day: there the sync notes
-when it first saw each payment. Each day lists its payments newest first, so new ones arrive at the top. A small search
+when it first saw each payment, shown as "~15:05" when that was the same day. Each day lists its payments newest first, so new ones arrive at the top. A small search
 link beside a store's name looks it up on Google, for names that say nothing.
 
 **Categorizing.** A payment's category is a button: it asks whether the choice is for its store (every payment there,
@@ -162,17 +162,17 @@ script runs (there is no iOS launch image: iOS swapped it for the page with a wh
 
 ## Several banks
 
-The owner can connect more than one bank (Add a bank, in the sidebar or the ⋯ menu): Revolut, Crédit Coopératif and
-BoursoBank (Enable Banking's Boursorama Banque) come first in the picker, any bank Enable Banking covers in the chosen
-country works. Each bank keeps its own session, access end date and last sync; Sync and the daily run sync them all, and
-one bank failing does not stop the others. In Enable Banking's free mode, link the bank's accounts in the Control Panel
-(Activate by linking accounts) before connecting it here. BoursoBank's card lines ("CARTE 05/12/26 CAFE POP CB*1234",
-"AVOIR" for a refund) give the store, and the day the card was used. A payment it lists on both the account and its card
-(a pending card payment) counts once. A bank's balance is its expected one when it sends one: it takes off the card
-payments still pending, which BoursoBank's booked balance waits days for. A €0 card payment (a shop checking the card:
-Amazon, Apple, a hotel) is left out. A transfer to one's account at another bank is never taken for a move to the
-livret, though it names the holder like one. Only Revolut gives the time of a payment (in its id): the other banks give
-the day.
+The owner can connect more than one bank (Manage banks, in the sidebar or the ⋯ menu, which also disconnects one; each
+bank shows on its own row with its last sync): Revolut, Crédit Coopératif and BoursoBank (Enable Banking's Boursorama
+Banque) come first in the picker, any bank Enable Banking covers in the chosen country works. Each bank keeps its own
+session, access end date and last sync; Sync and the daily run sync them all, and one bank failing does not stop the
+others. In Enable Banking's free mode, link the bank's accounts in the Control Panel (Activate by linking accounts)
+before connecting it here. BoursoBank's card lines ("CARTE 05/12/26 CAFE POP CB*1234", "AVOIR" for a refund) give the
+store, and the day the card was used. A payment it lists on both the account and its card (a pending card payment)
+counts once. A bank's balance is its expected one when it sends one: it takes off the card payments still pending, which
+BoursoBank's booked balance waits days for. A €0 card payment (a shop checking the card: Amazon, Apple, a hotel) is left
+out. A transfer to one's account at another bank is never taken for a move to the livret, though it names the holder
+like one. Only Revolut gives the time of a payment (in its id): the other banks give the day.
 
 Statements fill the history before a bank's sync starts (where they overlap, the synced rows win, bank by bank).
 Import Revolut's (Excel or CSV), Crédit Coopératif's CSV export, or PayPal's activity download (paypal.com, Activity,
