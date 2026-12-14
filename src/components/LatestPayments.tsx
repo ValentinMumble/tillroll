@@ -57,7 +57,7 @@ interface Props {
 
 /** The overview shows whole days: at least this many payments, and at least this many days. */
 const SHOWN = 8;
-const DAYS = 7;
+const DAYS = 4;
 
 /** Where the list is against the screen. */
 type Place = 'in' | 'above' | 'below';
