@@ -38,7 +38,8 @@ import {taxPutAsideBy} from './career';
 import {type Grain, periodEnd, periodOf, periodStart, shiftPeriod, today} from './periods';
 import {countsAsSaved, inOrder, savingsAccounts} from './savings';
 import {buildReport} from './report';
-import {isUnsure, type Row, rowsBetween, type StoreToSort, storesToSort} from './rows';
+import {isUnsure, rowsBetween, type StoreToSort, storesToSort} from './rows';
+import {linkedOrder, orderDays, orderSpot, paidSpot, type Spot} from './spot';
 import {loadChartSpan, loadGrain, saveChartSpan, saveGrain, savePaymentSort} from './storage';
 import {FreshPayments} from './freshPayments';
 import {CategorySuggestions, ordersByPayment, PaymentOrders, suggestCategories} from './orders';
@@ -107,8 +108,11 @@ export default function App() {
   const [tab, setTab] = useState<Tab>(() => placeFromHistory().tab);
   // Bumped to start the payment list over: a new key gives it a fresh search and no ticks.
   const [paymentsRun, setPaymentsRun] = useState(0);
-  // Money in whose paid-back payment the payment list opens around, from the overview's tag (see Payments' openAt).
-  const [paidOf, setPaidOf] = useState<Row | null>(null);
+  // Where the payment list opens around (see Payments' openAt): the payment a money in pays back, from the overview's
+  // tag, or a Colisée order's payments.
+  const [openAt, setOpenAt] = useState<Spot | null>(null);
+  // An order Colisée links to (#order=<key>), until the orders are in to find its payments.
+  const [orderLink, setOrderLink] = useState(() => linkedOrder(window.location.hash));
   /** The latest period and no filter, once other data comes in. */
   const resetView = useCallback(() => {
     setChosenPeriod(null);
@@ -153,6 +157,7 @@ export default function App() {
     setTaxRate,
     setSavingsGoal,
     setSavingsOrder,
+    setOrderPayments,
     showSample,
     clearLocal,
     connect,
@@ -212,6 +217,24 @@ export default function App() {
   const tripLabels = useMemo(() => tripNames(data?.trips ?? {}), [data?.trips]);
   const paymentOrders = useMemo(() => ordersByPayment(rows, data?.orders ?? []), [rows, data?.orders]);
   const suggestions = useMemo(() => suggestCategories(rows, paymentOrders), [rows, paymentOrders]);
+  // The orders matched here, saved when they change (the owner's only), so Colisée links those orders to their payment.
+  const matchedJson = useMemo(() => JSON.stringify(orderDays(rows, paymentOrders)), [rows, paymentOrders]);
+  const savedJson = useMemo(() => JSON.stringify(data?.orderPayments ?? {}), [data?.orderPayments]);
+  const ownerOrders = data?.source === 'owner' && (data.orders?.length ?? 0) > 0;
+  useEffect(() => {
+    if (ownerOrders && matchedJson !== savedJson) void setOrderPayments(JSON.parse(matchedJson));
+  }, [ownerOrders, matchedJson, savedJson, setOrderPayments]);
+  // The order a Colisée link names: once the orders are in, the payment list opens around its payments (nothing when
+  // none matched it). Set while rendering, as React does for state that follows other state.
+  if (orderLink && data?.orders?.length) {
+    const spot = orderSpot(rows, paymentOrders, orderLink);
+    setOrderLink(null);
+    if (spot) {
+      setFocus(null);
+      setOpenAt(spot);
+      setTab('payments');
+    }
+  }
   // With payments from several banks, each payment shows its bank's letter.
   const showBanks = useMemo(() => new Set(rows.map(row => row.bank ?? 'Revolut')).size > 1, [rows]);
 
@@ -626,7 +649,7 @@ export default function App() {
                       onPayback={(row, paymentId) => void setPayback(row, paymentId)}
                       onShowPaid={row => {
                         setFocus(null);
-                        setPaidOf(row);
+                        setOpenAt(paidSpot(row));
                         setTab('payments');
                       }}
                       toSavings={toSavings}
@@ -799,8 +822,8 @@ export default function App() {
                       onFocusCheck={() => setFocus({type: 'check'})}
                       onPayback={(row, paymentId) => void setPayback(row, paymentId)}
                       showBanks={showBanks}
-                      openAt={paidOf}
-                      onOpenedAt={() => setPaidOf(null)}
+                      openAt={openAt}
+                      onOpenedAt={() => setOpenAt(null)}
                     />
                   )}
                 </CategorySuggestions.Provider>

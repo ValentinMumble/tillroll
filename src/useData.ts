@@ -18,6 +18,7 @@ import {
   savePayslips,
   saveTaxNotices,
   saveSavingsGoal,
+  saveOrderPayments,
   saveSavingsOrder,
   saveTaxRate,
   saveSavingsStatement,
@@ -42,7 +43,7 @@ import {readStatement} from './statement';
 import {loadLocalData, loadLocalSorting, saveLocalData, saveLocalSorting} from './storage';
 import {withSavingsCategory} from './savings';
 import {mergedInto, storeKey as keyOfStore} from './stores';
-import {withoutCoveredTotals, withoutOverlap, withoutTwins} from './transactions';
+import {withoutCardChecks, withoutCoveredTotals, withoutOverlap, withoutTwins} from './transactions';
 import {paymentCount} from './text';
 import {tripKeyOf} from './trips';
 import type {
@@ -110,6 +111,8 @@ export interface Data {
   connections: Connection[];
   /** Colisée's orders, to show on the payments that paid them: the owner's only (see orders.ts). */
   orders?: ShopOrder[];
+  /** The Colisée orders a payment matched, by order key, with its first payment's day (Colisée links them here). */
+  orderPayments?: Record<string, string>;
 }
 
 export interface Notice {
@@ -401,8 +404,10 @@ export function useData({focus, setFocus, resetView}: View) {
   const categories = useMemo(() => categoriesFrom(data?.categories ?? []), [data?.categories]);
   const builtRows = useMemo(() => {
     if (!data) return [];
-    const transactions = withoutCoveredTotals(
-      data.source === 'owner' ? withoutOverlap(withoutTwins(data.transactions)) : data.transactions,
+    const transactions = withoutCardChecks(
+      withoutCoveredTotals(
+        data.source === 'owner' ? withoutOverlap(withoutTwins(data.transactions)) : data.transactions,
+      ),
     );
     return toRows(transactions, {
       rules: data.rules,
@@ -958,6 +963,11 @@ export function useData({focus, setFocus, resetView}: View) {
     await change({savingsOrder: order}, () => saveSavingsOrder(order));
   }
 
+  /** Which Colisée orders a payment matched, and its first payment's day, for Colisée to link those orders here. */
+  async function setOrderPayments(days: Record<string, string>) {
+    await change({orderPayments: days}, () => saveOrderPayments(days));
+  }
+
   /** The income tax rate typed from impots.gouv.fr, as of today; null takes it off. */
   async function setTaxRate(rate: number | null) {
     const taxRate = rate === null ? null : {rate, set: today()};
@@ -1165,6 +1175,7 @@ export function useData({focus, setFocus, resetView}: View) {
     setTaxRate,
     setSavingsGoal,
     setSavingsOrder,
+    setOrderPayments,
     showSample,
     clearLocal,
     connect,

@@ -39,6 +39,7 @@ import {CategoryFilter} from './CategoryFilter';
 import {CategorySheet, MOST_USED, type Scope} from './CategorySheet';
 import {LabelSuggestions} from './LabelSuggestions';
 import {PaymentOrder} from './PaymentOrder';
+import {paidSpot, type Spot} from '../spot';
 import {SuggestedCategory} from './OrderSuggestion';
 import {PaymentDetail} from './PaymentDetail';
 import {ListSwitches} from './ListSwitches';
@@ -80,8 +81,11 @@ interface Props {
   onPayback: (row: Row, paymentId: string | null) => void;
   /** The payments come from more than one bank: each shows its bank's letter. */
   showBanks: boolean;
-  /** Money in whose payment (the one it pays back or refunds) the list opens around, from the overview's tag. */
-  openAt?: Row | null;
+  /**
+   * Where the list opens around: the payment a money in pays back or refunds (from the overview's tag), or the ones a
+   * Colisée order links to.
+   */
+  openAt?: Spot | null;
   /** The list has opened around it: it is not for the next time the list opens. */
   onOpenedAt?: () => void;
 }
@@ -181,21 +185,20 @@ export function Payments({
   const narrows = focus?.type === 'label' || focus?.type === 'store';
   const pickedCategories =
     focus?.type === 'category' ? focus.keys : narrows && narrowed?.focus === focus ? narrowed.keys : [];
-  // Every payment around the one a money in pays back or refunds, that one marked; back, the money in's day.
-  const paidContext = (credit: Row, back: number): InContext | null =>
-    credit.refundOf && {
-      date: credit.refundOf.date,
-      matches: new Set([credit.refundOf.id]),
-      focus,
-      back,
-      newer: 8,
-      marked: credit.refundOf.store,
-      backTo: credit.date,
-    };
-  const [context, setContext] = useState<InContext | null>(() => (openAt ? paidContext(openAt, PAGE) : null));
+  // Every payment around a spot (see Spot), its payments marked.
+  const contextOf = ({date, ids, marked, backTo}: Spot, back: number): InContext => ({
+    date,
+    matches: new Set(ids),
+    focus,
+    back,
+    newer: 8,
+    marked,
+    backTo,
+  });
+  const [context, setContext] = useState<InContext | null>(() => (openAt ? contextOf(openAt, PAGE) : null));
   const around = context && context.focus === focus ? context : null;
   // The day heading to bring into view once the list is drawn, on opening or closing the context.
-  const jumpTo = useRef<string | null>(openAt?.refundOf?.date ?? null);
+  const jumpTo = useRef<string | null>(openAt?.date ?? null);
   useEffect(() => {
     if (openAt) onOpenedAt?.();
   }, [openAt, onOpenedAt]);
@@ -387,8 +390,9 @@ export function Payments({
 
   /** Shows every payment around the one a money in pays back or refunds, that one marked. */
   function openPaid(credit: Row) {
-    const next = paidContext(credit, limit);
-    if (!next) return;
+    const spot = paidSpot(credit);
+    if (!spot) return;
+    const next = contextOf(spot, limit);
     jumpTo.current = next.date;
     setContext(next);
     setLimit(PAGE);
@@ -523,7 +527,7 @@ export function Payments({
           <span>
             Every payment around <strong>{dayLabel(around.date, true)}</strong>,{' '}
             {around.marked
-              ? `the one at ${around.marked} marked`
+              ? `the ${around.matches.size > 1 ? around.matches.size : 'one'} at ${around.marked} marked`
               : `the ones ${searching ? 'your search' : 'your filter'} found marked`}
           </span>
           <button type="button" className="button is-quiet" onClick={closeContext}>

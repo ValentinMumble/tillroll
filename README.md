@@ -142,7 +142,9 @@ when the copy on screen is still current, so a slow connection downloads it once
 **Order photos**: the owner's payments at a shop show what they bought, the photo of the order from
 [Colisée](https://github.com/ValentinMumble/colisee) (his app for shop and second-hand orders, on the same Redis
 store), matched by shop, amount and date (an order charged in two or three parts that day too), with a small label of
-its title; a tap opens the order there. The order's title also suggests a category
+its title; a tap opens the order there. The orders matched are saved for Colisée (`tillroll:order-payments`, each with
+its first payment's day), where those orders link back: `#order=<key>` opens the payment list around their payments,
+marked. The order's title also suggests a category
 for its payment ("Bike?" next to it, and first in its category sheet), learnt from the categories picked for single
 payments with an order: an Amazon order of bike pedals goes to Bike, not to Amazon's Shopping.
 
@@ -165,7 +167,9 @@ country works. Each bank keeps its own session, access end date and last sync; S
 one bank failing does not stop the others. In Enable Banking's free mode, link the bank's accounts in the Control Panel
 (Activate by linking accounts) before connecting it here. BoursoBank's card lines ("CARTE 05/12/26 CAFE POP CB*1234",
 "AVOIR" for a refund) give the store, and the day the card was used. A payment it lists on both the account and its card
-(a pending card payment) counts once. A transfer to one's account at another bank is never taken for a move to the
+(a pending card payment) counts once. A bank's balance is its expected one when it sends one: it takes off the card
+payments still pending, which BoursoBank's booked balance waits days for. A €0 card payment (a shop checking the card:
+Amazon, Apple, a hotel) is left out. A transfer to one's account at another bank is never taken for a move to the
 livret, though it names the holder like one. Only Revolut gives the time of a payment (in its id): the other banks give
 the day.
 

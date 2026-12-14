@@ -91,6 +91,8 @@ export interface OwnerData {
   connections: Connection[];
   /** Colisée's orders, to show on the payments that paid them (see orders.ts). */
   orders?: ShopOrder[];
+  /** The Colisée orders a payment matched, by order key, with its first payment's day (Colisée links them here). */
+  orderPayments?: Record<string, string>;
   /** A fingerprint of the data (see api/_lib/data.ts): a sync answers "unchanged" when the page has this one. */
   version?: string;
 }
@@ -207,6 +209,10 @@ export function saveTaxRate(taxRate: TaxRate | null) {
 /** The savings accounts' keys in the order Money lists them. */
 export function saveSavingsOrder(order: string[]) {
   return request<{ok: true}>('/api/sorting?part=savings-order', {method: 'PUT', body: JSON.stringify({order})});
+}
+
+export function saveOrderPayments(days: Record<string, string>) {
+  return request<{ok: true}>('/api/sorting?part=order-payments', {method: 'PUT', body: JSON.stringify({days})});
 }
 
 export function saveSavingsGoal(month: string, amount: number | null) {

@@ -64,8 +64,23 @@ interface BankBalance {
   last_change_date_time?: string | null;
 }
 
-/** The balances Tillroll prefers, first to last: booked ones match the booked payments it keeps. */
-const BALANCE_TYPES = ['ITBD', 'CLBD', 'XPCD', 'ITAV', 'CLAV', 'OPBD'];
+/**
+ * The balances Tillroll prefers, first to last. The expected one first: it takes off the card payments still pending,
+ * which Tillroll lists too (Boursorama's booked balance waits days for them), so it is what the account holds now.
+ */
+const BALANCE_TYPES = ['XPCD', 'ITBD', 'CLBD', 'ITAV', 'CLAV', 'OPBD'];
+
+/** A balance type's place in BALANCE_TYPES, an unknown one last. */
+const rankOf = (type: string) => {
+  const index = BALANCE_TYPES.indexOf(type);
+  return index < 0 ? BALANCE_TYPES.length : index;
+};
+
+/** The amount of the balance Tillroll prefers among those a bank sent, by type; none when it sent none. */
+export function preferredAmount(byType: Record<string, number>) {
+  const best = Object.keys(byType).sort((first, second) => rankOf(first) - rankOf(second))[0];
+  return best === undefined ? null : byType[best];
+}
 
 /** An error answer of Enable Banking, with its error code (EXPIRED_SESSION, ASPSP_RATE_LIMIT_EXCEEDED...). */
 export class BankError extends HttpError {
@@ -208,16 +223,14 @@ export function psuHeaders(request: Request, required: string[]) {
 }
 
 /**
- * An account's balance, the booked one first, or null when the bank gives none. Every balance the bank sent comes
+ * An account's balance, the one Tillroll prefers (see BALANCE_TYPES), or null when the bank gives none. Every balance the bank sent comes
  * along by type: a forecast one may already take off what a deferred debit card will cost at its next debit.
  */
 export async function fetchBalance(uid: string, headers: Record<string, string>) {
   const answer = await call<{balances?: BankBalance[]}>(`/accounts/${uid}/balances`, {headers});
-  const rank = (balance: BankBalance) => {
-    const index = BALANCE_TYPES.indexOf(balance.balance_type);
-    return index < 0 ? BALANCE_TYPES.length : index;
-  };
-  const best = [...(answer.balances ?? [])].sort((first, second) => rank(first) - rank(second))[0];
+  const best = [...(answer.balances ?? [])].sort(
+    (first, second) => rankOf(first.balance_type) - rankOf(second.balance_type),
+  )[0];
   const amount = Number(best?.balance_amount.amount);
   if (!best || !Number.isFinite(amount)) return null;
   const date = best.reference_date ?? best.last_change_date_time ?? new Date().toISOString();

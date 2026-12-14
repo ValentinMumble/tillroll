@@ -9,6 +9,7 @@ import {
   GRANTS,
   LABELS,
   MERGES,
+  ORDER_PAYMENTS,
   PAYBACKS,
   PAYMENT_CATEGORIES,
   PAYSLIPS,
@@ -501,6 +502,20 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
     return redis().set(SAVINGS_ORDER, order);
   },
 
+  /** { days }: the Colisée orders a payment matched, each with its first payment's day, for Colisée to link back. */
+  async 'order-payments'({days}) {
+    const entries = days && typeof days === 'object' && !Array.isArray(days) ? Object.entries(days) : null;
+    const valid =
+      entries !== null &&
+      entries.length <= 20_000 &&
+      entries.every(
+        ([key, day]) =>
+          key.length > 0 && key.length <= 200 && typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day),
+      );
+    if (!valid) throw new HttpError(400, 'Expected the matched orders and their days');
+    return redis().set(ORDER_PAYMENTS, days);
+  },
+
   /** { pairs }: pairs of stores marked "not the same", so the duplicates deck never shows them again. */
   async distinct({pairs}) {
     if (
@@ -518,7 +533,8 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
 
 /**
  * PUT /api/sorting?part=<rules|earlier-rules|categories|merges|payment-categories|labels|trips|distinct|savings-values|
- * savings-statements|payslips|tax-notices|tax-rate|grants|budgets|savings-goal|savings-order>, with that part's body.
+ * savings-statements|payslips|tax-notices|tax-rate|grants|budgets|savings-goal|savings-order|order-payments>, with that
+ * part's body.
  */
 export function PUT(request: Request) {
   return handle(async () => {

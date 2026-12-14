@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {withoutTwins} from './transactions';
+import {withoutCardChecks, withoutTwins} from './transactions';
 import type {Transaction} from './types';
 
 const synced = (account: string, reference: string, amount: number, extra: Partial<Transaction> = {}): Transaction => ({
@@ -38,5 +38,14 @@ describe('withoutTwins', () => {
   it('leaves statement rows alone', () => {
     const row = {...synced('x', 'y', -5), id: 'statement:2026-03-14:1', source: 'statement' as const};
     expect(withoutTwins([row, {...row}])).toHaveLength(2);
+  });
+});
+
+describe('withoutCardChecks', () => {
+  it('leaves out the €0 card payments a shop makes to check the card, and keeps every other', () => {
+    const check = synced('WwpbCiJhY2Nv', 'check', 0, {description: 'Amazon Retail Fr', pending: false});
+    const cents = synced('WwpbCiJhY2Nv', 'cents', -0.01, {pending: false});
+    const back = synced('WwpbCiJhY2Nv', 'back', 4.5, {pending: false});
+    expect(withoutCardChecks([check, cents, back])).toEqual([cents, back]);
   });
 });

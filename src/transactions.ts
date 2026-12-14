@@ -80,3 +80,10 @@ export function withoutTwins(transactions: Transaction[]) {
     item => item.source !== 'bank' || item.id.split(':').length < 3 || kept.get(keyOf(item)) === item.id,
   );
 }
+
+/**
+ * A card check moves no money: a shop making sure the card works when an order is placed or a card added (Amazon,
+ * Apple, a hotel) shows as a €0 card payment. It counts for nothing, so it leaves the lists.
+ */
+export const withoutCardChecks = (transactions: Transaction[]) =>
+  transactions.filter(item => Math.abs(item.amount) >= 0.005);

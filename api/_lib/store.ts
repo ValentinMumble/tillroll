@@ -37,6 +37,11 @@ export const BUDGETS = 'tillroll:budgets';
 export const SAVINGS_GOALS = 'tillroll:savings-goals';
 /** The savings accounts' keys in the order Money lists them (a list); accounts not in it come after. */
 export const SAVINGS_ORDER = 'tillroll:savings-order';
+/**
+ * The Colisée orders a payment here matched (see orders.ts), each with the day of its first payment: Colisée reads it
+ * to link those orders to their payment in Tillroll, and only those.
+ */
+export const ORDER_PAYMENTS = 'tillroll:order-payments';
 /** Hash: shares an employer granted (BSPCE, stock options), by a key of their own (see Grant). */
 export const GRANTS = 'tillroll:grants';
 /** Each bank account's balance at its last sync, by "<bank>|<country>|<account hash>". */

@@ -27,6 +27,7 @@ import {
   GRANTS,
   LABELS,
   MERGES,
+  ORDER_PAYMENTS,
   PAYBACKS,
   PAYMENT_CATEGORIES,
   PAYSLIPS,
@@ -43,6 +44,7 @@ import {
   TRIPS,
 } from './store.js';
 import {createHash} from 'node:crypto';
+import {preferredAmount} from './bank.js';
 import {shopOrders} from './orders.js';
 import {connections, pendingByBank} from './sync.js';
 
@@ -91,6 +93,7 @@ async function readOwnerData() {
     balances,
     current,
     orders,
+    orderPayments,
   ] = await Promise.all([
     store.hgetall<Record<string, StoredTransaction>>(TRANSACTIONS),
     pendingByBank(),
@@ -115,6 +118,7 @@ async function readOwnerData() {
     store.hgetall<Record<string, Balance>>(BALANCES),
     connections(),
     shopOrders(),
+    store.get<Record<string, string>>(ORDER_PAYMENTS),
   ]);
   // In a fixed order: Redis hands a hash's fields and a set's members in any order, and the same data must read the
   // same, for its version.
@@ -141,8 +145,12 @@ async function readOwnerData() {
     budgets: inKeyOrder(budgets),
     savingsGoals: inKeyOrder(savingsGoals),
     savingsOrder: savingsOrder ?? [],
-    // The balances of the banks still connected.
-    balances: Object.values(inKeyOrder(balances)).filter(balance => current.some(item => item.bank === balance.bank)),
+    orderPayments: inKeyOrder(orderPayments),
+    // The balances of the banks still connected, each the one Tillroll prefers among those its bank sent (a balance
+    // saved before that preference changed takes it now, not at the next sync).
+    balances: Object.values(inKeyOrder(balances))
+      .filter(balance => current.some(item => item.bank === balance.bank))
+      .map(balance => ({...balance, amount: (balance.byType && preferredAmount(balance.byType)) ?? balance.amount})),
     connections: current.sort((first, second) => byText(first.id, second.id)),
     orders,
   };
