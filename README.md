@@ -157,7 +157,7 @@ payments with an order: an Amazon order of bike pedals goes to Bike, not to Amaz
 
 In Safari, Share, then Add to Home Screen: Tillroll opens full screen like an app, with a tab bar for its four
 sections (Overview, Payments, Categories, Stores), and a swipe sideways slides between them. Tillroll looks like
-a small machine on every screen (a grey case, keys with a light, a black screen, red digits, icons on knobs), in light and in
+a small machine on every screen (a grey case, keys with a light, a black screen, red digits, pixel icons on knobs), in light and in
 dark; on a phone it also has large titles, and sheets that rise from the bottom and close with a swipe down anywhere on them. A home-screen app keeps its own cookies,
 apart from Safari's: the owner enters their key once there, through the Owner key link at the bottom of the page.
 On opening (until something is tapped) and coming back to the front (at most once a minute), it reloads itself when
@@ -298,5 +298,5 @@ The visitor side needs nothing else. For the owner side, pull the variables with
 production share the Redis store, so they show the same data. Enable Banking only sends the bank's answer to an https
 address: Connect Revolut from local goes through the production callback and lands on the site.
 Before a commit: `npm run format`, `npm run lint` and `npm run build`. The app icon is drawn in `design/app-icon.svg`;
-`sh design/render-icons.sh` renders it to `public/`. The categories' and facts' icons are
-[Phosphor's](https://phosphoricons.com) (MIT), written to `src/icon-shapes.ts` by `design/category-icons.mjs`.
+`sh design/render-icons.sh` renders it to `public/`. The categories' and facts' icons
+are drawn in `src/icon-shapes.txt`, a `#` for each pixel.

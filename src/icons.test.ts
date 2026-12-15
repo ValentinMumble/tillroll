@@ -31,6 +31,19 @@ describe('iconShape', () => {
     expect(icons.filter(icon => !iconShape(icon))).toEqual([]);
   });
 
+  it('reads every drawing whole: lit pixels only, on the grid of 16 by 16', () => {
+    for (const {name, path} of [...ICON_SHAPES, ...FACT_SHAPES]) {
+      const boxes = [...path.matchAll(/M(-?\d+) (-?\d+)h(\d+)v1h-\d+z/g)].map(match => match.slice(1, 4).map(Number));
+      expect(boxes.length, name).toBeGreaterThan(4);
+      expect(
+        boxes.filter(([left, top, wide]) => left < 0 || top < 0 || left + wide > 16 || top > 15),
+        name,
+      ).toEqual([]);
+    }
+    // A row and its mirrored half make one run: the heart's widest.
+    expect(iconShape('❤')?.path).toContain('M0 4h1v1h-1zM15 4h1v1h-1z');
+  });
+
   it('lists each emoji and each name once', () => {
     const shapes = [...ICON_SHAPES, ...FACT_SHAPES];
     expect(new Set(shapes.map(shape => shape.emoji)).size).toBe(shapes.length);

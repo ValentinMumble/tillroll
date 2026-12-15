@@ -50,12 +50,14 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - **Orange (`--orange`) is only for what is on or needs a look**: a key's light, a count of payments or stores to
   check, the month picked on the disc, and the logo's knob. Text on it is dark (`--on-orange`). Never a title, a link or
   a decoration.
-- **A category has an icon** (`CategoryIcon`): Phosphor's two-tone ones, lines in the text's colour over the same colour at
-  40%, never in the category's colour. A category is saved with an emoji, which picks its icon (`iconShape` in
-  `src/icons.ts`); an emoji with no icon shows as it is. A new icon goes in the list of `design/category-icons.mjs`, which
-  writes `src/icon-shapes.ts`. A browser's own dropdown (`<select>`) cannot draw one: it shows names only. The facts
-  (`FactList`, in Fun stats and Trips) and the overview's notes use the same icons, from a second list there for those no
-  category needs, kept out of the picker. A fact's words never have an emoji in them: they name the category.
+- **A category has an icon** (`CategoryIcon`): pixels on a grid of 16 by 16, drawn by hand as thin outlines, in the
+  text's colour and never in the category's. A category is saved with an emoji, which picks its icon (`iconShape` in
+  `src/icons.ts`); an emoji with no icon shows as it is. A new icon is drawn in `src/icon-shapes.txt`, a `#` for
+  each lit pixel: one pixel thick, filled only where a detail needs it, and checked at its small size in a row. Its size
+  is set with `--icon`, never with a width: it goes to the nearest one where every pixel is as large as the others.
+  A browser's own dropdown (`<select>`) cannot draw one: it shows names only. The facts (`FactList`, in Fun stats and
+  Trips) and the overview's notes use the same icons, from the second part of that file for those no category needs,
+  kept out of the picker. A fact's words never have an emoji in them: they name the category.
 - **A category is its icon in a ring** (`Ring`, `.ring`): a disc (`--face`) in a ring filled from the lower left like a
   knob's lights, in the category's colour, as far as its share. The share is of the biggest
   on the overview's knobs and for a store, of all that was spent on a mixer's channel, of its group for a category, and
@@ -414,11 +416,12 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    the day spent on the right when it had more than one payment (as in the payment list: a refund counts on the day
    it came and cancels its payment, so a day of refunds only shows green). They show everything that moved, money in
    and moves between my accounts too, with no switches: those are the payment list's. Payments a fetch brings in (a
-   sync, or the refresh after the cached copy) slide down into the top of their day, since each day lists its
-   payments newest first (by time, else by when the sync first saw them): their slot opens, pushing the list down,
-   while what they say drops in from above (700ms, 120ms apart), then a soft `--accent` highlight fades over 2.4s; in
-   the payment list, whose rows cannot open, they drop a little as they fade in. A booked payment taking a pending
-   one's place is no news. Reduce motion: the highlight only. When they come in while the latest payments are off
+   sync, or the refresh after the cached copy) come into the top of their day, since each day lists its
+   payments newest first (by time, else by when the sync first saw them): each row comes out from under the line above
+   it in one piece, as paper from a till, pushing the list down (700ms, 120ms apart), a new day's heading with its first
+   payment; an orange light beside it goes out after about 3 seconds. In the payment list, whose rows cannot open, the
+   whole row drops a little as it fades in, with the same light. Never a fill behind the row, and never its parts moving
+   apart. A booked payment taking a pending one's place is no news. Reduce motion: the light only. When they come in while the latest payments are off
    the screen, they wait there unmarked, and a small key ("↓ 2 new payments", `--accent` text) floats
    centred above the tab bar (24px from the bottom on wide screens); a tap scrolls the list just under the period bar.
    Once the list is on the screen, by the button or by scrolling, they slide in, and the button goes. The page never

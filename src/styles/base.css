@@ -118,6 +118,20 @@
   /* The screen's and the panels' corners, and the keys'. */
   --radius: 10px;
   --radius-key: 6px;
+  /* One of the screen's own pixels. */
+  --dot: 1px;
+}
+
+@media (min-resolution: 2dppx) {
+  :root {
+    --dot: 0.5px;
+  }
+}
+
+@media (min-resolution: 3dppx) {
+  :root {
+    --dot: calc(1px / 3);
+  }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -309,18 +323,15 @@ main {
   gap: 24px;
 }
 
-/* A category's icon (CategoryIcon), in the text's colour and a little larger than its text: lines over a lighter
-   shape. Its colour stays on the ring, the dot or the edge beside it. */
+/* A category's icon (CategoryIcon): 16 by 16 pixels in the text's colour, a little larger than its text. The category's
+   colour stays on the ring, the dot or the edge beside it. Its size (--icon) goes to the nearest one where each of its
+   pixels takes a whole number of the screen's own, so they all come out sharp and alike. */
 .category-icon {
   flex: none;
-  width: 1.3em;
-  height: 1.3em;
+  width: round(var(--icon, 1.3em), 16 * var(--dot));
+  height: round(var(--icon, 1.3em), 16 * var(--dot));
   fill: currentColor;
   vertical-align: -0.28em;
-}
-
-.category-icon-tone {
-  opacity: 0.4;
 }
 
 /* A ring: a category's icon on a disc, in a ring filled from the lower left like a knob's lights, in the category's
@@ -342,8 +353,7 @@ main {
 }
 
 .ring .category-icon {
-  width: calc(var(--size) * 0.55);
-  height: calc(var(--size) * 0.55);
+  --icon: calc(var(--size) * 0.5);
 }
 
 .ring::before {

@@ -1,4 +1,4 @@
-import {type CSSProperties, useContext, useEffect, useRef, useState} from 'react';
+import {type CSSProperties, useContext, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {type Categories, colourStyle} from '../categories';
 import {money} from '../format';
@@ -148,6 +148,16 @@ export function LatestPayments({
       .filter(row => arrived.has(row.id) || (fresh.has(row.id) && place === 'in' && !waiting.includes(row.id)))
       .map((row, index) => [row.id, index]),
   );
+  // A new day's heading comes with its first payment: the days with a payment that was already there have theirs.
+  const oldDays = new Set(latest.filter(row => !freshOrder.has(row.id)).map(row => row.date));
+  // How tall each new row is, for its slide (see payment-out), before the first picture of it.
+  const list = useRef<HTMLUListElement>(null);
+  const freshIds = [...freshOrder.keys()].join();
+  useLayoutEffect(() => {
+    if (!freshIds) return;
+    for (const item of list.current?.querySelectorAll<HTMLElement>('.is-new') ?? [])
+      item.style.setProperty('--tall', `${item.getBoundingClientRect().height}px`);
+  }, [freshIds]);
   // What each day spent, refunds taken off, over every listed payment of the day, not only the ones shown.
   const dayTotals = totalsByDay(shown);
   const dayCounts = new Map<string, number>();
@@ -166,7 +176,7 @@ export function LatestPayments({
       {latest.length === 0 ? (
         <p className="empty">No payments in this period.</p>
       ) : (
-        <ul>
+        <ul ref={list}>
           {latest.map((row, index) => {
             const category = categories.byKey[row.category];
             // A day with one payment already shows its amount on the row.
@@ -174,7 +184,11 @@ export function LatestPayments({
             return [
               // A heading above each day's payments, as in the payment list.
               row.date !== latest[index - 1]?.date && (
-                <li key={`day-${row.date}`} className="latest-day-head">
+                <li
+                  key={`day-${row.date}`}
+                  className={`latest-day-head${oldDays.has(row.date) ? '' : ' is-new'}`}
+                  style={oldDays.has(row.date) ? undefined : ({'--order': freshOrder.get(row.id)} as CSSProperties)}
+                >
                   <h3>{recentDayLabel(row.date)}</h3>
                   <span className={`payment-amount${(dayTotal ?? 0) > 0 ? ' is-in' : ''}`}>
                     {dayTotal ? money(dayTotal, row.currency, true) : ''}

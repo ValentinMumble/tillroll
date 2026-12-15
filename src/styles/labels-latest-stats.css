@@ -97,69 +97,74 @@
   align-items: center;
   gap: 10px;
   padding: 8px 0;
-  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
-/* A payment the last fetch brought in slides down into the top of the list: its slot opens, pushing the list down,
-   while what it says drops in from above; then a soft highlight fades. When several came in, each a little after the
-   one above (--order). */
+/* A line under each row and each day's heading, never over one: it stays while a new payment comes out from under it. */
+.latest li:last-child,
+.latest li:has(+ .latest-day-head) {
+  border-bottom: 0;
+}
+
+/* A payment the last fetch brought in comes out from under what is above it, as paper from a till, in one piece: it
+   starts up there by its own height (--tall, measured in LatestPayments), cut off at its place in the list, and pushes
+   the list down as it comes. When several came in, each a little after the one above (--order). A new day's heading
+   comes out with its first payment. */
 .latest li.is-new {
-  overflow: hidden;
-  animation:
-    payment-open 700ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--order, 0) * 120ms) backwards,
-    payment-glow 2.4s ease-out calc(var(--order, 0) * 120ms) backwards;
+  position: relative;
+  animation: payment-out 700ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--order, 0) * 120ms) backwards;
 }
 
-/* What it says drops in with `translate`, which adds to an element's own transform (the phone's category circle is
-   centred with one). Never the category button itself: moved, it would become the frame its circle is pinned to, and
-   the circle would jump from the row's edge until the slide ends. */
-.latest li.is-new > :not(.category-button),
-.latest li.is-new .category-button > * {
-  animation: payment-drop 700ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--order, 0) * 120ms) backwards;
-}
-
-/* From nothing, its least height too (a phone's row has one), to about a row's height: aiming higher, the slot would
-   be open long before the slide ends. */
-@keyframes payment-open {
+/* The sides are never cut: the row's light is out there. */
+@keyframes payment-out {
   from {
-    min-height: 0;
-    max-height: 0;
-    padding-top: 0;
-    padding-bottom: 0;
+    margin-top: calc(-1 * var(--tall, 62px));
+    clip-path: inset(var(--tall, 62px) -24px 0);
   }
 
   to {
-    max-height: 4em;
+    margin-top: 0;
+    clip-path: inset(0 -24px);
   }
 }
 
-@keyframes payment-drop {
-  from {
-    opacity: 0;
-    translate: 0 -2.6em;
+/* The heading that was first makes room for the new day's without a jump. */
+.latest-day-head {
+  transition: padding-top 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* A new payment's light, beside its row, here and in the payment list: on as it comes, then it goes out. */
+.latest li.is-new:not(.latest-day-head)::before,
+.payments tr.is-new::before,
+.payments tr.is-new .payment-pick::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 3px);
+  left: -12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 6px var(--orange);
+  opacity: 0;
+  animation: payment-light 3.6s linear calc(var(--order, 0) * 120ms) backwards;
+}
+
+@keyframes payment-light {
+  from,
+  70% {
+    opacity: 1;
   }
 }
 
-@keyframes payment-glow {
-  from {
-    background-color: color-mix(in srgb, var(--accent) 16%, transparent);
-  }
-
-  to {
-    background-color: transparent;
-  }
-}
-
-/* Reduce motion: no opening, only the highlight fading. */
+/* Reduce motion: only the light. */
 @media (prefers-reduced-motion: reduce) {
   .latest li.is-new {
-    overflow: visible;
-    animation: payment-glow 2.4s ease-out;
+    animation: none;
   }
 
-  .latest li.is-new > :not(.category-button),
-  .latest li.is-new .category-button > * {
-    animation: none;
+  .latest-day-head {
+    transition: none;
   }
 }
 
@@ -221,7 +226,6 @@
 /* A day's heading, as in the payment list: the day on the left, what the day spent under the amounts. */
 .latest li.latest-day-head {
   padding: 22px 0 4px;
-  border-top: 0;
   color: var(--muted);
   font-size: 13px;
 }
