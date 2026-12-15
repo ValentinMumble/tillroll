@@ -39,37 +39,38 @@
 
 .brand-mark path {
   fill: none;
-  stroke-width: 5;
+  stroke-width: 3.5;
+}
+
+/* The knob's mark is drawn at the top and points where its ring's colours end. */
+.brand-knob {
+  transform-origin: 16px 17px;
+  transform: rotate(82deg);
+}
+
+.brand-knob path {
+  stroke-width: 2.5;
   stroke-linecap: round;
 }
 
-/* Pulling to refresh (PullToRefresh) shortens the bars as the finger comes down, to dots at the line. */
-.is-pulling .brand-mark path {
-  stroke-dasharray: calc(24 * (1 - var(--pull))) 40;
+/* Pulling to refresh (PullToRefresh) turns the knob up with the finger, to where it starts from once let go. */
+.is-pulling .brand-knob {
+  transform: rotate(calc(-135deg + 217deg * var(--pull)));
 }
 
-/* While new payments come in, the bars shorten to a dot and grow back, one after the other. */
-.brand-mark.is-busy path {
-  stroke-dasharray: 24 40;
-  animation: brand-print 1.2s ease-in-out infinite;
+/* While new payments come in, the knob turns down and back up, over its ring's colours. */
+.brand-mark.is-busy .brand-knob {
+  animation: brand-turn 1.4s ease-in-out infinite;
 }
 
-.brand-mark.is-busy path:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.brand-mark.is-busy path:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-@keyframes brand-print {
+@keyframes brand-turn {
   50% {
-    stroke-dasharray: 0 40;
+    transform: rotate(-135deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-mark.is-busy path {
+  .brand-mark.is-busy .brand-knob {
     animation-name: brand-fade;
   }
 }

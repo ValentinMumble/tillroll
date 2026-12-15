@@ -18,8 +18,8 @@ type Phase = 'pull' | 'ready' | 'running';
 /**
  * Pull to refresh, in the home-screen app only: at the top of the page, a drag down brings a pill down with the finger
  * (--pull on the page, from 0 to 1), with the logo and what comes next ("Pull to sync", then "Let go to sync"). The
- * logo's bars shorten on the way, down to dots at the line; let go there and the pill stays, its bars moving, until
- * the refresh is done. Never under an open dialog.
+ * logo's knob turns up on the way; let go there and the pill stays, its knob turning back and forth, until the refresh
+ * is done. Never under an open dialog.
  */
 export function PullToRefresh({onRefresh, syncs}: Props) {
   const [phase, setPhase] = useState<Phase>('pull');

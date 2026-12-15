@@ -57,8 +57,9 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   hold up the first screen. Amounts, days and times stay in the body type with even-width digits.
 - The wordmark is thin Helvetica: tillroll. The phone's large titles match it: tillroll on the overview, the view's
   name on the others.
-- In the app the logo is three bars in `--cat-1`, `--cat-2` and `--cat-3` beside the full name
-  (`src/components/Logo.tsx`), and the browser tab shows the bars (`public/favicon.svg`).
+- In the app the logo is the icon's knob, in `--ink`, in a ring of `--cat-1`, `--cat-2` and `--cat-3`
+  (`src/components/Logo.tsx`): it only shows while something loads. The browser tab, too small for a knob, shows three
+  bars in those colours (`public/favicon.svg`).
 - The app icon (the iPhone's home screen and the web app, `public/apple-touch-icon.png` and `public/icon.png`) is a
   white knob on the dark case, its mark black, in a ring filled by the first three categories' colours, full bleed
   (iOS rounds it). It is drawn in `design/app-icon.svg`: change that, then run `sh design/render-icons.sh`
@@ -345,9 +346,12 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    tall), the period's spending day by day against the one before (`PaceCompare`: last month dashed `--muted` for all
    its days, this one `--bar-strong` over a fill fading to nothing, up to today with a dot, or whole with no dot once
    the period is over; no key, a day's tooltip under the finger names both: "This month" and "Last month", or the two
-   months in short, "Nov" and "Oct"). Then two tape reels (`PaceReels`): the left one fills with how much of a usual period was spent
-   (`--bar-strong`), the right one with how much of the period has gone (`--ink`); each says its percent in a few words
-   under it, and nothing more: the amounts and how the spending compares are in the money list. With no reels, one grey line says the day and the days left
+   months in short, "Nov" and "Oct"). Then a tape deck's two reels (`PaceReels`), drawn as real ones: the tape wound on each shows through its wheel's
+   three windows, and runs under two rollers and through the head to the other. The left one fills with how much of a
+   usual period was spent (`--bar-strong`, `--orange` past it), the right one with how much of the period has gone
+   (`--ink`); each says its percent in a few words under it, and nothing more: the amounts and how the spending compares
+   are in the money list. A tap rolls the two over each other, holds them a second to compare, and rolls them apart (a
+   fade in place with Reduce Motion). With no reels, one grey line says the day and the days left
    ("Day 18 of 31 · 13 days left"). While the period waits for its pay (less than half of what usually comes in, see
    `waitingForPay`) or nothing came in, the large number is what was spent instead, how it compares under it, and the
    list keeps money in so far, savings and the tax, with nothing left to count. The balances (owner only) fill the space
@@ -453,7 +457,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 - The home-screen app has no browser around it, so it has its own pull to refresh at the top of the page
   (`PullToRefresh`): it syncs the banks for the owner and loads the page again for anyone else. A small panel comes down from
   the top with the finger, with the logo and what comes next: "Pull to sync", then "Let go to sync" in `--ink`, then
-  "Syncing" until it is done. The logo's bars shorten as the finger pulls, down to dots at the line, then move. The
+  "Syncing" until it is done. The logo's knob turns up as the finger pulls, then back and forth. The
   logo is the one loader, never a spinner, and one moves at a time: scrolled down, the circle under the period bar
   takes over from it.
 - So the home-screen app's header has no Sync button: a pull syncs, and "Sync now" stays in the ⋯ menu. A Safari tab
@@ -462,7 +466,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   right when it last synced in `--muted` ("5 min ago"; "Access expired" in `--up`). Disconnecting is rare and lives in
   the Banks dialog ("Manage banks"), never as links under the buttons.
 - Once payments are on screen, new ones on their way (the owner's first load after the copy kept on the device, or a
-  sync) show as the logo's bars shortening and growing back in turn (`<Logo busy>`), never a spinner or a banner over
+  sync) show as the logo's knob turning back and forth (`<Logo busy>`), never a spinner or a banner over
   the page. The skeleton is only for a first load with nothing kept. On a phone, once the header has scrolled away,
   the moving logo hangs in a small circle under the period bar (`FetchingMark`), so it stays in view. The overview's
   Latest payments shows it too, 20px beside its title, while the period still going waits for them.

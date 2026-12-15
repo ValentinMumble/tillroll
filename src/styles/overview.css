@@ -363,11 +363,21 @@
 }
 
 /* Time against money as a tape deck's two reels: how much of a usual period was spent (blue, orange past it) and how
-   much of the period has gone (white), each named under its reel. */
+   much of the period has gone (white), each named under its reel. A tap rolls one over the other, then apart. */
 .reels {
   width: 100%;
   max-width: 400px;
   margin: 6px auto 0;
+}
+
+.reel-deck {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-key);
+  background: none;
+  cursor: pointer;
 }
 
 .reels svg {
@@ -375,42 +385,147 @@
   width: 100%;
 }
 
-.reels svg * {
+.reel {
+  --tape: var(--ink);
+}
+
+.reel.is-money {
+  --tape: var(--bar-strong);
+}
+
+.reel.is-over {
+  --tape: var(--orange);
+}
+
+/* The tape wound on the reel, its edge bright, its turns showing. */
+.reel-tape {
+  fill: color-mix(in srgb, var(--tape) 35%, transparent);
+  stroke: var(--tape);
+  stroke-width: 2.5;
+}
+
+.reel-turn {
   fill: none;
+  stroke: var(--page);
+  stroke-width: 0.8;
+  opacity: 0.5;
+}
+
+/* The wheel over it: a disc, its three windows, the slotted hole and the deck's spindle in it. */
+.reel-disc {
+  fill: var(--line);
+  fill-rule: evenodd;
+  stroke: var(--bar);
+  stroke-width: 0.8;
+}
+
+.reel-hole {
+  fill: var(--page);
+}
+
+.reel-slot {
+  stroke: var(--page);
+  stroke-width: 3;
+}
+
+.reel-spindle {
+  fill: var(--ink);
+}
+
+/* The tape from one reel to the other, under its rollers and through the head. */
+.reel-path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+}
+
+.reel-roller {
+  fill: var(--page);
+  stroke: var(--ink);
   stroke-width: 1.2;
 }
 
-.reel-rim,
-.reel-turn {
-  stroke: var(--axis);
-}
-
-.reel-tape {
-  stroke: var(--ink);
-}
-
-.reel.is-money .reel-tape {
-  stroke: var(--bar-strong);
-}
-
-.reel.is-over .reel-tape {
-  stroke: var(--orange);
-}
-
-.reels svg .reel-tape {
-  stroke-width: 2;
-}
-
-.reel-hub {
-  stroke: var(--ink);
-}
-
-.reel-path {
+.reel-head {
+  fill: var(--line);
   stroke: var(--bar);
+  stroke-width: 0.8;
 }
 
-.reels svg .reel-head {
-  fill: var(--orange);
+.reel-gap {
+  stroke: var(--orange);
+  stroke-width: 2.5;
+}
+
+/* The reels meet halfway (95 of the drawing's units from each), their spokes rolling, while the tape's path makes room. */
+.is-meeting .reel {
+  --way: 95px;
+  --roll: 240deg;
+  animation: reel-meet 2.6s ease-in-out;
+}
+
+.is-meeting .reel.is-time {
+  --way: -95px;
+  --roll: -240deg;
+}
+
+.is-meeting .reel-wheel {
+  animation: reel-roll 2.6s ease-in-out;
+}
+
+.is-meeting .reel-run {
+  animation: reel-clear 2.6s ease-in-out;
+}
+
+@keyframes reel-meet {
+  30%,
+  68% {
+    transform: translateX(var(--way));
+  }
+}
+
+@keyframes reel-roll {
+  30%,
+  68% {
+    transform: rotate(var(--roll));
+  }
+}
+
+@keyframes reel-clear {
+  15%,
+  85% {
+    opacity: 0;
+  }
+}
+
+/* With less motion asked for, they fade out and back in over each other, and nothing travels. */
+@media (prefers-reduced-motion: reduce) {
+  .is-meeting .reel {
+    animation-name: reel-meet-still;
+  }
+
+  .is-meeting .reel-wheel {
+    animation-name: none;
+  }
+}
+
+@keyframes reel-meet-still {
+  12%,
+  88% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+
+  12.1%,
+  87.9% {
+    transform: translateX(var(--way));
+    opacity: 0;
+  }
+
+  24%,
+  76% {
+    transform: translateX(var(--way));
+    opacity: 1;
+  }
 }
 
 /* Each reel's words under it: as wide as the reels are apart. */
