@@ -12,54 +12,57 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   seven fixed groups (`GROUPS` in `src/categories.ts`: Food, Home and bills, Transport and travel, Going out, Hobbies,
   Shopping and personal, Everything else), each group has its own slot, Everything else (cash, other, transfers) and
   anything that is not spending are grey, but Savings (the moves to and from the savings accounts, set by Tillroll,
-  never offered in a picker: `categories.pickable`) wears the savings' `--saved` gold, as on the Kept chart. Categories
+  never offered in a picker: `categories.pickable`) wears the savings' `--saved` yellow, as on the Kept chart. Categories
   of one group share its colour and are told apart by their names. Get one with `colourStyle(categories.colours[key])`
   (a group's with `groupColour`), which sets `--cat` on the element.
-- Category colours go on **dots, bars and tinted pills** only (`.cat-dot`, a bar's fill, a chip's background at
-  `--tint`). Text never wears them: it stays in `--ink`, `--ink-soft` or `--muted`.
+- Category colours go on **rings, faders, bars and dots** only (`.ring`, a fader's line, a bar's fill, `.cat-dot`, the
+  left edge of a category's key). Text never wears them: it stays in `--ink`, `--ink-soft` or `--muted`.
 - Never let colour carry meaning alone: a category's colour always comes with its emoji or its name, and up or down
-  (`--up` red for more spending, `--down` green for less) always comes with an arrow.
-- The theme is **iOS**, on every screen: the grouped grey page (`--page`, black in dark mode), plain white cards
-  (`--glass`; in dark mode a deep indigo a little darker than iOS's grey, with a faint light edge, its greys leaning
-  indigo) with no shadow, the system blue (`--accent`) for actions only, and iOS's
-  greys for secondary text (`--muted`), hairlines (`--line`) and control fills. Charts of a single series use the
-  blue (`--bar`, `--bar-strong` for the fixed part of a column). The calendar uses the blue ramp `--heat-0` to
-  `--heat-5`.
-- Where iOS's own colour is too faint for text (its blue, red and green in light mode, its secondary grey), the token
-  is the nearest shade with 4.5:1 on the page and on a card. A filled control under white text (a primary button, a
-  count) takes `--accent-fill`, a deeper blue in dark mode, where iOS's light blue would fall short.
-- Controls are iOS's: buttons, fields, selects, chips and the stepper sit on a grey fill (`--fill`, `--fill-strong`
-  while pointed at) with no border; a plain button's text is blue, a primary one is blue with white text. The
-  segmented control is a grey track (`--track`) with the chosen part on a raised thumb (`--thumb`); in dark mode the
-  thumb is the cards' indigo on a darker track.
-- Glass is for what floats over moving content only (the tab bar, dialogs, menus, the selection bar):
-  `--glass-strong` with `backdrop-filter: var(--blur)`, a light top edge, as iOS 26's bars. The period bar at the top
-  takes the page's own colour, like the status bar above it, and blurs what passes under it. The tab bar's lens is
-  neutral grey, only the chosen tab is blue. The tab bar is the clearest glass, the same recipe as the docks of
-  Statva, Chords and hk: the page's colour at 30%, a sheen across the top, a bright rim above and below, a light blur
-  (`--dock-sheen`, `--dock-edge`), so what scrolls under it shows through, as under iOS 26's tab bar. With "Reduce
-  transparency" on, glass turns solid.
-- Text keeps 4.5:1 on the page and on a card: check any new colour against both.
+  (`--up` for more spending, `--down` green for less) always comes with an arrow. `--up` is for text; a shape (a bar, a
+  budget gone over) takes `--up-fill`, brighter.
+- The look is **a small machine in the spirit of Teenage Engineering's**, on every screen: a matte grey case (`--page`,
+  light grey or near black), keys that stand a little proud of it, a black screen for the receipt, and emojis on knobs.
+  Nothing is see-through, and nothing has a fill it does not need: hairlines (`--line`) part the page.
+- **The receipt is the screen**: black in both modes (the `.receipt` block of tokens), in a thin frame
+  (`--screen-edge`, `--screen-rim`). It is the only black surface.
+- **Keys** (buttons, switches, chips, the dock's and the sidebar's tabs): `--key` with a `--edge` outline, a light on
+  top and a short shadow under (`--lift`). A key that can be on carries a small light at its top left (beside its word
+  on a low one): `--led-off`, orange when on, with the key pressed in (`--key-on`, no shadow). A dialog's main action is
+  a key filled with ink (`--accent-fill`, `--on-accent`). A field is cut into the case (`--well`).
+- **Orange (`--orange`) is only for what is on or needs a look**: a key's light, a count of payments or stores to
+  check. Text on it is dark (`--on-orange`). Never a title, a link or a decoration.
+- **A category is its emoji in a ring** (`Ring`, `.ring`): a disc (`--face`) in a ring filled from the lower left like a
+  knob's lights, in the category's colour, as far as its share. The share is of the biggest
+  on the overview's knobs and for a store, of all that was spent on a mixer's channel, of its group for a category, and
+  for one payment of €200 on a square root scale (`ringShare`), so a coffee shows. The rest of the ring is `--rest`. A payment still to check keeps its emoji in a dashed ring.
+- Charts of a single series are grey (`--bar`), with the chosen or the fixed part in blue (`--bar-strong`). The calendar
+  uses the blue ramp `--heat-0` to `--heat-5`.
+- Text keeps 4.5:1 on the page, on a panel and on a key: check any new colour against all three.
 
 ## Type
 
-- Body: the system's own type (San Francisco on Apple devices, `--font-body`), 15px, line height 1.5, on every screen.
+- Body: Helvetica Neue (on every Apple device, so nothing loads; `--font-body`), 15px, line height 1.45.
+- **All lowercase on screen**, set once on the body (`text-transform`): write labels in sentence case in the code, so a
+  screen reader and a copy get real sentences. What someone types, a bank's letter and what a bank wrote keep their
+  capitals, and so does **the name of a payment or a store**, everywhere it shows: wrap it in `<Name>`; in a sentence
+  put together elsewhere (a note, a fact, a notice), list it in the sentence's `names` (`WithNames` draws it).
+- **The larger, the thinner**: weight 200 for the big figures (with tight letter spacing), 300 from 20px (titles, rows'
+  amounts), 400 for small type, 500 for emphasis. Never thinner than 400 under 18px: a phone in the sun must show it.
+  Never 600 or more.
 - Hints and secondary facts: `.hint` or `.muted`, 13px, `--muted`.
-- Card titles: `.card h2`, 20px, bold, sentence case, `--ink`, like an iOS app's section titles.
-- Dialog titles: 18px.
+- Card titles: `.card h2`, 22px, weight 300, `--ink`. Dialog titles the same.
 - Amounts in tables and lists: `font-variant-numeric: tabular-nums`. Always format money with `money()` from
   `src/format.ts`.
-- What the bank wrote (a payment's raw text): the system's monospaced type (SF Mono on Apple devices,
-  `--font-mono`), never a web font: one would hold up the first screen. Amounts, days and times stay in the body type
-  with even-width digits.
-- The wordmark is the system's type too, bold and lowercase: tillroll. The phone's large titles match its type:
-  tillroll on the overview, the view's name with its capital on the others (Payments, Categories).
+- What the bank wrote (a payment's raw text): the system's monospaced type (`--font-mono`), never a web font: one would
+  hold up the first screen. Amounts, days and times stay in the body type with even-width digits.
+- The wordmark is thin Helvetica: tillroll. The phone's large titles match it: tillroll on the overview, the view's
+  name on the others.
 - In the app the logo is three bars in `--cat-1`, `--cat-2` and `--cat-3` beside the full name
   (`src/components/Logo.tsx`), and the browser tab shows the bars (`public/favicon.svg`).
 - The app icon (the iPhone's home screen and the web app, `public/apple-touch-icon.png` and `public/icon.png`) is a
-  lowercase t in San Francisco Bold, white, beside the three coloured bars, on black, full bleed (iOS rounds it). Only
-  the icon uses the t. It is drawn in `design/app-icon.svg`: change that, then run `sh design/render-icons.sh`
-  (headless Chrome) on a Mac, where the system type is San Francisco, to render both PNGs.
+  white knob on the dark case, its mark black, in a ring filled by the first three categories' colours, full bleed
+  (iOS rounds it). It is drawn in `design/app-icon.svg`: change that, then run `sh design/render-icons.sh`
+  (headless Chrome, macOS) to render both PNGs.
 - The home-screen app has no launch image (`apple-touch-startup-image`): iOS takes one away on its own clock, and when
   the page has not painted yet, the empty web view under it flashes white. So iOS starts on black, and the page opens
   on the app's own loading screen (header, tab bar, the overview's grey outline) before its script runs: the markup in
@@ -68,9 +71,11 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 
 ## Shape and space
 
-- Cards: `.card`, 20px padding, `--radius` (20px), flat on the page (`--shadow` is none).
-- Dialogs: 24px radius, 20px side padding.
-- Buttons and chips are pills (radius 999px). Text fields and selects have a 10px radius and are at least 38px tall.
+- Cards: `.card`, a hairline on top and no fill, no side padding, so every card's text starts on the page's edge.
+- The screen, panels and dialogs have a 10px radius (`--radius`), keys and fields 6px (`--radius-key`); a chart's bars
+  are square. Only rings, dots and counts are round. Text fields and selects are at least 38px tall.
+- What floats (the dock, a menu, a notice, the selection bar, a dialog) is a solid `--panel` with a `--edge` outline and
+  the `--float` shadow.
 - At phone width keep a 16px gutter on each side and never scroll the page sideways.
 
 ## Building blocks
@@ -94,29 +99,29 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   (3-month average): up about €95 a month", or "flat").
 - The month chart's columns: the fixed part (`--bar-strong`) at the bottom, flexible above (`--bar`); a short `--ink`
   tick at what the same period cost a year before; for the period still going, a dashed outline up to where it
-  should land. What a period put in savings stands beside the spending (`--saved`, the savings gold: no category and
-  neither blue comes near it, for any eye), a narrower bar 2px to its right on the same scale, never on top: the tick,
+  should land. What a period put in savings stands beside the spending (`--saved`, the savings yellow: no category and
+  neither blue comes near it), a narrower bar 2px to its right on the same scale, never on top: the tick,
   the outline and the trend are the spending's and must read against it alone. Every column keeps room for it once any
-  has one, so the spending bars stay in line. A period that took more back from savings has no gold bar: its tooltip
+  has one, so the spending bars stay in line. A period that took more back from savings has no yellow bar: its tooltip
   says how much. The chosen period has a shaded band behind its column, not a different colour.
 - The tooltip says everything a column shows, plus its top three categories. The keys sit in one wrapping row under
   the chart.
 - Every chart's tooltip is a `ChartTip`: the period or part first, in bold, then one line per fact, as wide as its text. It
   shows on hover, and a tap shows and hides it on a phone. Never a `title` on a column, nor an SVG `<title>`: a phone
   never shows them. A tooltip that adds up (Career's pay, Money's kept columns) is a money list (`.ledger-tip`).
-- A chart's name sits above it, 13px semibold in `--ink-soft` (`.chart-caption`, or the figure's `figcaption`): Where it
+- A chart's name sits above it, 15px in `--ink-soft` (`.chart-caption`, or the figure's `figcaption`): Where it
   went, Kept.
 - A category's or a store's small trend line in the lists curves through its periods with a soft fill in its colour. The period
   still going joins it dashed, and a faint dashed line marks its usual (its tooltip gives the amount).
 - Money that goes both ways (what a period kept or spent beyond what came in, what a month put aside or took back
-  from savings) is a bar up from a middle line or down below it. In Money's kept columns, the savings' part is gold
+  from savings) is a bar up from a middle line or down below it. In Money's kept columns, the savings' part is yellow
   (`--saved`) against the middle line and the bank's part beyond it, 2px apart; each part goes up or down on its own (a
-  month that took from the bank to save draws gold up and red down), and the tooltip splits the savings by account.
+  month that took from the bank to save draws yellow up and orange down), and the tooltip splits the savings by account.
 - Money shows no pay chart: pay month by month is Career's, from the payslips (gross, tax, net, base salary and raises).
 - Career shows the payslips and the tax notices. A card with the latest base salary, the net after tax and the job. Then
   "Income tax in 2026, taxed alone": the latest year's income tax for one person taxed alone
   (the official scale, `incomeTaxAlone`, on its taxable pay to December: the months still to come at the latest base
-  salary plus what they brought on top a year before) as a receipt in a block tinted with `--up`: taxable so far, the
+  salary plus what they brought on top a year before) as a receipt on a panel (`--panel`, `--edge`): taxable so far, the
   months to come, the year's tax, what pay took and will take (at the rate typed from impots.gouv.fr, else the latest
   payslip's), what is still to pay in larger type and, when tax stopped being taken, how much to put aside a month;
   under it, a short field for the rate (a text field that takes a decimal comma), Save and Clear. Then a card of its own,
@@ -160,7 +165,7 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   (`--ink-soft`, "€1.5K", "−€312", the chosen one in bold `--ink`): every column up to 13, then only the labelled ones;
   on a phone, every other one of a year, counted back from the latest. A month with a savings goal has a short dashed
   `--saved` tick across its column at the goal, plus the part of its income tax that what stayed in the bank did not
-  cover (ringed in `--surface`, so it shows on a gold bar), and "Savings goal" in the key; its tooltip says "✓ €800
+  cover (ringed in `--surface`, so it shows on a yellow bar), and "Savings goal" in the key; its tooltip says "✓ €800
   goal", or how far it got, "€540 of €800 goal" (money taken back from savings shows as less than nothing: "−€500 of
   €800 goal"). The goal sits at the right of the columns' name: a link with this month's ("Savings goal €1,200 a month",
   or "Set a savings goal") that opens, under it, each change from the month it starts (newest first, each with a ×) and
@@ -216,9 +221,9 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   partly paid back or refunded still costs shows in small grey text under its amount ("€18.50 net"), never in the
   tag; on a phone it takes the time's place, so the
   row stays two lines.
-- A label marked as a trip wears a light orange tint (`.label-chip.is-trip`, the `--trip` token at 26% with the text
-  in `--ink`) wherever its chip shows, apart from the other labels' accent, and drops the # (its colour says it is a
-  trip); in the Labels card its name has a light orange dot instead of the #, like the "Trips" switch.
+- A label marked as a trip wears a light yellow tint (`.label-chip.is-trip`, the `--trip` token at 26% with the text
+  in `--ink`) wherever its chip shows, and drops the # (its colour says it is a trip); in the Labels card its name has a
+  yellow dot instead of the #.
 - A bank payment that paid a PayPal purchase says "via PayPal": it is a move between one's accounts, and the purchase
   counts at its shop, on the PayPal line.
 
@@ -231,7 +236,7 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
 
 ### Notices and Undo
 
-- A notice floats at the bottom of the screen, above the tab bar on a phone, in the selection bar's glass, so it is in
+- A notice floats at the bottom of the screen, above the tab bar on a phone, on the selection bar's panel, so it is in
   reach wherever the page is scrolled. One that says what was done goes by itself after 10 seconds; an error stays
   until its ✕.
 - Taking something off happens at once and says so with an Undo in its notice: a label, a budget, a savings account or
@@ -266,8 +271,8 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   keeps the time of its pending one. Seen on a later day, it shows none. In every column of times (Payments, Latest
   payments, a calendar day) the ~ hangs before the time and the digits are tabular, so they line up.
 - Edit categories shows each group as a block, in the groups' order, then "Not spending": a heading (the group's
-  colour dot, emoji, name and how many it holds) over its categories as chips tinted in its colour (grey when not
-  spending), like the category picker's. A tap on a chip outlines it and opens its fields under the group's chips,
+  colour dot, emoji, name and how many it holds) over its categories as keys with their left edge in its colour (grey
+  when not spending), like the category picker's and the decks'. A tap on a chip outlines it and opens its fields under the group's chips,
   one at a time, framed in the group's colour: icon, name and Done, then one group menu where "Not spending" is the
   last choice, and Delete or Reset. A category given another group moves into that block at once.
 - A store's dialog says its payments and what they cost in all, then under its months a money list: a month on
@@ -281,7 +286,7 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
 - A row is: the name (in `--ink`, 500), then `N payments · €X` in `.muted`, then its action as a `.link-button` at
   the right end. Write "1 payment", never "1 payments" (and "1 day"). A row with several actions (a label: trip,
   rename, delete) shows one Edit, and its actions once it is tapped.
-- A store's row shows its category as its colour dot and its emoji. Look-alike stores are a prompt above the Stores
+- A store's row shows its category as its emoji in a ring. Look-alike stores are a prompt above the Stores
   card (like the overview's stores to sort), not a link in its head.
 - A ranked list only to read (the train lines in Trips) uses the breakdown's bars as `.bar-row.is-static`: no
   hover, no pointer.
@@ -292,7 +297,7 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   row once one is ticked; a touch screen always shows them.
 - A filtered or searched payment list offers "See in context" on each day heading (on each date when sorted by amount
   or store). It shows every payment, all periods and categories, newest first around that day, with the filter's
-  matches marked by an accent bar on the left, and a "← Back to the search" button that brings the filter back. A
+  matches marked by an ink bar on the left, and a "← Back to the search" button that brings the filter back. A
   money in's "pays back" or "refund of" tag opens the same view around the payment it names (from the overview too),
   that one marked, with "← Back to the list".
 - Every dropdown has the `.select` look closed: same height, border, radius and caret. One choice is a plain
@@ -309,15 +314,14 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   out), with its counts taken within it; picking another label or store starts again with every category.
 - In a dialog, a few short names that each take an action (merged names, look-alike stores) are chips with the
   action inside (`.name-chip`: ✕ to separate, Merge), not rows with the action at the far end of a wide line.
-- A category always shows as its emoji and its name, with its colour as a dot or a tint.
-- Spending by category is shown by group first, biggest first (Top categories and Categories): a group's row narrows
-  the payments to all its categories, and in Categories a chevron beside it (turning down when open) shows its
-  categories under it, indented with the sub-list's rule, their bars on the same scale as the groups'. A group's bar
-  is split by its categories, biggest first, 2px apart, from the group's colour to lighter steps (categories under 3%
-  of the group join one last part), 20px high so each part wide enough shows its category's emoji (a container query
-  hides it in a narrower one), each part naming itself and its share under the pointer; a category's own bar
-  under the group wears its part's shade, so the list reads the bar. The Top categories card shows the top five
-  groups, no chevrons.
+- A category always shows as its emoji and its name, with its colour as a ring, a dot or an edge.
+- Spending by category is shown by group first, biggest first. On the overview the groups are **knobs** under the screen
+  (`CategoryKnobs`, four on a phone, all of them on a computer): a large ring, the amount, the group's short name, the
+  change; a tap shows its payments. In Categories they are **a mixer** (`.mixer`): a channel a group, its name in full,
+  its ring (the share of all), a fader as high as it is against the biggest, its cap crossed by the group's colour,
+  then the amount, the share and the change. A tap on a channel shows its group beside the mixer (under it on a phone),
+  the biggest at first: its trend, a link to its payments, one bar split by its categories (biggest first, 2px apart,
+  from the group's colour to lighter steps), and each category as a row with its ring.
 
 ## Overview
 
@@ -341,10 +345,9 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    tall), the period's spending day by day against the one before (`PaceCompare`: last month dashed `--muted` for all
    its days, this one `--bar-strong` over a fill fading to nothing, up to today with a dot, or whole with no dot once
    the period is over; no key, a day's tooltip under the finger names both: "This month" and "Last month", or the two
-   months in short, "Nov" and "Oct"). Then the donut (`PaceRings`), rings outside in: how much of a usual period was
-   spent (`--bar-strong`), how much of the period has gone (`--muted`); its key says each in a few words, percent first,
-   and nothing more: the amounts and how the spending compares are in the money list. Savings are no ring: a few moves
-   early in the month would leave it still for the rest. With no rings, one grey line says the day and the days left
+   months in short, "Nov" and "Oct"). Then two tape reels (`PaceReels`): the left one fills with how much of a usual period was spent
+   (`--bar-strong`), the right one with how much of the period has gone (`--ink`); each says its percent in a few words
+   under it, and nothing more: the amounts and how the spending compares are in the money list. With no reels, one grey line says the day and the days left
    ("Day 18 of 31 · 13 days left"). While the period waits for its pay (less than half of what usually comes in, see
    `waitingForPay`) or nothing came in, the large number is what was spent instead, how it compares under it, and the
    list keeps money in so far, savings and the tax, with nothing left to count. The balances (owner only) fill the space
@@ -355,8 +358,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    (what the latest payslip took, or since when pay takes none, a rate typed from impots.gouv.fr not on a payslip yet,
    and a month's share to put aside only when the view is no month); for a past month, what its payslip took; for a past
    year, what its payslips took and its notice's tax; nothing for a past week or all time; then Career →. Under 720px
-   the balances and the income tax come last in the receipt. The categories are the Top categories card's, under it: no
-   strip of their colours on the receipt.
+   the balances and the income tax come last in the receipt. With no balances, the reels take the right on a wide
+   screen. Under the screen, the groups of categories as knobs.
 2. The prompts, when there is something to do: stores to sort, payments to check. Each opens its deck, one store
    or one payment at a time (the payments to check start on "This payment" for a transfer to someone, else on
    "Whole store"); the payments' deck links to the same payments in the list.
@@ -370,14 +373,14 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    while what they say drops in from above (700ms, 120ms apart), then a soft `--accent` highlight fades over 2.4s; in
    the payment list, whose rows cannot open, they drop a little as they fade in. A booked payment taking a pending
    one's place is no news. Reduce motion: the highlight only. When they come in while the latest payments are off
-   the screen, they wait there unmarked, and a small clear glass button ("↓ 2 new payments", `--accent` text) floats
+   the screen, they wait there unmarked, and a small key ("↓ 2 new payments", `--accent` text) floats
    centred above the tab bar (24px from the bottom on wide screens); a tap scrolls the list just under the period bar.
    Once the list is on the screen, by the button or by scrolling, they slide in, and the button goes. The page never
    scrolls by itself.
 4. For a year only, "Your 2025": the year in a few numbers, as the fun stats' tiles, beside what the receipt gives
    (never what it cost or kept again, nor the top category or store, which the cards under it give): the biggest month,
    the regular place, new places, trips, trains, the biggest day and the dearest weekday.
-5. Everything else: the period chart, top categories and stores, the budgets to watch (only the ones over or spending
+5. Everything else: the period chart, top stores, the budgets to watch (only the ones over or spending
    fast, with "All budgets" to Categories, where they are all set), fixed and flexible, regular payments, insights.
    Money in and out lives in Money, above the savings.
 6. A budget's row: its category (dot, emoji, name), "€300 of €500", the bar with a tick where spending would be by
@@ -386,13 +389,13 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 
 ## Phone (560px and below)
 
-- Wide screens (over 960px) pick the view in the sidebar; narrower ones in the frosted tab bar at the bottom, or with
-  a sideways swipe on the view: to the left for the next tab, to the right for the one before (`TabBar`). Not from
+- Wide screens (over 960px) pick the view in the sidebar; narrower ones in the tab bar at the bottom (four keys on a
+  solid panel, an orange count on Payments while some are to check), or with a sideways swipe on the view: to the left for the next tab, to the right for the one before (`TabBar`). Not from
   the screen's sides (Safari's back and forward), nor on a field, the map or a row that scrolls sideways, nor on a
   view from the ⋯ menu.
 - During a swipe the view and its large title follow the finger at half speed, fading a little (barely moving toward
   a side with no more tabs), and the page stops scrolling. Let go far enough, they slide out (100ms) and the next
-  tab's slide in from the other side (200ms, the lens's ease); not far enough, they spring back. The period bar and
+  tab's slide in from the other side (200ms); not far enough, they spring back. The period bar and
   the tab bar stay put. Reduce motion: no follow, no slide.
 - A sheet follows the finger when pulled down from anywhere on it, as long as what is under the finger is scrolled to
   its top, and closes when let go far enough (`useDialog`). A pull up or sideways scrolls its content as usual.
@@ -418,18 +421,18 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   a muted tag in the title's own case (the other tags are in capitals), 140px at most with an ellipsis; it opens the
   order too.
 - When an order's title surely belongs to another category than its payment's (one not picked for that payment), the
-  row shows that category after the photo as a dashed pill tinted in its colour with a question mark ("🚲 Bike?",
+  row shows that category after the photo as a dashed chip with its colour's edge and a question mark ("🚲 Bike?",
   `.suggested-category`, like a guess to check); a tap files that payment alone under it. The payment's category
   sheet opens on "From the order": the photo (48px), the title on two lines at most, then the suggested category as
-  a big pill that also files that payment alone, whatever the scope switch under it says.
+  a big chip that also files that payment alone, whatever the scope switch under it says.
 - On a phone the main jobs are fixing categories and labelling: a tap anywhere on a payment opens its sheet, which
   holds its labels too. So a row is light, the same in the payment list and the latest payments, as in a bank's app:
-  the category's emoji in a circle tinted in its colour on the left, the store and the amount (its name opens the
+  the category's emoji in its ring on the left, the store and the amount (its name opens the
   sheet too, not the store's dialog), then the category's
   name and the time in small grey text under them. A row is always two lines: the store's name is cut short when
   long, and its tags and labels go on the second line after the category, on one line, each cut short when they do
   not fit (the sheet shows them whole, and takes a label off: no × on a row's chips). The bank's letter sits on the
-  circle's corner. No pill, no tick, no search link, no #. A pending payment has its
+  ring's corner. No pill, no tick, no search link, no #. A pending payment has its
   amount in grey and "pending" after its category instead of a tag. Day headings drop their colour strip.
 - On a phone the payment list has one row of controls above it: the search ("Store, label, amount": short enough to
   show whole), "to check" and Filters, which opens the sort, the switches ("Not spending": money in and payments
@@ -448,11 +451,11 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   the last used while it is empty (the one on the latest payment first, as the Labels card's Latest), six at most.
   Never a browser datalist, which a phone hardly shows.
 - The home-screen app has no browser around it, so it has its own pull to refresh at the top of the page
-  (`PullToRefresh`): it syncs the banks for the owner and loads the page again for anyone else. A pill comes down from
+  (`PullToRefresh`): it syncs the banks for the owner and loads the page again for anyone else. A small panel comes down from
   the top with the finger, with the logo and what comes next: "Pull to sync", then "Let go to sync" in `--ink`, then
   "Syncing" until it is done. The logo's bars shorten as the finger pulls, down to dots at the line, then move. The
   logo is the one loader, never a spinner, and one moves at a time: scrolled down, the circle under the period bar
-  takes over from the pill.
+  takes over from it.
 - So the home-screen app's header has no Sync button: a pull syncs, and "Sync now" stays in the ⋯ menu. A Safari tab
   keeps the button, since Safari's own pull only reloads the page.
 - The owner's banks show one a row above Sync (the sidebar, the ⋯ menu): the bank's letter, its name, and on the
@@ -474,7 +477,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 ## Accessibility
 
 - Every button with only an icon or a symbol has an `aria-label` (the ✕ is "Close").
-- Keyboard focus shows the `--accent` outline (`:focus-visible`); never remove it.
+- Keyboard focus shows a blue outline (`--bar-strong`, `:focus-visible`); never remove it.
 - Text keeps its contrast in both themes: only the ink tokens are used for text.
 
 ## Screenshots

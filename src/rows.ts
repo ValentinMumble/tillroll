@@ -699,6 +699,15 @@ export function topCategories(rows: Row[], count: number): CategoryKey[] {
     .map(([key]) => key);
 }
 
+/** The amount that fills a payment's ring all the way round. */
+const FULL_RING = 200;
+
+/**
+ * How far round a payment's ring goes, from 0 to 1: its amount against 200, as a square root, so a coffee still shows
+ * and a big shop does not flatten the rest.
+ */
+export const ringShare = (amount: number) => Math.min(1, Math.sqrt(Math.abs(amount) / FULL_RING));
+
 /** A payment whose category Tillroll guessed with little to go on (see UNSURE), money out only: one to check. */
 export const isUnsure = (row: Row) => row.amount < 0 && UNSURE.includes(row.basis);
 

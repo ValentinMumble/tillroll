@@ -7,7 +7,7 @@ that come back every month.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/desktop-overview-dark.png">
-  <img alt="The overview on a computer: October's total, the chart of the last twelve months, the top categories and stores" src="docs/screenshots/desktop-overview-light.png">
+  <img alt="The overview on a computer: the month on its black screen, the categories as knobs, the latest payments" src="docs/screenshots/desktop-overview-light.png">
 </picture>
 
 <p>
@@ -39,16 +39,15 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   too), savings and what stayed in the bank, then what to put aside (the income tax when pay takes none, and the savings
   goal on top), each ticked once savings cover it; beside the balances, the
   income tax in one line (what the year still needs, and why); the chart (spending, with what went to savings beside
-  it), the top categories and stores, the budgets to watch, the latest payments (each with its category to change, new
+  it), the categories as knobs, the top stores, the budgets to watch, the latest payments (each with its category to change, new
   ones sliding in as a sync brings them, and a "new payments" button to reach them when they are off the screen) and a
   few quiet notes on what stands out.
 - **Calendar**: a whole year, one square per day, darker the more was spent, any year with data. A day lists its
   payments beside the months (at the bottom on a phone); a shift-click, or "Extend to another day", picks a run of
   days, like a trip, and its payments can get one label together, unticking the ones that do not belong. A month's
   name opens it in the overview.
-- **Categories**: the total, each group of categories (Food, Hobbies...) with its trend over the chart's periods, opening
-  on its categories (what is not spending on request),
-  the budgets, and the **Labels**: each label with its total, payments and dates, to open, and after Edit, to make a
+- **Categories**: the total, each group of categories (Food, Hobbies...) as a channel of a mixer, a tap showing its trend and its
+  categories, the budgets, and the **Labels**: each label with its total, payments and dates, to open, and after Edit, to make a
   trip, rename or delete everywhere. **Trends** shows a small bar chart per category
   instead (twelve months in the month view, each its own scale, two by two on a phone); one opens the category: its
   month by month, its average and where the money went over the last twelve months.
@@ -155,9 +154,9 @@ payments with an order: an Amazon order of bike pedals goes to Bike, not to Amaz
 ## On the iPhone
 
 In Safari, Share, then Add to Home Screen: Tillroll opens full screen like an app, with a tab bar for its four
-sections (Overview, Payments, Categories, Stores), and a swipe sideways slides between them. Tillroll looks like an
-iOS app on every screen (the system's type, colours and controls); on a phone it also has large titles, and sheets
-that rise from the bottom and close with a swipe down anywhere on them. A home-screen app keeps its own cookies,
+sections (Overview, Payments, Categories, Stores), and a swipe sideways slides between them. Tillroll looks like
+a small machine on every screen (a grey case, keys with a light, a black screen, emojis on knobs), in light and in
+dark; on a phone it also has large titles, and sheets that rise from the bottom and close with a swipe down anywhere on them. A home-screen app keeps its own cookies,
 apart from Safari's: the owner enters their key once there, through the Owner key link at the bottom of the page.
 On opening (until something is tapped) and coming back to the front (at most once a minute), it reloads itself when
 a newer deploy is out, so it never sits on an old version. It opens straight on its loading screen, drawn before its

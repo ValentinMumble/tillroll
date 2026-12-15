@@ -6,6 +6,7 @@ import type {CategoryKey, Merges, Rules} from '../types';
 import {useDialog} from '../useDialog';
 import {WebSearch} from './WebSearch';
 import {paymentCount, plain} from '../text';
+import {Name} from './Name';
 
 interface Props {
   rows: Row[];
@@ -172,7 +173,7 @@ export function StoreEditor(props: Props) {
                     aria-label={`Rename ${store.name}`}
                     onClick={() => setEditing({key: store.key, name: store.name})}
                   >
-                    {store.name} <span aria-hidden="true">✎</span>
+                    <Name>{store.name}</Name> <span aria-hidden="true">✎</span>
                   </button>
                 )}
                 {editing?.key !== store.key && <WebSearch name={store.name} />}
@@ -218,7 +219,8 @@ export function StoreEditor(props: Props) {
             Merge {pickedStores.length} stores
           </button>
           <p className="merge-preview">
-            {target.name} will hold {mergedPayments} payments, in {mergedCategory?.icon} {mergedCategory?.label}.
+            <Name>{target.name}</Name> will hold {mergedPayments} payments, in {mergedCategory?.icon}{' '}
+            {mergedCategory?.label}.
           </p>
         </div>
       )}

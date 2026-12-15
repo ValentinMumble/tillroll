@@ -10,6 +10,8 @@ export interface Fact {
   value: string;
   title: string;
   detail: string;
+  /** The stores named in its value or its detail, shown as written. */
+  names?: string[];
 }
 
 export interface FunStats {
@@ -129,6 +131,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
     value: loyal.name,
     title: 'Your most loyal store',
     detail: `${plural(loyal.count, 'visit')}, about once every ${Math.max(1, Math.round(span / loyal.count))} days, ${amount(loyal.total)} in all`,
+    names: [loyal.name],
   });
 
   const coffees = payments.filter(row => COFFEE.test(`${row.store} ${row.description}`) && row.spend <= 10);
@@ -151,12 +154,14 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
     value: money(smallest.spend, currency, true),
     title: 'Smallest payment',
     detail: `${smallest.store}, ${dayLabel(smallest.date, true)}`,
+    names: [smallest.store],
   });
   facts.push({
     icon: '🐘',
     value: amount(largest.spend),
     title: 'Largest payment',
     detail: `${largest.store}, ${dayLabel(largest.date, true)}`,
+    names: [largest.store],
   });
   facts.push({
     icon: '🎯',
@@ -235,6 +240,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
       value: amount(paybacks.reduce((sum, row) => sum + row.amount, 0)),
       title: 'Paid back by friends',
       detail: `${plural(paybacks.length, 'payback')}, the most from ${most.name} (${amount(most.total)})`,
+      names: [most.name],
     });
   }
 
@@ -247,6 +253,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
       value: amount(regular.reduce((sum, item) => sum + item.monthly, 0) * 12),
       title: 'Regular payments a year',
       detail: `${plural(regular.length, 'regular payment')}, the biggest ${listed(biggest.map(item => item.name))}`,
+      names: biggest.map(item => item.name),
     });
   }
 
@@ -303,6 +310,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
     value: plural(visits.size, 'store'),
     title: "Stores you've paid",
     detail: `${newThisYear} new in ${year}; the very first payment: ${first.store}, ${dayLabel(first.date, true)}`,
+    names: [first.store],
   });
 
   // The grocery basket: the average grocery payment in the latest year against three years before.
@@ -477,6 +485,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
       value: longest.name,
       title: 'Your longest-running store',
       detail: `${dayLabel(longest.first, true)} to ${dayLabel(longest.last, true)}, ${plural(longest.count, 'payment')}`,
+      names: [longest.name],
     });
   }
 
@@ -491,6 +500,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
       value: amount(refunds.reduce((total, row) => total + row.amount, 0)),
       title: 'Refunded by stores',
       detail: `${plural(refunds.length, 'refund')}, the most from ${generous} (${amount(given)})`,
+      names: [generous],
     });
   }
 

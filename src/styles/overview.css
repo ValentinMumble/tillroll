@@ -1,11 +1,9 @@
 /* Cards */
 
-/* A card is glass: see-through over the still wallpaper (no blur needed, nothing moves behind it). */
+/* A card is a part of the case: a hairline above it, no fill. */
 .card {
-  padding: 20px;
-  border-radius: var(--radius);
-  background: var(--glass-sheen), var(--glass);
-  box-shadow: var(--shadow);
+  padding: 16px 0 0;
+  border-top: 1px solid var(--edge);
 }
 
 .card-head {
@@ -27,12 +25,11 @@
   margin-left: 0;
 }
 
-/* Like an iOS app's section titles: bold, in sentence case. */
 .card h2 {
   color: var(--ink);
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
 }
 
 .hint,
@@ -72,7 +69,6 @@
   border: 1.5px solid currentColor;
   border-radius: 50%;
   font-size: 10px;
-  font-weight: 700;
   line-height: 1;
 }
 
@@ -95,7 +91,7 @@
   padding: 8px 10px;
   overflow: visible;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-key);
   background: var(--ink);
   color: var(--page);
   font-size: 12px;
@@ -109,27 +105,24 @@
 
 .eyebrow {
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
-  text-transform: uppercase;
 }
 
 /* Overview: the receipt (total and chart), the notes, then the top categories and stores */
 
+/* The screen: black in both modes (its colours are in base.css), set in the case with a thin edge. */
 .receipt {
   position: relative;
-  padding: 24px 24px 36px;
-  background: var(--glass-sheen), var(--glass);
-  box-shadow: var(--shadow);
-  border-radius: var(--radius) var(--radius) 0 0;
-  /* The torn bottom edge of a till roll. */
-  --tooth: 8px;
-  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
+  padding: 20px 24px 18px;
+  border-radius: var(--radius);
+  background: var(--page);
+  box-shadow:
+    0 0 0 1px var(--screen-edge),
+    inset 0 0 0 5px var(--screen-rim);
 }
 
-/* The total, its money list and the rings on the left, the balances and the income tax on the right; on a phone
+/* The total, its figures and the reels on the left, the balances and the income tax on the right; on a phone
    one under the other, the balances last. */
 .summary {
   display: grid;
@@ -157,9 +150,9 @@
 
 .balances-total {
   margin-top: 6px;
-  font-size: 32px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 34px;
+  font-weight: 200;
+  letter-spacing: -0.04em;
   line-height: 1.1;
 }
 
@@ -185,14 +178,17 @@
   }
 }
 
+/* As large as its length lets it be on one line: its digits take about half their size across. */
 .hero {
-  font-size: clamp(44px, 8vw, 60px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
+  margin: 2px 0 6px -0.04em;
+  font-size: min(98px, calc(182cqi / var(--digits)));
+  font-weight: 200;
+  letter-spacing: -0.07em;
+  line-height: 0.98;
+  white-space: nowrap;
 }
 
-/* The large number with its money list under it (money in, what was spent and how it compares, savings, the income
+/* The large number with what it comes from under it (money in and what was spent side by side, then savings, the income
    tax to put aside, what is left), and on their right, as tall as them, this period day by day against the one before. */
 .summary-top {
   display: flex;
@@ -203,18 +199,78 @@
 /* One width whatever its numbers, so going from one period to the next never moves the chart beside it. */
 .summary-figures {
   display: grid;
-  flex: 0 1 290px;
+  flex: 0 1 330px;
   align-content: start;
   gap: 6px;
   min-width: 0;
   max-width: 66%;
+  container-type: inline-size;
 }
 
-/* The money list under the large number, its amounts lined up. */
+/* Money in and what was spent, side by side between two hairlines. */
+.screen-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.screen-pair > div {
+  min-width: 0;
+  padding: 8px 0 9px;
+}
+
+.screen-pair > div + div {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.screen-pair dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.screen-pair dd {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.screen-pair dd.is-in {
+  color: var(--down);
+}
+
+.screen-pair dd.screen-note {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  white-space: normal;
+}
+
+/* The money list under them, its amounts lined up. */
 .summary-ledger {
   max-width: 420px;
-  margin-top: 8px;
+  margin-top: 4px;
   color: var(--ink-soft);
+}
+
+/* A label starts where the figures above do: no list on the screen has dots. */
+.summary-ledger .ledger-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.summary-ledger .ledger-dot {
+  display: none;
+}
+
+.summary-ledger .ledger-head {
+  margin-left: 0;
 }
 
 /* While the period waits for its pay: how its spending compares, and its payments, under the large number. */
@@ -229,7 +285,6 @@
   display: flex;
   flex: 1;
   min-width: 0;
-  max-width: 360px;
   margin: 0;
   padding: 6px 0 4px;
 }
@@ -266,7 +321,7 @@
 
 .pace-compare-fill-top {
   stop-color: var(--bar-strong);
-  stop-opacity: 0.35;
+  stop-opacity: 0.22;
 }
 
 .pace-compare-fill-bottom {
@@ -277,7 +332,7 @@
 .pace-compare-before {
   stroke: var(--muted);
   stroke-width: 1.5;
-  stroke-dasharray: 4 3;
+  stroke-dasharray: 1 4;
 }
 
 .pace-compare-dot {
@@ -300,99 +355,148 @@
   pointer-events: none;
 }
 
-/* Where the period stands, under the money list, when there are no rings: its day, and the days left. */
+/* Where the period stands, under the money list, when there are no reels: its day, and the days left. */
 .summary-pace {
   margin: 10px 0 0;
   color: var(--muted);
   font-size: 13px;
 }
 
-/* Time against money as two rings: how much of the period has gone (grey, inside) and how much of a usual period was
-   spent (blue, red past it, outside), named in a key beside them, with a line once past a usual period. */
-.pace {
-  display: grid;
-  gap: 6px;
-  margin: 10px 0 4px;
+/* Time against money as a tape deck's two reels: how much of a usual period was spent (blue, orange past it) and how
+   much of the period has gone (white), each named under its reel. */
+.reels {
+  width: 100%;
+  max-width: 400px;
+  margin: 6px auto 0;
 }
 
-.pace-text {
-  font-size: 14px;
+.reels svg {
+  display: block;
+  width: 100%;
 }
 
-.pace-key {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-
-.pace-key strong {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.pace-key-dot {
-  flex: none;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--bar-strong);
-}
-
-.pace-key-dot.is-over {
-  background: var(--up);
-}
-
-.pace-key-dot.is-time {
-  background: var(--muted);
-}
-
-/* Two rings, outside in: the money, then the time; the key beside them. */
-.pace-ring {
-  grid-template-columns: 112px minmax(0, 1fr);
-  align-items: center;
-  gap: 16px;
-}
-
-.pace-ring svg {
-  width: 112px;
-  height: 112px;
-  overflow: visible;
-}
-
-.pace-ring circle {
+.reels svg * {
   fill: none;
-  stroke-width: 10;
+  stroke-width: 1.2;
 }
 
-.pace-ring-track {
-  stroke: var(--surface-sunk);
+.reel-rim,
+.reel-turn {
+  stroke: var(--axis);
 }
 
-/* The arcs end round, like an activity ring's. */
-.pace-ring-fill,
-.pace-ring-over,
-.pace-ring-time {
-  stroke-linecap: round;
+.reel-tape {
+  stroke: var(--ink);
 }
 
-.pace-ring-fill {
+.reel.is-money .reel-tape {
   stroke: var(--bar-strong);
 }
 
-.pace-ring-over {
-  stroke: var(--up);
+.reel.is-over .reel-tape {
+  stroke: var(--orange);
 }
 
-.pace-ring-time {
-  stroke: var(--muted);
+.reels svg .reel-tape {
+  stroke-width: 2;
 }
 
-.pace-ring-words {
+.reel-hub {
+  stroke: var(--ink);
+}
+
+.reel-path {
+  stroke: var(--bar);
+}
+
+.reels svg .reel-head {
+  fill: var(--orange);
+}
+
+/* Each reel's words under it: as wide as the reels are apart. */
+.reel-words {
   display: grid;
-  gap: 6px;
+  grid-template-columns: 42.4% 42.4%;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.reel-words strong {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+/* A wide screen with no balances on it: the reels on the right of the chart. */
+@media (min-width: 1100px) {
+  .summary:not(:has(.receipt-balances)) .summary-main:has(.reels) {
+    grid-template-columns: minmax(0, 1fr) 270px;
+    column-gap: 40px;
+  }
+
+  .summary:not(:has(.receipt-balances)) .summary-main > * {
+    grid-column: 1;
+  }
+
+  .summary:not(:has(.receipt-balances)) .summary-main > .reels {
+    grid-row: 1 / span 4;
+    grid-column: 2;
+    align-self: center;
+  }
+}
+
+/* The biggest groups as knobs, under the screen: a ring, its amount, its name and how it changed. */
+.knobs {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.knob {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.knob .ring {
+  --size: 64px;
+  --thick: 4px;
+}
+
+.knob .ring::after {
+  box-shadow: var(--lift);
+}
+
+.knob:hover .knob-name {
+  color: var(--ink);
+}
+
+.knob-value {
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: -0.025em;
+}
+
+@media (max-width: 560px) {
+  .knobs > li:nth-child(n + 5) {
+    display: none;
+  }
 }
 
 /* The periods one after another, below the latest payments. */
@@ -418,12 +522,17 @@
 
 .facts dd {
   margin: 0;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .delta {
-  font-weight: 600;
   white-space: nowrap;
+}
+
+/* Its arrow, small beside the amount. */
+.delta > [aria-hidden] {
+  font-size: 0.72em;
+  vertical-align: 0.1em;
 }
 
 .delta.is-up {
@@ -476,8 +585,9 @@
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px solid var(--ink-soft);
-  opacity: 0.6;
+  /* Over the bars, so its words can be read. */
+  z-index: 1;
+  border-top: 1px solid var(--muted);
   pointer-events: none;
 }
 
@@ -522,23 +632,23 @@
 
 .chart-column:hover {
   background: linear-gradient(var(--surface-sunk), var(--surface-sunk)) bottom / 100% 100% no-repeat;
-  border-radius: 6px 6px 0 0;
+  border-radius: 0;
 }
 
 .chart-bar {
   width: var(--bar-width);
   min-height: 2px;
-  border-radius: 4px 4px 0 0;
+  border-radius: 1px 1px 0 0;
   background: var(--bar);
 }
 
 /* The chosen period: a band behind its column, as on hover, so its two tones stay readable. */
 .chart-column.is-selected {
   background: linear-gradient(var(--surface-sunk), var(--surface-sunk)) bottom / 100% 100% no-repeat;
-  border-radius: 6px 6px 0 0;
+  border-radius: 0;
 }
 
-/* Its fixed part (decided in advance) darker at the bottom, the flexible rest above in the usual violet. */
+/* Its fixed part (decided in advance) blue at the bottom, the flexible rest above in grey. */
 .chart-bar {
   position: relative;
   overflow: hidden;
@@ -560,7 +670,7 @@
   width: var(--bar-width);
   border: 1.5px dashed var(--bar-strong);
   border-bottom: 0;
-  border-radius: 4px 4px 0 0;
+  border-radius: 1px 1px 0 0;
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -576,11 +686,11 @@
   pointer-events: none;
 }
 
-/* What the period put in savings: beside its spending, in the savings gold, on the same scale. */
+/* What the period put in savings: beside its spending, in the savings yellow, on the same scale. */
 .chart-saved {
   flex: none;
   width: var(--saved-width);
-  border-radius: 4px 4px 0 0;
+  border-radius: 1px 1px 0 0;
   background: var(--saved);
   pointer-events: none;
 }
@@ -654,7 +764,7 @@
   height: 10px;
   border: 1.5px dashed var(--bar-strong);
   border-bottom: 0;
-  border-radius: 2px 2px 0 0;
+  border-radius: 1px 1px 0 0;
 }
 
 /* Two or three years of months: one label in three, so they never run into each other. */
@@ -690,7 +800,7 @@
   border-top: 2px dashed var(--ink);
 }
 
-/* Money's savings goal: a dashed gold tick, as drawn. */
+/* Money's savings goal: a dashed yellow tick, as drawn. */
 .chart-key-goal {
   width: 14px;
   border-top: 2px dashed var(--saved);
@@ -711,7 +821,7 @@
   width: max-content;
   gap: 2px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-key);
   background: var(--ink);
   color: var(--page);
   font-size: 12px;
@@ -747,9 +857,14 @@
   white-space: nowrap;
 }
 
+/* The first one can hold the year too: it spills into the next one's empty place. */
+.chart-axis span:first-child {
+  overflow: visible;
+}
+
 .chart-axis span.is-selected {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* What stands out: short notes in a light row under the chart, not a card of their own */
@@ -757,15 +872,12 @@
 .notes {
   display: grid;
   gap: 6px;
-  padding: 0 4px;
 }
 
 .notes h2 {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
 }
 
 .notes ul {
@@ -781,7 +893,7 @@
   align-items: baseline;
   gap: 8px;
   color: var(--ink-soft);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.45;
 }
 
@@ -809,7 +921,7 @@
   gap: 8px;
   color: var(--ink);
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .tax-status-dot {
@@ -825,7 +937,7 @@
 }
 
 .tax-status-dot.is-not-taken {
-  background: var(--up);
+  background: var(--up-fill);
 }
 
 /* Why, in grey under the line, lined up with its text after the dot. */
@@ -860,9 +972,7 @@
   margin: 10px 0 0 16px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 500;
 }
 
 /* A put-aside target's tick (met) or cross (not yet), before its label. */
@@ -884,7 +994,7 @@
   padding-top: 4px;
   border-top: 1px solid var(--line);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .ledger-row.is-big {
@@ -903,7 +1013,7 @@
 
 .ledger-dot.is-short,
 .ledger-dot.is-tax {
-  background: var(--up);
+  background: var(--up-fill);
 }
 
 .ledger-dot.is-saved {

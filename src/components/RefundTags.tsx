@@ -1,6 +1,7 @@
 import {money} from '../format';
 import {dayLabel, today} from '../periods';
 import {givenTitle, type Row} from '../rows';
+import {WithNames} from './Name';
 
 interface Props {
   row: Row;
@@ -41,10 +42,15 @@ export function RefundTags({row, givenBack, onOpen, onShowPaid}: Props) {
             onShowPaid();
           }}
         >
-          {row.refundOf.byHand
-            ? `pays back ${row.refundOf.name}, ${day(row.refundOf.date)}`
-            : // A refund that does not name its shop (a card refund named after the holder) says which it is.
-              `refund of ${row.refundOf.name === row.store ? '' : `${row.refundOf.name}, `}${day(row.refundOf.date)}`}
+          {/* A refund that does not name its shop (a card refund named after the holder) says which it is. */}
+          <WithNames
+            text={
+              row.refundOf.byHand
+                ? `pays back ${row.refundOf.name}, ${day(row.refundOf.date)}`
+                : `refund of ${row.refundOf.name === row.store ? '' : `${row.refundOf.name}, `}${day(row.refundOf.date)}`
+            }
+            names={[row.refundOf.name]}
+          />
         </button>
       )}
       {row.refund && !row.refundOf && (

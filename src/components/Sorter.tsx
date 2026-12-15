@@ -1,5 +1,5 @@
 import {type KeyboardEvent, useEffect, useRef, useState} from 'react';
-import {type Categories, DEFAULT_ICON, oneIcon, REASON} from '../categories';
+import {type Categories, colourStyle, DEFAULT_ICON, oneIcon, REASON} from '../categories';
 import {money} from '../format';
 import {dayLabel} from '../periods';
 import type {StoreToSort} from '../rows';
@@ -8,6 +8,7 @@ import type {CategoryKey, Rules} from '../types';
 import {useDialog} from '../useDialog';
 import {WebSearch} from './WebSearch';
 import {paymentCount} from '../text';
+import {Name} from './Name';
 
 interface Props {
   /**
@@ -168,7 +169,7 @@ export function Sorter({queues, categories, rules, onPick, onNewCategory, onRena
               ) : (
                 <>
                   <h3>
-                    {name} <WebSearch name={name} />
+                    <Name>{name}</Name> <WebSearch name={name} />
                   </h3>
                   <button type="button" className="link-button" onClick={() => setRenaming(name)}>
                     Rename
@@ -206,6 +207,7 @@ export function Sorter({queues, categories, rules, onPick, onNewCategory, onRena
                   key={category.key}
                   type="button"
                   className={`category-chip${current ? ' is-current' : ''}`}
+                  style={colourStyle(categories.colours[category.key])}
                   aria-pressed={current}
                   aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
                   onClick={() => pick(category.key)}

@@ -3,6 +3,7 @@ import {money} from '../format';
 import {addDays, dayLabel, today} from '../periods';
 import {matchesSearch, type Row, searchTerms} from '../rows';
 import {TripLabels} from '../tripLabels';
+import {Name} from './Name';
 
 interface Props {
   /** The money in. */
@@ -35,7 +36,11 @@ export function PaybackPicker({row, rows, onLink}: Props) {
     return (
       <>
         <p className="payback-linked">
-          Pays back <strong>{linked.store}</strong>, {day(linked.date)}
+          Pays back{' '}
+          <strong>
+            <Name>{linked.store}</Name>
+          </strong>
+          , {day(linked.date)}
           <button type="button" className="link-button" onClick={() => onLink(null)}>
             Unlink
           </button>
@@ -94,7 +99,7 @@ export function PaybackPicker({row, rows, onLink}: Props) {
             <li key={payment.id}>
               <button type="button" onClick={() => onLink(payment.id)}>
                 <span className="payback-store">
-                  {payment.store}
+                  <Name>{payment.store}</Name>
                   {/* Its labels, as in the calendar: a search may have found it by one. */}
                   {payment.labels.map(label => (
                     <span key={label} className={`label-chip${trips.has(label.toLowerCase()) ? ' is-trip' : ''}`}>
@@ -128,7 +133,9 @@ export function PaidBackBy({credits, onUnlink}: {credits: Row[]; onUnlink: (cred
     <ul className="paid-back-by">
       {credits.map(credit => (
         <li key={credit.id}>
-          <span className="payback-store">{credit.store}</span>
+          <span className="payback-store">
+            <Name>{credit.store}</Name>
+          </span>
           <span className="payback-day">{day(credit.date)}</span>
           <span className="payment-amount">{money(credit.amount, credit.currency, true)}</span>
           {credit.refundOf?.byHand ? (

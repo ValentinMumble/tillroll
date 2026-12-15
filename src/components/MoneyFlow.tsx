@@ -35,7 +35,7 @@ interface Props {
  * which names what came in, each category and savings); for all time, a money list: what came in (pay, money from
  * others; not refunds or moves between one's own accounts), what was spent, what went to savings and what is left. Each
  * figure once. Under it, what each of the chart's periods kept: a bar up, or down when the period spent more than came
- * in, its tooltip a money list too. What was kept went to savings or stayed in the bank: the savings' part in gold
+ * in, its tooltip a money list too. What was kept went to savings or stayed in the bank: the savings' part in yellow
  * against the middle line, the bank's beyond it (up when it grew, down when it paid for the savings or the spending).
  * Each side of the line is as tall as its biggest column needs. A line joins what each column kept, dot to dot. Under each column, what it kept in short, in whole
  * euros ("€1.5K", "−€312"): every column up to a year of them, then only the ones with a label, so they never run

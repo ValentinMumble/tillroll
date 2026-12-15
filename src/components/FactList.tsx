@@ -1,4 +1,5 @@
 import type {Fact} from '../stats';
+import {WithNames} from './Name';
 
 /** The facts as a grid of tiles: an icon, what it is, the big value, a line of detail. */
 export function FactList({facts}: {facts: Fact[]}) {
@@ -10,8 +11,12 @@ export function FactList({facts}: {facts: Fact[]}) {
             {fact.icon}
           </span>
           <span className="fact-title">{fact.title}</span>
-          <strong className="fact-value">{fact.value}</strong>
-          <span className="fact-detail">{fact.detail}</span>
+          <strong className="fact-value">
+            <WithNames text={fact.value} names={fact.names} />
+          </strong>
+          <span className="fact-detail">
+            <WithNames text={fact.detail} names={fact.names} />
+          </span>
         </li>
       ))}
     </ul>

@@ -162,6 +162,8 @@ export function trendOf(values: (number | null)[]) {
 export interface Insight {
   icon: string;
   text: string;
+  /** The stores named in the text, shown as written. */
+  names?: string[];
 }
 
 export interface Subscription {
@@ -567,18 +569,27 @@ export function buildReport(
   const top = stores[0];
   if (top && top.total > 0) {
     const visits = paymentCount(top.visits);
-    insights.push({icon: '🏪', text: `${top.name} is your top store ${scope}: ${visits}, ${amount(top.total)}.`});
+    insights.push({
+      icon: '🏪',
+      text: `${top.name} is your top store ${scope}: ${visits}, ${amount(top.total)}.`,
+      names: [top.name],
+    });
   }
 
   const before = new Set(rows.filter(row => row.date < from).map(row => row.storeKey));
   if (before.size) {
     const fresh = stores.filter(store => !before.has(store.key) && store.total > 0);
     if (fresh.length === 1) {
-      insights.push({icon: '✨', text: `One new store ${scope}: ${fresh[0].name} (${amount(fresh[0].total)}).`});
+      insights.push({
+        icon: '✨',
+        text: `One new store ${scope}: ${fresh[0].name} (${amount(fresh[0].total)}).`,
+        names: [fresh[0].name],
+      });
     } else if (fresh.length > 1) {
       insights.push({
         icon: '✨',
         text: `${fresh.length} new stores ${scope}, the biggest is ${fresh[0].name} (${amount(fresh[0].total)}).`,
+        names: [fresh[0].name],
       });
     }
   }
@@ -589,6 +600,7 @@ export function buildReport(
     insights.push({
       icon: '🧾',
       text: `Biggest payment: ${biggest.store}, ${amount(biggest.spend)} on ${dayLabel(biggest.date, grain === 'all')}.`,
+      names: [biggest.store],
     });
   }
 

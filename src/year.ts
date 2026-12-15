@@ -57,6 +57,7 @@ export function yearFacts({year, rows, trips, currency}: YearInput): Fact[] {
       value: regular.name,
       title: 'Your regular',
       detail: `${plural(regular.visits, 'payment')}, ${amount(regular.total)}`,
+      names: [regular.name],
     });
   }
   // Places paid for the first time that year.
@@ -69,6 +70,7 @@ export function yearFacts({year, rows, trips, currency}: YearInput): Fact[] {
       value: String(fresh.length),
       title: 'New places',
       detail: `paid for the first time, like ${favourites.map(([, store]) => store.name).join(' and ')}`,
+      names: favourites.map(([, store]) => store.name),
     });
   }
   const yearTrips = tripSummaries(rows, trips).filter(trip => trip.from.startsWith(year));
@@ -106,6 +108,7 @@ export function yearFacts({year, rows, trips, currency}: YearInput): Fact[] {
       value: weekdayLabel(bigDay[0]),
       title: 'Biggest day',
       detail: `${amount(bigDay[1].total)}, most of it at ${bigDay[1].top.store}`,
+      names: [bigDay[1].top.store],
     });
   }
   const weekdays = WEEKDAYS.map(() => ({total: 0, days: 0}));

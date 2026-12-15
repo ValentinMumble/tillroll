@@ -27,7 +27,7 @@ export interface WorthMonth {
 }
 
 /**
- * Each part's colour: the bank's blue or the savings' gold, a lighter shade for each next part of its side, in the
+ * Each part's colour: the bank's grey or the savings' yellow, a lighter shade for each next part of its side, in the
  * order the sides list them (not by amount), so a part keeps its colour when another outgrows it.
  */
 function shade(side: 'bank' | 'savings', index: number) {
@@ -38,7 +38,7 @@ function shade(side: 'bank' | 'savings', index: number) {
 const share = (amount: number, total: number) => (total > 0 ? Math.round((Math.max(0, amount) / total) * 100) : 0);
 
 /**
- * Where the money is: one bar split by part, the bank's in blue and the savings' in gold, each part with a tooltip
+ * Where the money is: one bar split by part, the bank's in grey and the savings' in yellow, each part with a tooltip
  * (its share and where its amount comes from), then the two sides with their total and share, and each part with its
  * amount alone, lined up on the right like a money list.
  */
@@ -138,7 +138,7 @@ export function WorthSplit({bank, savings, currency}: {bank: WorthPart[]; saving
 }
 
 /**
- * The net worth at each month's end, each column the bank's money (blue) with the savings (gold) on top, 2px apart, on
+ * The net worth at each month's end, each column the bank's money (grey) with the savings (yellow) on top, 2px apart, on
  * one scale; the biggest says its total. A side under nothing (an overdraft) draws nothing: its tooltip says it.
  */
 export function WorthChart({months, currency}: {months: WorthMonth[]; currency: string}) {

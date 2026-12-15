@@ -14,11 +14,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 30px;
+  min-height: 32px;
   padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: var(--fill);
   font-size: 13px;
   cursor: pointer;
 }
@@ -137,33 +134,37 @@
   }
 }
 
-.payment-store {
-  font-weight: 500;
-}
-
 .payment-category {
   width: 220px;
 }
 
-/* A payment's category: plain text that opens the category sheet; an automatic guess is lighter, a category picked
-   for this payment only has a dot. */
+/* A payment's category: its emoji in its ring (how far round: the payment's amount), then its name; it opens the
+   category sheet. A guess to check has a dashed ring, a category picked for this payment only has a dot. */
 .category-button {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   max-width: 100%;
-  min-height: 32px;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--cat, var(--cat-grey)) var(--tint), var(--surface));
-  font-size: 13px;
-  font-weight: 500;
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 14px;
   text-align: left;
   cursor: pointer;
 }
 
-/* A category's colour as a dot before its name (the pills, the lists, the picker). */
+.category-button-icon {
+  --size: 34px;
+}
+
+.category-button:hover .category-button-label {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* A category's colour as a dot before its name (a trip's legend and payments). */
 .cat-dot {
   display: inline-block;
   flex: none;
@@ -193,7 +194,6 @@
 .day-context {
   margin-left: 10px;
   font-size: 12px;
-  font-weight: 500;
 }
 
 .payment-day-link {
@@ -212,7 +212,7 @@
 }
 
 /* The list in context: every payment around a day, what to go back to above it, the filter's matches marked by an
-   accent bar on their left edge. */
+   orange bar on their left edge. */
 .payments-context {
   display: flex;
   flex-wrap: wrap;
@@ -234,23 +234,12 @@
 }
 
 .payments tr.is-match td:first-child {
-  box-shadow: inset 3px 0 var(--accent);
+  box-shadow: inset 3px 0 var(--orange);
 }
 
 .tag.is-check {
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  color: var(--accent);
-}
-
-.category-button:hover {
-  border-color: var(--cat, var(--line));
-}
-
-/* The category's emoji leads its pill, the pill tinted in its colour. */
-.category-button-icon {
-  flex: none;
-  font-size: 14px;
-  line-height: 1;
+  background: none;
+  color: var(--up);
 }
 
 .category-button-label {
@@ -260,8 +249,7 @@
 }
 
 .own-mark {
-  color: var(--accent);
-  font-weight: 700;
+  color: var(--ink);
 }
 
 /* A payment's tags and labels: in the flow after its name (a phone puts them on its own line, see shell.css). */
@@ -278,7 +266,7 @@
   height: 28px;
   margin-left: 8px;
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius-key);
   background: var(--fill);
   box-shadow: 0 0 0 1px var(--line);
   vertical-align: middle;
@@ -313,7 +301,7 @@
   color: var(--ink);
 }
 
-/* The category a payment's order surely belongs to, when the payment is filed elsewhere: a dashed pill in that
+/* The category a payment's order surely belongs to, when the payment is filed elsewhere: a dashed outline in that
    category's colour, like a guess to check, "Bike?". A tap files the payment under it. */
 .suggested-category {
   display: inline-flex;
@@ -322,14 +310,13 @@
   gap: 4px;
   min-height: 24px;
   margin-left: 6px;
-  padding: 0 9px;
+  padding: 0 8px;
   border: 1.5px dashed var(--cat, var(--axis));
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--cat, var(--cat-grey)) var(--tint), var(--surface));
+  border-radius: var(--radius-key);
+  background: none;
   color: var(--ink);
   font: inherit;
   font-size: 12px;
-  font-weight: 600;
   vertical-align: middle;
   cursor: pointer;
 }
@@ -392,14 +379,10 @@
   gap: 10px;
   margin-top: 12px;
   padding: 10px 14px;
-  border-radius: 14px;
-  background: var(--glass-strong);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
-  box-shadow:
-    inset 0 1px 0 var(--glass-edge),
-    0 0 0 0.5px var(--glass-line),
-    0 10px 30px rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--float);
 }
 
 .selection-label {
@@ -425,9 +408,9 @@
   height: 28px;
   margin-left: 4px;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-key);
+  background: var(--key);
   cursor: pointer;
 }
 
@@ -446,7 +429,7 @@
   gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-key);
   font-size: 14px;
   cursor: pointer;
 }
@@ -461,27 +444,16 @@
   display: grid;
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--surface-sunk);
+  gap: 5px;
 }
 
 .scope-switch button {
+  position: relative;
   min-height: 44px;
-  padding: 4px 8px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--ink-soft);
-  font-size: 14px;
+  padding: 14px 6px 4px;
+  font-size: 13px;
+  line-height: 1.2;
   cursor: pointer;
-}
-
-.scope-switch button[aria-pressed='true'] {
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(11, 11, 11, 0.08);
 }
 
 .sheet-scope .hint {
@@ -497,10 +469,7 @@
 .sheet-group h3 {
   margin: 0;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13px;
 }
 
 /* Money in that pays back a payment: the link, or the payments it can pay back, each a row to tap. */
@@ -606,7 +575,7 @@
   flex: none;
   width: 48px;
   height: 48px;
-  border-radius: 10px;
+  border-radius: var(--radius-key);
   background: var(--fill);
   box-shadow: 0 0 0 1px var(--line);
   object-fit: cover;
@@ -659,6 +628,9 @@
 
 .payment-amount {
   width: 110px;
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   text-align: right;
   white-space: nowrap;
@@ -672,8 +644,20 @@
 .payment-net {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* A day's total, and an amount in a dialog's list: small, like what is beside it. */
+.payments tr.day-row .payment-amount,
+.latest-day-head .payment-amount,
+.payback-options .payment-amount,
+.paid-back-by .payment-amount,
+.store-payments .payment-amount {
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 /* The end of the list, watched to bring in the next payments (see Payments). */

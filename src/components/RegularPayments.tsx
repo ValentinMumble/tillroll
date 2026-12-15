@@ -2,6 +2,7 @@ import {money} from '../format';
 import {dayLabel} from '../periods';
 import {priceChanged, type Subscription} from '../report';
 import {Info} from './Info';
+import {Name} from './Name';
 
 interface Props {
   subscriptions: Subscription[];
@@ -37,7 +38,7 @@ export function RegularPayments({subscriptions, currency, onOpenStore}: Props) {
                 title={`Rename ${item.store} or change its category`}
                 onClick={() => onOpenStore({key: item.storeKey, name: item.store})}
               >
-                {item.name}
+                <Name>{item.name}</Name>
               </button>
               {item.isNew && <span className="tag">new</span>}
               {priceChanged(item) && (

@@ -8,7 +8,7 @@ import {goalFor} from '../savings';
 import type {Balance, Budgets, CategoryKey, Labels, Payslips, SavingsGoals, TaxNotices, TaxRate, Trips} from '../types';
 import {Balances} from './Balances';
 import {TaxStatus} from './TaxStatus';
-import {CategoryBreakdown, type Focus, StoreBreakdown} from './Breakdown';
+import {CategoryKnobs, type Focus, StoreBreakdown} from './Breakdown';
 import {ChartSpan} from './ChartSpan';
 import {BudgetCard} from './Budgets';
 import {FixedSplit} from './FixedSplit';
@@ -40,8 +40,7 @@ interface Props {
   toCheck: number;
   showBanks: boolean;
   labelNames: string[];
-  focus: Focus | null;
-  onFocus: (focus: Focus | null) => void;
+  onFocus: (focus: Focus) => void;
   /** Another view, from its top. */
   onShow: (tab: Tab) => void;
   onSeeAllPayments: () => void;
@@ -50,7 +49,6 @@ interface Props {
   /** The payments to check, one at a time. */
   onCheck: () => void;
   onOpenStore: (store: {key: string; name: string}) => void;
-  onEditCategories: () => void;
   onEditStores: () => void;
   onCategorize: (rows: Row[], category: CategoryKey | null, scope: string) => void;
   onCreateCategory: (rows: Row[], label: string, icon: string, scope: string) => void;
@@ -74,9 +72,10 @@ interface Props {
 }
 
 /**
- * The overview, in a fixed order (see docs/visual-guidelines.md): the period so far, the balances, what is waiting to
- * be sorted or checked, the latest payments, the year in a few numbers (a year only), then the period chart, top
- * categories and stores, budgets, fixed and flexible, regular payments and insights. Money in and out is in Money.
+ * The overview, in a fixed order (see docs/visual-guidelines.md): the period so far, the balances, the biggest
+ * categories as knobs, what is waiting to be sorted or checked, the latest payments, the year in a few numbers (a year
+ * only), then the period chart, top stores and regular payments, budgets, fixed and flexible, and insights. Money in
+ * and out is in Money.
  */
 export function Overview({
   report,
@@ -95,7 +94,6 @@ export function Overview({
   toCheck,
   showBanks,
   labelNames,
-  focus,
   onFocus,
   onShow,
   onSeeAllPayments,
@@ -103,7 +101,6 @@ export function Overview({
   onSort,
   onCheck,
   onOpenStore,
-  onEditCategories,
   onEditStores,
   onCategorize,
   onCreateCategory,
@@ -118,7 +115,7 @@ export function Overview({
   trips,
   fetching = false,
 }: Props) {
-  const breakdown = {report, categories, currency, focus, onFocus};
+  const breakdown = {report, categories, currency, onFocus};
   // A month of the latest year's run with no income tax taken from pay (and the months after it so far) puts its share
   // of the tax still to pay aside (see yearEstimate): a line of the receipt's money list.
   const putAside = grain === 'month' ? taxPutAsideBy(Object.values(payslips), taxRate)(period) : 0;
@@ -147,9 +144,9 @@ export function Overview({
           }
         />
       </section>
+      <CategoryKnobs {...breakdown} />
       {toSort > 0 && (
         <button type="button" className="sort-banner" onClick={onSort}>
-          <span aria-hidden="true">🗂️</span>
           {toSort === 1 ? '1 store to sort' : `${toSort} stores to sort`}
           <span className="sort-banner-go" aria-hidden="true">
             ›
@@ -210,17 +207,13 @@ export function Overview({
         />
       </section>
       <div className="columns">
-        <CategoryBreakdown
-          {...breakdown}
-          preview={{limit: 5, onSeeAll: () => onShow('categories')}}
-          onEdit={onEditCategories}
-        />
         <StoreBreakdown
           {...breakdown}
           preview={{limit: 5, onSeeAll: () => onShow('stores')}}
           onEdit={onEditStores}
           onOpenStore={onOpenStore}
         />
+        <RegularPayments subscriptions={report.subscriptions} currency={currency} onOpenStore={onOpenStore} />
       </div>
       <BudgetCard
         report={report}
@@ -231,7 +224,6 @@ export function Overview({
         onEdit={() => onShow('categories')}
       />
       <FixedSplit report={report} grain={grain} currency={currency} />
-      <RegularPayments subscriptions={report.subscriptions} currency={currency} onOpenStore={onOpenStore} />
       <Insights insights={report.insights} />
     </>
   );

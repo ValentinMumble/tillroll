@@ -14,9 +14,11 @@
 }
 
 .landing h1 {
-  font-size: clamp(32px, 5vw, 48px);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  font-size: clamp(46px, 7vw, 84px);
+  font-weight: 200;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  margin-bottom: 8px;
 }
 
 .lede {

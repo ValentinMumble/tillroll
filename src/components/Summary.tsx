@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react';
+import type {CSSProperties, ReactNode} from 'react';
 import {money} from '../format';
 import {type Grain, periodLabel, shiftPeriod} from '../periods';
 import {type Report, timeAndMoney, waitingForPay} from '../report';
@@ -6,7 +6,7 @@ import {goalMet, putAsideSplit} from '../savings';
 import {Delta} from './Delta';
 import {PaceCompare} from './PaceCompare';
 import {LedgerRow} from './Ledger';
-import {PaceRings} from './PaceRings';
+import {PaceReels} from './PaceReels';
 
 interface Props {
   report: Report;
@@ -23,13 +23,11 @@ interface Props {
 }
 
 /**
- * The receipt: what the period kept of what came in, large, then the money list it comes from and what follows it, each
- * figure once: money in, what was spent (with how it compares under it), what went to savings, and what that left in the
- * bank. Under it, apart, what to put aside: the income tax pay took none of and the savings goal, each ticked once
- * what went to savings covers it. Beside it the spending day by
- * day against the period before's; under it the rings (time against money) with a short key, or one grey line with the
- * day when there are none. The balances and the income tax beside; the categories are in the Top categories card under
- * it. While a period still waits for its pay (or nothing came in), what it kept means nothing yet: the large number is
+ * The receipt, on a black screen: what the period kept of what came in, very large, then what it comes from side by
+ * side (money in, what was spent and how it compares) and a list of what follows it, each figure once: what went to
+ * savings, and what that left in the bank. Under it, apart, what to put aside: the income tax pay took none of and the
+ * savings goal, each ticked once what went to savings covers it. Then the spending day by day against the period
+ * before's, and two tape reels (time against money), or one grey line with the day when there are none. The balances and the income tax beside; the biggest categories are the knobs under it. While a period still waits for its pay (or nothing came in), what it kept means nothing yet: the large number is
  * what it cost, and nothing is left to count.
  */
 export function Summary({report, grain, currency, toSavings, savingsGoal = null, incomeTax = 0, balances}: Props) {
@@ -50,7 +48,7 @@ export function Summary({report, grain, currency, toSavings, savingsGoal = null,
   // Shown with the savings line, even when nothing moved, so the list keeps its lines from one period to the next.
   const leftOver = showKept && (moved || targets) ? kept - toSavings : null;
   const spentWords = ongoing ? 'Spent so far' : 'Spent';
-  const rings = Boolean(pace && timeAndMoney(pace, ongoing, grain, currency).whole);
+  const reels = Boolean(pace && timeAndMoney(pace, ongoing, grain, currency).whole);
   // Against the period before, in short ("▼ €1,033 vs last month"): the small chart beside it shows "at this point",
   // the arrow and its colour say less or more, and a screen reader hears the word.
   const comparison =
@@ -107,19 +105,19 @@ export function Summary({report, grain, currency, toSavings, savingsGoal = null,
             {/* The number and its lines on the left; the small chart beside them, as tall. */}
             <div className="summary-top">
               <div className="summary-figures">
-                <p className="hero">
-                  {kept < 0 && '−'}
-                  {money(Math.abs(kept), currency)}
-                </p>
-                <div className="ledger summary-ledger">
-                  <LedgerRow label="Money in" value={money(current.moneyIn, currency)} />
-                  <LedgerRow
-                    label={spentWords}
-                    value={`${current.total < 0 ? '+' : '−'}${money(Math.abs(current.total), currency)}`}
-                    note={comparison || undefined}
-                  />
-                  {after}
-                </div>
+                <Hero value={`${kept < 0 ? '−' : ''}${money(Math.abs(kept), currency)}`} />
+                <dl className="screen-pair">
+                  <div>
+                    <dt>Money in</dt>
+                    <dd className="is-in">{money(current.moneyIn, currency)}</dd>
+                  </div>
+                  <div>
+                    <dt>{spentWords}</dt>
+                    <dd>{`${current.total < 0 ? '+' : ''}${money(Math.abs(current.total), currency)}`}</dd>
+                    {comparison && <dd className="screen-note">{comparison}</dd>}
+                  </div>
+                </dl>
+                {(moved || targets) && <div className="ledger summary-ledger">{after}</div>}
               </div>
               {compare}
             </div>
@@ -129,7 +127,7 @@ export function Summary({report, grain, currency, toSavings, savingsGoal = null,
             <p className="eyebrow">{spentWords}</p>
             <div className="summary-top">
               <div className="summary-figures">
-                <p className="hero">{money(current.total, currency)}</p>
+                <Hero value={money(current.total, currency)} />
                 {comparison && <p className="summary-note">{comparison}</p>}
                 {(current.moneyIn >= 0.5 || moved || targets) && (
                   <div className="ledger summary-ledger">
@@ -147,17 +145,26 @@ export function Summary({report, grain, currency, toSavings, savingsGoal = null,
             </div>
           </>
         )}
-        {/* The rings' key counts the days: this line only when there are no rings. */}
-        {ongoing && pace && !rings && (
+        {/* The reels count the days: this line only when there are none. */}
+        {ongoing && pace && !reels && (
           <p className="summary-pace">
             Day {pace.spent.length} of {pace.days} ·{' '}
             {left === 0 ? 'the last day' : left === 1 ? '1 day left' : `${left} days left`}
           </p>
         )}
-        {pace && <PaceRings pace={pace} ongoing={ongoing} grain={grain} currency={currency} />}
+        {pace && <PaceReels pace={pace} ongoing={ongoing} grain={grain} currency={currency} />}
       </div>
       {balances}
     </div>
+  );
+}
+
+/** The large figure, as large as its length lets it be on one line (see .hero). */
+function Hero({value}: {value: string}) {
+  return (
+    <p className="hero" style={{'--digits': value.length} as CSSProperties}>
+      {value}
+    </p>
   );
 }
 

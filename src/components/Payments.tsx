@@ -16,6 +16,7 @@ import {
   matchesSearch,
   momentOf,
   partlyGivenBack,
+  ringShare,
   searchTerms,
   seenTimeOf,
   topCategories,
@@ -45,9 +46,11 @@ import {paidSpot, type Spot} from '../spot';
 import {SuggestedCategory} from './OrderSuggestion';
 import {PaymentDetail} from './PaymentDetail';
 import {ListSwitches} from './ListSwitches';
+import {Name} from './Name';
 import {PaymentLabels} from './PaymentLabels';
 import {PaidBackBy, PaybackPicker} from './PaybackPicker';
 import {RefundTags} from './RefundTags';
+import {Ring} from './Ring';
 import {WebSearch} from './WebSearch';
 import {paymentCount} from '../text';
 import {FreshPayments} from '../freshPayments';
@@ -435,19 +438,31 @@ export function Payments({
           {
             key: 'store',
             label: 'Whole store',
-            hint: `Every payment at ${sheet[0].store}, past and future`,
+            hint: (
+              <>
+                Every payment at <Name>{sheet[0].store}</Name>, past and future
+              </>
+            ),
             ask: askWholeStore,
           },
           {
             key: 'from',
             label: 'From here on',
-            hint: `This payment and the later ones at ${sheet[0].store}: the earlier ones keep their category`,
+            hint: (
+              <>
+                This payment and the later ones at <Name>{sheet[0].store}</Name>: the earlier ones keep their category
+              </>
+            ),
             once: true,
           },
           {
             key: 'payment',
             label: 'This payment',
-            hint: `This payment only: the others at ${sheet[0].store} keep theirs`,
+            hint: (
+              <>
+                This payment only: the others at <Name>{sheet[0].store}</Name> keep theirs
+              </>
+            ),
           },
         ]
       : [
@@ -531,7 +546,7 @@ export function Payments({
         )}
         {focusLabel && !around && (
           <button type="button" className="chip" aria-label={`Remove the filter ${focusLabel}`} onClick={onClearFocus}>
-            {focusLabel} <span aria-hidden="true">✕</span>
+            {focus?.type === 'store' ? <Name>{focusLabel}</Name> : focusLabel} <span aria-hidden="true">✕</span>
           </button>
         )}
         {focus?.type === 'store' && !around && (
@@ -831,7 +846,7 @@ export function Payments({
                           onPhone() ? setSheet([row]) : onOpenStore({key: row.storeKey, name: row.store})
                         }
                       >
-                        {row.store}
+                        <Name>{row.store}</Name>
                       </button>
                       <WebSearch name={row.store} />
                       {/* The tags and labels: after the name, or on a phone's second line, after the category. */}
@@ -873,9 +888,7 @@ export function Payments({
                         style={colourStyle(categories.colours[row.category])}
                         onClick={() => setSheet([row])}
                       >
-                        <span className="category-button-icon" aria-hidden="true">
-                          {category?.icon}
-                        </span>
+                        <Ring icon={category?.icon} share={ringShare(row.amount)} className="category-button-icon" />
                         <span className="category-button-label">{category?.label}</span>
                         {row.ownCategory && (
                           <span className="own-mark" title="Picked for this payment only">
@@ -969,7 +982,7 @@ export function Payments({
       )}
       {sheet && (
         <CategorySheet
-          title={sheet.length === 1 ? sheet[0].store : `${sheet.length} payments`}
+          title={sheet.length === 1 ? <Name>{sheet[0].store}</Name> : `${sheet.length} payments`}
           detail={
             sheet.length === 1 ? (
               <PaymentDetail row={sheet[0]} />

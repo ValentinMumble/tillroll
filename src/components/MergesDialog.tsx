@@ -4,6 +4,7 @@ import type {Row} from '../rows';
 import type {Merges} from '../types';
 import {useDialog} from '../useDialog';
 import {paymentCount, plain} from '../text';
+import {Name} from './Name';
 
 interface Props {
   rows: Row[];
@@ -149,7 +150,7 @@ export function MergesDialog({rows, merges, onSeparate, onOpenStore, onClose}: P
                     aria-label={`Open ${group.name}`}
                     onClick={() => onOpenStore({key: group.key, name: group.name})}
                   >
-                    {group.name}
+                    <Name>{group.name}</Name>
                   </button>
                   <span className="muted">
                     {paymentCount(group.payments)}
@@ -160,7 +161,7 @@ export function MergesDialog({rows, merges, onSeparate, onOpenStore, onClose}: P
                   {group.parts.map(part => (
                     <li key={part.key}>
                       <span>
-                        {part.name} <span className="muted">{paymentCount(part.payments)}</span>
+                        <Name>{part.name}</Name> <span className="muted">{paymentCount(part.payments)}</span>
                       </span>
                       <button type="button" className="link-button" onClick={() => onSeparate(part.key)}>
                         Separate
@@ -179,7 +180,10 @@ export function MergesDialog({rows, merges, onSeparate, onOpenStore, onClose}: P
               {shownRenames.map(({part, into}) => (
                 <li key={part.key}>
                   <span>
-                    {part.name} <span className="muted">→ {into}</span>
+                    <Name>{part.name}</Name>{' '}
+                    <span className="muted">
+                      → <Name>{into}</Name>
+                    </span>
                   </span>
                   <button type="button" className="link-button" onClick={() => onSeparate(part.key)}>
                     Undo

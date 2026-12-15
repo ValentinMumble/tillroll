@@ -1,6 +1,5 @@
 /* App shell: one view at a time. Wide screens pick it in a sidebar, which also holds the account; narrower ones in a
-   liquid glass tab bar (like hk's: a frosted capsule, a light top edge and a hairline, with a lens that slides under
-   the chosen tab), with the header and the footer around the view. */
+   dock of keys at the bottom, with the header and the footer around the view. */
 
 .shell {
   display: grid;
@@ -27,7 +26,7 @@
   gap: 14px;
 }
 
-/* The views in two groups, Spending then More, each under a small heading like a card's title. */
+/* The views in two groups, Spending then More, each under a small heading. */
 .side-group {
   display: grid;
   gap: 2px;
@@ -35,11 +34,8 @@
 
 .side-heading {
   padding: 0 12px 4px;
-  color: var(--ink-soft);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .side-link {
@@ -47,16 +43,22 @@
   align-items: center;
   gap: 12px;
   width: 100%;
+  position: relative;
   min-height: 40px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 10px;
+  padding: 0 12px 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-key);
   background: none;
   color: var(--ink-soft);
   font-size: 15px;
-  font-weight: 500;
   text-align: left;
   cursor: pointer;
+}
+
+/* Its light, in the middle of the key's left side. */
+.side-link::before {
+  top: calc(50% - 2.5px);
+  left: 9px;
 }
 
 .side-link svg {
@@ -65,7 +67,7 @@
   height: 20px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 1.3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -76,20 +78,20 @@
 }
 
 .side-link.is-active {
-  background: var(--surface);
-  color: var(--accent);
-  box-shadow: var(--shadow);
+  border-color: var(--edge);
+  background: var(--key-on);
+  color: var(--ink);
 }
 
 .badge {
   margin-left: auto;
   min-width: 24px;
   padding: 1px 8px;
-  border-radius: 999px;
-  background: var(--accent-fill);
-  color: var(--on-accent);
+  border-radius: 10px;
+  background: var(--orange);
+  color: var(--on-orange);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   text-align: center;
 }
 
@@ -165,7 +167,7 @@
 .view {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
+  gap: 24px;
 }
 
 .receipt,
@@ -173,17 +175,14 @@
   min-width: 0;
 }
 
-/* The period bar stays at the top while the view scrolls, in the page's own colour like the status bar above it
-   (near black in dark mode): the glass cards blur away under it. */
+/* The period bar stays at the top while the view scrolls, in the page's own colour like the status bar above it. */
 .main > .toolbar {
   position: sticky;
   top: 0;
   z-index: 5;
   margin: 0 -8px 8px;
   padding: 16px 8px 12px;
-  background: color-mix(in srgb, var(--page) 88%, transparent);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
+  background: var(--page);
 }
 
 /* On a view with periods of its own and one currency, the bar holds only the moving logo, no space. */
@@ -208,8 +207,8 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: var(--surface);
-    box-shadow: var(--lift);
+    background: var(--panel);
+    box-shadow: var(--float);
     translate: -50% 4px;
     pointer-events: none;
     animation: fetching-mark-in 0.2s ease-out;
@@ -240,12 +239,12 @@
   min-height: 36px;
   margin: 0;
   padding: 0 14px 0 11px;
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: var(--lift);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-key);
+  background: var(--panel);
+  box-shadow: var(--float);
   color: var(--ink-soft);
   font-size: 14px;
-  font-weight: 600;
   white-space: nowrap;
   opacity: 0;
   translate: -50% -48px;
@@ -338,18 +337,18 @@
 }
 
 .payments-filters-toggle[aria-expanded='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--key-on);
+  box-shadow: none;
 }
 
 .payments-filters-toggle .chip-count {
   min-width: 18px;
   padding: 0 5px;
-  border-radius: 999px;
-  background: var(--accent-fill);
-  color: var(--on-accent);
+  border-radius: 9px;
+  background: var(--orange);
+  color: var(--on-orange);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 18px;
   text-align: center;
 }
@@ -392,13 +391,10 @@
   max-height: min(440px, 60vh);
   padding: 6px;
   overflow: auto;
-  border-radius: 14px;
-  background: var(--glass-strong);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
-  box-shadow:
-    inset 0 1px 0 var(--glass-edge),
-    0 12px 40px rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--float);
 }
 
 .category-filter-menu > .link-button {
@@ -413,14 +409,14 @@
   gap: 8px;
   min-height: 36px;
   padding: 0 8px;
-  border-radius: 8px;
+  border-radius: var(--radius-key);
 }
 
 .category-filter-option input {
   cursor: pointer;
 }
 
-/* The categories under their groups: a group's line in bold, its categories indented under it, a hairline between
+/* The categories under their groups: a group's line in medium weight, its categories indented under it, a hairline between
    groups, then what is not spending under a small heading. */
 .category-filter-group + .category-filter-group {
   margin-top: 4px;
@@ -429,7 +425,7 @@
 }
 
 .category-filter-option.is-group .category-filter-name {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .category-filter-option.is-in-group {
@@ -440,10 +436,7 @@
   margin: 0;
   padding: 8px 8px 4px;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 13px;
 }
 
 /* The name and its count: a button that shows this category alone. */
@@ -471,16 +464,17 @@
   flex: none;
 }
 
-.chip.to-check.is-on {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
+/* A chip with a light holds it on its left. */
+.chip.to-check,
+.list-switches .chip {
+  position: relative;
+  padding-left: 20px;
 }
 
-/* A category guessed with little to go on: a dashed outline in its colour asks for a look. */
-.category-button.is-unsure {
-  border: 1.5px dashed var(--cat, var(--axis));
-  background: var(--surface);
+.chip.to-check::before,
+.list-switches .chip::before {
+  top: calc(50% - 2.5px);
+  left: 9px;
 }
 
 @media (max-width: 560px) {
@@ -548,10 +542,6 @@
   }
 }
 
-.bar-row.has-trend {
-  grid-template-columns: minmax(0, 1fr) 120px auto 84px;
-}
-
 /* A category's or a store's small trend line, its usual's amount in a tooltip above it while pointed at. */
 .trend-wrap {
   position: relative;
@@ -567,13 +557,13 @@
 }
 
 .trend-area {
-  fill: color-mix(in srgb, var(--cat, var(--bar)) 18%, transparent);
+  fill: color-mix(in srgb, var(--cat, var(--bar)) 14%, transparent);
 }
 
 .trend-line {
   fill: none;
   stroke: var(--cat, var(--bar));
-  stroke-width: 2;
+  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -601,29 +591,14 @@
   padding: 26px 6px 6px;
   border-top: 0;
   color: var(--muted);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
   text-align: left;
 }
 
 .payments tr.day-row td {
   text-align: right;
-}
-
-/* Liquid glass, the same recipe as the docks of Statva, Chords and hk: the page's colour at 30%,
-   a sheen across the top, a bright rim above and below, a hairline and a soft shadow, over a light blur, so what
-   scrolls under it shows through, as under iOS 26's tab bar. */
-.glass {
-  background: var(--dock-sheen), color-mix(in srgb, var(--page) 30%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(190%);
-  backdrop-filter: blur(14px) saturate(190%);
-  box-shadow: var(--dock-edge);
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .glass {
-    background: var(--surface);
-  }
 }
 
 @media (max-width: 720px) {
@@ -692,33 +667,28 @@
     left: 0;
     z-index: 10;
     display: flex;
-    gap: 2px;
-    width: calc(100% - 28px);
-    max-width: 448px;
+    gap: 6px;
+    width: calc(100% - 24px);
+    max-width: 460px;
     margin: 0 auto calc(env(safe-area-inset-bottom, 0px) + 8px);
-    padding: 5px;
-    border-radius: 999px;
+    padding: 6px;
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    background: var(--panel);
+    box-shadow: var(--float);
   }
 
   .tab {
     position: relative;
-    z-index: 1;
     display: flex;
     flex: 1;
     flex-direction: column;
     align-items: center;
     gap: 3px;
     padding: 7px 0 5px;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: var(--ink);
-    font-size: 10px;
-    font-weight: 600;
+    font-size: 12px;
+    line-height: 1.2;
     cursor: pointer;
-    transition:
-      color 300ms ease,
-      transform 200ms ease;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -727,37 +697,25 @@
     height: 22px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.8;
+    stroke-width: 1.3;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  .tab.is-active {
-    color: var(--accent);
-  }
-
-  .tab:active {
-    transform: scale(0.95);
-  }
-
-  /* The lens under the chosen tab: one tab wide (bar minus padding and gaps, split by --count). */
-  .tab-glow {
+  /* How many payments are to check, on the Payments key. */
+  .tab-count {
     position: absolute;
-    top: 5px;
-    bottom: 5px;
-    left: 5px;
-    width: calc((100% - 10px - (var(--count) - 1) * 2px) / var(--count));
-    border-radius: 999px;
-    background: var(--lens);
-    box-shadow: inset 0 1px 0 var(--lens-edge);
-    transform: translateX(calc(var(--index) * (100% + 2px)));
-    transition: transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .tab-glow {
-      transition: none;
-    }
+    top: 4px;
+    right: 4px;
+    min-width: 18px;
+    padding: 0 5px;
+    border-radius: 9px;
+    background: var(--orange);
+    color: var(--on-orange);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    text-align: center;
   }
 
   /* iOS zooms into a field with text under 16px. */
@@ -786,17 +744,15 @@
     display: none;
   }
 
-  /* Bars: the name gets the room; the change takes what it needs, a store's number of payments goes. */
-  .bar-row,
+  /* A store's row has no room for its trend: the name gets it. */
   .bar-row.has-trend {
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'ring name value'
+      'ring note change';
   }
 
-  .bar-visits {
-    display: none;
-  }
-
-  .trend-wrap {
+  .bar-row .trend-wrap {
     display: none;
   }
 
@@ -826,7 +782,7 @@
   }
 
   .receipt {
-    padding: 20px 16px 32px;
+    padding: 14px 16px 12px;
   }
 
   .chart {
@@ -870,14 +826,40 @@
 
   /* Small enough that the lengths and the stepper share a 360px screen's row. */
   .main > .toolbar .segmented button {
-    min-height: 30px;
-    padding: 0 7px;
-    font-size: 14px;
+    min-width: 42px;
+    min-height: 44px;
+    padding: 15px 6px 3px;
   }
 
   .main > .toolbar .stepper {
     flex: 1;
     justify-content: space-between;
+  }
+
+  /* The smallest phones (360px): everything on the bar a little tighter, so it stays one row. */
+  @media (max-width: 380px) {
+    .main > .toolbar {
+      gap: 4px;
+    }
+
+    .main > .toolbar .segmented button {
+      min-width: 38px;
+      padding-right: 4px;
+      padding-left: 4px;
+      font-size: 13px;
+    }
+
+    .main > .toolbar .stepper {
+      gap: 0;
+    }
+
+    .main > .toolbar .stepper button {
+      width: 24px;
+    }
+
+    .reel-words {
+      font-size: 12px;
+    }
   }
 
   .main > .toolbar .stepper button {
@@ -901,7 +883,10 @@
   .main > .toolbar .stepper .today-link {
     width: auto;
     height: auto;
-    color: var(--accent);
+    font-size: 14px;
+    text-decoration: underline;
+    text-decoration-color: var(--axis);
+    text-underline-offset: 3px;
   }
 
   .toolbar-today {
@@ -926,7 +911,7 @@
   }
 
   /* Two lines per payment, as in a bank's app: the store and the amount, then the category's name and the time (or
-     the date) under them, and the category's emoji in a circle tinted in its colour on the left. On a phone the lists
+     the date) under them, and the category's emoji in its ring on the left. On a phone the lists
      are for fixing categories: a tap anywhere on a payment opens its sheet, which holds its labels too, so a row has
      no tick, no search link and no # (the store's dialog has the search). */
   .payments tr {
@@ -937,16 +922,16 @@
       'store store amount'
       'category extras day';
     align-items: center;
-    gap: 2px 8px;
-    min-height: 58px;
-    padding: 10px 0 10px 46px;
+    gap: 0 8px;
+    min-height: 62px;
+    padding: 9px 0 9px 54px;
     border-top: 1px solid var(--line);
   }
 
   /* No tick column on a phone: the match's bar goes on the row itself. */
   .payments tr.is-match {
-    padding-left: 56px;
-    box-shadow: inset 3px 0 var(--accent);
+    padding-left: 64px;
+    box-shadow: inset 3px 0 var(--orange);
   }
 
   .payments tr.is-match .category-button-icon {
@@ -972,7 +957,7 @@
     grid-area: day;
     width: auto;
     justify-self: end;
-    font-size: 12px;
+    font-size: 13px;
   }
 
   /* The store's cell lets its parts into the row's grid: the name on the first line (cut short when long), the tags
@@ -1012,13 +997,13 @@
     white-space: nowrap;
   }
 
-  /* The bank's letter sits on the corner of the category's circle. */
+  /* The bank's letter sits on the corner of the category's ring. */
   .payments tr .bank-badge,
   .latest li .bank-badge {
     position: absolute;
     z-index: 1;
-    top: calc(50% + 3px);
-    left: 22px;
+    top: calc(50% + 6px);
+    left: 29px;
     display: grid;
     place-items: center;
     width: 16px;
@@ -1032,7 +1017,7 @@
   }
 
   .payments tr.is-match .bank-badge {
-    left: 32px;
+    left: 39px;
   }
 
   /* Smaller label chips, without their ×: a label comes off in the payment's sheet. */
@@ -1102,11 +1087,16 @@
 
   .latest li {
     position: relative;
-    min-height: 54px;
-    padding-left: 46px;
+    min-height: 62px;
+    padding-left: 54px;
   }
 
-  /* The category: its name in small grey text, its emoji in the row's circle. The whole row opens it. */
+  .latest li.latest-day-head {
+    min-height: 0;
+    padding-left: 0;
+  }
+
+  /* The category: its name in small grey text, its emoji in the row's ring. The whole row opens it. */
   .payments .category-button,
   .latest .category-button {
     gap: 4px;
@@ -1121,23 +1111,12 @@
 
   .payments .category-button-icon,
   .latest .category-button-icon {
+    --size: 42px;
+
     position: absolute;
     top: 50%;
     left: 0;
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--cat, var(--cat-grey)) var(--tint), var(--surface));
-    font-size: 17px;
     transform: translateY(-50%);
-  }
-
-  /* A guess to check: the circle gets the dashed outline the pill has on a computer. */
-  .category-button.is-unsure .category-button-icon {
-    border: 1.5px dashed var(--cat, var(--axis));
-    background: var(--surface);
   }
 
   /* A pending payment: its amount in grey and "pending" after its category, no tag. */
@@ -1160,14 +1139,13 @@
   .payments .tag,
   .latest .payment-extras .tag {
     margin-left: 0;
-    padding: 0 5px;
-    font-size: 10px;
-    vertical-align: 1px;
+    font-size: 12px;
   }
 
   /* The sort and the switches, opened by Filters: on one line, the switches with their icons only. */
   .payments-selects > .segmented button {
-    padding: 0 8px;
+    padding-right: 8px;
+    padding-left: 18px;
   }
 
   .selection-bar {
@@ -1175,8 +1153,8 @@
   }
 }
 
-/* The iPhone look, wherever the tab bar shows: a large title in the wordmark's type (the app's name on the overview,
-   the view's name elsewhere), and taps that dim what they press. The first card's title says the view's name again: a
+/* Wherever the tab bar shows: a large title in the wordmark's type (the app's name on the overview, the view's name
+   elsewhere), and taps that dim what they press, keys apart (they go down). The first card's title says the view's name again: a
    screen reader still hears it. */
 @media (max-width: 960px) {
   .card .view-title {
@@ -1188,15 +1166,12 @@
     white-space: nowrap;
   }
 
-  .main > .top > .brand {
-    gap: 10px;
-    font-size: 32px;
-    line-height: 1.1;
+  .main > .top {
+    padding: 16px 0 8px;
   }
 
-  .main > .top > .brand .brand-mark {
-    width: 26px;
-    height: 26px;
+  .main > .top > .brand {
+    font-size: 34px;
   }
 
   button,
@@ -1211,7 +1186,10 @@
     user-select: none;
   }
 
-  button:not(.tab):not(:disabled):active {
+  .link-button:active,
+  .bar-row:active,
+  .knob:active,
+  .payment-store-name:active {
     opacity: 0.55;
   }
 
@@ -1221,7 +1199,7 @@
   }
 }
 
-/* On a phone a dialog is a sheet: it rises from the bottom edge, full width with round top corners, under a grabber;
+/* On a phone a dialog is a sheet: it rises from the bottom edge, full width, under a grabber;
    pulling it down from anywhere while scrolled to its top closes it (useDialog), and so do its ✕ and a tap above it. */
 @media (max-width: 560px) {
   .dialog {
@@ -1230,7 +1208,8 @@
     max-height: calc(100dvh - env(safe-area-inset-top) - 12px);
     margin: auto 0 0;
     padding-bottom: env(safe-area-inset-bottom);
-    border-radius: 28px 28px 0 0;
+    border-width: 1px 0 0;
+    border-radius: 14px 14px 0 0;
     overscroll-behavior: contain;
     animation: sheet-up 0.35s cubic-bezier(0.32, 0.72, 0, 1);
   }
@@ -1240,9 +1219,9 @@
     flex: none;
     align-self: center;
     width: 36px;
-    height: 5px;
-    margin-top: 6px;
-    border-radius: 999px;
+    height: 3px;
+    margin-top: 7px;
+    border-radius: 2px;
     background: var(--axis);
   }
 

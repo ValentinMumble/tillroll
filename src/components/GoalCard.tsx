@@ -23,8 +23,8 @@ interface Props {
 }
 
 /**
- * The savings goal as a game, for the year shown: what went toward it against its goals (a gold bar with a mark where
- * the goals' pace is by today, and how far ahead or behind), then a punch card of its twelve months (punched in gold
+ * The savings goal as a game, for the year shown: what went toward it against its goals (a yellow bar with a mark where
+ * the goals' pace is by today, and how far ahead or behind), then a punch card of its twelve months (punched in yellow
  * when reached) and the months in a row that reached it. None for a year with no goal.
  */
 export function GoalCard({rows, categories, savings, goals, taxFor, year, currency}: Props) {

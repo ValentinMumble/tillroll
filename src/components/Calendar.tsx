@@ -9,6 +9,7 @@ import type {CategoryKey, Labels} from '../types';
 import {paymentCount} from '../text';
 import {TripLabels} from '../tripLabels';
 import {LabelSuggestions} from './LabelSuggestions';
+import {Name} from './Name';
 
 interface Props {
   /** The payments of one currency, newest first. */
@@ -305,7 +306,7 @@ export function Calendar({rows, categories, currency, initialYear, onOpenMonth, 
                           {oneDay ? '' : `${dayLabel(row.date)} `}
                           <PaymentTime row={row} />{' '}
                         </span>
-                        {row.store}
+                        <Name>{row.store}</Name>
                         {row.labels.map(item => (
                           <span key={item} className={`label-chip${trips.has(item.toLowerCase()) ? ' is-trip' : ''}`}>
                             {trips.has(item.toLowerCase()) ? item : `# ${item}`}

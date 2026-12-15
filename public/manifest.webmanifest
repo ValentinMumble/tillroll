@@ -4,8 +4,8 @@
   "description": "Your Revolut spending week by week and month by month, by store and by category",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f2f2f7",
-  "theme_color": "#f2f2f7",
+  "background_color": "#e9e9e6",
+  "theme_color": "#e9e9e6",
   "icons": [
     {
       "src": "/icon.png",

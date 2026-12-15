@@ -8,6 +8,7 @@ import {paymentCount} from '../text';
 import {dayCount, tripCandidates, tripDays} from '../trips';
 import type {Labels, Trip, TripPlace} from '../types';
 import {useDialog} from '../useDialog';
+import {Name} from './Name';
 
 interface Props {
   label: string;
@@ -243,7 +244,9 @@ export function TripDialog({
                       <label>
                         <input type="checkbox" checked={ticked.has(item.row.id)} onChange={() => toggle(item.row.id)} />
                         <span className="muted">{dayLabel(item.row.date)}</span>
-                        <span className="trip-candidate-store">{item.row.store}</span>
+                        <span className="trip-candidate-store">
+                          <Name>{item.row.store}</Name>
+                        </span>
                         <span
                           className="cat-dot"
                           style={colourStyle(categories.colours[item.row.category])}

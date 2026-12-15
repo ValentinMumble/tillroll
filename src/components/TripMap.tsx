@@ -12,7 +12,7 @@ interface Props {
 const escape = (text: string) => text.replace(/[&<>"']/g, character => `&#${character.charCodeAt(0)};`);
 
 /**
- * The trips with a place on a map (Leaflet, with Esri's light or dark grey tiles to match the page): one violet bubble a
+ * The trips with a place on a map (Leaflet, with Esri's light or dark grey tiles to match the page): one blue bubble a
  * trip, its area as big as what it cost against the biggest. A bubble's tooltip says the trip, its days and cost; a
  * tap or a click shows its payments. It opens on the trips in and around Europe; zooming out shows the farther ones.
  * On a phone one finger scrolls the page, not the map (two pinch it, its buttons zoom). With no connection it says so.

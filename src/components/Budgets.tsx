@@ -111,7 +111,7 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
             return (
               <li key={key} style={colourStyle(categories.colours[key])}>
                 <span className="budget-name">
-                  <span className="cat-dot" aria-hidden="true" /> {details.icon} {details.label}
+                  <span aria-hidden="true">{details.icon}</span> {details.label}
                 </span>
                 <span className="budget-figures">
                   {money(spent, currency)} <small>of {money(budget, currency)}</small>

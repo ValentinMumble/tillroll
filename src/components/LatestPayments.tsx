@@ -10,6 +10,7 @@ import {
   isIncoming,
   isUnsure,
   partlyGivenBack,
+  ringShare,
   type Row,
   topCategories,
   totalsByDay,
@@ -25,9 +26,11 @@ import {PaymentDetail} from './PaymentDetail';
 import {PaymentLabels} from './PaymentLabels';
 import {PaidBackBy, PaybackPicker} from './PaybackPicker';
 import {RefundTags} from './RefundTags';
+import {Ring} from './Ring';
 import {opensCategory} from '../device';
 import {FreshPayments} from '../freshPayments';
 import {Logo} from './Logo';
+import {Name} from './Name';
 
 interface Props {
   /** The period's payments, newest first. */
@@ -199,7 +202,7 @@ export function LatestPayments({
                     title={`${row.description}\nRename ${row.store} or change its category`}
                     onClick={() => onOpenStore({key: row.storeKey, name: row.store})}
                   >
-                    {row.store}
+                    <Name>{row.store}</Name>
                   </button>
                   {/* The tags and labels: after the name, or on a phone's second line, after the category. */}
                   <span className="payment-extras">
@@ -239,9 +242,7 @@ export function LatestPayments({
                   aria-label={`Category of this payment at ${row.store}: ${category?.label}. Change it`}
                   onClick={() => setSheet(row)}
                 >
-                  <span className="category-button-icon" aria-hidden="true">
-                    {category?.icon}
-                  </span>
+                  <Ring icon={category?.icon} share={ringShare(row.amount)} className="category-button-icon" />
                   <span className="category-button-label">{category?.label}</span>
                   {row.ownCategory && (
                     <span className="own-mark" title="Picked for this payment only">
@@ -264,21 +265,37 @@ export function LatestPayments({
       )}
       {sheet && (
         <CategorySheet
-          title={sheet.store}
+          title={<Name>{sheet.store}</Name>}
           detail={<PaymentDetail row={sheet} />}
           fromOrder={fromOrder}
           scopes={[
-            {key: 'store', label: 'Whole store', hint: `Every payment at ${sheet.store}, past and future`},
+            {
+              key: 'store',
+              label: 'Whole store',
+              hint: (
+                <>
+                  Every payment at <Name>{sheet.store}</Name>, past and future
+                </>
+              ),
+            },
             {
               key: 'from',
               label: 'From here on',
-              hint: `This payment and the later ones at ${sheet.store}: the earlier ones keep their category`,
+              hint: (
+                <>
+                  This payment and the later ones at <Name>{sheet.store}</Name>: the earlier ones keep their category
+                </>
+              ),
               once: true,
             },
             {
               key: 'payment',
               label: 'This payment',
-              hint: `This payment only: the others at ${sheet.store} keep theirs`,
+              hint: (
+                <>
+                  This payment only: the others at <Name>{sheet.store}</Name> keep theirs
+                </>
+              ),
             },
           ]}
           categories={categories}
@@ -331,7 +348,7 @@ export function LatestPayments({
         createPortal(
           <button
             type="button"
-            className="new-payments glass"
+            className="new-payments"
             onClick={() =>
               section.current?.scrollIntoView({
                 behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',

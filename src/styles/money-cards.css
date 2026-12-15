@@ -22,7 +22,7 @@
   min-width: 0;
   color: var(--ink-soft);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .balance-bank > span:last-child {
@@ -33,9 +33,9 @@
 
 .balance-amount {
   overflow: hidden;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -52,9 +52,7 @@
   background: var(--surface-sunk);
   color: var(--muted);
   font-size: 11px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-weight: 400;
 }
 
 /* The bank a payment comes from: its initial in the bank's colour (Revolut's is the ink: white on a dark page), the
@@ -66,8 +64,9 @@
   margin-right: 8px;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 500;
   text-align: center;
+  text-transform: none;
   cursor: default;
 }
 
@@ -114,14 +113,20 @@
 .sankey figcaption {
   margin-bottom: 10px;
   color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 15px;
 }
 
 .sankey-body {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+/* On a phone what it went to has the room: its names are the long ones. */
+@media (max-width: 560px) {
+  .sankey-body {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 0.8fr) minmax(0, 1.5fr);
+  }
 }
 
 .sankey-svg {
@@ -198,7 +203,6 @@
 
 .sankey-value {
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
 }
 
 .sankey-label.is-hovered .sankey-name {
@@ -218,8 +222,7 @@
 .chart-caption {
   margin: 0 0 10px;
   color: var(--ink-soft);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 15px;
 }
 
 .flow-ledger {
@@ -227,8 +230,10 @@
   margin-bottom: 20px;
 }
 
+/* As wide as its share of the chart: a label wider than it spills over both sides, its bar stays in line. */
 .flow-column {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 1fr 1fr auto auto;
   min-width: 0;
 }
@@ -249,7 +254,7 @@
 
 .flow-bar {
   width: min(100%, 22px);
-  border-radius: 4px 4px 0 0;
+  border-radius: 1px 1px 0 0;
 }
 
 .flow-bar.is-kept {
@@ -257,17 +262,17 @@
 }
 
 .flow-bar.is-short {
-  border-radius: 0 0 4px 4px;
-  background: var(--up);
+  border-radius: 0 0 1px 1px;
+  background: var(--up-fill);
 }
 
-/* Savings: what a month put aside (up) or took back (down), in the savings gold both ways. */
+/* Savings: what a month put aside (up) or took back (down), in the savings yellow both ways. */
 .flow-bar.is-saved {
   background: var(--saved);
 }
 
 .flow-bar.is-taken {
-  border-radius: 0 0 4px 4px;
+  border-radius: 0 0 1px 1px;
   background: var(--saved);
 }
 
@@ -328,7 +333,7 @@
 .goal-amount {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .goal-form {
@@ -344,8 +349,8 @@
   min-width: 0;
 }
 
-/* A month's savings goal: a short dashed gold tick across its column, ringed in the card's colour so it shows on a
-   gold bar too. */
+/* A month's savings goal: a short dashed yellow tick across its column, ringed in the card's colour so it shows on a
+   yellow bar too. */
 .flow-goal {
   position: absolute;
   left: 50%;
@@ -413,7 +418,7 @@
 
 .flow-column.is-marked .flow-amount {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Every column's label row is as tall, labelled or not, so the zero line runs straight across. */
@@ -429,7 +434,7 @@
 
 .flow-column.is-marked .flow-label {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Budgets: per category, what was spent against the budget, a bar with today's pace marked, and a word on it. */
@@ -455,12 +460,12 @@
 .budget-name {
   grid-area: name;
   min-width: 0;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .budget-figures {
   grid-area: figures;
-  font-weight: 600;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
 
@@ -476,8 +481,7 @@
 .budget-track {
   position: relative;
   grid-area: track;
-  height: 8px;
-  border-radius: 999px;
+  height: 6px;
   background: var(--surface-sunk);
 }
 
@@ -489,11 +493,11 @@
 }
 
 .budget-fill.is-fast {
-  background: color-mix(in srgb, var(--up) 55%, var(--accent));
+  background: var(--cat-4);
 }
 
 .budget-fill.is-over {
-  background: var(--up);
+  background: var(--up-fill);
 }
 
 /* Where the spending would be by today, on pace. */
@@ -525,6 +529,17 @@
   margin-top: 18px;
 }
 
+/* The category on its own line on a phone, its amount and the button under it. */
+@media (max-width: 560px) {
+  .budget-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .budget-form .select {
+    grid-column: 1 / -1;
+  }
+}
+
 .budget-form .text-input,
 .budget-form .select {
   width: 100%;
@@ -549,7 +564,7 @@
 
 .regular-name {
   min-width: 0;
-  font-weight: 500;
+  font-weight: 400;
 }
 
 .regular-dates {
@@ -605,8 +620,8 @@ button.tag:hover {
   margin-top: 12px;
 }
 
-/* The savings goal card (see GoalCard): a gold bar of what went toward the year's goals, with an ink mark where their
-   pace is by today, then a punch card of the twelve months, punched in gold when reached. */
+/* The savings goal card (see GoalCard): a yellow bar of what went toward the year's goals, with an ink mark where their
+   pace is by today, then a punch card of the twelve months, punched in yellow when reached. */
 .goal-pace {
   position: relative;
   height: 10px;
@@ -695,7 +710,7 @@ button.tag:hover {
 .punch-streak {
   margin: 14px 0 0;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Net worth's freedom days: the days in bold, what this month added beside them. */

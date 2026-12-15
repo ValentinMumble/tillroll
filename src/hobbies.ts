@@ -41,6 +41,7 @@ export function hobbyStats(rows: Row[], currency: string, categories: Categories
           value: amount(cost),
           title: category.label,
           detail: details.filter(Boolean).join('; '),
+          names: [biggest.store],
         },
       },
     ];

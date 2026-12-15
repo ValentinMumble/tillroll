@@ -2,7 +2,7 @@
  * Tillroll's styles, by area, in this order (later rules win over earlier ones of the same weight, so keep it). The
  * rules and how to use them: docs/visual-guidelines.md.
  */
-@import './styles/base.css'; /* The tokens (colours, glass, fonts), the page itself and the wallpaper. */
+@import './styles/base.css'; /* The tokens (colours, fonts, corners), the page itself and the rings. */
 @import './styles/header-and-controls.css'; /* The header, buttons, fields, switches, the loading outline and the period bar. */
 @import './styles/overview.css'; /* Cards, the receipt with time against money, the period chart and insights. */
 @import './styles/breakdowns.css'; /* The categories and stores lists. */

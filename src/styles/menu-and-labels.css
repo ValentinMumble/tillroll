@@ -4,11 +4,8 @@
 }
 
 .menu-button {
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
+  width: 40px;
+  height: 40px;
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
@@ -23,13 +20,10 @@
   gap: 6px;
   min-width: 220px;
   padding: 10px;
-  border-radius: 14px;
-  background: var(--glass-strong);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
-  box-shadow:
-    inset 0 1px 0 var(--glass-edge),
-    0 12px 40px rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--float);
 }
 
 .menu-panel[hidden] {
@@ -93,10 +87,15 @@
   margin-left: 0;
 }
 
+/* Too low for the light above the word: it sits before it. */
 .segmented.is-small button {
-  min-height: 28px;
-  padding: 0 12px;
-  font-size: 13px;
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 10px 0 19px;
+}
+
+.segmented.is-small button::before {
+  top: calc(50% - 2.5px);
 }
 
 .payments .card-head > .segmented {
@@ -114,34 +113,28 @@
   padding: 0 10px;
 }
 
-.list-switches .chip[aria-pressed='true'] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  color: var(--accent);
-}
-
 .list-switches .chip-count {
   color: var(--muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 
-/* Labels on payments: a tinted chip (click shows every payment with it, × takes it off), and a # to add one, shown on
+/* Labels on payments: an outlined chip (click shows every payment with it, × takes it off), and a # to add one, shown on
    hover where there is a mouse. */
 .label-chip {
   display: inline-flex;
   align-items: center;
   margin-left: 6px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  color: var(--ink-soft);
   font-size: 12px;
-  font-weight: 600;
   vertical-align: middle;
 }
 
-/* A trip's label: a light orange tint, apart from the other labels' accent; its text stays in ink. */
+/* A trip's label: a yellow tint, apart from the other labels; its text stays in ink. */
 .label-chip.is-trip {
+  border-color: transparent;
   background: color-mix(in srgb, var(--trip) 26%, transparent);
   color: var(--ink);
 }
@@ -169,12 +162,11 @@
   height: 22px;
   margin-left: 6px;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
   background: none;
   color: var(--muted);
   font-size: 12px;
-  font-weight: 700;
   vertical-align: middle;
   cursor: pointer;
   opacity: 0;
@@ -218,9 +210,9 @@
   max-width: 100%;
   overflow: hidden;
   padding: 3px 10px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--fill);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--key);
   color: var(--ink);
   font-size: 13px;
   text-overflow: ellipsis;
@@ -229,7 +221,7 @@
 }
 
 .label-suggestion:hover {
-  background: var(--fill-strong);
+  background: var(--key-on);
 }
 
 .sheet-labels .label-suggestions {
@@ -297,7 +289,7 @@
   width: 22px;
   height: 22px;
   margin-left: 2px;
-  border-radius: 999px;
+  border-radius: 4px;
   color: var(--muted);
   vertical-align: middle;
 }
@@ -335,7 +327,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font-weight: 500;
+  font-weight: 400;
   text-align: left;
   cursor: pointer;
 }

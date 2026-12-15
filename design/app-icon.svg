@@ -1,19 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Tillroll's iPhone home screen icon: a lowercase t in San Francisco Bold, white, beside the app's three coloured
-       bars, on black, full bleed (iOS rounds the corners). The t is the system's own type, so render it on a Mac:
-       design/render-icons.sh draws it to public/ with headless Chrome. -->
-  <rect width="1024" height="1024" fill="#000000" />
-  <text
-    x="165"
-    y="800"
-    fill="#ffffff"
-    font-family="-apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-    font-size="900"
-    font-weight="700"
-  >t</text>
-  <g fill="none" stroke-linecap="round" stroke-width="64">
-    <path d="M558 380H818" stroke="#2a78d6" />
-    <path d="M558 512H728" stroke="#eb6834" />
-    <path d="M558 644H778" stroke="#1baf7a" />
-  </g>
+  <!-- Tillroll's iPhone home screen icon: a white knob on the dark case, its mark black, in a ring filled by the first
+       three categories' colours, as the app's own knobs. Full bleed (iOS rounds the corners). design/render-icons.sh
+       draws it to public/. -->
+  <rect width="1024" height="1024" fill="#161617"/>
+  <defs><linearGradient id="cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9d9d4"/></linearGradient><filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#000" flood-opacity="0.6"/></filter></defs>
+  <path d="M249.0 809.0A372 372 0 0 1 298.6 241.3" fill="none" stroke="#1a6dff" stroke-width="62" stroke-linecap="butt"/>
+  <path d="M326.0 223.8A372 372 0 0 1 751.1 261.0" fill="none" stroke="#ff4b12" stroke-width="62" stroke-linecap="butt"/>
+  <path d="M775.0 283.0A372 372 0 0 1 878.3 481.4" fill="none" stroke="#18b26b" stroke-width="62" stroke-linecap="butt"/>
+  <path d="M882.6 513.6A372 372 0 0 1 775.0 809.0" fill="none" stroke="#3f3f44" stroke-width="62" stroke-linecap="butt"/>
+  <circle cx="512" cy="546" r="270" fill="url(#cap)" filter="url(#lift)"/>
+  <path d="M630.8 529.3L727.9 515.7" stroke="#111212" stroke-width="48" stroke-linecap="round"/>
 </svg>

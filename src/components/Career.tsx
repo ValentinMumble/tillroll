@@ -498,7 +498,10 @@ function TaxTable({
                   <th scope="row">
                     {year.year}
                     {year.payslips < 12 && (
-                      <span className="muted"> · {year.payslips === 1 ? '1 month' : `${year.payslips} months`}</span>
+                      <span className="muted is-wide">
+                        {' '}
+                        · {year.payslips === 1 ? '1 month' : `${year.payslips} months`}
+                      </span>
                     )}
                   </th>
                   <td>{eur(year.taxable)}</td>

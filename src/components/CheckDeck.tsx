@@ -1,11 +1,12 @@
 import {type KeyboardEvent, useEffect, useRef, useState} from 'react';
-import {type Categories, REASON} from '../categories';
+import {type Categories, colourStyle, REASON} from '../categories';
 import {money} from '../format';
 import {dayLabel} from '../periods';
 import {isUnsure, type Row} from '../rows';
 import type {CategoryKey} from '../types';
 import {useDialog} from '../useDialog';
 import {BankBadge} from './BankBadge';
+import {Name} from './Name';
 
 type Scope = 'store' | 'payment';
 
@@ -106,7 +107,7 @@ export function CheckDeck({ids, rows, categories, showBanks, onPick, onShowList,
             <div className="sorter-name">
               <h3>
                 {showBanks && <BankBadge bank={row.bank} />}
-                {row.store}
+                <Name>{row.store}</Name>
               </h3>
             </div>
             <p className="muted">
@@ -133,9 +134,15 @@ export function CheckDeck({ids, rows, categories, showBanks, onPick, onShowList,
                 </button>
               </div>
               <p className="hint">
-                {scope === 'store'
-                  ? `Every payment at ${row.store}, past and future`
-                  : `This payment only: the others at ${row.store} keep theirs`}
+                {scope === 'store' ? (
+                  <>
+                    Every payment at <Name>{row.store}</Name>, past and future
+                  </>
+                ) : (
+                  <>
+                    This payment only: the others at <Name>{row.store}</Name> keep theirs
+                  </>
+                )}
               </p>
             </div>
             {picked && categories.byKey[picked] ? (
@@ -159,6 +166,7 @@ export function CheckDeck({ids, rows, categories, showBanks, onPick, onShowList,
                   key={category.key}
                   type="button"
                   className={`category-chip${current ? ' is-current' : ''}`}
+                  style={colourStyle(categories.colours[category.key])}
                   aria-pressed={current}
                   aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
                   onClick={() => pick(category.key)}

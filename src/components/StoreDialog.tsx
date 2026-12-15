@@ -9,6 +9,7 @@ import {useDialog} from '../useDialog';
 import {BankBadge} from './BankBadge';
 import {LedgerRow} from './Ledger';
 import {BarStrip} from './BarStrip';
+import {Name} from './Name';
 import {WebSearch} from './WebSearch';
 import {paymentCount} from '../text';
 
@@ -112,7 +113,7 @@ export function StoreDialog({
       >
         <header className="dialog-head">
           <h2 id="store-dialog-title">
-            {store.name} <WebSearch name={store.name} />
+            <Name>{store.name}</Name> <WebSearch name={store.name} />
           </h2>
           <button type="button" className="dialog-close" aria-label="Close" onClick={closeDialog}>
             ✕
@@ -215,7 +216,7 @@ export function StoreDialog({
               <ul className="name-chips">
                 {facts.parts.map(part => (
                   <li key={part.key} className="name-chip">
-                    {part.name}
+                    <Name>{part.name}</Name>
                     <button
                       type="button"
                       aria-label={`Separate ${part.name}`}
@@ -243,7 +244,7 @@ export function StoreDialog({
                       title={`See the payments of ${other.name}`}
                       onClick={() => onOpenStore({key: other.key, name: other.name})}
                     >
-                      {other.name}
+                      <Name>{other.name}</Name>
                     </button>{' '}
                     <span className="muted">{paymentCount(other.payments)}</span>
                     <button

@@ -15,7 +15,7 @@ export interface Scope {
   key: string;
   label: string;
   /** What the choice changes, said in full under the switch. */
-  hint: string;
+  hint: ReactNode;
   /** A rare choice, never the one the sheet starts on next time. */
   once?: boolean;
   /** The question to say yes to before a category (its label, null for the automatic one) goes there; none to ask. */
@@ -23,7 +23,7 @@ export interface Scope {
 }
 
 interface Props {
-  title: string;
+  title: ReactNode;
   detail: ReactNode;
   /** Where the choice applies, the first one picked to start with: two or three, side by side. */
   scopes: Scope[];

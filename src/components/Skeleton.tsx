@@ -1,15 +1,12 @@
-/** The chart's columns while loading: a fixed, gently varied outline, the same on every load. */
-const COLUMNS = [62, 48, 55, 40, 70, 58, 66, 45, 74, 52, 60, 38];
-
-/** A list card's outline: a title, then rows of a name and a bar. */
+/** A list card's outline: a title, then rows of a ring and a name. */
 function ListOutline({rows}: {rows: number}) {
   return (
     <section className="card">
       <span className="skeleton is-title" />
       {Array.from({length: rows}, (_value, index) => (
         <div key={index} className="skeleton-row">
+          <span className="skeleton is-ring" />
           <span className="skeleton is-line" style={{width: `${55 - index * 6}%`}} />
-          <span className="skeleton is-bar" style={{width: `${90 - index * 15}%`}} />
         </div>
       ))}
     </section>
@@ -17,8 +14,8 @@ function ListOutline({rows}: {rows: number}) {
 }
 
 /**
- * The overview's outline, in grey, while the owner's payments load: the period bar, the total and its chart, then
- * the top categories and stores. It takes the place of the page without moving it once the data is in.
+ * The overview's outline, in grey, while the owner's payments load: the period bar, the screen with its total and its
+ * chart, the categories' knobs, then the latest payments. It takes the place of the page without moving it once the data is in.
  */
 export function OverviewSkeleton() {
   return (
@@ -27,20 +24,18 @@ export function OverviewSkeleton() {
         <span className="skeleton is-pill" style={{width: 'min(300px, 56%)'}} />
         <span className="skeleton is-pill" style={{width: 'min(170px, 34%)'}} />
       </div>
-      <section className="card">
-        <span className="skeleton is-line" style={{width: '28%'}} />
+      <section className="receipt">
+        <span className="skeleton is-line" style={{width: '24%'}} />
         <span className="skeleton is-hero" />
-        <span className="skeleton is-line" style={{width: '52%'}} />
-        <div className="skeleton-chart">
-          {COLUMNS.map((height, index) => (
-            <span key={index} className="skeleton" style={{height: `${height}%`}} />
-          ))}
-        </div>
+        <span className="skeleton is-line" style={{width: '100%'}} />
+        <span className="skeleton is-chart" />
       </section>
-      <div className="columns">
-        <ListOutline rows={5} />
-        <ListOutline rows={5} />
+      <div className="knobs">
+        {Array.from({length: 4}, (_value, index) => (
+          <span key={index} className="skeleton is-knob" />
+        ))}
       </div>
+      <ListOutline rows={5} />
     </div>
   );
 }

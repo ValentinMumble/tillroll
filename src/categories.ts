@@ -13,6 +13,8 @@ export interface Category extends Omit<CategoryEdit, 'group' | 'hobby'> {
 export interface Group {
   key: GroupKey;
   label: string;
+  /** Its name under a knob, in a word or two. */
+  short: string;
   icon: string;
   /** Its slot in the categorical palette (--cat-1 to --cat-8 in base.css); none for grey. */
   slot: number | null;
@@ -24,13 +26,13 @@ export interface Group {
  * Everything else (cash, other, transfers) is grey.
  */
 export const GROUPS: Group[] = [
-  {key: 'food', label: 'Food', icon: '🍴', slot: 2},
-  {key: 'home', label: 'Home and bills', icon: '🏡', slot: 1},
-  {key: 'transport', label: 'Transport and travel', icon: '🧳', slot: 4},
-  {key: 'going-out', label: 'Going out', icon: '🎉', slot: 7},
-  {key: 'hobbies', label: 'Hobbies', icon: '🎨', slot: 3},
-  {key: 'personal', label: 'Shopping and personal', icon: '👜', slot: 5},
-  {key: 'other', label: 'Everything else', icon: '🗂️', slot: null},
+  {key: 'food', label: 'Food', short: 'Food', icon: '🍴', slot: 2},
+  {key: 'home', label: 'Home and bills', short: 'Home', icon: '🏡', slot: 1},
+  {key: 'transport', label: 'Transport and travel', short: 'Transport', icon: '🧳', slot: 4},
+  {key: 'going-out', label: 'Going out', short: 'Going out', icon: '🎉', slot: 7},
+  {key: 'hobbies', label: 'Hobbies', short: 'Hobbies', icon: '🎨', slot: 3},
+  {key: 'personal', label: 'Shopping and personal', short: 'Shopping', icon: '👜', slot: 5},
+  {key: 'other', label: 'Everything else', short: 'The rest', icon: '🗂️', slot: null},
 ];
 
 export const BUILT_IN: Category[] = [
@@ -150,7 +152,7 @@ export function categoriesFrom(edits: CategoryEdit[]): Categories {
     alphabetical,
     pickable: alphabetical.filter(category => !SET_BY_TILLROLL.includes(category.key)),
     byKey: Object.fromEntries(list.map(category => [category.key, category])),
-    // Savings wears the savings' gold, as on the Kept chart; the rest their group's colour.
+    // Savings wears the savings' yellow, as on the Kept chart; the rest their group's colour.
     colours: Object.fromEntries(
       list.map(category => [category.key, category.key === 'savings' ? 'var(--saved)' : groupColour(category.group)]),
     ),

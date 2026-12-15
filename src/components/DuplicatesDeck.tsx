@@ -8,6 +8,7 @@ import type {CategoryKey} from '../types';
 import {useDialog} from '../useDialog';
 import {WebSearch} from './WebSearch';
 import {paymentCount} from '../text';
+import {Name} from './Name';
 
 interface Props {
   /** The pairs when the deck opened: it keeps them, so the count and Back stay put. */
@@ -85,7 +86,7 @@ function StoreCard({
         <div className="twin-name">
           <h3>
             <button type="button" className="twin-open" title={`See the payments of ${name}`} onClick={onOpen}>
-              {name}
+              <Name>{name}</Name>
             </button>{' '}
             <WebSearch name={name} />
           </h3>
@@ -232,7 +233,7 @@ export function DuplicatesDeck({
                   checked={kept === side}
                   onChange={() => setKeep({...keep, [key]: side})}
                 />
-                {nameOf(pair[side])}
+                <Name>{nameOf(pair[side])}</Name>
               </label>
             ))}
           </fieldset>

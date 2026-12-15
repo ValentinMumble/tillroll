@@ -26,6 +26,7 @@ import {Savings} from './components/Savings';
 import {Sidebar} from './components/Sidebar';
 import {OverviewSkeleton} from './components/Skeleton';
 import {CheckDeck} from './components/CheckDeck';
+import {WithNames} from './components/Name';
 import {Sorter} from './components/Sorter';
 import {StoreDialog} from './components/StoreDialog';
 import {StoreEditor} from './components/StoreEditor';
@@ -461,7 +462,9 @@ export default function App() {
   );
   const noticeBar = notice && (
     <div className={`notice is-${notice.tone}`} role={notice.tone === 'error' ? 'alert' : 'status'}>
-      <p>{notice.text}</p>
+      <p>
+        <WithNames text={notice.text} names={notice.names} />
+      </p>
       {notice.action && (
         <button type="button" className="notice-action" onClick={notice.action.run}>
           {notice.action.label}
@@ -529,7 +532,6 @@ export default function App() {
     report,
     categories,
     currency,
-    focus,
     onFocus: focusOn,
   };
 
@@ -595,7 +597,6 @@ export default function App() {
                       toCheck={toCheck}
                       showBanks={showBanks}
                       labelNames={labelNames}
-                      focus={focus}
                       onFocus={focusOn}
                       onShow={next => {
                         openTab(next);
@@ -618,7 +619,6 @@ export default function App() {
                         })
                       }
                       onOpenStore={store => setDialog({type: 'store', store})}
-                      onEditCategories={() => setDialog({type: 'categories', store: null})}
                       onEditStores={() => setDialog({type: 'stores', store: null})}
                       onCategorize={(targets, category, scope) => void categorize(targets, category, scope)}
                       onCreateCategory={(targets, label, icon, scope) =>
@@ -816,7 +816,7 @@ export default function App() {
         </footer>
       </div>
 
-      <TabBar tab={tab} onTab={openTab} />
+      <TabBar tab={tab} onTab={openTab} toCheck={toCheck} />
 
       {dialog?.type === 'categories' && (
         <CategoryEditor

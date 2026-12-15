@@ -6,6 +6,7 @@ import {type Row, spendByMonth} from '../rows';
 import type {CategoryKey} from '../types';
 import {useDialog} from '../useDialog';
 import {BarStrip} from './BarStrip';
+import {Name} from './Name';
 import {paymentCount} from '../text';
 
 interface Props {
@@ -103,7 +104,7 @@ export function CategoryDialog({category, rows, categories, currency, onOpenPaym
               {facts.stores.map(store => (
                 <li key={store.key}>
                   <button type="button" className="link-button" onClick={() => onOpenStore(store)}>
-                    {store.name}
+                    <Name>{store.name}</Name>
                   </button>
                   <span>
                     {money(store.total, currency)}{' '}

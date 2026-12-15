@@ -118,6 +118,8 @@ export interface Data {
 export interface Notice {
   tone: 'info' | 'error';
   text: string;
+  /** The stores named in the text, shown as written. */
+  names?: string[];
   /** A button beside the text, as Undo after something taken off. */
   action?: {label: string; run: () => void};
 }
@@ -674,6 +676,7 @@ export function useData({focus, setFocus, resetView}: View) {
     setNotice({
       tone: 'info',
       text,
+      names,
       action: {
         label: 'Undo',
         run: () => {

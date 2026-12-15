@@ -249,6 +249,7 @@ export function trainStats(rows: Row[], currency: string): TrainStats | null {
     value: amount(-priciest.amount),
     title: 'Priciest ticket',
     detail: `${priciest.labels[0] ?? priciest.store}, ${dayLabel(priciest.date, true)}`,
+    names: [priciest.store],
   });
 
   // Trips away (filed under Travel) against everyday trains (Transport).

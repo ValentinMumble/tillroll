@@ -15,6 +15,7 @@ import {
 } from '../categories';
 import type {CategoryKey, GroupKey} from '../types';
 import {useDialog} from '../useDialog';
+import {Name} from './Name';
 
 interface Props {
   categories: Categories;
@@ -121,9 +122,13 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
           ✕
         </button>
         <p className="hint">
-          {forStore
-            ? `Add a category for ${forStore}: it will be picked for all its payments.`
-            : 'Tap a category to rename it, change its icon or move it to another group. Not spending is left out of the totals.'}
+          {forStore ? (
+            <>
+              Add a category for <Name>{forStore}</Name>: it will be picked for all its payments.
+            </>
+          ) : (
+            'Tap a category to rename it, change its icon or move it to another group. Not spending is left out of the totals.'
+          )}
         </p>
       </header>
       <form
