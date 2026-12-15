@@ -42,10 +42,12 @@ const PROCESSOR =
  * paid, then the card). The card's own statement says "CAFE POP": both make one store. Boursorama writes the day first
  * and the card last, with the amount in a foreign currency before it: "CARTE 05/12/26 CAFE POP CB*1234", "AVOIR ..."
  * for a refund, "RETRAIT DAB ..." for cash, "CARTE 05/12/26 ETSY 25,00USD 1 EURO = 1,0918 CB*1234". Its sync may
- * write them in small letters ("Carte 05/12/26 ...").
+ * write them in small letters ("Carte 05/12/26 ..."). While it is pending, a payment has its town and country after the
+ * name instead: "CAFE POP\NANTES\ FR".
  */
 const CARD_PREFIX = /^CB\s+(?=\S)/;
 const DATED_CARD_PREFIX = /^(carte|avoir|retrait dab) \d{2}\/\d{2}\/\d{2,4}\s+(?=\S)/i;
+const PLACE = /\\.*$/;
 const CARD_SUFFIX = /\s+(FACT\b.*|\d+,\d{2} ?[A-Z]{3}\b.*|CB\*\S*)$/i;
 const TRANSFER_WORDS = /^(to|from|payment from|refund from|transfer (to|from)|virement (à|a|de|vers)|paiement à)\s+/i;
 
@@ -64,6 +66,7 @@ export function storeName(description: string) {
   const text = description.replace(/\s+/g, ' ').trim();
   for (const [pattern, name] of BRANDS) if (pattern.test(text)) return name;
   const name = text
+    .replace(PLACE, '')
     .replace(CARD_PREFIX, '')
     .replace(DATED_CARD_PREFIX, '')
     .replace(CARD_SUFFIX, '')

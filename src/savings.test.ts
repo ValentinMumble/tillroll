@@ -3,6 +3,8 @@ import {categoriesFrom} from './categories';
 import {statementYears} from './components/StatementSection';
 import {toRows} from './rows';
 import {
+  balanceOn,
+  bankBalances,
   countsAsSaved,
   goalFor,
   goalWords,
@@ -12,7 +14,7 @@ import {
   savingsAccounts,
   withSavingsCategory,
 } from './savings';
-import type {SavingsStatement, Transaction} from './types';
+import type {Balance, SavingsStatement, Transaction} from './types';
 
 /** A monthly debit to the assurance vie, as the current account's bank lists it. */
 function debit(date: string, amount: number): Transaction {
@@ -65,6 +67,36 @@ const rows = toRows([debit('2024-10-04', 250), debit('2024-09-04', 250)], {
   merges: {},
   labels: {},
   paymentCategories: {},
+});
+
+describe('bank balances', () => {
+  const balance = (fields: Partial<Balance>): Balance => ({
+    bank: 'Boursorama Banque',
+    name: 'A HOLDER',
+    currency: 'EUR',
+    amount: 60,
+    date: '2026-03-15',
+    ...fields,
+  });
+
+  it('leave out a card listed beside its account', () => {
+    const card = balance({name: 'Carte bancaire - A HOLDER', amount: -20, byType: {OTHR: -20}});
+    expect(bankBalances([card, balance({})], 'EUR').get('Boursorama Banque')?.amount).toBe(60);
+  });
+
+  it('give back the pending payments for a day before them, when the balance has them taken off', () => {
+    const paid = toRows(
+      [
+        {...debit('2026-03-14', 20), bank: 'Boursorama Banque', description: 'KIOSK', kind: 'card', pending: true},
+        {...debit('2026-03-12', 40), bank: 'Boursorama Banque', description: 'BAKERY', kind: 'card'},
+      ],
+      {rules: {}, categories: categoriesFrom([]), merges: {}, labels: {}, paymentCategories: {}},
+    );
+    const before = (byType: Record<string, number>) => balanceOn(balance({byType}), paid, '2026-03-10');
+    expect(before({CLBD: 80, XPCD: 60})).toBe(120);
+    expect(before({ITAV: 60})).toBe(120);
+    expect(before({CLBD: 60})).toBe(100);
+  });
 });
 
 describe('a PEA', () => {

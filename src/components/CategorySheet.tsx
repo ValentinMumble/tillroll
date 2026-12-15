@@ -18,6 +18,8 @@ export interface Scope {
   hint: string;
   /** A rare choice, never the one the sheet starts on next time. */
   once?: boolean;
+  /** The question to say yes to before a category (its label, null for the automatic one) goes there; none to ask. */
+  ask?: (label: string | null) => string | null;
 }
 
 interface Props {
@@ -97,7 +99,14 @@ export function CategorySheet({
   ].slice(0, MOST_USED);
   const oftenTitle = recent.length >= MOST_USED ? 'Recent' : recent.length > 0 ? 'Recent and most used' : 'Most used';
 
+  /** Whether the choice may go ahead: a far-reaching one is asked first, and a no leaves the sheet open. */
+  function agreed(label: string | null, scopeKey: string) {
+    const question = scopes.find(item => item.key === scopeKey)?.ask?.(label);
+    return !question || window.confirm(question);
+  }
+
   function pick(category: CategoryKey | null, scopeKey = scope) {
+    if (!agreed(category && categories.byKey[category].label, scopeKey)) return;
     if (category) saveRecentPick(category);
     onPick(category, scopeKey);
     closeDialog();
@@ -210,7 +219,7 @@ export function CategorySheet({
             className="category-add"
             onSubmit={event => {
               event.preventDefault();
-              if (!name.trim()) return;
+              if (!name.trim() || !agreed(name.trim(), scope)) return;
               onCreate(name.trim(), icon || DEFAULT_ICON, scope);
               closeDialog();
             }}

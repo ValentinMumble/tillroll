@@ -549,7 +549,8 @@ export default function App() {
       <div className="main">
         <PullToRefresh
           // The owner's refresh fetches the banks' latest payments; anyone else's loads the page again.
-          onRefresh={isOwner && data?.connections?.length ? sync : async () => window.location.reload()}
+          onRefresh={canSync ? sync : async () => window.location.reload()}
+          syncs={canSync}
         />
         {header}
         {noticeBar}

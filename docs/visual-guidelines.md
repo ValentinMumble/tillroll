@@ -262,7 +262,9 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
 - A payment's sheet says under its title its day and time, its amount (and what it still costs when partly given back),
   then what the bank writes, with the bank's name, in the monospaced type.
 - A payment the bank gives no time for (Boursorama gives only the day) shows, wherever a time goes, "~15:05": when
-  the sync first saw it that day (`PaymentTime`), in the time's own `--muted` style. Seen on a later day, it shows none.
+  the sync first saw it that day (`PaymentTime`), in the time's own `--muted` style. Once booked it
+  keeps the time of its pending one. Seen on a later day, it shows none.
+  In a column of times the ~ hangs before the time, so the digits line up.
 - Edit categories shows each group as a block, in the groups' order, then "Not spending": a heading (the group's
   colour dot, emoji, name and how many it holds) over its categories as chips tinted in its colour (grey when not
   spending), like the category picker's. A tap on a chip outlines it and opens its fields under the group's chips,
@@ -439,15 +441,18 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   for one payment holds its labels too.
 - The category sheet for one payment asks where the choice applies in one switch, equal parts side by side: Whole
   store, From here on, This payment, with a line under it saying what changes. It starts on the choice picked last,
-  never on From here on (a rare choice that leaves the earlier payments as they were).
+  never on From here on (a rare choice that leaves the earlier payments as they were). Whole store asks first when it
+  changes other payments, saying how many; a no leaves the sheet open, to switch to This payment.
 - A label field offers the labels in use as chips to tap (`LabelSuggestions`, `suggestLabels`), under it in the sheet,
   the selection bar and the calendar, and beside it in a row: the ones matching what is typed (starting with it first),
   the last used while it is empty (the one on the latest payment first, as the Labels card's Latest), six at most.
   Never a browser datalist, which a phone hardly shows.
 - The home-screen app has no browser around it, so it has its own pull to refresh at the top of the page
-  (`PullToRefresh`): it syncs the banks for the owner and loads the page again for anyone else. The logo's bars are
-  its only sign: they shorten as the finger pulls, down to dots at the line, then move while the sync runs. The
-  logo is the one loader, never a spinner or a second circle.
+  (`PullToRefresh`): it syncs the banks for the owner and loads the page again for anyone else. A pill comes down from
+  the top with the finger, with the logo and what comes next: "Pull to sync", then "Let go to sync" in `--ink`, then
+  "Syncing" until it is done. The logo's bars shorten as the finger pulls, down to dots at the line, then move. The
+  logo is the one loader, never a spinner, and one moves at a time: scrolled down, the circle under the period bar
+  takes over from the pill.
 - So the home-screen app's header has no Sync button: a pull syncs, and "Sync now" stays in the ⋯ menu. A Safari tab
   keeps the button, since Safari's own pull only reloads the page.
 - The owner's banks show one a row above Sync (the sidebar, the ⋯ menu): the bank's letter, its name, and on the

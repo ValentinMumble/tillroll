@@ -25,6 +25,7 @@ describe('storeName', () => {
     ['CB CAFE POP FACT 270826 378902******7', 'Cafe Pop'],
     // Boursorama's: the day before the name, the card after it, a foreign amount between.
     ['CARTE 05/12/26 CAFE POP CB*1234', 'Cafe Pop'],
+    ['CAFE POP\\NANTES\\ FR', 'Cafe Pop'],
     ['AVOIR 07/12/26 CAFE POP CB*1234', 'Cafe Pop'],
     ['CARTE 05/12/26 ETSY 25,00USD 1 EURO = 1,0918 CB*1234', 'Etsy'],
     ['CARTE 05/12/26 SUMUP *CAFE DU COIN CB*1234', 'Cafe Du Coin'],

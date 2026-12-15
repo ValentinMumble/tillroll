@@ -230,7 +230,10 @@
   font-size: 14px;
 }
 
+/* Room on its left for the ~ of a time, which would be cut. */
 .day-detail-store {
+  margin-left: -8px;
+  padding-left: 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

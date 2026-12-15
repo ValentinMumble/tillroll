@@ -82,8 +82,9 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 
 A payment shows its time when the source gives one: statements do, and a synced Revolut payment carries it in its id
 (its day comes from there too, as Revolut's own date is in UTC). Other banks only give the day: there the sync notes
-when it first saw each payment, shown as "~15:05" when that was the same day. Each day lists its payments newest first, so new ones arrive at the top. A small search
-link beside a store's name looks it up on Google, for names that say nothing.
+when it first saw each payment, shown as "~15:05" when that was the same day. Each day lists its payments newest first,
+so new ones arrive at the top. A small search link beside a store's name looks it up on Google, for names that say
+nothing.
 
 **Categorizing.** A payment's category is a button: it asks whether the choice is for its store (every payment there,
 past and future), for its store from this payment on (the earlier ones keep theirs), or for this payment only (an
@@ -98,19 +99,20 @@ one payment at a time.
 
 **Editing.** Edit categories shows each group's categories as chips in its colour: a tap renames one, changes its icon,
 moves it to another group or out of spending; it also adds new ones. The Hobbies group gives each of its categories a
-tile in Fun stats.
-Edit stores lists every store: rename it, pick its category, or tick the ones that are the same place to merge them
-under one name (the second one ticked keeps its name unless another is picked, and the merge keeps a category
-picked by hand). The **possible duplicates** deck shows stores whose names share a rare word ("Ar Roue Morvan" and "Tavarn Ar Roue"), most
-payments first: merge them, or mark them "not the same" and they never come back. A rename is a merge into the new
-name, so both can be undone; renaming a store to another store's name asks first. A change of category, and taking
-off a label, a budget, a savings account or a value, says so in a notice at the bottom of the screen with an Undo.
+tile in Fun stats. Edit stores lists every store: rename it, pick its category, or tick the ones that are the same place
+to merge them under one name (the second one ticked keeps its name unless another is picked, and the merge keeps a
+category picked by hand). The **possible duplicates** deck shows stores whose names share a rare word ("Ar Roue Morvan"
+and "Tavarn Ar Roue"), most payments first: merge them, or mark them "not the same" and they never come back. A rename
+is a merge into the new name, so both can be undone; renaming a store to another store's name asks first. A change of
+category, and taking off a label, a budget, a savings account or a value, says so in a notice at the bottom of the
+screen with an Undo. From a payment, a category for its whole store asks first when it changes other payments.
 
 **Refunds** are money back from a store: the bank calls it a refund, or it is exactly what a card payment there cost.
 Each one is matched with the payment it gives back (the latest one at that store in the 180 days before, the same
 amount first), and that payment then costs what is left, in its own week and month: a flight refunded in April makes
 March cheaper, not April. Payments shows "refund of 12 Mar" on the refund and "refunded" on the payment. A refund with
-no payment found lowers the spending of the week it came in.
+no payment found lowers the spending of the week it came in. Money in that paid for a sale Colisée knows is a sale,
+never a refund of something bought at the same marketplace.
 
 **Paybacks** are money in that pays a payment back (a friend's share, something sold later): link it by hand from the
 money in's sheet, or tick both in Payments and press Link as payback, and the payment costs that much less in its own
@@ -131,13 +133,14 @@ and shows it among the ones around it.
   Ignored as a category, for a store or one payment (the "Not spending" switch shows them in the list): a deposit, a purchase made for someone who paid it back, the sale of a flat. An ignored move
   to a savings account still counts in what that account was paid in, but not in "to savings" or the kept chart.
 
-**Labels** go on single payments: the # next to a payment adds one (the labels already in use show as chips to tap, the last used first, found by their words in any order).
-A pending payment's labels and category follow it once the bank books it. The owner's choices are kept in the site
-store, so they follow to every device; a visitor's stay in their browser. The owner's page opens at once on the
-copy kept on the device, even with no network (a service worker keeps the page and its files, `public/sw.js`), and the
-logo's bars move while the new payments come in (beside Latest payments too). On opening, and back at the front after a minute or more away, one
-call syncs the banks (all at once) when their last sync is over 5 minutes old and brings the data, or only "unchanged"
-when the copy on screen is still current, so a slow connection downloads it once at most. No pull to refresh needed.
+**Labels** go on single payments: the # next to a payment adds one (the labels already in use show as chips to tap, the
+last used first, found by their words in any order). A pending payment's labels and category follow it once the bank
+books it. The owner's choices are kept in the site store, so they follow to every device; a visitor's stay in their
+browser. The owner's page opens at once on the copy kept on the device, even with no network (a service worker keeps the
+page and its files, `public/sw.js`), and the logo's bars move while the new payments come in (beside Latest payments
+too). On opening, and back at the front after a minute or more away, one call syncs the banks (all at once) when their
+last sync is over 5 minutes old and brings the data, or only "unchanged" when the copy on screen is still current, so a
+slow connection downloads it once at most.
 
 **Order photos**: the owner's payments at a shop show what they bought, the photo of the order from
 [Colisée](https://github.com/ValentinMumble/colisee) (his app for shop and second-hand orders, on the same Redis
@@ -168,11 +171,12 @@ Banque) come first in the picker, any bank Enable Banking covers in the chosen c
 session, access end date and last sync; Sync and the daily run sync them all, and one bank failing does not stop the
 others. In Enable Banking's free mode, link the bank's accounts in the Control Panel (Activate by linking accounts)
 before connecting it here. BoursoBank's card lines ("CARTE 05/12/26 CAFE POP CB*1234", "AVOIR" for a refund) give the
-store, and the day the card was used. A payment it lists on both the account and its card (a pending card payment)
-counts once. A bank's balance is its expected one when it sends one: it takes off the card payments still pending, which
-BoursoBank's booked balance waits days for. A €0 card payment (a shop checking the card: Amazon, Apple, a hotel) is left
-out. A transfer to one's account at another bank is never taken for a move to the livret, though it names the holder
-like one. Only Revolut gives the time of a payment (in its id): the other banks give the day.
+store, and the day the card was used. It lists a card payment on both the account and its card, pending then booked: the
+two count once, and the card's own balance is left out. A bank's balance is its expected one when it sends one: it takes
+off the card payments still pending, which BoursoBank's booked balance waits days for. A €0 card payment (a shop
+checking the card: Amazon, Apple, a hotel) is left out. A transfer to one's account at another bank is never taken for a
+move to the livret, though it names the holder like one. Only Revolut gives the time of a payment (in its id): the other
+banks give the day.
 
 Statements fill the history before a bank's sync starts (where they overlap, the synced rows win, bank by bank).
 Import Revolut's (Excel or CSV), Crédit Coopératif's CSV export, or PayPal's activity download (paypal.com, Activity,

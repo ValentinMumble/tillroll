@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
 import {localDay, localTime} from './periods';
 import {bankMergeKey, matchesSearch, type Row, searchTerms, seenTimeOf, toRows, totalsByDay} from './rows';
-import type {Transaction} from './types';
+import type {ShopOrder, Transaction} from './types';
 
 let lastId = 0;
 
@@ -211,6 +211,26 @@ describe('sales', () => {
       paymentCategories: {[bag.id]: 'shopping', [sale.id]: 'shopping'},
     });
     expect(rows.find(item => item.id === sale.id)?.refundOf).toBeNull();
+  });
+
+  it('is no refund of a payment of its category when Colisée knows the sale', () => {
+    const bought = payment({description: 'Vinted', amount: -80, date: '2026-03-07'});
+    const sale = payment({description: 'Vinted', kind: 'income', amount: 30, date: '2026-03-15'});
+    const sold = {key: 'vinted:1', shop: 'vinted', side: 'sale' as const, title: 'Desk lamp', photo: '', cents: 3000};
+    const refundOf = (orders: ShopOrder[]) =>
+      toRows([bought, sale], {
+        rules: {},
+        categories: categoriesFrom([]),
+        merges: {},
+        labels: {},
+        paymentCategories: {[bought.id]: 'shopping', [sale.id]: 'shopping'},
+        orders,
+      }).find(row => row.id === sale.id)?.refundOf?.id;
+    expect(refundOf([{...sold, exact: true, date: '2026-03-06'}])).toBeUndefined();
+    // Cancelled, of another price or bought: not this money in.
+    expect(refundOf([{...sold, exact: true, date: '2026-03-06', cancelled: true}])).toBe(bought.id);
+    expect(refundOf([{...sold, exact: true, date: '2026-03-06', cents: 3100}])).toBe(bought.id);
+    expect(refundOf([{...sold, exact: true, date: '2026-03-06', side: 'purchase'}])).toBe(bought.id);
   });
 
   it('still gives back a payment of its category, a refund sent by transfer', () => {

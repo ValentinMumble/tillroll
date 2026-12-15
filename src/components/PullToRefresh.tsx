@@ -1,5 +1,6 @@
-import {useEffect, useRef} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {isHomeScreenApp} from '../device';
+import {Logo} from './Logo';
 
 /** How far to pull (half the finger's drag) before letting go refreshes. */
 const THRESHOLD = 64;
@@ -7,14 +8,21 @@ const THRESHOLD = 64;
 interface Props {
   /** What a refresh does: sync the banks for the owner, load the page again otherwise. */
   onRefresh: () => Promise<unknown>;
+  /** A refresh syncs the banks: the words say so. */
+  syncs: boolean;
 }
 
+/** Where a pull is: on its way down (or none), far enough to let go, or let go with the refresh running. */
+type Phase = 'pull' | 'ready' | 'running';
+
 /**
- * Pull to refresh, in the home-screen app only, with the logo as its only sign: at the top of the page, a drag down
- * shortens the logo's bars (--pull on the page, from 0 to 1), down to dots at the line; let go there and they move
- * while the refresh runs. Never under an open dialog.
+ * Pull to refresh, in the home-screen app only: at the top of the page, a drag down brings a pill down with the finger
+ * (--pull on the page, from 0 to 1), with the logo and what comes next ("Pull to sync", then "Let go to sync"). The
+ * logo's bars shorten on the way, down to dots at the line; let go there and the pill stays, its bars moving, until
+ * the refresh is done. Never under an open dialog.
  */
-export function PullToRefresh({onRefresh}: Props) {
+export function PullToRefresh({onRefresh, syncs}: Props) {
+  const [phase, setPhase] = useState<Phase>('pull');
   // The latest refresh, so the touch listeners added once always call it.
   const refresh = useRef(onRefresh);
   useEffect(() => {
@@ -46,6 +54,7 @@ export function PullToRefresh({onRefresh}: Props) {
       // A drag up, a swipe sideways (to another tab), or the page scrolling after all: no pull.
       distance = drag > across && window.scrollY <= 0 ? Math.min(drag / 2, THRESHOLD * 1.4) : 0;
       show(distance);
+      setPhase(distance >= THRESHOLD ? 'ready' : 'pull');
     }
     async function onEnd() {
       if (startY === null) return;
@@ -53,11 +62,13 @@ export function PullToRefresh({onRefresh}: Props) {
       show(0);
       if (distance < THRESHOLD) return;
       busy = true;
+      setPhase('running');
       try {
         await refresh.current();
       } finally {
         busy = false;
         distance = 0;
+        setPhase('pull');
       }
     }
     const end = () => void onEnd();
@@ -74,5 +85,15 @@ export function PullToRefresh({onRefresh}: Props) {
     };
   }, []);
 
-  return null;
+  if (!isHomeScreenApp()) return null;
+  const words = syncs
+    ? {pull: 'Pull to sync', ready: 'Let go to sync', running: 'Syncing'}
+    : {pull: 'Pull to refresh', ready: 'Let go to refresh', running: 'Refreshing'};
+  // Hidden from a screen reader: the page says "Getting new payments" to it.
+  return (
+    <p className={`pull-mark is-${phase}`} aria-hidden="true">
+      <Logo busy={phase === 'running'} />
+      {words[phase]}
+    </p>
+  );
 }

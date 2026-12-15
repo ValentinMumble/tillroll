@@ -416,11 +416,28 @@ export function Payments({
 
   // The category sheet: where the choice applies, and what it shows.
   const sheetStores = sheet ? [...new Set(sheet.map(row => row.store))] : [];
+  // A whole store is asked first when it changes other payments than these: a slip there moves years of them. The ones
+  // with a category of their own keep it.
+  function askWholeStore(label: string | null) {
+    if (!sheet) return null;
+    const ids = new Set(sheet.map(row => row.id));
+    const keys = new Set(sheet.map(row => row.storeKey));
+    const others = allRows.filter(row => keys.has(row.storeKey) && !ids.has(row.id) && !row.ownCategory).length;
+    if (others === 0) return null;
+    const stores = sheetStores.length === 1 ? `all of ${sheetStores[0]}` : `these ${sheetStores.length} stores`;
+    const where = label ? `in ${label}` : `back to the automatic category`;
+    return `Put ${stores} ${where}? It changes ${others} other ${others === 1 ? 'payment' : 'payments'} too, and the next ones.`;
+  }
   const scopes: Scope[] = !sheet
     ? []
     : sheet.length === 1
       ? [
-          {key: 'store', label: 'Whole store', hint: `Every payment at ${sheet[0].store}, past and future`},
+          {
+            key: 'store',
+            label: 'Whole store',
+            hint: `Every payment at ${sheet[0].store}, past and future`,
+            ask: askWholeStore,
+          },
           {
             key: 'from',
             label: 'From here on',
@@ -442,6 +459,7 @@ export function Payments({
               sheetStores.length === 1
                 ? `Every payment at ${sheetStores[0]}, past and future`
                 : `Every payment at these ${sheetStores.length} stores, past and future`,
+            ask: askWholeStore,
           },
         ];
   const sheetCategories = sheet ? new Set(sheet.map(row => row.category)) : new Set<CategoryKey>();

@@ -113,6 +113,28 @@
   white-space: nowrap;
 }
 
+/* In a column of times, the ~ of one the sync saw hangs before it, so the digits line up (a phone's are on the right:
+   they do already). */
+.payment-time.is-alone .seen-time {
+  position: relative;
+}
+
+.payment-time.is-alone .seen-about {
+  position: absolute;
+  right: 100%;
+}
+
+@media (min-width: 561px) {
+  .payment-day > .seen-time {
+    position: relative;
+  }
+
+  .payment-day > .seen-time .seen-about {
+    position: absolute;
+    right: 100%;
+  }
+}
+
 .payment-store {
   font-weight: 500;
 }

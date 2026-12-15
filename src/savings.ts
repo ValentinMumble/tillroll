@@ -332,18 +332,18 @@ export function valueOn(account: SavingsAccount, values: SavingsValue[], date: s
   return before ? before.value + moved(before.date, date) : sorted[0].value - moved(date, sorted[0].date);
 }
 
-/**
- * A bank's balance on a day (its accounts in one currency together: a payment does not say which account it is
- * from): the balance at the last sync, less what was booked after that day.
- */
+/** A card listed beside its account (Boursorama's "Carte bancaire - ..."). */
+const isCard = (balance: Balance) => /^carte\b/i.test(balance.name);
+
 /**
  * Each bank's balance in one currency, its accounts together, at the oldest of their days. PayPal is left out: it pays
- * from the bank accounts and holds nothing itself, and its payments repeat theirs.
+ * from the bank accounts and holds nothing itself, and its payments repeat theirs. So is a card listed beside its
+ * account, whose payments the account lists too.
  */
 export function bankBalances(balances: Balance[], currency: string) {
   const banks = new Map<string, Balance>();
   for (const balance of balances) {
-    if (balance.currency !== currency || balance.bank === 'PayPal') continue;
+    if (balance.currency !== currency || balance.bank === 'PayPal' || isCard(balance)) continue;
     const other = banks.get(balance.bank);
     banks.set(
       balance.bank,
@@ -359,14 +359,29 @@ export function bankBalances(balances: Balance[], currency: string) {
 export const byBank = (first: Balance, second: Balance) =>
   Number(second.bank === 'Revolut') - Number(first.bank === 'Revolut') || second.amount - first.amount;
 
+/** The balances that count booked payments only, by type: the others (expected, available) take off the pending ones. */
+const BOOKED_BALANCES = ['ITBD', 'CLBD', 'OPBD'];
+
+/** Whether the balance Tillroll took (see preferredAmount, on the server) has the pending payments taken off already. */
+function countsPending({byType}: Balance) {
+  if (!byType) return false;
+  return 'XPCD' in byType || !BOOKED_BALANCES.some(type => type in byType);
+}
+
+/**
+ * A bank's balance on a day (its accounts in one currency together: a payment does not say which account it is
+ * from): the balance at the last sync, less what was paid after that day. The pending payments count when the balance
+ * has them taken off.
+ */
 export function balanceOn(balance: Balance, rows: Row[], date: string) {
   if (date >= balance.date) return balance.amount;
+  const withPending = countsPending(balance);
   return rows
     .filter(
       row =>
         (row.bank ?? 'Revolut') === balance.bank &&
         row.currency === balance.currency &&
-        !row.pending &&
+        (withPending || !row.pending) &&
         row.date > date &&
         row.date <= balance.date,
     )

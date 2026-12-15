@@ -1,8 +1,19 @@
 import {type Basis, type Categories, categoryOf, guessCategory, LEFT_OUT, namesMe, UNSURE} from './categories';
+import {ordersByPayment} from './orders';
 import {addDays, localDay, localTime, shiftPeriod} from './periods';
 import {storeKey, storeName} from './stores';
 import {plain} from './text';
-import type {CategoryKey, EarlierRules, Labels, Merges, Paybacks, PaymentCategories, Rules, Transaction} from './types';
+import type {
+  CategoryKey,
+  EarlierRules,
+  Labels,
+  Merges,
+  Paybacks,
+  PaymentCategories,
+  Rules,
+  ShopOrder,
+  Transaction,
+} from './types';
 
 /**
  * The payments as Tillroll reads them: each transaction with its store (merges followed) and category, paired with the
@@ -68,6 +79,8 @@ export interface Sorting {
   paybacks?: Paybacks;
   /** The account holder's names (the bank accounts' names), for transfers to and from oneself. */
   me?: string[];
+  /** Colisée's orders: money in that paid for one of its sales is no refund. */
+  orders?: ShopOrder[];
 }
 
 /** A refund is matched with a payment made at most this many days before it. */
@@ -397,7 +410,8 @@ const paidPayment = (payment: Row, byHand: boolean) => ({
  * Otherwise it lowers that category's spending in its own week and month, and is no refund when filed by hand for
  * that payment (a sale). Oldest first, each refund is matched with the payment it gives back: the latest one at that
  * store and bank in the 180 days before, with that much not given back yet, the same amount first. That payment then
- * costs what is left, in its own week and month.
+ * costs what is left, in its own week and month. Money in that paid for a sale Colisée knows (`sold`, by id) is never
+ * a refund: a keyboard sold at the marketplace another one was bought at gives nothing back.
  */
 /**
  * Money in linked by hand to the payment it pays back (a friend's share of a flat paid with one's card, something
@@ -491,7 +505,7 @@ function matchHolderRefunds(rows: Row[], me: string[]) {
   }
 }
 
-function matchRefunds(rows: Row[], categories: Categories) {
+function matchRefunds(rows: Row[], categories: Categories, sold: Set<string>) {
   const spends = (row: Row) => Boolean(categories.byKey[row.category]?.spending) && !LEFT_OUT.includes(row.category);
   const payments = new Map<string, Row[]>();
   for (const row of rows) {
@@ -508,6 +522,7 @@ function matchRefunds(rows: Row[], categories: Categories) {
   for (const credit of credits) {
     // Linked by hand already (see linkPaybacks).
     if (credit.refundOf) continue;
+    if (credit.kind === 'income' && sold.has(credit.id)) continue;
     const sure = credit.kind === 'refund' || spends(credit);
     if (!sure && credit.kind !== 'income') continue;
     const since = addDays(credit.date, -REFUND_DAYS);
@@ -549,7 +564,17 @@ function matchRefunds(rows: Row[], categories: Categories) {
 
 export function toRows(
   transactions: Transaction[],
-  {rules, earlierRules = {}, categories, merges, labels, paymentCategories, paybacks = {}, me = []}: Sorting,
+  {
+    rules,
+    earlierRules = {},
+    categories,
+    merges,
+    labels,
+    paymentCategories,
+    paybacks = {},
+    me = [],
+    orders = [],
+  }: Sorting,
 ): Row[] {
   const rows: Row[] = transactions.map(transaction => {
     const ownStore = storeName(transaction.description);
@@ -624,7 +649,8 @@ export function toRows(
   linkPayPal(rows);
   linkPaybacks(rows, paybacks);
   matchHolderRefunds(rows, me);
-  matchRefunds(rows, categories);
+  const sales = orders.filter(order => order.side === 'sale' && !order.cancelled);
+  matchRefunds(rows, categories, new Set(ordersByPayment(rows, sales).keys()));
   for (const row of rows) {
     row.leftOut = LEFT_OUT.includes(row.category);
     row.counts = !row.leftOut && categories.byKey[row.category].spending;

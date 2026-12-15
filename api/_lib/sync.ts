@@ -1,7 +1,7 @@
 import type {Balance, Connection, Transaction} from '../../src/types';
 import {BankError, fetchBalance, fetchTransactions, psuHeaders, toTransaction, type Session} from './bank.js';
 import {HttpError} from './http.js';
-import {matchBooked, replaced} from './pending.js';
+import {matchBooked, replaced, withPendingSeenAt} from './pending.js';
 import {
   BALANCES,
   fromStored,
@@ -122,10 +122,9 @@ export async function connections(): Promise<Connection[]> {
 
 /**
  * Each payment with when the sync first saw it (see Transaction.seenAt): kept from the payment stored or the pending
- * one of the last sync, now for a new one. Payments stored before this was kept stay without.
+ * one of the last sync, `now` for a new one. Payments stored before this was kept stay without.
  */
-async function withSeenAt(items: Transaction[], before: Transaction[]) {
-  const now = new Date().toISOString();
+async function withSeenAt(items: Transaction[], before: Transaction[], now: string) {
   const known = new Map(before.map(item => [item.id, item]));
   for (let start = 0; start < items.length; start += 500) {
     const ids = items.slice(start, start + 500).map(item => item.id);
@@ -166,9 +165,15 @@ async function syncSession(session: Session, request: Request | null, before: Tr
     }
     throw error;
   }
-  const seen = await withSeenAt(fetched, before);
-  const booked = seen.filter(item => !item.pending);
+  const now = new Date().toISOString();
+  const seen = await withSeenAt(fetched, before, now);
   const pending = seen.filter(item => item.pending);
+  const booked = withPendingSeenAt(
+    before,
+    pending,
+    seen.filter(item => !item.pending),
+    now,
+  );
   await saveTransactions(booked);
   await saveSession({...session, syncedAt: new Date().toISOString()});
   // The balances come last and never fail a sync: a bank may give none, or allow too few calls a day.

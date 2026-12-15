@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import type {Transaction} from '../../src/types';
-import {matchBooked, replaced} from './pending';
+import {matchBooked, replaced, withPendingSeenAt} from './pending';
 
 let lastId = 0;
 
@@ -45,6 +45,37 @@ describe('the pending payments a sync replaces', () => {
     const next = payment('2026-11-15', -9, 'Sncf');
     const fresh = payment('2026-11-16', -3, 'Kiosque', {pending: true});
     expect(replaced([still, old], [still, fresh], [next])).toEqual({gone: [old], candidates: [next, fresh]});
+  });
+
+  it('count a payment listed on an account and its card once: booked on one, it is gone from the other', () => {
+    const pending = payment('2026-11-14', -9, 'KIOSK\\NANTES\\ FR', {pending: true});
+    const onCard = payment('2026-11-14', -9, 'CARTE 14/11/26 KIOSK 1234567', {id: 'bank:WwpbCiJhc3Bz:7001'});
+    expect(replaced([pending], [pending], [onCard])).toEqual({gone: [pending], candidates: [onCard]});
+  });
+});
+
+describe('when a booked payment was first seen', () => {
+  const now = '2026-11-16T17:00:00.000Z';
+  const paid = '2026-11-14T15:05:00.000Z';
+
+  it('is when its pending one was, booked under another id days later', () => {
+    const pending = payment('2026-11-14', -9, 'KIOSK\\NANTES\\ FR', {pending: true, seenAt: paid});
+    const onCard = payment('2026-11-14', -9, 'CARTE 14/11/26 KIOSK 1234567', {
+      id: 'bank:WwpbCiJhc3Bz:7001',
+      seenAt: now,
+    });
+    const other = payment('2026-11-15', -4, 'CARTE 15/11/26 BAKERY', {seenAt: now});
+    const [card, bakery] = withPendingSeenAt([pending], [], [onCard, other], now);
+    expect(card.seenAt).toBe(paid);
+    expect(bakery.seenAt).toBe(now);
+    // The account still lists it as pending: the same.
+    expect(withPendingSeenAt([pending], [pending], [onCard], now)[0].seenAt).toBe(paid);
+  });
+
+  it('never changes for a payment already known', () => {
+    const pending = payment('2026-11-14', -9, 'KIOSK', {pending: true, seenAt: paid});
+    const known = payment('2026-11-13', -9, 'BAKERY', {seenAt: '2026-11-13T09:00:00.000Z'});
+    expect(withPendingSeenAt([pending], [], [known], now)).toEqual([known]);
   });
 });
 

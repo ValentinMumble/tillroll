@@ -227,6 +227,61 @@
   }
 }
 
+/* Pull to refresh (PullToRefresh), in the home-screen app: a pill with the logo and what comes next. It comes down
+   from the top with the finger (--pull, from 0 to 1), and stays while the refresh runs. */
+.pull-mark {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  left: 50%;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 14px 0 11px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--lift);
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  translate: -50% -48px;
+  transition:
+    translate 0.2s ease-out,
+    opacity 0.2s ease-out;
+  pointer-events: none;
+}
+
+.pull-mark .brand-mark {
+  width: 20px;
+  height: 20px;
+}
+
+.is-pulling .pull-mark {
+  opacity: min(1, var(--pull) * 2);
+  translate: -50% calc(-48px + 56px * var(--pull));
+  transition: none;
+}
+
+.pull-mark.is-ready {
+  color: var(--ink);
+}
+
+.pull-mark.is-running {
+  opacity: 1;
+  translate: -50% 8px;
+}
+
+/* Scrolled down while it runs, the circle under the period bar takes over: one moving logo at a time. */
+@media (max-width: 960px) {
+  :root:has(.fetching-mark) .pull-mark.is-running {
+    opacity: 0;
+  }
+}
+
 /* Wide screens: the sidebar has the brand, the account, the links and the stores to sort. */
 .main > .top,
 .main > .foot,

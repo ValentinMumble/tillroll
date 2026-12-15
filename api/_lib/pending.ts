@@ -1,3 +1,4 @@
+import {withoutTwins} from '../../src/transactions.js';
 import type {Transaction} from '../../src/types';
 
 /** A pending payment and the payment the bank books for it are this many days apart at most. */
@@ -19,15 +20,34 @@ const merchant = (description: string) =>
 /**
  * The pending payments of the last sync that are gone, and the payments that may have taken their place. A payment the
  * bank books under the id it had while pending (Revolut's do) is neither: it keeps its labels, category and paybacks
- * where they are.
+ * where they are. Of a payment listed on two accounts, only the copy the page shows counts (see twinsOf): a pending
+ * copy is gone once the other one is booked, and nothing moves to a copy left out.
  */
 export function replaced(before: Transaction[], pending: Transaction[], booked: Transaction[]) {
   const beforeIds = new Set(before.map(item => item.id));
-  const nowIds = new Set([...pending, ...booked].map(item => item.id));
+  const shown = withoutTwins([...booked, ...pending]);
+  const nowIds = new Set(shown.map(item => item.id));
   return {
     gone: before.filter(item => !nowIds.has(item.id)),
-    candidates: [...booked, ...pending].filter(item => !beforeIds.has(item.id)),
+    candidates: shown.filter(item => !beforeIds.has(item.id)),
   };
+}
+
+/**
+ * The booked payments of a sync, each new one with when the pending one it takes the place of was first seen: the bank
+ * books it days later under another id, and the day it was paid is the one that tells its time. The new ones are those
+ * first seen at `now`, the sync's own moment.
+ */
+export function withPendingSeenAt(before: Transaction[], pending: Transaction[], booked: Transaction[], now: string) {
+  const {gone, candidates} = replaced(before, pending, booked);
+  const fresh = candidates.filter(item => !item.pending && item.seenAt === now);
+  const seenAt = new Map<string, string>();
+  const matches = matchBooked(gone, fresh);
+  for (const old of gone) {
+    const next = matches.get(old.id);
+    if (next && old.seenAt) seenAt.set(next.id, old.seenAt);
+  }
+  return booked.map(item => (seenAt.has(item.id) ? {...item, seenAt: seenAt.get(item.id)} : item));
 }
 
 /**

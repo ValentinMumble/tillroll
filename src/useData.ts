@@ -419,6 +419,7 @@ export function useData({focus, setFocus, resetView}: View) {
       paybacks: data.paybacks,
       // A bank account is named after its holder: transfers naming them are between their own accounts.
       me: data.connections.flatMap(connection => connection.accounts.map(account => account.name)),
+      orders: data.orders,
     });
   }, [data, categories]);
 

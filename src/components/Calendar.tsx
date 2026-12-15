@@ -301,7 +301,7 @@ export function Calendar({rows, categories, currency, initialYear, onOpenMonth, 
                       />
                       <span aria-hidden="true">{categories.byKey[row.category]?.icon}</span>
                       <span className="day-detail-store">
-                        <span className="payment-time">
+                        <span className={`payment-time${oneDay ? ' is-alone' : ''}`}>
                           {oneDay ? '' : `${dayLabel(row.date)} `}
                           <PaymentTime row={row} />{' '}
                         </span>
