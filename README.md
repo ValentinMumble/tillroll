@@ -1,4 +1,4 @@
-# 💸 Tillroll
+# 🎛️ Tillroll
 
 Your Revolut spending by week, month, year or all time, by store and by category. Tillroll compares each period with
 your usual one (or, for the current period, with the previous one at the same point) and points out what changed:
