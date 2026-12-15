@@ -1,7 +1,7 @@
 /* Colours as roles, for a small machine in the spirit of Teenage Engineering's: a matte grey case, keys that stand a
    little proud of it with a light that comes on, a black screen for the receipt, thin lowercase type, and orange kept
-   for what is on or needs a look. Nothing is see-through and nothing has a fill it does not need: hairlines part the
-   page. Up and down always come with an arrow. Every text colour has 4.5:1 on the page, on a panel and on a key. */
+   for what is on or needs a look. Nothing is see-through but the phone's dock, and nothing has a fill it does not need:
+   hairlines part the page. Up and down always come with an arrow. Every text colour has 4.5:1 on the page, on a panel and on a key. */
 :root {
   color-scheme: light;
   /* The case, and what is laid on it: a dialog, a menu, the dock. A card has no fill, so its surface is the page. */
@@ -20,6 +20,15 @@
   --well: #f7f7f5;
   /* What floats above the page (the dock, a notice, a menu) casts this shadow. */
   --float: 0 10px 26px rgba(0, 0, 0, 0.16);
+  /* The phone's dock, the one thing in glass: the shared liquid glass recipe (a tint of the page, a sheen across the
+     top, a bright rim above and below, a hairline and a soft shadow), and the grey lens under its chosen tab. */
+  --dock: color-mix(in srgb, var(--page) 30%, transparent);
+  --dock-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 55%);
+  --dock-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(255, 255, 255, 0.35), 0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    0 10px 30px rgba(0, 0, 0, 0.12);
+  --lens: rgba(118, 118, 128, 0.16);
+  --lens-edge: rgba(255, 255, 255, 0.5);
   --fill: rgba(17, 18, 18, 0.07);
   --fill-strong: rgba(17, 18, 18, 0.13);
   --ink: #111212;
@@ -104,6 +113,13 @@
     --led-off: #4c4c50;
     --well: #0f0f10;
     --float: 0 10px 26px rgba(0, 0, 0, 0.6);
+    --dock: color-mix(in srgb, var(--page) 30%, transparent);
+    --dock-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
+    --dock-edge:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+      0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.45);
+    --lens: rgba(118, 118, 128, 0.24);
+    --lens-edge: rgba(255, 255, 255, 0.12);
     --fill: rgba(255, 255, 255, 0.08);
     --fill-strong: rgba(255, 255, 255, 0.16);
     --ink: #f3f3f0;
@@ -146,8 +162,10 @@
   }
 }
 
-/* The screen (the receipt) is black in both modes: what is on it takes the dark mode's colours. */
-.receipt {
+/* The screen (the receipt) is black in both modes: what is on it, and the dock while it is over it (TabBar), takes the
+   dark mode's colours. */
+.receipt,
+.tabbar.is-over-screen {
   color-scheme: dark;
   --page: #050505;
   --surface: var(--page);
@@ -169,6 +187,13 @@
   --bank-credit-cooperatif: #ff5c70;
   --bank-la-nef: #8aa8ff;
   --bank-boursorama: #ff5ca8;
+  --dock: color-mix(in srgb, var(--page) 30%, transparent);
+  --dock-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
+  --dock-edge:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 10px 30px rgba(0, 0, 0, 0.45);
+  --lens: rgba(118, 118, 128, 0.24);
+  --lens-edge: rgba(255, 255, 255, 0.12);
   color: var(--ink);
 }
 

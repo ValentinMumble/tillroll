@@ -104,7 +104,6 @@
 .select,
 .menu-button,
 .order-button,
-.tab,
 .new-payments {
   border: 1px solid var(--edge);
   border-radius: var(--radius-key);
@@ -119,7 +118,6 @@
 .scope-switch button:active,
 .menu-button:active,
 .order-button:active:not(:disabled),
-.tab:active,
 .new-payments:active {
   box-shadow: none;
   translate: 0 1px;
@@ -375,7 +373,6 @@
 .scope-switch button::before,
 .list-switches .chip::before,
 .chip.to-check::before,
-.tab::before,
 .side-link::before {
   content: '';
   position: absolute;
@@ -391,7 +388,6 @@
 .scope-switch button[aria-pressed='true']::before,
 .list-switches .chip[aria-pressed='true']::before,
 .chip.to-check.is-on::before,
-.tab.is-active::before,
 .side-link.is-active::before {
   background: var(--orange);
   box-shadow: 0 0 6px var(--orange);
@@ -400,8 +396,7 @@
 .segmented button[aria-pressed='true'],
 .scope-switch button[aria-pressed='true'],
 .list-switches .chip[aria-pressed='true'],
-.chip.to-check.is-on,
-.tab.is-active {
+.chip.to-check.is-on {
   background: var(--key-on);
   box-shadow: none;
 }

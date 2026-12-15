@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react';
+import {type CSSProperties, type RefObject, useEffect, useRef, useState} from 'react';
 import {flushSync} from 'react-dom';
 import {PHONE_TABS, type Tab} from '../tabs';
 
@@ -74,7 +74,7 @@ async function slide(step: number, change: () => void) {
 interface Props {
   tab: Tab;
   onTab: (tab: Tab) => void;
-  /** Payments whose category is a guess to check: their number sits on the Payments key. */
+  /** Payments whose category is a guess to check: their number sits on the Payments tab. */
   toCheck?: number;
 }
 
@@ -101,13 +101,40 @@ function takesSidewaysDrag(target: Element) {
 }
 
 /**
- * The phone layout's tab bar: a row of keys, the chosen one down with its light on. A view opened from the menu
- * (Calendar, Money, Trips, Fun stats) has no key: no light then. A sideways swipe on the view moves to the next
+ * True while the receipt's black screen passes under the middle of the dock: the dock then turns dark, as iOS's own
+ * glass does, or its labels would be dark on black in light mode.
+ */
+function useOverScreen(dock: RefObject<HTMLElement | null>) {
+  const [over, setOver] = useState(false);
+  // After every render too: the view, or what it holds, may have changed with no scroll.
+  useEffect(() => {
+    function check() {
+      const screen = document.querySelector('.main .receipt')?.getBoundingClientRect();
+      const bar = dock.current?.getBoundingClientRect();
+      const middle = bar ? (bar.top + bar.bottom) / 2 : 0;
+      setOver(Boolean(screen && bar && screen.top < middle && screen.bottom > middle));
+    }
+    check();
+    window.addEventListener('scroll', check, {passive: true});
+    window.addEventListener('resize', check);
+    return () => {
+      window.removeEventListener('scroll', check);
+      window.removeEventListener('resize', check);
+    };
+  });
+  return over;
+}
+
+/**
+ * The phone layout's dock: a glass capsule with a lens that slides under the chosen tab. A view opened from the menu
+ * (Calendar, Money, Trips, Fun stats) has no tab: no lens then. A sideways swipe on the view moves to the next
  * tab (to the left) or the one before (to the right), as long as the tab bar shows and no dialog is open: the view
  * follows the finger, then slides out as the next one slides in (no motion with Reduce motion).
  */
 export function TabBar({tab, onTab, toCheck = 0}: Props) {
   const index = PHONE_TABS.findIndex(item => item.key === tab);
+  const dock = useRef<HTMLElement>(null);
+  const overScreen = useOverScreen(dock);
 
   function pick(next: Tab) {
     onTab(next);
@@ -206,7 +233,13 @@ export function TabBar({tab, onTab, toCheck = 0}: Props) {
   }, []);
 
   return (
-    <nav className="tabbar" aria-label="Sections">
+    <nav
+      ref={dock}
+      className={`tabbar${overScreen ? ' is-over-screen' : ''}`}
+      aria-label="Sections"
+      style={{'--count': PHONE_TABS.length, '--index': index} as CSSProperties}
+    >
+      {index >= 0 && <span className="tab-lens" aria-hidden="true" />}
       {PHONE_TABS.map(item => (
         <button
           key={item.key}

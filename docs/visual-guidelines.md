@@ -22,10 +22,17 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   budget gone over) takes `--up-fill`, brighter.
 - The look is **a small machine in the spirit of Teenage Engineering's**, on every screen: a matte grey case (`--page`,
   light grey or near black), keys that stand a little proud of it, a black screen for the receipt, and emojis on knobs.
-  Nothing is see-through, and nothing has a fill it does not need: hairlines (`--line`) part the page.
+  Nothing is see-through but the phone's dock, and nothing has a fill it does not need: hairlines (`--line`) part the
+  page.
+- **The phone's dock is the one thing in glass** (`.tabbar`), the same recipe as the docks of Statva, Chords and hk: a
+  capsule, the page's colour at 30% (`--dock`) under a sheen and two bright rims (`--dock-sheen`, `--dock-edge`) with
+  `blur(14px) saturate(190%)`, so what scrolls under it shows through. A grey lens (`--lens`) slides under the chosen
+  tab, whose icon is orange; its labels are in the system's type, 10px. While the black screen passes under it, it takes
+  the dark mode's glass (`is-over-screen`), so its labels stay readable in light mode. Solid with "Reduce transparency",
+  and the lens jumps with Reduce Motion.
 - **The receipt is the screen**: black in both modes (the `.receipt` block of tokens), in a thin frame
   (`--screen-edge`, `--screen-rim`). It is the only black surface.
-- **Keys** (buttons, switches, chips, the dock's and the sidebar's tabs): `--key` with a `--edge` outline, a light on
+- **Keys** (buttons, switches, chips, the sidebar's tabs): `--key` with a `--edge` outline, a light on
   top and a short shadow under (`--lift`). A key that can be on carries a small light at its top left (beside its word
   on a low one): `--led-off`, orange when on, with the key pressed in (`--key-on`, no shadow). A dialog's main action is
   a key filled with ink (`--accent-fill`, `--on-accent`). A field is cut into the case (`--well`).
@@ -75,7 +82,7 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - Cards: `.card`, a hairline on top and no fill, no side padding, so every card's text starts on the page's edge.
 - The screen, panels and dialogs have a 10px radius (`--radius`), keys and fields 6px (`--radius-key`); a chart's bars
   are square. Only rings, dots and counts are round. Text fields and selects are at least 38px tall.
-- What floats (the dock, a menu, a notice, the selection bar, a dialog) is a solid `--panel` with a `--edge` outline and
+- What floats (a menu, a notice, the selection bar, a dialog) is a solid `--panel` with a `--edge` outline and
   the `--float` shadow.
 - At phone width keep a 16px gutter on each side and never scroll the page sideways.
 
@@ -393,8 +400,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 
 ## Phone (560px and below)
 
-- Wide screens (over 960px) pick the view in the sidebar; narrower ones in the tab bar at the bottom (four keys on a
-  solid panel, an orange count on Payments while some are to check), or with a sideways swipe on the view: to the left for the next tab, to the right for the one before (`TabBar`). Not from
+- Wide screens (over 960px) pick the view in the sidebar; narrower ones in the glass dock at the bottom (four tabs, an
+  orange count on Payments while some are to check), or with a sideways swipe on the view: to the left for the next tab, to the right for the one before (`TabBar`). Not from
   the screen's sides (Safari's back and forward), nor on a field, the map or a row that scrolls sideways, nor on a
   view from the ⋯ menu.
 - During a swipe the view and its large title follow the finger at half speed, fading a little (barely moving toward
