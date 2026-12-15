@@ -76,6 +76,7 @@ export function Summary({report, grain, currency, toSavings, savingsGoal = null,
         <LedgerRow
           label={leftOver < 0 ? 'Taken from the bank' : 'Left in the bank'}
           value={money(Math.abs(leftOver), currency)}
+          balance={leftOver}
           total
         />
       )}

@@ -1131,6 +1131,14 @@
   white-space: nowrap;
 }
 
+.ledger-value.is-left {
+  color: var(--down);
+}
+
+.ledger-value.is-missing {
+  color: var(--up);
+}
+
 .ledger-note {
   grid-column: 2 / -1;
   color: var(--muted);

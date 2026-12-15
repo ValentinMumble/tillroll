@@ -139,6 +139,7 @@ export function MoneyFlow({
           <LedgerRow
             label={kept - toSavings < 0 ? 'Taken from the bank' : 'Left in the bank'}
             value={money(Math.abs(kept - toSavings), currency)}
+            balance={kept - toSavings}
             total
           />
         </div>

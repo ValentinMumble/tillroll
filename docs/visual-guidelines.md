@@ -376,7 +376,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    (`LedgerRow`: labels left, amounts lined up right): money in; what was spent ("Spent so far"), with under it in small
    grey type how that compares ("▼ €1,033 vs last month"), nothing more; then, only when there are some, what went to
    savings ("To savings", or "Taken from savings") and what that left in the bank, a total in bold ("Left in the bank",
-   or "Taken from the bank" when savings took more than was kept: never "Short", which reads as overspending). Under it,
+   or "Taken from the bank" when savings took more than was kept: never "Short", which reads as overspending), its
+   amount green (`--down`) or orange (`--up`), here and in Money in and out. Under it,
    apart, a small "Put aside" heading (as the eyebrow) and what to put aside each month, never subtracted: the income
    tax pay took none of and the month's savings goal on top of it (the tax is covered first by what stayed in the bank,
    then by what went to savings; the goal gets the rest of the savings), each on one line: a `--down` ✓ and its amount
