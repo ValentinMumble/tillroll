@@ -265,13 +265,39 @@
   cursor: pointer;
 }
 
-.channel:hover,
-.channel[aria-pressed='true'] {
+.channel:hover .channel-name {
   color: var(--ink);
 }
 
+/* The channel picked, whose group shows beside the mixer: a key that is on, under an orange light that fades out by its
+   fader (a flat orange that dim turns brown, or salmon). */
 .channel[aria-pressed='true'] {
-  background: var(--key);
+  /* The rest of its ring and the fader's marks, to show on that fill. */
+  --rest: color-mix(in srgb, var(--ink) 24%, var(--key-on));
+  --tick: color-mix(in srgb, var(--ink) 36%, var(--key-on));
+
+  background:
+    radial-gradient(
+      ellipse 95% 46% at 50% 0,
+      color-mix(in srgb, var(--orange) 72%, transparent),
+      color-mix(in srgb, var(--orange) 26%, transparent) 55%,
+      transparent
+    ),
+    var(--key-on);
+  color: var(--ink);
+}
+
+.channel[aria-pressed='true'] :is(.channel-name, .channel-value) {
+  font-weight: 700;
+}
+
+/* Nearer the ink than on the panel, to read as well on a key that is on. */
+.channel[aria-pressed='true'] .delta.is-up {
+  color: color-mix(in srgb, var(--up) 80%, var(--ink));
+}
+
+.channel[aria-pressed='true'] .delta.is-down {
+  color: color-mix(in srgb, var(--down) 80%, var(--ink));
 }
 
 .channel .ring {

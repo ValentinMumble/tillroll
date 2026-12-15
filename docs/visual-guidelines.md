@@ -47,7 +47,8 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   top and a short shadow under (`--lift`). A key that can be on carries a small light at its top left (beside its word
   on a low one): `--led-off`, orange when on, with the key pressed in (`--key-on`, no shadow). A dialog's main action is
   a key filled with ink (`--accent-fill`, `--on-accent`). A field is cut into the case (`--well`).
-- **Orange (`--orange`) is only for what is on or needs a look**: a key's light, a count of payments or stores to
+- **Orange (`--orange`) is only for what is on or needs a look**: a key's light, the light over the mixer's channel
+  picked, a count of payments or stores to
   check, the month picked on the disc, and the logo's knob. Text on it is dark (`--on-orange`). Never a title, a link or
   a decoration.
 - **A category has an icon** (`CategoryIcon`): pixels on a grid of 16 by 16, drawn by hand as thin outlines, in the
@@ -366,7 +367,10 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   its ring (the share of all), a fader as high as it is against the biggest, its cap crossed by the group's colour,
   then the amount, the share and the change. A tap on a channel shows its group beside the mixer (under it on a phone),
   the biggest at first: its trend, a link to its payments, one bar split by its categories (biggest first, 2px apart,
-  from the group's colour to lighter steps), and each category as a row with its ring.
+  from the group's colour to lighter steps), and each category as a row with its ring. The channel picked is a key that
+  is on (`--key-on`) under an orange light that shines from its top and fades out by its fader, its name and amount in
+  bold; the pointer on another only lights its name. Never a flat dimmed orange: it turns brown in dark mode and salmon
+  in light mode.
 
 ## Overview
 
