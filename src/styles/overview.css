@@ -111,7 +111,7 @@
 
 /* Overview: the receipt (total and chart), the notes, then the top categories and stores */
 
-/* The screen: black in both modes (its colours are in base.css), set in the case with a thin edge. */
+/* The screen: black on the light case, grey on the black one (its colours are in base.css), with a thin edge. */
 .receipt {
   position: relative;
   padding: 20px 24px 18px;

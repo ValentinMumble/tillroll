@@ -71,10 +71,10 @@ export function Digits({value, places = 0}: Props) {
   );
 }
 
-/** Digits under their name and a hairline, on the screen; in a black window of their own when they sit on the case. */
-export function Readout({label, value, places, windowed}: Props & {label: string; windowed?: boolean}) {
+/** Digits under their name, in a small black window of their own. */
+export function Readout({label, value, places}: Props & {label: string}) {
   return (
-    <span className={`readout${windowed ? ' is-windowed' : ''}`}>
+    <span className="readout">
       <span className="readout-label">{label}</span>
       <span className="readout-window">
         <Digits value={value} places={places} />

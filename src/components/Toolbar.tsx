@@ -108,7 +108,7 @@ export function Toolbar(props: Props) {
             onClick={() => setKeypad(true)}
           >
             {dateParts(period, grain, firstDay).map(part => (
-              <Readout key={part.label} {...part} windowed />
+              <Readout key={part.label} {...part} />
             ))}
           </button>
           <span className="visually-hidden" aria-live="polite">

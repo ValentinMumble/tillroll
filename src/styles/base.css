@@ -1,5 +1,5 @@
-/* Colours as roles, for a small machine in the spirit of Teenage Engineering's: a matte grey case, keys that stand a
-   little proud of it with a light that comes on, a black screen for the receipt, thin lowercase type, and orange kept
+/* Colours as roles, for a small machine in the spirit of Teenage Engineering's: a matte case (light grey, or black),
+   keys that stand a little proud of it with a light that comes on, a dark screen for the receipt, thin lowercase type, and orange kept
    for what is on or needs a look. Nothing is see-through but the phone's dock, and nothing has a fill it does not need:
    hairlines part the page. Up and down always come with an arrow. Every text colour has 4.5:1 on the page, on a panel and on a key. */
 :root {
@@ -42,7 +42,10 @@
   --cap: #f2f2ef;
   --cap-edge: #111212;
   --cap-shadow: 0 3px 6px rgba(0, 0, 0, 0.28);
-  /* The screen's frame: the thin edge where it meets the case, and the rim inside it. */
+  /* The screen (the receipt): black on the light case, grey on the black one. Its frame: the thin edge where it meets
+     the case, and the rim inside it. */
+  --screen: #050505;
+  --screen-line: #2b2b2d;
   --screen-edge: #b9b9b4;
   --screen-rim: #0f0f10;
   /* A ring (see .ring): the disc its icon sits on, and the part of it not reached. */
@@ -137,9 +140,9 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #161617;
+    --page: #050505;
     --panel: #1e1e20;
-    --surface-sunk: #0f0f10;
+    --surface-sunk: #18181a;
     --key: #262629;
     --key-on: #3b3b3f;
     --edge: #353538;
@@ -162,6 +165,8 @@
     --line: #323235;
     --axis: #4a4a4e;
     --tick: #4e4e53;
+    --screen: #161617;
+    --screen-line: #343437;
     --screen-edge: #39393c;
     --face: #303034;
     --rest: #3f3f44;
@@ -195,18 +200,18 @@
   }
 }
 
-/* The screen (the receipt) is black in both modes: what is on it, and the dock while it is over it (TabBar), takes the
+/* The screen (the receipt) is dark in both modes, black or grey (--screen): what is on it, and the dock while it is over it (TabBar), takes the
    dark mode's colours. */
 .receipt,
 .tabbar.is-over-screen {
   color-scheme: dark;
-  --page: #050505;
+  --page: var(--screen);
   --surface: var(--page);
   --surface-sunk: #1c1c1e;
   --ink: #ffffff;
   --ink-soft: #dcdcd9;
   --muted: #9a9b9d;
-  --line: #2b2b2d;
+  --line: var(--screen-line);
   --axis: #4a4a4e;
   --fill: rgba(255, 255, 255, 0.08);
   --bar: #77787b;

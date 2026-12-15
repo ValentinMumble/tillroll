@@ -70,7 +70,7 @@ export function AmountKeypad(props: Props) {
       <div className="keypad-top">
         {children}
         <output aria-live="polite">
-          <Readout label={label} value={shown} places={PLACES} windowed />
+          <Readout label={label} value={shown} places={PLACES} />
         </output>
       </div>
       <div className="keypad is-amount">

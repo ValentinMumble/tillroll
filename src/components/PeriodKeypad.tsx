@@ -34,7 +34,7 @@ export function PeriodKeypad({grain, period, startYear, firstMonth, lastMonth, o
         </button>
       </div>
       <div className="keypad-top">
-        <Readout label="Year" value={String(year)} windowed />
+        <Readout label="Year" value={String(year)} />
         <PadKey
           aria-label="The year before"
           disabled={year <= Number(firstMonth.slice(0, 4))}

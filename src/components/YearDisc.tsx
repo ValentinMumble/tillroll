@@ -108,7 +108,7 @@ export function YearDisc({rows, currency}: Props) {
         </p>
         <p className="disc-amount">{money(shown.months[month], currency)}</p>
         <div className="disc-keys">
-          <Readout label="Year" value={shown.year} windowed />
+          <Readout label="Year" value={shown.year} />
           <PadKey aria-label="The year before" disabled={index <= 0} onClick={() => change(-1)}>
             <PadIcon shape="back" />
           </PadKey>
@@ -117,8 +117,8 @@ export function YearDisc({rows, currency}: Props) {
           </PadKey>
         </div>
         <div className="disc-counts">
-          <Readout label="Payments" value={String(shown.payments)} places={4} windowed />
-          <Readout label="Stores" value={counter(shown.stores)} places={3} windowed />
+          <Readout label="Payments" value={String(shown.payments)} places={4} />
+          <Readout label="Stores" value={counter(shown.stores)} places={3} />
         </div>
       </figcaption>
     </figure>

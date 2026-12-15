@@ -20,17 +20,15 @@
   opacity: 0.1;
 }
 
-/* A number under its name: a hairline between them on the screen, a black window under the name on the case. */
+/* A number in a small black window, under its name. */
 .readout {
   display: grid;
   justify-items: start;
-  gap: 7px;
+  gap: 2px;
 }
 
 .readout-label {
   width: 100%;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--axis);
   color: var(--muted);
   font-size: 12px;
   line-height: 14px;
@@ -38,16 +36,7 @@
   white-space: nowrap;
 }
 
-.readout.is-windowed {
-  gap: 2px;
-}
-
-.readout.is-windowed .readout-label {
-  padding-bottom: 0;
-  border: 0;
-}
-
-.is-windowed .readout-window {
+.readout-window {
   display: block;
   padding: 5px 8px;
   border-radius: 4px;

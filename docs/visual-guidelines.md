@@ -22,23 +22,23 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - Never let colour carry meaning alone: a category's colour always comes with its icon or its name, and up or down
   (`--up` for more spending, `--down` green for less) always comes with an arrow. `--up` is for text; a shape (a bar, a
   budget gone over) takes `--up-fill`, brighter.
-- The look is **a small machine in the spirit of Teenage Engineering's**, on every screen: a matte grey case (`--page`,
-  light grey or near black), keys that stand a little proud of it, a black screen for the receipt, icons on knobs, and,
+- The look is **a small machine in the spirit of Teenage Engineering's**, on every screen: a matte case (`--page`,
+  light grey, or black in dark mode), keys that stand a little proud of it, a dark screen for the receipt, icons on knobs, and,
   from a CD player, red digits and square keys in a black bed (`machine.css`).
   Nothing is see-through but the phone's dock, and nothing has a fill it does not need: hairlines (`--line`) part the
   page.
 - **The phone's dock is the one thing in glass** (`.tabbar`), the same recipe as the docks of Statva, Chords and hk: a
   capsule, the page's colour at 30% (`--dock`) under a sheen and two bright rims (`--dock-sheen`, `--dock-edge`) with
   `blur(14px) saturate(190%)`, so what scrolls under it shows through. A grey lens (`--lens`) slides under the chosen
-  tab, whose icon is orange; its labels are in the system's type, 10px. While the black screen passes under it, it takes
+  tab, whose icon is orange; its labels are in the system's type, 10px. While the receipt's screen passes under it, it takes
   the dark mode's glass (`is-over-screen`), so its labels stay readable in light mode. Solid with "Reduce transparency",
   and the lens jumps with Reduce Motion.
-- **The receipt is the screen**: black in both modes (the `.receipt` block of tokens), in a thin frame
-  (`--screen-edge`, `--screen-rim`). It is the only large black surface: the others are the small windows of the red
-  digits and the beds of the square keys (`--bed`), the same black in both modes.
+- **The receipt is the screen** (`--screen`, and the `.receipt` block of tokens): black on the light case, dark grey on
+  the black one, in a thin frame (`--screen-edge`, `--screen-rim`), with light text in both modes. The small windows of
+  the red digits and the beds of the square keys (`--bed`) are the same black in both modes.
 - **Red digits (`Digits`, `--digit`) are for counts and dates**: a day, a year, a percent, a number of payments, and an
-  amount only while it is typed on a keypad. An amount of money is always in thin type. They sit on black only: straight
-  on the receipt (`Readout`, its name over a hairline), or in a small window on the case (`windowed`). The bars not lit
+  amount only while it is typed on a keypad. An amount of money is always in thin type. They always sit in
+  a small black window under their name (`Readout`), on the receipt as on the case. The bars not lit
   show faintly, and what they say is read out from a label, not from the digits.
 - **Square keys (`PadKey`, `.pad`) move or type**: black for a direction, a digit or a month, light grey for what helps
   (Today, Clear, No budget), blue (`--pad-blue`) for the one that does the job (Sync, Save), one blue key at most in
