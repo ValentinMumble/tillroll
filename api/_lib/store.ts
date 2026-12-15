@@ -31,6 +31,8 @@ export const PAYSLIPS = 'tillroll:payslips';
 export const TAX_RATE = 'tillroll:tax-rate';
 /** The tax notices' figures (src/taxNotice.ts), by the year of the income they tax. */
 export const TAX_NOTICES = 'tillroll:tax-notices';
+/** The files the owner said they do not have ("payslip:2026-12"), a set: never asked for again (see src/files.ts). */
+export const SKIPPED_FILES = 'tillroll:skipped-files';
 /** A monthly budget per category, by category key. */
 export const BUDGETS = 'tillroll:budgets';
 /** Hash: how much to put in savings each month, by the first month it holds for ("2026-11"); 0 for none. */

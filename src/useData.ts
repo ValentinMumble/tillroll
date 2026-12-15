@@ -17,6 +17,7 @@ import {
   saveRuleFrom,
   savePayslips,
   saveTaxNotices,
+  saveSkippedFile,
   saveSavingsGoal,
   saveOrderPayments,
   saveSavingsOrder,
@@ -99,6 +100,8 @@ export interface Data {
   taxRate?: TaxRate | null;
   /** The tax notices' figures, by the year of the income. */
   taxNotices?: TaxNotices;
+  /** The files one does not have, never asked for again (see files.ts). */
+  skippedFiles?: string[];
   /** Shares an employer granted (BSPCE, stock options): the owner's only. */
   grants?: Grants;
   budgets: Budgets;
@@ -163,6 +166,7 @@ function fromOwner(owner: OwnerData): Data {
     payslips: owner.payslips ?? {},
     taxRate: owner.taxRate ?? null,
     taxNotices: owner.taxNotices ?? {},
+    skippedFiles: owner.skippedFiles ?? [],
     grants: owner.grants ?? {},
     budgets: owner.budgets ?? {},
     savingsGoals: owner.savingsGoals ?? {},
@@ -907,6 +911,12 @@ export function useData({focus, setFocus, resetView}: View) {
     await change({orderPayments: days}, () => saveOrderPayments(days));
   }
 
+  /** A file one does not have, never asked for again, or asked for after all. */
+  async function skipFile(file: string, skipped: boolean) {
+    const others = (dataNow.current?.skippedFiles ?? []).filter(key => key !== file);
+    await change({skippedFiles: skipped ? [...others, file] : others}, () => saveSkippedFile(file, skipped));
+  }
+
   /** The income tax rate typed from impots.gouv.fr, as of today; null takes it off. */
   async function setTaxRate(rate: number | null) {
     const taxRate = rate === null ? null : {rate, set: today()};
@@ -984,6 +994,7 @@ export function useData({focus, setFocus, resetView}: View) {
             payslips: now.payslips,
             taxRate: now.taxRate,
             taxNotices: now.taxNotices,
+            skippedFiles: now.skippedFiles,
             budgets: now.budgets,
             savingsGoals: now.savingsGoals,
             savingsOrder: now.savingsOrder,
@@ -1127,6 +1138,7 @@ export function useData({focus, setFocus, resetView}: View) {
     addCategoryFor,
     importFiles,
     removePayslip,
+    skipFile,
     removeSavings,
     setTaxRate,
     setSavingsGoal,

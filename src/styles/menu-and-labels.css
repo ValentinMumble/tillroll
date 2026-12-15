@@ -11,6 +11,22 @@
   cursor: pointer;
 }
 
+/* What needs a look inside, on the button's corner, like a tab's. */
+.menu-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: var(--orange);
+  color: var(--on-orange);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+}
+
 .menu-panel {
   position: absolute;
   top: calc(100% + 6px);

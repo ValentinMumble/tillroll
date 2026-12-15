@@ -1,10 +1,15 @@
 import {type ReactNode, useEffect, useRef, useState} from 'react';
 
-/**
- * A ⋯ button with a small panel of actions, for the phone header. The panel stays in the page while closed (only
- * hidden), so an action that opens a file picker still gets the file after the panel closes.
- */
-export function Menu({label, children}: {label: string; children: ReactNode}) {
+interface Props {
+  label: string;
+  /** How many of something inside need a look, on the button's corner, and what they are ("missing files"). */
+  count?: number;
+  counted?: string;
+  children: ReactNode;
+}
+
+/** A ⋯ button with a small panel of actions, for the phone header. */
+export function Menu({label, count = 0, counted = '', children}: Props) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -29,11 +34,16 @@ export function Menu({label, children}: {label: string; children: ReactNode}) {
       <button
         type="button"
         className="menu-button"
-        aria-label={label}
+        aria-label={count > 0 ? `${label}, ${counted}: ${count}` : label}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
         ⋯
+        {count > 0 && (
+          <span className="menu-count" aria-hidden="true">
+            {count}
+          </span>
+        )}
       </button>
       <div className="menu-panel" hidden={!open} onClick={() => setOpen(false)}>
         {children}

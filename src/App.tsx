@@ -10,8 +10,8 @@ import {CategoryDialog} from './components/CategoryDialog';
 import {CategoryEditor} from './components/CategoryEditor';
 import {DuplicatesDeck} from './components/DuplicatesDeck';
 import {Career} from './components/Career';
+import {FilesDialog} from './components/FilesDialog';
 import {FunStats} from './components/FunStats';
-import {ImportButton} from './components/ImportButton';
 import {LabelList} from './components/LabelList';
 import {Landing} from './components/Landing';
 import {Logo} from './components/Logo';
@@ -35,6 +35,7 @@ import {Toolbar} from './components/Toolbar';
 import {TripsView} from './components/TripsView';
 import type {Pair} from './duplicates';
 import {taxPutAsideBy} from './career';
+import {filesOverview} from './files';
 import {type Grain, periodEnd, periodOf, periodStart, shiftPeriod, today} from './periods';
 import {countsAsSaved, inOrder, savingsAccounts} from './savings';
 import {buildReport} from './report';
@@ -61,6 +62,8 @@ type Dialog =
   | {type: 'category'; category: CategoryKey}
   /** The bank picker, to connect another bank. */
   | {type: 'banks'}
+  /** The files Tillroll reads: what is in, what is missing, and the file picker. */
+  | {type: 'files'}
   /** The duplicates deck keeps the pairs it opened with, and starts at `position` when it comes back to one. */
   | {type: 'duplicates'; pairs: Pair[]; position?: number}
   /** The sorting deck keeps the list of stores it opened with. */
@@ -152,6 +155,7 @@ export default function App() {
     addCategoryFor,
     importFiles,
     removePayslip,
+    skipFile,
     setTaxRate,
     setSavingsGoal,
     setSavingsOrder,
@@ -277,6 +281,23 @@ export default function App() {
     });
   }, [currencyRows, savingsMoves, report]);
   const toCheck = useMemo(() => periodRows.filter(isUnsure).length, [periodRows]);
+  // What each kind of file brought in, and what is missing: counted on the Import files button.
+  const files = useMemo(
+    () =>
+      filesOverview(
+        {
+          payslips: data?.payslips ?? {},
+          taxNotices: data?.taxNotices ?? {},
+          savingsStatements: data?.savingsStatements ?? {},
+          transactions: data?.transactions ?? [],
+          connections: data?.connections ?? [],
+          rows,
+          skipped: data?.skippedFiles ?? [],
+        },
+        today(),
+      ),
+    [data, rows],
+  );
 
   function changeGrain(next: Grain) {
     if (next === grain) return;
@@ -376,7 +397,22 @@ export default function App() {
   );
   const dataActions = (
     <>
-      {hasData && <ImportButton label="Import files" busy={busy === 'import'} onFiles={importFiles} withPdf />}
+      {hasData && (
+        <button
+          type="button"
+          className="button files-button"
+          disabled={busy === 'import'}
+          onClick={() => setDialog({type: 'files'})}
+        >
+          {busy === 'import' ? 'Reading…' : 'Import files'}
+          {files.late > 0 && (
+            <span className="badge">
+              {files.late}
+              <span className="visually-hidden"> missing</span>
+            </span>
+          )}
+        </button>
+      )}
       {!isOwner && data && (
         <button type="button" className="button is-quiet" onClick={clearLocal}>
           {data.source === 'sample' ? 'Leave sample' : 'Remove data'}
@@ -421,7 +457,7 @@ export default function App() {
         {status && <span className="status">{status}</span>}
         {reconnectActions}
         {/* The views first (the phone's tab bar has only four), then the data and the account, after a rule. */}
-        <Menu label="More">
+        <Menu label="More" count={hasData ? files.late : 0} counted="missing files">
           {hasData &&
             TABS.filter(item => MENU_ONLY.includes(item.key)).map(item => (
               <button
@@ -889,6 +925,16 @@ export default function App() {
         />
       )}
       {bankDialog}
+      {dialog?.type === 'files' && (
+        <FilesDialog
+          files={files}
+          isSample={data?.source === 'sample'}
+          busy={busy === 'import'}
+          onFiles={picked => void importFiles(picked)}
+          onSkip={(key, skipped) => void skipFile(key, skipped)}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog?.type === 'duplicates' && (
         <DuplicatesDeck
           pairs={dialog.pairs}

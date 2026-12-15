@@ -49,7 +49,7 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   a key filled with ink (`--accent-fill`, `--on-accent`). A field is cut into the case (`--well`).
 - **Orange (`--orange`) is only for what is on or needs a look**: a key's light, the light over the mixer's channel
   picked, a count of payments or stores to
-  check, the month picked on the disc, and the logo's knob. Text on it is dark (`--on-orange`). Never a title, a link or
+  check or of files missing, the month picked on the disc, and the logo's knob. Text on it is dark (`--on-orange`). Never a title, a link or
   a decoration.
 - **A category has an icon** (`CategoryIcon`): pixels on a grid of 16 by 16, drawn by hand as thin outlines, in the
   text's colour and never in the category's. A category is saved with an emoji, which picks its icon (`iconShape` in
@@ -299,6 +299,10 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   head and the footer stay in place.
 - Footer (`.dialog-foot`, a hairline on top): actions at the right, a "go elsewhere" link at the left. No Cancel or
   Close button: the ✕ closes without saving. A dialog with nothing left to do has no footer.
+- Import files opens a dialog, never the file picker at once: each kind of file and each bank on a line (its name at the
+  left, what is in at the right), what comes next under it, then one line per file missing, with a light (orange when it
+  is late, grey when it is only worth having or the owner does not have it), why it is expected, and "I don't have it".
+  The count of late ones is on the button, and on the ⋯ on a phone. Nothing is asked for in a kind with no file yet.
 - One dialog at a time: a dialog that opens another gives it its place (`setDialog({type: ...})`), it never stacks.
 - Two short fields (a name and a category) sit side by side on a wide screen and one above the other on a phone.
 - A payment's sheet says under its title its day and time, its amount (and what it still costs when partly given back),

@@ -81,6 +81,8 @@ export interface OwnerData {
   payslips?: Payslips;
   taxRate?: TaxRate | null;
   taxNotices?: TaxNotices;
+  /** The files the owner does not have (see src/files.ts). */
+  skippedFiles?: string[];
   grants?: Grants;
   budgets: Budgets;
   /** How much to put in savings each month, by the month it starts. */
@@ -198,6 +200,11 @@ export function savePayslips(payslips: Record<string, Payslip | null>) {
 /** Tax notices' figures by the year of the income (null takes one off). */
 export function saveTaxNotices(notices: Record<string, TaxNotice | null>) {
   return request<{ok: true}>('/api/sorting?part=tax-notices', {method: 'PUT', body: JSON.stringify({notices})});
+}
+
+/** A file the owner does not have ("payslip:2026-12"), or asks for again. */
+export function saveSkippedFile(file: string, skipped: boolean) {
+  return request<{ok: true}>('/api/sorting?part=skipped-files', {method: 'PUT', body: JSON.stringify({file, skipped})});
 }
 
 /** The income tax rate typed from impots.gouv.fr (null takes it off). */

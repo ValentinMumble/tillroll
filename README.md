@@ -179,8 +179,11 @@ checking the card: Amazon, Apple, a hotel) is left out. A transfer to one's acco
 move to the livret, though it names the holder like one. Only Revolut gives the time of a payment (in its id): the other
 banks give the day.
 
-**Import files** takes statements, payslips, tax notices and BPCE Vie's PDFs, several at once: each goes where it
-belongs, and one that cannot be read leaves the others alone.
+**Import files** takes statements, payslips, tax notices and BPCE Vie's PDFs, several at once (picked, or dropped on its
+window): each goes where it belongs, and one that cannot be read leaves the others alone. Its window lists what is in,
+kind by kind and bank by bank, what comes next, and what is missing: a payslip 5 days after its pay reached the bank, a
+tax notice from September, BPCE Vie's year from April, a month or a year missing between two, a hole between a bank's
+last file and its first sync. The button counts them, and "I don't have it" stops one from being asked for.
 
 Statements fill the history before a bank's sync starts (where they overlap, the synced rows win, bank by bank).
 Import Revolut's (Excel or CSV), Crédit Coopératif's CSV export, or PayPal's activity download (paypal.com, Activity,
@@ -270,7 +273,8 @@ owner sends them with `PUT /api/sorting?part=grants`.
   sync (the daily cron, or the owner's page, which gets the data back with it, or "unchanged" when the version of
   the data it sent is still the latest), `data` returns the owner's
   transactions, `sorting` saves the owner's choices (categories per store and per payment, categories, merges, labels,
-  trips, stores marked not the same, savings values and statements, payslips, tax notices, grants, budgets), `import`
+  trips, stores marked not the same, savings values and statements, payslips, tax notices, files one does not have,
+  grants, budgets), `import`
   saves the owner's statement
   rows, `disconnect` ends the access.
   `_lib/bank.ts` talks to Enable Banking: requests are signed with the application's key (an RS256 token made with
@@ -279,7 +283,7 @@ owner sends them with `PUT /api/sorting?part=grants`.
   the usual values: euros, booked, from a statement), the pending ones from the last sync, and the owner's choices
   saved by `sorting`. `data` also reads Colisée's `colisee:orders`
   (read only, `_lib/orders.ts`), and `src/orders.ts` matches them to payments.
-- `src/`: the React page. `importFiles.ts` tells imported files apart, `statement.ts` reads the banks', `stores.ts` and `categories.ts` name and sort the
+- `src/`: the React page. `importFiles.ts` tells imported files apart, `files.ts` finds the missing ones, `statement.ts` reads the banks', `stores.ts` and `categories.ts` name and sort the
   payments, `rows.ts` turns them into rows (moves between one's own accounts and refunds paired), `report.ts` builds
   the totals, the chart series and the insights, `sample.ts` makes the sample data. `useData.ts` holds the data and
   saves every change; `App.tsx` picks the view, the period and the dialogs. The styles are in `src/styles/`, listed in

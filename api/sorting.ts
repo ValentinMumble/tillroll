@@ -19,6 +19,7 @@ import {
   SAVINGS_ORDER,
   SAVINGS_STATEMENTS,
   SAVINGS_VALUES,
+  SKIPPED_FILES,
   TAX_NOTICES,
   TAX_RATE,
   TRIPS,
@@ -399,6 +400,17 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
     ]);
   },
 
+  /** { file: "payslip:2026-12", skipped }: a file the owner does not have, never asked for again, or asked for after all. */
+  async 'skipped-files'({file, skipped}) {
+    const valid =
+      typeof file === 'string' &&
+      file.length <= 120 &&
+      /^(payslip|tax-notice|assurance-vie|bank):./.test(file) &&
+      typeof skipped === 'boolean';
+    if (!valid) throw new HttpError(400, 'Expected a file and whether to skip it');
+    return skipped ? redis().sadd(SKIPPED_FILES, file) : redis().srem(SKIPPED_FILES, file);
+  },
+
   /** { grants: {"afk-2021": grant or null} }: shares an employer granted (see Grant); null takes one off. */
   async grants({grants}) {
     const entries = Object.entries((grants ?? {}) as Record<string, unknown>);
@@ -533,8 +545,8 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
 
 /**
  * PUT /api/sorting?part=<rules|earlier-rules|categories|merges|payment-categories|labels|trips|distinct|savings-values|
- * savings-statements|payslips|tax-notices|tax-rate|grants|budgets|savings-goal|savings-order|order-payments>, with that
- * part's body.
+ * savings-statements|payslips|tax-notices|skipped-files|tax-rate|grants|budgets|savings-goal|savings-order|
+ * order-payments>, with that part's body.
  */
 export function PUT(request: Request) {
   return handle(async () => {

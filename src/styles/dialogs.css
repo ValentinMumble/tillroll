@@ -430,6 +430,138 @@
   min-height: 32px;
 }
 
+/* Import files: each kind and each bank on a line with what is in, what comes next under it, then what is missing. */
+.files-button {
+  gap: 8px;
+}
+
+.files-button .badge {
+  margin-left: 0;
+}
+
+.files-body {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-height: 0;
+  padding: 8px 20px 12px;
+  overflow: auto;
+}
+
+.files-body h3 {
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.files-list,
+.files-wanted {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.files-list > li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.files-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.files-list .is-expired {
+  color: var(--up);
+}
+
+.files-wanted {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* A missing file: a light before it, on when it is late. */
+.files-wanted li {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-left: 14px;
+  font-size: 14px;
+}
+
+.files-wanted li::before {
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--led-off);
+  content: '';
+}
+
+.files-wanted .is-late::before {
+  background: var(--orange);
+  box-shadow: 0 0 6px var(--orange);
+}
+
+.files-wanted li > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 8px;
+  min-width: 0;
+}
+
+.files-wanted strong {
+  font-weight: 500;
+}
+
+.files-wanted .is-skipped strong {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.files-wanted .link-button {
+  flex: none;
+  font-size: 13px;
+}
+
+.files-read {
+  margin-top: 8px;
+}
+
+.files-dialog .dialog-foot {
+  align-items: center;
+}
+
+.files-drop {
+  margin-right: auto;
+}
+
+/* No files to drag on a touch screen. */
+@media (hover: none) {
+  .files-drop {
+    display: none;
+  }
+}
+
+/* Files dragged over the window: let go anywhere. */
+.files-dialog.is-dropping {
+  outline: 2px solid var(--orange);
+  outline-offset: -2px;
+}
+
 /* The duplicates deck: the two stores side by side, the one kept outlined. */
 .twin-shared {
   font-size: 14px;

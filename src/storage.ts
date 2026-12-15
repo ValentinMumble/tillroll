@@ -33,6 +33,7 @@ const TRIPS = 'tillroll.trips';
 const PAYMENT_CATEGORIES = 'tillroll.payment-categories';
 const PAYBACKS = 'tillroll.paybacks';
 const DISTINCT = 'tillroll.distinct';
+const SKIPPED_FILES = 'tillroll.skipped-files';
 const SAVINGS_VALUES = 'tillroll.savings-values';
 const SAVINGS_STATEMENTS = 'tillroll.savings-statements';
 const PAYSLIPS = 'tillroll.payslips';
@@ -96,6 +97,7 @@ export function loadLocalSorting() {
     payslips: read<Payslips>(PAYSLIPS) ?? {},
     taxRate: read<TaxRate>(TAX_RATE) ?? null,
     taxNotices: read<TaxNotices>(TAX_NOTICES) ?? {},
+    skippedFiles: read<string[]>(SKIPPED_FILES) ?? [],
     budgets: read<Budgets>(BUDGETS) ?? {},
     savingsGoals: read<SavingsGoals>(SAVINGS_GOALS) ?? {},
     savingsOrder: read<string[]>(SAVINGS_ORDER) ?? [],
@@ -118,6 +120,7 @@ export function saveLocalSorting(
     payslips?: Payslips;
     taxRate?: TaxRate | null;
     taxNotices?: TaxNotices;
+    skippedFiles?: string[];
     budgets?: Budgets;
     savingsGoals?: SavingsGoals;
     savingsOrder?: string[];
@@ -139,6 +142,7 @@ export function saveLocalSorting(
       PAYSLIPS,
       TAX_RATE,
       TAX_NOTICES,
+      SKIPPED_FILES,
       BUDGETS,
       SAVINGS_GOALS,
       SAVINGS_ORDER,
@@ -151,6 +155,7 @@ export function saveLocalSorting(
   if (sorting.payslips) write(PAYSLIPS, sorting.payslips);
   if (sorting.taxRate !== undefined) write(TAX_RATE, sorting.taxRate);
   if (sorting.taxNotices) write(TAX_NOTICES, sorting.taxNotices);
+  if (sorting.skippedFiles) write(SKIPPED_FILES, sorting.skippedFiles);
   if (sorting.budgets) write(BUDGETS, sorting.budgets);
   if (sorting.savingsGoals) write(SAVINGS_GOALS, sorting.savingsGoals);
   if (sorting.savingsOrder) write(SAVINGS_ORDER, sorting.savingsOrder);
