@@ -5,6 +5,7 @@ import {daysBetween, type Grain, today} from '../periods';
 import type {Report} from '../report';
 import type {Budgets as BudgetList, CategoryKey} from '../types';
 import {AmountKeypad} from './AmountKeypad';
+import {CategoryIcon} from './CategoryIcon';
 import {EditButton} from './EditButton';
 import {Info} from './Info';
 
@@ -103,7 +104,7 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
             return (
               <li key={key} style={colourStyle(categories.colours[key])}>
                 <span className="budget-name">
-                  <span aria-hidden="true">{details.icon}</span> {details.label}
+                  <CategoryIcon icon={details.icon} /> {details.label}
                 </span>
                 <span className="budget-figures">
                   {money(spent, currency)} <small>of {money(budget, currency)}</small>
@@ -158,7 +159,7 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
             <option value="">Category…</option>
             {spending.map(item => (
               <option key={item.key} value={item.key}>
-                {item.icon} {item.label}
+                {item.label}
                 {budgets[item.key] ? ` (${money(budgets[item.key], currency)})` : ''}
               </option>
             ))}

@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- Tillroll's iPhone home screen icon: an orange knob on the dark case, its mark black, in a ring filled by three
-       categories' colours, as the app's own knobs. Full bleed (iOS rounds the corners). design/render-icons.sh
-       draws it to public/. -->
+  <!-- Tillroll's iPhone home screen icon: an orange knob on the dark case, its mark black, with an amplifier's marks
+       around it, white up to where it points. Full bleed (iOS rounds the corners). design/render-icons.sh draws it to
+       public/. -->
   <rect width="1024" height="1024" fill="#161617"/>
   <defs><linearGradient id="cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a45"/><stop offset="1" stop-color="#f03a00"/></linearGradient><filter id="lift" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="22" stdDeviation="20" flood-color="#000" flood-opacity="0.6"/></filter></defs>
-  <path d="M249.0 809.0A372 372 0 0 1 298.6 241.3" fill="none" stroke="#1a6dff" stroke-width="62" stroke-linecap="butt"/>
-  <path d="M326.0 223.8A372 372 0 0 1 751.1 261.0" fill="none" stroke="#f5a300" stroke-width="62" stroke-linecap="butt"/>
-  <path d="M775.0 283.0A372 372 0 0 1 878.3 481.4" fill="none" stroke="#18b26b" stroke-width="62" stroke-linecap="butt"/>
-  <path d="M882.6 513.6A372 372 0 0 1 775.0 809.0" fill="none" stroke="#3f3f44" stroke-width="62" stroke-linecap="butt"/>
-  <circle cx="512" cy="546" r="270" fill="url(#cap)" filter="url(#lift)"/>
-  <path d="M630.8 529.3L727.9 515.7" stroke="#111212" stroke-width="48" stroke-linecap="round"/>
+  <g fill="none" stroke-width="28" stroke-linecap="round">
+    <path d="M285.7 772.3L236.2 821.8M207.7 644.9L141.1 666.5M195.9 495.9L126.8 485.0M253.1 357.9L196.5 316.8M366.7 260.9L334.9 198.5M512.0 226.0L512.0 156.0M657.3 260.9L689.1 198.5M770.9 357.9L827.5 316.8M828.1 495.9L897.2 485.0" stroke="#f3f3f0"/>
+    <path d="M816.3 644.9L882.9 666.5M738.3 772.3L787.8 821.8" stroke="#4a4a4f"/>
+  </g>
+  <circle cx="512" cy="546" r="252" fill="url(#cap)" filter="url(#lift)"/>
+  <path d="M618.9 531.0L708.1 518.4" stroke="#111212" stroke-width="44" stroke-linecap="round"/>
 </svg>

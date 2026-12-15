@@ -215,8 +215,7 @@
   }
 
   .fetching-mark .brand-mark {
-    width: 20px;
-    height: 20px;
+    margin-top: -1px;
   }
 }
 
@@ -252,11 +251,6 @@
     translate 0.2s ease-out,
     opacity 0.2s ease-out;
   pointer-events: none;
-}
-
-.pull-mark .brand-mark {
-  width: 20px;
-  height: 20px;
 }
 
 .is-pulling .pull-mark {
@@ -383,7 +377,7 @@
 .category-filter-menu {
   position: absolute;
   top: calc(100% + 6px);
-  left: 0;
+  right: 0;
   z-index: 20;
   display: grid;
   width: max(100%, 280px);
@@ -917,7 +911,7 @@
   }
 
   /* Two lines per payment, as in a bank's app: the store and the amount, then the category's name and the time (or
-     the date) under them, and the category's emoji in its ring on the left. On a phone the lists
+     the date) under them, and the category's icon in its ring on the left. On a phone the lists
      are for fixing categories: a tap anywhere on a payment opens its sheet, which holds its labels too, so a row has
      no tick, no search link and no # (the store's dialog has the search). */
   .payments tr {
@@ -1102,7 +1096,7 @@
     padding-left: 0;
   }
 
-  /* The category: its name in small grey text, its emoji in the row's ring. The whole row opens it. */
+  /* The category: its name in small grey text, its icon in the row's ring. The whole row opens it. */
   .payments .category-button,
   .latest .category-button {
     gap: 4px;

@@ -480,7 +480,7 @@
 }
 
 .budget-fill.is-fast {
-  background: var(--cat-4);
+  background: var(--warn);
 }
 
 .budget-fill.is-over {

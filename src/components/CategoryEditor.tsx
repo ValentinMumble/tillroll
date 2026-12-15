@@ -10,11 +10,12 @@ import {
   LEFT_OUT,
   movedGroup,
   newCategoryKey,
-  oneIcon,
   usualGroup,
 } from '../categories';
 import type {CategoryKey, GroupKey} from '../types';
 import {useDialog} from '../useDialog';
+import {CategoryIcon} from './CategoryIcon';
+import {IconPicker} from './IconPicker';
 import {Name} from './Name';
 
 interface Props {
@@ -57,11 +58,18 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
   const sections = [
     ...GROUPS.map(group => ({
       key: group.key,
-      title: `${group.icon} ${group.label}`,
+      title: group.label,
+      icon: group.icon,
       colour: groupColour(group.key),
       items: draft.filter(category => category.spending && (category.group ?? usualGroup(category.key)) === group.key),
     })),
-    {key: 'not-spending', title: 'Not spending', colour: null, items: draft.filter(category => !category.spending)},
+    {
+      key: 'not-spending',
+      title: 'Not spending',
+      icon: null,
+      colour: null,
+      items: draft.filter(category => !category.spending),
+    },
   ].filter(section => section.items.length > 0);
 
   // A category just added shows where it landed, in Everything else.
@@ -98,10 +106,10 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
   function save() {
     // A name typed but not added yet is added: pressing Save right after typing is the natural move.
     const typed = withTyped(draft);
-    // An emptied name or icon goes back to what it was.
+    // An emptied name goes back to what it was.
     const cleaned = typed.list.map(category => {
       const before = categories.byKey[category.key] ?? category;
-      return {...category, label: category.label.trim() || before.label, icon: category.icon.trim() || before.icon};
+      return {...category, label: category.label.trim() || before.label};
     });
     const newKey = typed.key ?? added;
     onSave(cleaned, newKey && cleaned.some(category => category.key === newKey) ? newKey : null);
@@ -138,13 +146,7 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
           add();
         }}
       >
-        <input
-          className="icon-input"
-          aria-label="Icon of the new category"
-          value={icon}
-          placeholder={DEFAULT_ICON}
-          onChange={event => setIcon(oneIcon(event.target.value, icon))}
-        />
+        <IconPicker icon={icon} label="Icon of the new category" onPick={setIcon} />
         <input
           className="text-input"
           aria-label="Name of the new category"
@@ -163,6 +165,7 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
           <section key={section.key} className="category-group" aria-label={section.title}>
             <h3 className="category-group-head">
               {section.colour && <span className="category-group-dot" style={colourStyle(section.colour)} />}
+              {section.icon && <CategoryIcon icon={section.icon} />}
               {section.title}
               <span className="category-group-count">{section.items.length}</span>
             </h3>
@@ -179,7 +182,7 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
                     style={colourStyle(section.colour ?? undefined)}
                     onClick={() => setOpen(isOpen ? null : category.key)}
                   >
-                    <span aria-hidden="true">{category.icon.trim() || shown?.icon || DEFAULT_ICON}</span>
+                    <CategoryIcon icon={category.icon} />
                     {category.label.trim() || shown?.label}
                   </button>
                 );
@@ -189,11 +192,10 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
               .filter(category => category.key === open)
               .map(category => (
                 <div key={category.key} className="category-edit" style={colourStyle(section.colour ?? undefined)}>
-                  <input
-                    className="icon-input"
-                    aria-label={`Icon of ${category.label}`}
-                    value={category.icon}
-                    onChange={event => update(category.key, {icon: oneIcon(event.target.value, category.icon)})}
+                  <IconPicker
+                    icon={category.icon}
+                    label={`Icon of ${category.label}`}
+                    onPick={picked => update(category.key, {icon: picked})}
                   />
                   <input
                     className="text-input"
@@ -222,7 +224,7 @@ export function CategoryEditor({categories, forStore, onSave, onClose}: Props) {
                     >
                       {GROUPS.map(group => (
                         <option key={group.key} value={group.key}>
-                          {group.icon} {group.label}
+                          {group.label}
                         </option>
                       ))}
                       <option value="">Not spending, left out of the totals</option>

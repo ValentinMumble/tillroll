@@ -1,11 +1,13 @@
 import {type KeyboardEvent, useEffect, useRef, useState} from 'react';
-import {type Categories, colourStyle, DEFAULT_ICON, oneIcon, REASON} from '../categories';
+import {type Categories, colourStyle, DEFAULT_ICON, REASON} from '../categories';
 import {money} from '../format';
 import {dayLabel} from '../periods';
 import type {StoreToSort} from '../rows';
 import {storeKey} from '../stores';
 import type {CategoryKey, Rules} from '../types';
 import {useDialog} from '../useDialog';
+import {CategoryIcon} from './CategoryIcon';
+import {IconPicker} from './IconPicker';
 import {WebSearch} from './WebSearch';
 import {paymentCount} from '../text';
 import {Name} from './Name';
@@ -188,12 +190,12 @@ export function Sorter({queues, categories, rules, onPick, onNewCategory, onRena
             </ul>
             {picked && categories.byKey[picked] ? (
               <p className="sorter-guess">
-                Filed in {categories.byKey[picked].icon} {categories.byKey[picked].label}
+                Filed in <CategoryIcon icon={categories.byKey[picked].icon} /> {categories.byKey[picked].label}
               </p>
             ) : (
               guess && (
                 <button type="button" className="button is-primary sorter-keep" onClick={() => pick(store.category)}>
-                  Keep in {guess.icon} {guess.label}
+                  Keep in <CategoryIcon icon={guess.icon} /> {guess.label}
                   <span className="sorter-reason"> ({REASON[store.basis] ?? 'a guess'})</span>
                 </button>
               )
@@ -212,7 +214,7 @@ export function Sorter({queues, categories, rules, onPick, onNewCategory, onRena
                   aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
                   onClick={() => pick(category.key)}
                 >
-                  <span aria-hidden="true">{category.icon}</span>
+                  <CategoryIcon icon={category.icon} />
                   {category.label}
                   {index < 9 && (
                     <kbd className="chip-key" aria-hidden="true">
@@ -230,13 +232,7 @@ export function Sorter({queues, categories, rules, onPick, onNewCategory, onRena
               addCategory();
             }}
           >
-            <input
-              className="icon-input"
-              aria-label="Icon of the new category"
-              value={newIcon}
-              placeholder={DEFAULT_ICON}
-              onChange={event => setNewIcon(oneIcon(event.target.value, newIcon))}
-            />
+            <IconPicker icon={newIcon} label="Icon of the new category" onPick={setNewIcon} />
             <input
               className="text-input"
               aria-label="New category for this store"

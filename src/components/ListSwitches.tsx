@@ -1,4 +1,5 @@
 import {savePaymentsEverything, savePaymentsIncoming, savePaymentsOwn} from '../storage';
+import {CategoryIcon} from './CategoryIcon';
 
 interface Props {
   moneyIn: boolean;
@@ -30,7 +31,7 @@ export function ListSwitches({moneyIn, own, incoming, moves, onMoneyIn, onOwn, o
           savePaymentsEverything(!moneyIn);
         }}
       >
-        <span aria-hidden="true">💶</span>
+        <CategoryIcon icon="💶" />
         <span className="long">Not spending</span>
       </button>
       <button
@@ -44,7 +45,7 @@ export function ListSwitches({moneyIn, own, incoming, moves, onMoneyIn, onOwn, o
           savePaymentsOwn(!own);
         }}
       >
-        <span aria-hidden="true">🔁</span>
+        <CategoryIcon icon="🔁" />
         <span className="long">My accounts</span>
         {moves > 0 && <span className="chip-count">{moves}</span>}
       </button>
@@ -59,7 +60,7 @@ export function ListSwitches({moneyIn, own, incoming, moves, onMoneyIn, onOwn, o
           savePaymentsIncoming(!incoming);
         }}
       >
-        <span aria-hidden="true">📥</span>
+        <CategoryIcon icon="📥" />
         <span className="long">Money in</span>
       </button>
     </div>

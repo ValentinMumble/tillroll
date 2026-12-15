@@ -8,20 +8,22 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - Use the tokens on `:root` (`--page`, `--surface`, `--surface-sunk`, `--ink`, `--ink-soft`, `--muted`, `--line`,
   `--axis`, `--accent`, `--up`, `--down`, ...). Never write a hex value in a component or a new rule. Each token has a
   light and a dark value (`prefers-color-scheme`), so a screen built from tokens works in both themes.
-- **Categories have colours, their group's** (`--cat-1` to `--cat-8`, `--cat-grey`): each spending category is in one of
+- **Categories have colours, their group's** (`--cat-1` to `--cat-7`, `--cat-grey`): each spending category is in one of
   seven fixed groups (`GROUPS` in `src/categories.ts`: Food, Home and bills, Transport and travel, Going out, Hobbies,
   Shopping and personal, Everything else), each group has its own slot, Everything else (cash, other, transfers) and
   anything that is not spending are grey, but Savings (the moves to and from the savings accounts, set by Tillroll,
   never offered in a picker: `categories.pickable`) wears the savings' `--saved` yellow, as on the Kept chart. Categories
   of one group share its colour and are told apart by their names. Get one with `colourStyle(categories.colours[key])`
-  (a group's with `groupColour`), which sets `--cat` on the element.
+  (a group's with `groupColour`), which sets `--cat` on the element. They come from the EP-133's screen and the BC-1's
+  keys: food orange, home blue, hobbies steel blue, transport tan, going out magenta, and shopping the ink itself
+  (white on a dark page, black on a light one), so its line on a fader's light cap is dark in both modes.
 - Category colours go on **rings, faders, bars and dots** only (`.ring`, a fader's line, a bar's fill, `.cat-dot`, the
   left edge of a category's key). Text never wears them: it stays in `--ink`, `--ink-soft` or `--muted`.
-- Never let colour carry meaning alone: a category's colour always comes with its emoji or its name, and up or down
+- Never let colour carry meaning alone: a category's colour always comes with its icon or its name, and up or down
   (`--up` for more spending, `--down` green for less) always comes with an arrow. `--up` is for text; a shape (a bar, a
   budget gone over) takes `--up-fill`, brighter.
 - The look is **a small machine in the spirit of Teenage Engineering's**, on every screen: a matte grey case (`--page`,
-  light grey or near black), keys that stand a little proud of it, a black screen for the receipt, emojis on knobs, and,
+  light grey or near black), keys that stand a little proud of it, a black screen for the receipt, icons on knobs, and,
   from a CD player, red digits and square keys in a black bed (`machine.css`).
   Nothing is see-through but the phone's dock, and nothing has a fill it does not need: hairlines (`--line`) part the
   page.
@@ -48,10 +50,16 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - **Orange (`--orange`) is only for what is on or needs a look**: a key's light, a count of payments or stores to
   check, the month picked on the disc, and the logo's knob. Text on it is dark (`--on-orange`). Never a title, a link or
   a decoration.
-- **A category is its emoji in a ring** (`Ring`, `.ring`): a disc (`--face`) in a ring filled from the lower left like a
+- **A category has an icon** (`CategoryIcon`): Phosphor's two-tone ones, lines in the text's colour over the same colour at
+  40%, never in the category's colour. A category is saved with an emoji, which picks its icon (`iconShape` in
+  `src/icons.ts`); an emoji with no icon shows as it is. A new icon goes in the list of `design/category-icons.mjs`, which
+  writes `src/icon-shapes.ts`. A browser's own dropdown (`<select>`) cannot draw one: it shows names only. The facts
+  (`FactList`, in Fun stats and Trips) and the overview's notes use the same icons, from a second list there for those no
+  category needs, kept out of the picker. A fact's words never have an emoji in them: they name the category.
+- **A category is its icon in a ring** (`Ring`, `.ring`): a disc (`--face`) in a ring filled from the lower left like a
   knob's lights, in the category's colour, as far as its share. The share is of the biggest
   on the overview's knobs and for a store, of all that was spent on a mixer's channel, of its group for a category, and
-  for one payment of €200 on a square root scale (`ringShare`), so a coffee shows. The rest of the ring is `--rest`. A payment still to check keeps its emoji in a dashed ring.
+  for one payment of €200 on a square root scale (`ringShare`), so a coffee shows. The rest of the ring is `--rest`. A payment still to check keeps its icon in a dashed ring.
 - Charts of a single series are grey (`--bar`), with the chosen or the fixed part in blue (`--bar-strong`). The calendar
   uses the blue ramp `--heat-0` to `--heat-5`.
 - Text keeps 4.5:1 on the page, on a panel and on a key: check any new colour against all three.
@@ -75,11 +83,12 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - The wordmark is thin Helvetica: tillroll. The phone's large titles match it: tillroll on the overview, the view's
   name on the others.
 - In the app the logo is the icon's orange knob (`src/components/Logo.tsx`), always beside the tillroll name. While
-  something loads, its ring lights up around it (`--cat-1`, `--cat-4`, `--cat-3`: no orange, the knob has it) and the
-  knob turns back and forth; beside another view's title it shows only then. The browser tab, too small for a knob,
+  something loads, an amplifier's eleven marks show around it and the knob turns back and forth, each mark lit (`--ink`)
+  while the knob points past it and `--axis` otherwise: orange is the logo's only colour. Beside another view's title it
+  shows only then. The browser tab, too small for a knob,
   shows three bars (`public/favicon.svg`).
 - The app icon (the iPhone's home screen and the web app, `public/apple-touch-icon.png` and `public/icon.png`) is a
-  orange knob on the dark case, its mark black, in a ring filled by three categories' colours, full bleed
+  orange knob on the dark case, its mark black, with the same marks around it, white up to where it points, full bleed
   (iOS rounds it). It is drawn in `design/app-icon.svg`: change that, then run `sh design/render-icons.sh`
   (headless Chrome, macOS) to render both PNGs.
 - The home-screen app has no launch image (`apple-touch-startup-image`): iOS takes one away on its own clock, and when
@@ -232,7 +241,7 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   is set in its dialog (a name, found with OpenStreetMap); a note under the map counts the trips with none.
 - Trips side by side (Trips) are one bar each, as long as the trip cost against the biggest, split by category in
   the categories' colours with 2px gaps; categories under 8% of a trip join one grey "Other" part. Each part has its
-  tooltip, the categories are named under the bars with their emoji, the list sorts by Latest, Biggest or A day, and a trip's name
+  tooltip, the categories are named under the bars with their icon, the list sorts by Latest, Biggest or A day, and a trip's name
   opens its payments. A trip with payments on few of its days says "to complete" (its line says on how many) and is
   left out of the costs a day. The facts under them say only what the list does not: the trips' total and this
   year's.
@@ -245,9 +254,9 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   partly paid back or refunded still costs shows in small grey text under its amount ("€18.50 net"), never in the
   tag; on a phone it takes the time's place, so the
   row stays two lines.
-- A label marked as a trip wears a light yellow tint (`.label-chip.is-trip`, the `--trip` token at 26% with the text
+- A label marked as a trip wears a light tan tint (`.label-chip.is-trip`, the `--trip` token at 26% with the text
   in `--ink`) wherever its chip shows, and drops the # (its colour says it is a trip); in the Labels card its name has a
-  yellow dot instead of the #.
+  tan dot instead of the #.
 - A bank payment that paid a PayPal purchase says "via PayPal": it is a move between one's accounts, and the purchase
   counts at its shop, on the PayPal line.
 
@@ -295,9 +304,9 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   keeps the time of its pending one. Seen on a later day, it shows none. In every column of times (Payments, Latest
   payments, a calendar day) the ~ hangs before the time and the digits are tabular, so they line up.
 - Edit categories shows each group as a block, in the groups' order, then "Not spending": a heading (the group's
-  colour dot, emoji, name and how many it holds) over its categories as keys with their left edge in its colour (grey
+  colour dot, icon, name and how many it holds) over its categories as keys with their left edge in its colour (grey
   when not spending), like the category picker's and the decks'. A tap on a chip outlines it and opens its fields under the group's chips,
-  one at a time, framed in the group's colour: icon, name and Done, then one group menu where "Not spending" is the
+  one at a time, framed in the group's colour: icon (a key that opens all the icons under its row, `IconPicker`), name and Done, then one group menu where "Not spending" is the
   last choice, and Delete or Reset. A category given another group moves into that block at once.
 - A store's dialog says its payments and what they cost in all, then under its months a money list: a month on
   average, a usual payment, the biggest one with its day.
@@ -319,7 +328,7 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
 - A row is: the name (in `--ink`, 500), then `N payments · €X` in `.muted`, then its action as a `.link-button` at
   the right end. Write "1 payment", never "1 payments" (and "1 day"). A row with several actions (a label: trip,
   rename, delete) shows one Edit, and its actions once it is tapped.
-- A store's row shows its category as its emoji in a ring. Look-alike stores are a prompt above the Stores
+- A store's row shows its category as its icon in a ring. Look-alike stores are a prompt above the Stores
   card (like the overview's stores to sort), not a link in its head.
 - A ranked list only to read (the train lines in Trips) uses the breakdown's bars as `.bar-row.is-static`: no
   hover, no pointer.
@@ -338,7 +347,7 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   and the name picks it alone (`CategoryFilter`), reading "All categories", one choice, or the first and "+ 2". The
   category filter lists the categories under their groups (a group's line in bold, its tick and name picking all of
   it, its categories indented under it), then what is not spending under a small heading; a whole group picked
-  reads as the group ("🍴 Food").
+  reads as the group (its icon and "Food"). Its menu opens from its right edge, so it stays on the page.
 - "Make it a trip" opens the trip's dialog, and only its Save makes the label a trip: its ✕ leaves it a label.
 - The Labels card sorts by Latest, Biggest, Most used or A to Z (a small segmented control in its head), with its
   search under it once there are more than 8. A label made a trip keeps its line there; the trips themselves are in
@@ -347,7 +356,7 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   out), with its counts taken within it; picking another label or store starts again with every category.
 - In a dialog, a few short names that each take an action (merged names, look-alike stores) are chips with the
   action inside (`.name-chip`: ✕ to separate, Merge), not rows with the action at the far end of a wide line.
-- A category always shows as its emoji and its name, with its colour as a ring, a dot or an edge.
+- A category always shows as its icon and its name, with its colour as a ring, a dot or an edge.
 - Spending by category is shown by group first, biggest first. On the overview the groups are **knobs** under the screen
   (`CategoryKnobs`, four on a phone, all of them on a computer): a large ring, the amount, the group's short name, the
   change; a tap shows its payments. In Categories they are **a mixer** (`.mixer`): a channel a group, its name in full,
@@ -420,7 +429,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 5. Everything else: the period chart, top stores, the budgets to watch (only the ones over or spending
    fast, with "All budgets" to Categories, where they are all set), fixed and flexible, regular payments, insights.
    Money in and out lives in Money, above the savings.
-6. A budget's row: its category (dot, emoji, name), "€300 of €500", the bar with a tick where spending would be by
+6. A budget's row: its category (dot, icon, name), "€300 of €500", the bar with a tick where spending would be by
    today on pace (said once above the bars), a pencil that opens its keypad, and one short word: On pace, Spending fast, €40 over, or €200 under for a
    past period. A week or all time has no budgets: the card says so with "See this month".
 
@@ -465,7 +474,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   a big chip that also files that payment alone, whatever the scope switch under it says.
 - On a phone the main jobs are fixing categories and labelling: a tap anywhere on a payment opens its sheet, which
   holds its labels too. So a row is light, the same in the payment list and the latest payments, as in a bank's app:
-  the category's emoji in its ring on the left, the store and the amount (its name opens the
+  the category's icon in its ring on the left, the store and the amount (its name opens the
   sheet too, not the store's dialog), then the category's
   name and the time in small grey text under them. A row is always two lines: the store's name is cut short when
   long, and its tags and labels go on the second line after the category, on one line, each cut short when they do

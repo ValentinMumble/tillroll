@@ -138,12 +138,10 @@ export function StoreDialog({
           <label className="field">
             Category
             <select className="select" value={category} onChange={event => setCategory(event.target.value)}>
-              <option value="">
-                {auto?.icon} {auto?.label} (auto)
-              </option>
+              <option value="">{auto?.label} (auto)</option>
               {categories.pickable.map(item => (
                 <option key={item.key} value={item.key}>
-                  {item.icon} {item.label}
+                  {item.label}
                 </option>
               ))}
             </select>

@@ -3,6 +3,7 @@ import type {Categories} from '../categories';
 import {compactMoney, money} from '../format';
 import {type Grain, periodLabel} from '../periods';
 import {type Report, rollingAverage, trendOf} from '../report';
+import {CategoryIcon} from './CategoryIcon';
 import {ChartTip} from './ChartTip';
 import {TrendLine} from './TrendLine';
 
@@ -158,7 +159,8 @@ export function PeriodChart({series, selected, grain, currency, usual, categorie
                     )}
                     {top.map(([key, value]) => (
                       <span key={key} className="chart-tip-category">
-                        {categories.byKey[key]?.icon} {categories.byKey[key]?.label ?? key} {money(value, currency)}
+                        <CategoryIcon icon={categories.byKey[key]?.icon} /> {categories.byKey[key]?.label ?? key}{' '}
+                        {money(value, currency)}
                       </span>
                     ))}
                   </ChartTip>

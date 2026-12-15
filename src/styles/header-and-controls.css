@@ -23,19 +23,19 @@
   text-decoration: none;
 }
 
-/* Around the knob, the ring's room: it lights up while something loads. */
+/* Around the knob, its marks' room: they show while something loads. */
 .brand > .brand-mark {
   order: 1;
-  width: 34px;
-  height: 34px;
-  margin: -4px -6px;
+  width: 31px;
+  height: 31px;
+  margin: -3px -5px -3px -2px;
 }
 
-.brand-ring {
+.brand-marks {
   transition: opacity 0.25s ease-out;
 }
 
-.brand > .brand-mark:not(.is-busy) .brand-ring {
+.brand > .brand-mark:not(.is-busy) .brand-marks {
   opacity: 0;
 }
 
@@ -43,47 +43,65 @@ h1.brand > .brand-mark:not(.is-busy) {
   display: none;
 }
 
+/* How far the knob is turned, in degrees from the top. A registered number, so it can move: the knob and the marks
+   it has passed (each lit from --at on) follow it together. */
+@property --turn {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 82;
+}
+
 .brand-mark {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 
 .brand-mark path {
-  fill: none;
-  stroke-width: 3.5;
-}
-
-/* The knob's mark is drawn at the top and points where its ring's colours end. */
-.brand-knob {
-  transform-origin: 16px 17px;
-  transform: rotate(82deg);
-}
-
-.brand-knob path {
-  stroke-width: 2.5;
+  stroke: var(--axis);
+  stroke-width: 1.5;
   stroke-linecap: round;
 }
 
-/* Pulling to refresh (PullToRefresh) turns the knob up with the finger, to where it starts from once let go. */
-.is-pulling .brand-knob {
-  transform: rotate(calc(-135deg + 217deg * var(--pull)));
+.brand-marks .is-lit {
+  stroke: var(--ink);
+  opacity: clamp(0, (var(--turn) - var(--at)) / 9 + 1, 1);
 }
 
-/* While new payments come in, the knob turns down and back up, over its ring's colours. */
-.brand-mark.is-busy .brand-knob {
+.brand-knob {
+  fill: var(--orange);
+  transform-origin: 16px 17px;
+  transform: rotate(calc(var(--turn) * 1deg));
+}
+
+.brand-knob path {
+  stroke: var(--on-orange);
+  stroke-width: 2.5;
+}
+
+/* Pulling to refresh (PullToRefresh) turns the knob up with the finger, to where it starts from once let go. */
+.is-pulling .brand-mark {
+  --turn: calc(-135 + 217 * var(--pull));
+}
+
+/* While new payments come in, the knob turns down and back up, its marks going out and lighting again. */
+.brand-mark.is-busy {
   animation: brand-turn 1.4s ease-in-out infinite;
 }
 
 @keyframes brand-turn {
   50% {
-    transform: rotate(-135deg);
+    --turn: -135;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .brand-mark.is-busy {
+    animation: none;
+  }
+
   .brand-mark.is-busy .brand-knob {
-    animation-name: brand-fade;
+    animation: brand-fade 1.4s ease-in-out infinite;
   }
 }
 

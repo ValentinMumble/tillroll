@@ -4,6 +4,7 @@ import {money} from '../format';
 import {suggestLabels, tidyLabel, withLabel} from '../labels';
 import {dayLabel, periodEnd, today, weekdayLabel, weekdayOf} from '../periods';
 import {momentOf, type Row} from '../rows';
+import {CategoryIcon} from './CategoryIcon';
 import {PaymentTime} from './PaymentTime';
 import type {CategoryKey, Labels} from '../types';
 import {paymentCount} from '../text';
@@ -300,7 +301,7 @@ export function Calendar({rows, categories, currency, initialYear, onOpenMonth, 
                           setUnticked(next);
                         }}
                       />
-                      <span aria-hidden="true">{categories.byKey[row.category]?.icon}</span>
+                      <CategoryIcon icon={categories.byKey[row.category]?.icon} />
                       <span className="day-detail-store">
                         <span className={`payment-time${oneDay ? ' is-alone' : ''}`}>
                           {oneDay ? '' : `${dayLabel(row.date)} `}

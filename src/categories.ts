@@ -15,23 +15,23 @@ export interface Group {
   label: string;
   /** Its name under a knob, in a word or two. */
   short: string;
+  /** An emoji, which picks its icon (see icons.ts), as for a category. */
   icon: string;
-  /** Its slot in the categorical palette (--cat-1 to --cat-8 in base.css); none for grey. */
+  /** Its slot in the categorical palette (--cat-1 to --cat-7 in base.css); none for grey. */
   slot: number | null;
 }
 
 /**
- * The groups, a fixed list. Their colours are the slots their main category had before groups (Home's blue,
- * Groceries' orange, Transport's amber, Shopping's pink, Going out's violet), Hobbies takes the teal, and
- * Everything else (cash, other, transfers) is grey.
+ * The groups, a fixed list. Each has a colour of its own (food orange, home blue, transport tan, going out magenta,
+ * hobbies steel blue, shopping white, or black on a light page), and Everything else (cash, other, transfers) is grey.
  */
 export const GROUPS: Group[] = [
   {key: 'food', label: 'Food', short: 'Food', icon: '🍴', slot: 2},
-  {key: 'home', label: 'Home and bills', short: 'Home', icon: '🏡', slot: 1},
-  {key: 'transport', label: 'Transport and travel', short: 'Transport', icon: '🧳', slot: 4},
-  {key: 'going-out', label: 'Going out', short: 'Going out', icon: '🎉', slot: 7},
+  {key: 'home', label: 'Home and bills', short: 'Home', icon: '🏠', slot: 1},
+  {key: 'transport', label: 'Transport and travel', short: 'Transport', icon: '🚆', slot: 4},
+  {key: 'going-out', label: 'Going out', short: 'Going out', icon: '🍸', slot: 7},
   {key: 'hobbies', label: 'Hobbies', short: 'Hobbies', icon: '🎨', slot: 3},
-  {key: 'personal', label: 'Shopping and personal', short: 'Shopping', icon: '👜', slot: 5},
+  {key: 'personal', label: 'Shopping and personal', short: 'Shopping', icon: '🛍️', slot: 5},
   {key: 'other', label: 'Everything else', short: 'The rest', icon: '🗂️', slot: null},
 ];
 
@@ -42,7 +42,7 @@ export const BUILT_IN: Category[] = [
   {key: 'shopping', label: 'Shopping', icon: '🛍️', spending: true, custom: false, group: 'personal'},
   {key: 'bills', label: 'Bills and subscriptions', icon: '🧾', spending: true, custom: false, group: 'home'},
   {key: 'travel', label: 'Travel', icon: '✈️', spending: true, custom: false, group: 'transport'},
-  {key: 'health', label: 'Health and sport', icon: '💊', spending: true, custom: false, group: 'personal'},
+  {key: 'health', label: 'Health and sport', icon: '🏋️', spending: true, custom: false, group: 'personal'},
   {key: 'home', label: 'Home and rent', icon: '🏠', spending: true, custom: false, group: 'home'},
   {key: 'cash', label: 'Cash', icon: '🏧', spending: true, custom: false, group: 'other'},
   {key: 'other', label: 'Other', icon: '📦', spending: true, custom: false, group: 'other'},
@@ -85,18 +85,6 @@ export const SET_BY_TILLROLL: CategoryKey[] = ['savings'];
 /** The icon a new category gets when none is picked. */
 export const DEFAULT_ICON = '🏷️';
 
-/**
- * What an icon field keeps when it changes: the emoji just typed or picked, so it replaces the old one instead of
- * joining it, wherever the cursor was. An emoji made of several characters (a flag, 👨‍👩‍👧) counts as one.
- */
-export function oneIcon(next: string, previous: string) {
-  const emoji = [...new Intl.Segmenter(undefined, {granularity: 'grapheme'}).segment(next.trim())].map(
-    part => part.segment,
-  );
-  if (emoji.length <= 1) return emoji[0] ?? '';
-  return emoji.find(item => item !== previous) ?? emoji[emoji.length - 1];
-}
-
 /** The style that hands a category's colour to its dot, bar or pill, as --cat. */
 export const colourStyle = (colour: string | undefined) => ({'--cat': colour ?? 'var(--cat-grey)'}) as CSSProperties;
 
@@ -115,7 +103,7 @@ export interface Categories {
 }
 
 /**
- * A group's colour, which its categories share: eight hues and seven groups, so no two groups share one. A colour
+ * A group's colour, which its categories share: no two groups share one. A colour
  * always comes with a name, so two categories of a group are told apart by theirs.
  */
 export function groupColour(key: GroupKey | null) {

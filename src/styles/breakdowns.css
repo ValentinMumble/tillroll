@@ -304,6 +304,11 @@
   box-shadow: var(--cap-shadow);
 }
 
+/* The white category's line, dark on the light cap. */
+.mixer .is-personal .fader {
+  --cat: var(--cap-edge);
+}
+
 .channel-value {
   color: var(--ink);
   font-size: 18px;

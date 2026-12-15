@@ -3,6 +3,7 @@ import {money} from '../format';
 import {type Grain, periodLabel} from '../periods';
 import type {Report} from '../report';
 import type {CategoryKey} from '../types';
+import {CategoryIcon} from './CategoryIcon';
 import {Info} from './Info';
 
 interface Props {
@@ -55,7 +56,7 @@ export function CategoryTrends({report, categories, currency, onOpen}: Props) {
                 onClick={() => onOpen(category.key)}
               >
                 <span className="trend-card-name">
-                  <span aria-hidden="true">{category.icon}</span>
+                  <CategoryIcon icon={category.icon} />
                   <span className="trend-card-label">{category.label}</span>
                 </span>
                 <span className="trend-card-bars" aria-hidden="true">

@@ -6,6 +6,7 @@ import {type Row, spendByMonth} from '../rows';
 import type {CategoryKey} from '../types';
 import {useDialog} from '../useDialog';
 import {BarStrip} from './BarStrip';
+import {CategoryIcon} from './CategoryIcon';
 import {Name} from './Name';
 import {paymentCount} from '../text';
 
@@ -72,7 +73,7 @@ export function CategoryDialog({category, rows, categories, currency, onOpenPaym
       <div className="category-dialog-body">
         <header className="dialog-head">
           <h2 id="category-dialog-title">
-            <span aria-hidden="true">{details?.icon}</span> {details?.label ?? category}
+            <CategoryIcon icon={details?.icon} /> {details?.label ?? category}
           </h2>
           <button type="button" className="dialog-close" aria-label="Close" onClick={closeDialog}>
             ✕

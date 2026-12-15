@@ -2,6 +2,7 @@ import {type PointerEvent, useState} from 'react';
 import {type Categories, colourStyle} from '../categories';
 import {money} from '../format';
 import type {CategoryKey} from '../types';
+import {CategoryIcon} from './CategoryIcon';
 import {ChartTip} from './ChartTip';
 
 interface Props {
@@ -169,8 +170,7 @@ export function FlowChart({moneyIn, pay, spent, toSavings, currency, categories}
       {...hover(box.part.key)}
     >
       <span className="sankey-name">
-        {box.part.icon && <span aria-hidden="true">{box.part.icon} </span>}
-        {box.part.label}
+        {box.part.icon && <CategoryIcon icon={box.part.icon} />} {box.part.label}
       </span>
       <span className="sankey-value">{money(box.part.value, currency)}</span>
     </span>
@@ -209,7 +209,7 @@ export function FlowChart({moneyIn, pay, spent, toSavings, currency, categories}
         {tipped && (
           <ChartTip edge={ins.includes(tipped.part) ? 'start' : 'end'} bottom={`${height - tipped.top + 8}px`}>
             <strong>
-              {tipped.part.icon} {tipped.part.label}
+              {tipped.part.icon && <CategoryIcon icon={tipped.part.icon} />} {tipped.part.label}
             </strong>
             <span>{money(tipped.part.value, currency)}</span>
             {share(tipped.part) && <span>{share(tipped.part)}</span>}

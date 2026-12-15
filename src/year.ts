@@ -104,7 +104,7 @@ export function yearFacts({year, rows, trips, currency}: YearInput): Fact[] {
   const [bigDay] = [...byDay].sort((first, second) => second[1].total - first[1].total);
   if (bigDay) {
     facts.push({
-      icon: '💥',
+      icon: '☄️',
       value: weekdayLabel(bigDay[0]),
       title: 'Biggest day',
       detail: `${amount(bigDay[1].total)}, most of it at ${bigDay[1].top.store}`,

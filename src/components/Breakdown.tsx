@@ -5,6 +5,7 @@ import {money} from '../format';
 import type {Report} from '../report';
 import {type CategoryView, loadCategoryView, saveCategoryView} from '../storage';
 import type {CategoryKey, GroupKey} from '../types';
+import {CategoryIcon} from './CategoryIcon';
 import {CategoryTrends} from './CategoryTrends';
 import {ChartTip} from './ChartTip';
 import {Delta} from './Delta';
@@ -226,7 +227,13 @@ function SplitBar({
             {tip === id && (
               <ChartTip bottom="calc(100% + 6px)">
                 <strong>
-                  {part.keys.length > 1 ? `${part.keys.length} more` : `${category.icon} ${category.label}`}
+                  {part.keys.length > 1 ? (
+                    `${part.keys.length} more`
+                  ) : (
+                    <>
+                      <CategoryIcon icon={category.icon} /> {category.label}
+                    </>
+                  )}
                 </strong>
                 <span>
                   {money(part.value, currency)} · {share(part.value, total)}
@@ -314,6 +321,7 @@ export function CategoryBreakdown({
             {groups.map(({group, keys, value}) => (
               <li
                 key={group.key}
+                className={`is-${group.key}`}
                 style={{...colourStyle(groupColour(group.key)), '--level': value / groups[0].value} as CSSProperties}
               >
                 <button

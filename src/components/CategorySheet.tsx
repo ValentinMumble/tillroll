@@ -1,9 +1,11 @@
 import {type ReactNode, useState} from 'react';
-import {type Categories, colourStyle, DEFAULT_ICON, oneIcon} from '../categories';
+import {type Categories, colourStyle, DEFAULT_ICON} from '../categories';
 import {loadRecentPicks, loadSheetScope, saveRecentPick, saveSheetScope} from '../storage';
 import type {FromOrder} from '../orders';
 import type {CategoryKey} from '../types';
 import {useDialog} from '../useDialog';
+import {CategoryIcon} from './CategoryIcon';
+import {IconPicker} from './IconPicker';
 
 /**
  * The categories offered first, the ones picked lately then the ones most used: one may be the one picked now, which
@@ -124,7 +126,7 @@ export function CategorySheet({
         style={colourStyle(categories.colours[key])}
         onClick={() => pick(key, scopeKey)}
       >
-        <span aria-hidden="true">{category.icon}</span>
+        <CategoryIcon icon={category.icon} />
         {category.label}
       </button>
     );
@@ -224,13 +226,7 @@ export function CategorySheet({
               closeDialog();
             }}
           >
-            <input
-              className="icon-input"
-              aria-label="Icon of the new category"
-              placeholder={DEFAULT_ICON}
-              value={icon}
-              onChange={event => setIcon(oneIcon(event.target.value, icon))}
-            />
+            <IconPicker icon={icon} label="Icon of the new category" onPick={setIcon} />
             <input
               className="text-input"
               aria-label="New category"

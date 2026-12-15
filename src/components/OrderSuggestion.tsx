@@ -3,6 +3,7 @@ import {type Categories, colourStyle} from '../categories';
 import {CategorySuggestions, SURE} from '../orders';
 import type {Row} from '../rows';
 import type {CategoryKey} from '../types';
+import {CategoryIcon} from './CategoryIcon';
 
 /**
  * A payment whose order's title surely belongs to another category than the payment's (one not picked for it alone):
@@ -30,7 +31,7 @@ export function SuggestedCategory({
       title={`The order looks like ${category.label}: file this payment alone under it`}
       onClick={() => onPick(suggestion.category)}
     >
-      <span aria-hidden="true">{category.icon}</span>
+      <CategoryIcon icon={category.icon} />
       {category.label}?
     </button>
   );

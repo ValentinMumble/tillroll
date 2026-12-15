@@ -1,4 +1,5 @@
 import type {Fact} from '../stats';
+import {CategoryIcon} from './CategoryIcon';
 import {WithNames} from './Name';
 
 /** The facts as a grid of tiles: an icon, what it is, the big value, a line of detail. */
@@ -7,8 +8,8 @@ export function FactList({facts}: {facts: Fact[]}) {
     <ul className="facts-grid">
       {facts.map(fact => (
         <li key={fact.title}>
-          <span className="fact-icon" aria-hidden="true">
-            {fact.icon}
+          <span className="fact-icon">
+            <CategoryIcon icon={fact.icon} />
           </span>
           <span className="fact-title">{fact.title}</span>
           <strong className="fact-value">

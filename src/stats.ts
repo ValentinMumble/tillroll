@@ -105,7 +105,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
 
   const biggestDay = [...byDay].sort((first, second) => second[1].total - first[1].total)[0];
   facts.push({
-    icon: '💥',
+    icon: '☄️',
     value: amount(biggestDay[1].total),
     title: 'Biggest day',
     detail: `${dayLabel(biggestDay[0], true)}, ${plural(biggestDay[1].count, 'payment')}`,
@@ -189,7 +189,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
     names: [smallest.store],
   });
   facts.push({
-    icon: '🐘',
+    icon: '👑',
     value: amount(largest.spend),
     title: 'Largest payment',
     detail: `${largest.store}, ${dayLabel(largest.date, true)}`,
@@ -219,7 +219,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
     const label = (month: string) =>
       new Date(`${month}-01T00:00:00Z`).toLocaleDateString('en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'});
     facts.push({
-      icon: '🎢',
+      icon: '🏔️',
       value: label(full[0][0]),
       title: 'Most expensive month',
       detail: `${amount(full[0][1])}, against ${amount(full[full.length - 1][1])} in ${label(full[full.length - 1][0])}, the cheapest`,
@@ -250,7 +250,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
       hours.slice(22).reduce((sum, value) => sum + value, 0) + hours.slice(0, 5).reduce((sum, value) => sum + value, 0);
     // The busiest hour is the tallest bar of the chart above: the night is not.
     facts.push({
-      icon: night / cardTotal > 0.1 ? '🦉' : '🌅',
+      icon: night / cardTotal > 0.1 ? '🌙' : '🌅',
       value: `${Math.round((night / cardTotal) * 100)}%`,
       title: 'Late at night',
       detail: 'of card spending happens between 22:00 and 5:00',
@@ -306,8 +306,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
     .sort((first, second) => second[1].total - first[1].total);
   if (hobbies.length > 0) {
     const [key, entry] = hobbies[0];
-    const named = (item: [string, {total: number}]) =>
-      `${categories.byKey[item[0]]?.icon} ${categories.byKey[item[0]]?.label} (${amount(item[1].total)})`;
+    const named = (item: [string, {total: number}]) => `${categories.byKey[item[0]]?.label} (${amount(item[1].total)})`;
     facts.push({
       icon: categories.byKey[key]?.icon ?? '🎨',
       value: categories.byKey[key]?.label ?? key,
@@ -412,7 +411,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
       .filter(([, value]) => value >= 100)
       .map(([key, value]) => ({key, now: nowBy.get(key) ?? 0, then: value}))
       .sort((first, second) => second.now - second.then - (first.now - first.then));
-    const named = (key: string) => `${categories.byKey[key]?.icon ?? ''} ${categories.byKey[key]?.label ?? key}`.trim();
+    const named = (key: string) => categories.byKey[key]?.label ?? key;
     const percent = (change: {now: number; then: number}) => Math.round((change.now / change.then - 1) * 100);
     const rise = changes[0];
     const drop = changes.at(-1);
@@ -513,7 +512,7 @@ export function funStats(rows: Row[], currency: string, categories: Categories):
     .sort((first, second) => daysBetween(second.first, second.last) - daysBetween(first.first, first.last))[0];
   if (longest && longest.count > 1) {
     facts.push({
-      icon: '💍',
+      icon: '🏅',
       value: longest.name,
       title: 'Your longest-running store',
       detail: `${dayLabel(longest.first, true)} to ${dayLabel(longest.last, true)}, ${plural(longest.count, 'payment')}`,

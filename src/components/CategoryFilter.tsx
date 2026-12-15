@@ -1,6 +1,7 @@
 import {useEffect, useRef} from 'react';
 import {type Categories, type Category, GROUPS} from '../categories';
 import type {CategoryKey} from '../types';
+import {CategoryIcon} from './CategoryIcon';
 
 interface Props {
   categories: Categories;
@@ -12,8 +13,8 @@ interface Props {
 }
 
 /**
- * The payment list's category filter, several at once: a button like a select ("All categories", "↔️ Transfers",
- * "↔️ Transfers + 2", "🍴 Food") that opens the categories with their payments, under their groups and then what is
+ * The payment list's category filter, several at once: a button like a select ("All categories", "Transfers",
+ * "Transfers + 2", "Food", with the icon of what is picked) that opens the categories with their payments, under their groups and then what is
  * not spending. A tick adds a category or a whole group to the ones shown, a name shows it alone and closes the menu.
  * A click outside or Escape closes it too.
  */
@@ -33,8 +34,9 @@ export function CategoryFilter({categories, counts, picked, onChange}: Props) {
     picked.length === 0 || !first
       ? 'All categories'
       : pickedGroup
-        ? `${pickedGroup.icon} ${pickedGroup.label}`
-        : `${first.icon} ${first.label}${picked.length > 1 ? ` + ${picked.length - 1}` : ''}`;
+        ? pickedGroup.label
+        : `${first.label}${picked.length > 1 ? ` + ${picked.length - 1}` : ''}`;
+  const icon = first && (pickedGroup ?? first).icon;
   const shown = categories.alphabetical.filter(category => counts.has(category.key) || picked.includes(category.key));
   const notSpending = shown.filter(category => category.group === null);
   const close = () => {
@@ -61,7 +63,7 @@ export function CategoryFilter({categories, counts, picked, onChange}: Props) {
           close();
         }}
       >
-        <span aria-hidden="true">{category.icon}</span>
+        <CategoryIcon icon={category.icon} />
         <span className="category-filter-name">{category.label}</span>
         <span className="muted">{counts.get(category.key) ?? 0}</span>
       </button>
@@ -79,7 +81,9 @@ export function CategoryFilter({categories, counts, picked, onChange}: Props) {
       }}
     >
       <summary className="select" aria-label={`Categories: ${label}`}>
-        <span className="category-filter-label">{label}</span>
+        <span className="category-filter-label">
+          {icon && <CategoryIcon icon={icon} />} {label}
+        </span>
       </summary>
       <div className="category-filter-menu">
         <button type="button" className="link-button" disabled={picked.length === 0} onClick={() => onChange([])}>
@@ -119,7 +123,7 @@ export function CategoryFilter({categories, counts, picked, onChange}: Props) {
                     close();
                   }}
                 >
-                  <span aria-hidden="true">{group.icon}</span>
+                  <CategoryIcon icon={group.icon} />
                   <span className="category-filter-name">{group.label}</span>
                   <span className="muted">{members.reduce((sum, key) => sum + (counts.get(key) ?? 0), 0)}</span>
                 </button>

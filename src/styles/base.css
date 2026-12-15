@@ -45,7 +45,7 @@
   /* The screen's frame: the thin edge where it meets the case, and the rim inside it. */
   --screen-edge: #b9b9b4;
   --screen-rim: #0f0f10;
-  /* A ring (see .ring): the disc its emoji sits on, and the part of it not reached. */
+  /* A ring (see .ring): the disc its icon sits on, and the part of it not reached. */
   --face: #fafaf8;
   --rest: #cfcfca;
   /* What is on, or needs a look: a light, a count. Its text is dark in both modes. */
@@ -79,18 +79,19 @@
   --bank-credit-cooperatif: #c01c34;
   --bank-la-nef: #23408e;
   --bank-boursorama: #c20067;
-  /* The categories' colours: eight hues in an order checked for colour blindness on each page, and a grey for Cash,
-     Other and what is not spending. Text never wears them: they go on rings, faders, bars and dots. */
-  --cat-1: #1a6dff;
+  /* The categories' colours, after the EP-133's screen and the BC-1's keys (blue, orange, steel blue, tan, the ink
+     itself, magenta), checked for colour blindness on each page, and a grey for Cash, Other and what is not spending.
+     Text never wears them: they go on rings, faders, bars and dots. */
+  --cat-1: #1a4fb0;
   --cat-2: #f2490f;
-  --cat-3: #0f9f5c;
-  --cat-4: #eaa000;
-  --cat-5: #ec5b98;
-  --cat-6: #4d8a00;
-  --cat-7: #7a63e6;
-  --cat-8: #c93232;
+  --cat-3: #4a9cc4;
+  --cat-4: #cc9e5d;
+  --cat-5: #1b1b1c;
+  --cat-7: #b8407a;
   --cat-grey: #8a8b87;
-  /* Trips (labels marked so): a yellow tint on their chips and dots. */
+  /* A budget spent faster than its month. */
+  --warn: #eaa000;
+  /* Trips (labels marked so): a tan tint on their chips and dots. */
   --trip: var(--cat-4);
   /* The black parts of the machine, the same in both modes: the bed its square keys and its red digits sit in, the
      keys' plastic (black, light grey for what helps, blue for the one that does the job), and the red of what is lit. */
@@ -169,15 +170,14 @@
     --bank-credit-cooperatif: #ff5c70;
     --bank-la-nef: #8aa8ff;
     --bank-boursorama: #ff5ca8;
-    --cat-1: #1673ff;
+    --cat-1: #2f6fe4;
     --cat-2: #ff4b12;
-    --cat-3: #18b26b;
-    --cat-4: #f5a300;
-    --cat-5: #f0569b;
-    --cat-6: #7cc242;
-    --cat-7: #8a78f0;
-    --cat-8: #d93636;
-    --cat-grey: #77787b;
+    --cat-3: #66b0cc;
+    --cat-4: #dea676;
+    --cat-5: #f4f4f2;
+    --cat-7: #b03a6c;
+    --cat-grey: #7e7f82;
+    --warn: #f5a300;
   }
 }
 
@@ -309,7 +309,21 @@ main {
   gap: 24px;
 }
 
-/* A ring: a category's emoji on a disc, in a ring filled from the lower left like a knob's lights, in the category's
+/* A category's icon (CategoryIcon), in the text's colour and a little larger than its text: lines over a lighter
+   shape. Its colour stays on the ring, the dot or the edge beside it. */
+.category-icon {
+  flex: none;
+  width: 1.3em;
+  height: 1.3em;
+  fill: currentColor;
+  vertical-align: -0.28em;
+}
+
+.category-icon-tone {
+  opacity: 0.4;
+}
+
+/* A ring: a category's icon on a disc, in a ring filled from the lower left like a knob's lights, in the category's
    colour, as far as --share says (0 to 1). What the share is of is the list's business: see where it is used. A guess
    to check has a dashed ring, its share unknown until then. */
 .ring {
@@ -322,8 +336,14 @@ main {
   place-items: center;
   width: var(--size);
   height: var(--size);
+  color: var(--ink);
   font-size: calc(var(--size) * 0.4);
   line-height: 1;
+}
+
+.ring .category-icon {
+  width: calc(var(--size) * 0.55);
+  height: calc(var(--size) * 0.55);
 }
 
 .ring::before {

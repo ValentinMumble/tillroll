@@ -987,11 +987,15 @@
 
 .notes li {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: 8px;
   color: var(--ink-soft);
   font-size: 14px;
   line-height: 1.45;
+}
+
+.notes .category-icon {
+  margin-top: 1px;
 }
 
 .notes .link-button {

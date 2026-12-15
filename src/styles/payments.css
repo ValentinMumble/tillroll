@@ -138,7 +138,7 @@
   width: 220px;
 }
 
-/* A payment's category: its emoji in its ring (how far round: the payment's amount), then its name; it opens the
+/* A payment's category: its icon in its ring (how far round: the payment's amount), then its name; it opens the
    category sheet. A guess to check has a dashed ring, a category picked for this payment only has a dot. */
 .category-button {
   display: inline-flex;

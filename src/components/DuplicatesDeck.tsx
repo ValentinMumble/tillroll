@@ -106,14 +106,10 @@ function StoreCard({
         onChange={event => onCategory(event.target.value || null)}
       >
         {/* The guess, until a category is picked: picking the same one then saves it. */}
-        {(category === null || !store.picked) && (
-          <option value="">
-            {guess?.icon} {guess?.label} (auto)
-          </option>
-        )}
+        {(category === null || !store.picked) && <option value="">{guess?.label} (auto)</option>}
         {categories.pickable.map(item => (
           <option key={item.key} value={item.key}>
-            {item.icon} {item.label}
+            {item.label}
           </option>
         ))}
       </select>

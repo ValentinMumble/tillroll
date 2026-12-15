@@ -8,6 +8,7 @@ import {trainStats, type TrainStats} from '../trains';
 import {daysLabel, tripFacts, tripKeyOf, type TripSummary, tripSummaries} from '../trips';
 import type {Labels, Trip, Trips} from '../types';
 import {BarStrip} from './BarStrip';
+import {CategoryIcon} from './CategoryIcon';
 import {ChartTip} from './ChartTip';
 import {FactList} from './FactList';
 import {TripDialog} from './TripDialog';
@@ -170,7 +171,15 @@ function TripList({
                   >
                     {shown && (
                       <ChartTip bottom="14px">
-                        <strong>{part.names.length ? 'Other' : `${category?.icon} ${category?.label}`}</strong>
+                        <strong>
+                          {part.names.length ? (
+                            'Other'
+                          ) : (
+                            <>
+                              <CategoryIcon icon={category?.icon} /> {category?.label}
+                            </>
+                          )}
+                        </strong>
                         <span>
                           {money(part.value, currency)} · {Math.round((part.value / trip.total) * 100)}%
                         </span>
@@ -190,7 +199,7 @@ function TripList({
           .map(key => (
             <span key={key}>
               <span className="cat-dot" style={colourStyle(categories.colours[key])} aria-hidden="true" />{' '}
-              {categories.byKey[key]?.icon} {categories.byKey[key]?.label}
+              <CategoryIcon icon={categories.byKey[key]?.icon} /> {categories.byKey[key]?.label}
             </span>
           ))}
         {keys.includes('other') && (

@@ -1,4 +1,5 @@
 import type {Insight} from '../report';
+import {CategoryIcon} from './CategoryIcon';
 import {WithNames} from './Name';
 
 /** "What stands out", kept quiet: a short plain list at the end of the overview, every note shown. */
@@ -10,8 +11,10 @@ export function Insights({insights}: {insights: Insight[]}) {
       <ul>
         {insights.map(insight => (
           <li key={insight.text}>
-            <span aria-hidden="true">{insight.icon}</span>
-            <WithNames text={insight.text} names={insight.names} />
+            <CategoryIcon icon={insight.icon} />
+            <span>
+              <WithNames text={insight.text} names={insight.names} />
+            </span>
           </li>
         ))}
       </ul>

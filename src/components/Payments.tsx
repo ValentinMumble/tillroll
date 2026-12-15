@@ -22,6 +22,7 @@ import {
   topCategories,
   totalsByDay,
 } from '../rows';
+import {CategoryIcon} from './CategoryIcon';
 import {PaymentTime} from './PaymentTime';
 import {useFromOrder} from '../orders';
 import {
@@ -669,7 +670,7 @@ export function Payments({
                   savePaymentsEverything(true);
                 }}
               >
-                {hidden.moneyIn} under 💶 Not spending
+                {hidden.moneyIn} under <CategoryIcon icon="💶" /> Not spending
               </button>
             ),
             hidden.own > 0 && (
@@ -682,7 +683,7 @@ export function Payments({
                   savePaymentsOwn(true);
                 }}
               >
-                {hidden.own} under 🔁 My accounts
+                {hidden.own} under <CategoryIcon icon="🔁" /> My accounts
               </button>
             ),
             hidden.incoming > 0 && (
@@ -695,7 +696,7 @@ export function Payments({
                   savePaymentsIncoming(true);
                 }}
               >
-                {hidden.incoming} under 📥 Money in
+                {hidden.incoming} under <CategoryIcon icon="📥" /> Money in
               </button>
             ),
             hidden.category > 0 && (

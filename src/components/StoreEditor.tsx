@@ -4,6 +4,7 @@ import {money} from '../format';
 import type {Row} from '../rows';
 import type {CategoryKey, Merges, Rules} from '../types';
 import {useDialog} from '../useDialog';
+import {CategoryIcon} from './CategoryIcon';
 import {WebSearch} from './WebSearch';
 import {paymentCount, plain} from '../text';
 import {Name} from './Name';
@@ -188,12 +189,10 @@ export function StoreEditor(props: Props) {
                 value={rule}
                 onChange={event => onCategory(store.key, event.target.value || null)}
               >
-                <option value="">
-                  {auto?.icon} {auto?.label} (auto)
-                </option>
+                <option value="">{auto?.label} (auto)</option>
                 {categories.pickable.map(category => (
                   <option key={category.key} value={category.key}>
-                    {category.icon} {category.label}
+                    {category.label}
                   </option>
                 ))}
               </select>
@@ -219,8 +218,8 @@ export function StoreEditor(props: Props) {
             Merge {pickedStores.length} stores
           </button>
           <p className="merge-preview">
-            <Name>{target.name}</Name> will hold {mergedPayments} payments, in {mergedCategory?.icon}{' '}
-            {mergedCategory?.label}.
+            <Name>{target.name}</Name> will hold {mergedPayments} payments, in{' '}
+            <CategoryIcon icon={mergedCategory?.icon} /> {mergedCategory?.label}.
           </p>
         </div>
       )}

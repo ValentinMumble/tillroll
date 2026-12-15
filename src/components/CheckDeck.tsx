@@ -6,6 +6,7 @@ import {isUnsure, type Row} from '../rows';
 import type {CategoryKey} from '../types';
 import {useDialog} from '../useDialog';
 import {BankBadge} from './BankBadge';
+import {CategoryIcon} from './CategoryIcon';
 import {Name} from './Name';
 
 type Scope = 'store' | 'payment';
@@ -147,12 +148,12 @@ export function CheckDeck({ids, rows, categories, showBanks, onPick, onShowList,
             </div>
             {picked && categories.byKey[picked] ? (
               <p className="sorter-guess">
-                Filed in {categories.byKey[picked].icon} {categories.byKey[picked].label}
+                Filed in <CategoryIcon icon={categories.byKey[picked].icon} /> {categories.byKey[picked].label}
               </p>
             ) : (
               guess && (
                 <button type="button" className="button is-primary sorter-keep" onClick={() => pick(row.category)}>
-                  Keep in {guess.icon} {guess.label}
+                  Keep in <CategoryIcon icon={guess.icon} /> {guess.label}
                   <span className="sorter-reason"> ({REASON[row.basis] ?? 'a guess'})</span>
                 </button>
               )
@@ -171,7 +172,7 @@ export function CheckDeck({ids, rows, categories, showBanks, onPick, onShowList,
                   aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
                   onClick={() => pick(category.key)}
                 >
-                  <span aria-hidden="true">{category.icon}</span>
+                  <CategoryIcon icon={category.icon} />
                   {category.label}
                   {index < 9 && (
                     <kbd className="chip-key" aria-hidden="true">
