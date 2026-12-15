@@ -82,7 +82,7 @@ function csvRows(text: string): string[][] {
 async function xlsxRows(file: Blob): Promise<string[][]> {
   const files = await readZip(file, name => name === 'xl/sharedStrings.xml' || name === 'xl/worksheets/sheet1.xml');
   const sheet = files.get('xl/worksheets/sheet1.xml');
-  if (!sheet) throw new Error('This workbook has no sheet to read');
+  if (!sheet) throw new Error('A workbook with no sheet to read');
   const parser = new DOMParser();
   const shared = [
     ...parser
@@ -244,7 +244,7 @@ function fromCreditCooperatif(rows: string[][], headerIndex: number): Transactio
       bankCategory: [cell(row, 'category'), cell(row, 'subcategory')].filter(Boolean).join(' > '),
     });
   }
-  if (!transactions.length) throw new Error('No transactions found in this file');
+  if (!transactions.length) throw new Error('No transactions found in it');
   return transactions;
 }
 
@@ -311,7 +311,7 @@ function fromPayPal(rows: string[][], headerIndex: number): Transaction[] {
       bank: 'PayPal',
     });
   }
-  if (!transactions.length) throw new Error('No transactions found in this file');
+  if (!transactions.length) throw new Error('No transactions found in it');
   return transactions;
 }
 
@@ -322,9 +322,7 @@ function fromRows(rows: string[][]): Transaction[] {
   if (paypal >= 0) return fromPayPal(rows, paypal);
   const headerIndex = rows.findIndex(row => row.some(cell => plainCell(cell) === 'description'));
   if (headerIndex < 0) {
-    throw new Error(
-      'This file does not look like a Revolut, Crédit Coopératif or PayPal statement: it has no Description column',
-    );
+    throw new Error('Not a Revolut, Crédit Coopératif or PayPal statement: it has no Description column');
   }
   const header = rows[headerIndex].map(plainCell);
   const column = Object.fromEntries(
@@ -332,7 +330,7 @@ function fromRows(rows: string[][]): Transaction[] {
   ) as Record<keyof typeof COLUMNS, number>;
   const missing = (['started', 'amount', 'currency'] as const).filter(name => column[name] < 0);
   if (missing.length) {
-    throw new Error(`This file does not look like a Revolut statement: it has no ${missing.join(', ')} column`);
+    throw new Error(`Not a Revolut statement: it has no ${missing.join(', ')} column`);
   }
   const cell = (row: string[], name: keyof typeof COLUMNS) => (column[name] >= 0 ? (row[column[name]] ?? '') : '');
   const seen = new Map<string, number>();
@@ -374,7 +372,7 @@ function fromRows(rows: string[][]): Transaction[] {
       source: 'statement',
     });
   }
-  if (!transactions.length) throw new Error('No transactions found in this file');
+  if (!transactions.length) throw new Error('No transactions found in it');
   return transactions;
 }
 

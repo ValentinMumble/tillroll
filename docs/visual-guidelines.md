@@ -273,7 +273,8 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
 
 - A notice floats at the bottom of the screen, above the tab bar on a phone, on the selection bar's panel, so it is in
   reach wherever the page is scrolled. One that says what was done goes by itself after 10 seconds; an error stays
-  until its ✕.
+  until its ✕. Several files imported at once get one notice: what was read and where it went, then the files left out
+  with why (those with the same reason together).
 - Taking something off happens at once and says so with an Undo in its notice: a label, a budget, a savings account or
   a value typed, a payslip; so does a change of category ("Lidl is in Groceries now", "3 payments are ignored"). Never
   a browser "are you sure" box. The decks have their own Back, so their picks say nothing.

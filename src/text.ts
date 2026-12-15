@@ -11,5 +11,8 @@ export function hasWords(text: string, typed: string) {
     .every(word => loose.includes(word));
 }
 
+/** What an error says, for a notice. */
+export const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'Something went wrong');
+
 /** "1 payment", "3 payments". */
 export const paymentCount = (count: number) => (count === 1 ? '1 payment' : `${count} payments`);

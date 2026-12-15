@@ -32,19 +32,18 @@ import {type Category, categoriesFrom, editsFrom, newCategoryKey} from './catego
 import type {Focus} from './components/Breakdown';
 import {findDuplicates} from './duplicates';
 import {freshPayments} from './freshPayments';
-import {money} from './format';
+import {importWords, readFiles, type ReadFiles} from './importFiles';
 import {labelsByLastUse, withLabel, withoutLabel} from './labels';
 import {dayLabel, periodLabel, today} from './periods';
 import {forgetOwnerKey, isOwnerBrowser, keepOwnerKey, pendingOwnerKey} from './owner';
 import {forgetCachedOwnerData, loadCachedOwnerData, saveCachedOwnerData} from './ownerCache';
 import {type Row, storesToSort, toRows} from './rows';
 import {sampleTransactions} from './sample';
-import {readStatement} from './statement';
 import {loadLocalData, loadLocalSorting, saveLocalData, saveLocalSorting} from './storage';
 import {withSavingsCategory} from './savings';
 import {mergedInto, storeKey as keyOfStore} from './stores';
 import {withoutCardChecks, withoutCoveredTotals, withoutOverlap, withoutTwins} from './transactions';
-import {paymentCount} from './text';
+import {messageOf, paymentCount} from './text';
 import {tripKeyOf} from './trips';
 import type {
   Balance,
@@ -63,6 +62,7 @@ import type {
   Payslips,
   Rules,
   SavingsRecord,
+  SavingsStatement,
   SavingsStatements,
   SavingsValues,
   ShopOrder,
@@ -192,8 +192,6 @@ function noticeFromAddress(): Notice | null {
     text: `${query.get('name') ?? 'The bank'} is connected: ${query.get('count') ?? 'its'} transactions synced.`,
   };
 }
-
-const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'Something went wrong');
 
 /** What the data changes in the view: the payment list's filter, and going back to the latest period. */
 interface View {
@@ -455,14 +453,17 @@ export function useData({focus, setFocus, resetView}: View) {
   // Stores with an unsure category, in every currency: categories are per store.
   const toSort = useMemo(() => storesToSort(rows), [rows]);
 
-  /** Shows a change at once, then saves it: in the store for the owner, in the browser for a visitor. */
+  /**
+   * Shows a change at once, then saves it: in the store for the owner, in the browser for a visitor. False when it
+   * could not be saved (a notice says why).
+   */
   async function change(update: Partial<Data>, saveOnServer: () => Promise<unknown>) {
-    if (!data) return;
+    if (!data) return false;
     setData(previous => previous && {...previous, ...update});
     if (dataNow.current) dataNow.current = {...dataNow.current, ...update};
     if (data.source !== 'owner') {
       saveLocalSorting(update);
-      return;
+      return true;
     }
     // The data on screen is no longer a version the server sent: the next sync brings all of it, so a change that
     // failed to save does not stay on screen.
@@ -470,8 +471,10 @@ export function useData({focus, setFocus, resetView}: View) {
     edits.current += 1;
     try {
       await saveOnServer();
+      return true;
     } catch (error) {
       setNotice({tone: 'error', text: messageOf(error)});
+      return false;
     } finally {
       edits.current += 1;
     }
@@ -871,74 +874,6 @@ export function useData({focus, setFocus, resetView}: View) {
     await changeCategory(storeKey, key);
   }
 
-  /**
-   * Payslip and tax notice PDFs, read on the device (src/payslip.ts, src/taxNotice.ts): their figures join the ones
-   * kept, a payslip of the same month and employer or a notice of the same year replaces the one kept. A scan has no
-   * text to read: scripts/read-payslips.ts reads those.
-   */
-  async function readPayslipFiles(files: File[]) {
-    if (!data) return;
-    const [{readPdfLines}, {payslipKey, readPayslip}, {readTaxNotice}] = await Promise.all([
-      import('./pdfLines'),
-      import('./payslip'),
-      import('./taxNotice'),
-    ]);
-    const read: Payslip[] = [];
-    const notices: TaxNotice[] = [];
-    const unread: string[] = [];
-    for (const file of files) {
-      const lines = await readPdfLines(file);
-      const payslip = readPayslip(lines);
-      const notice = payslip ? null : readTaxNotice(lines);
-      if (payslip) read.push(payslip);
-      else if (notice) notices.push(notice);
-      else unread.push(file.name);
-    }
-    if (read.length > 0) {
-      const added = Object.fromEntries(read.map(payslip => [payslipKey(payslip), payslip]));
-      await change({payslips: {...dataNow.current?.payslips, ...added}}, () => savePayslips(added));
-    }
-    if (notices.length > 0) {
-      const added = Object.fromEntries(notices.map(notice => [notice.year, notice]));
-      await change({taxNotices: {...data.taxNotices, ...added}}, () => saveTaxNotices(added));
-    }
-    const months = read.map(payslip => payslip.month).sort();
-    const span =
-      months.length === 0
-        ? ''
-        : months.length === 1
-          ? ` (${periodLabel(months[0], 'month')})`
-          : ` (${periodLabel(months[0], 'month')} to ${periodLabel(months.at(-1) ?? months[0], 'month')})`;
-    const years = notices.map(notice => notice.year).sort();
-    setNotice({
-      tone: unread.length > 0 ? 'error' : 'info',
-      text: [
-        read.length > 0 ? `${read.length === 1 ? '1 payslip' : `${read.length} payslips`} read${span}.` : '',
-        notices.length > 0
-          ? `${notices.length === 1 ? 'The tax notice' : `${notices.length} tax notices`} for ${years.length === 1 ? `${years[0]} income` : `income from ${years[0]} to ${years.at(-1)}`} read.`
-          : '',
-        read.length + notices.length > 0 ? 'They are in Career.' : '',
-        unread.length > 0
-          ? `Not read: ${unread.join(', ')}. Tillroll reads payslips and tax notices with text in them (a scan has none).`
-          : '',
-      ]
-        .filter(Boolean)
-        .join(' '),
-    });
-  }
-
-  /** Payslip PDFs picked in Career. */
-  async function importPayslips(files: File[]) {
-    setBusy('import');
-    try {
-      await readPayslipFiles(files);
-    } catch (error) {
-      setNotice({tone: 'error', text: messageOf(error)});
-    } finally {
-      setBusy(null);
-    }
-  }
-
   /** A payslip taken off (see payslipKey), with an Undo in the notice: a slip of the finger costs nothing. */
   async function removePayslip(key: string) {
     const removed = data?.payslips?.[key];
@@ -985,94 +920,112 @@ export function useData({focus, setFocus, resetView}: View) {
   }
 
   /**
-   * A BPCE Vie statement (a PDF) added to the assurance vie's: its lines and values join the ones kept, a statement
-   * imported twice stays once. pdf.js and the reader load only now.
+   * Payslips and tax notices read from their PDFs: their figures join the ones kept, a payslip of the same month and
+   * employer or a notice of the same year replaces the one kept.
    */
-  async function importAssuranceVieStatement(file: File) {
-    if (!data) {
-      setNotice({tone: 'error', text: 'Import your payments first: the assurance vie statement adds to them.'});
-      return;
+  async function addCareer(payslips: Payslip[], notices: TaxNotice[]) {
+    let saved = true;
+    if (payslips.length > 0) {
+      const {payslipKey} = await import('./payslip');
+      const added = Object.fromEntries(payslips.map(payslip => [payslipKey(payslip), payslip]));
+      saved = await change({payslips: {...dataNow.current?.payslips, ...added}}, () => savePayslips(added));
     }
-    const [{readPdfLines}, {BPCE_ACCOUNT, mergeStatements, readBpceStatement}] = await Promise.all([
-      import('./pdfLines'),
-      import('./bpce'),
-    ]);
-    const read = readBpceStatement(await readPdfLines(file));
-    if (!read || read.movements.length + read.values.length === 0) {
-      setNotice({
-        tone: 'error',
-        text: `${file.name} is not a BPCE Vie statement ("Relevé de situation détaillé"): the only PDFs Tillroll reads.`,
-      });
-      return;
+    if (notices.length > 0) {
+      const added = Object.fromEntries(notices.map(notice => [notice.year, notice]));
+      const taxNotices = {...dataNow.current?.taxNotices, ...added};
+      saved = (await change({taxNotices}, () => saveTaxNotices(added))) && saved;
     }
-    const statement = mergeStatements(data.savingsStatements?.[BPCE_ACCOUNT], read);
-    const savingsStatements = {...data.savingsStatements, [BPCE_ACCOUNT]: statement};
-    await change({savingsStatements}, () => saveSavingsStatement(BPCE_ACCOUNT, statement));
-    const end = read.values.at(-1);
-    setNotice({
-      tone: 'info',
-      text:
-        `${read.contract || 'Assurance vie'}: ${read.movements.length} lines read from ${file.name}` +
-        (end ? `, its value ${money(end.value, 'EUR', true)} on ${dayLabel(end.date, true)}.` : '.') +
-        ' They are in Money, on its card.',
-    });
+    return saved;
   }
 
-  async function importFile(file: File) {
+  /** BPCE Vie statements added to the assurance vie's: their lines and values join the ones kept, each once. */
+  async function addAssuranceVie(read: SavingsStatement[]) {
+    if (read.length === 0) return true;
+    const {BPCE_ACCOUNT, mergeStatements} = await import('./bpce');
+    const before = dataNow.current?.savingsStatements;
+    const statement = read.slice(1).reduce(mergeStatements, mergeStatements(before?.[BPCE_ACCOUNT], read[0]));
+    const savingsStatements = {...before, [BPCE_ACCOUNT]: statement};
+    return change({savingsStatements}, () => saveSavingsStatement(BPCE_ACCOUNT, statement));
+  }
+
+  /**
+   * Payments read from statements added to the ones there. False when a visitor's browser does not keep them: they
+   * last until the page closes.
+   */
+  async function addTransactions(statements: ReadFiles['statements']) {
+    if (statements.length === 0) return true;
+    let kept = true;
+    if (isOwner) {
+      try {
+        for (const {transactions} of statements) await importStatement(transactions);
+      } finally {
+        await loadOwner();
+      }
+    } else {
+      // A new statement adds to the earlier ones: overlapping months keep one copy of each payment.
+      const now = dataNow.current;
+      const earlier = now?.source === 'statement' ? now.transactions : [];
+      const added = statements.flatMap(item => item.transactions);
+      const merged = [...new Map([...earlier, ...added].map(item => [item.id, item])).values()];
+      kept = saveLocalData({source: 'statement', transactions: merged});
+      const sorting = now
+        ? {
+            rules: now.rules,
+            earlierRules: now.earlierRules,
+            categories: now.categories,
+            merges: now.merges,
+            labels: now.labels,
+            trips: now.trips,
+            paymentCategories: now.paymentCategories,
+            paybacks: now.paybacks,
+            distinct: now.distinct,
+            savingsValues: now.savingsValues,
+            savingsStatements: now.savingsStatements,
+            payslips: now.payslips,
+            taxRate: now.taxRate,
+            taxNotices: now.taxNotices,
+            budgets: now.budgets,
+            savingsGoals: now.savingsGoals,
+            savingsOrder: now.savingsOrder,
+          }
+        : loadLocalSorting();
+      setData({source: 'statement', transactions: merged, ...sorting, connections: []});
+    }
+    resetView();
+    return kept;
+  }
+
+  /**
+   * Files of any kind Tillroll reads, several at once (see readFiles), each put where it belongs: payments, Career or
+   * the assurance vie's card. One notice says what was read and what was not. A scan has no text to read:
+   * scripts/read-payslips.ts reads those.
+   */
+  async function importFiles(files: File[]) {
     setBusy('import');
     try {
-      if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
-        // A payslip or a tax notice goes to Career; any other PDF is an assurance vie statement.
-        const [{readPdfLines}, {isPayslip}, {isTaxNotice}] = await Promise.all([
-          import('./pdfLines'),
-          import('./payslip'),
-          import('./taxNotice'),
-        ]);
-        const lines = await readPdfLines(file);
-        if (isPayslip(lines) || isTaxNotice(lines)) await readPayslipFiles([file]);
-        else await importAssuranceVieStatement(file);
+      const read = await readFiles(files);
+      if (!data && read.payslips.length + read.taxNotices.length + read.assuranceVie.length > 0) {
+        setNotice({tone: 'error', text: 'Import a bank statement first, on its own: the PDFs add to your payments.'});
         return;
       }
-      const transactions = await readStatement(file);
-      let kept = true;
-      if (isOwner) {
-        await importStatement(transactions);
-        await loadOwner();
-      } else {
-        // A new statement adds to the earlier ones: overlapping months keep one copy of each payment.
-        const earlier = data?.source === 'statement' ? data.transactions : [];
-        const merged = [...new Map([...earlier, ...transactions].map(item => [item.id, item])).values()];
-        kept = saveLocalData({source: 'statement', transactions: merged});
-        const sorting = data
-          ? {
-              rules: data.rules,
-              earlierRules: data.earlierRules,
-              categories: data.categories,
-              merges: data.merges,
-              labels: data.labels,
-              trips: data.trips,
-              paymentCategories: data.paymentCategories,
-              paybacks: data.paybacks,
-              distinct: data.distinct,
-              savingsValues: data.savingsValues,
-              savingsStatements: data.savingsStatements,
-              payslips: data.payslips,
-              taxRate: data.taxRate,
-              taxNotices: data.taxNotices,
-              budgets: data.budgets,
-              savingsGoals: data.savingsGoals,
-              savingsOrder: data.savingsOrder,
-            }
-          : loadLocalSorting();
-        setData({source: 'statement', transactions: merged, ...sorting, connections: []});
-      }
-      resetView();
-      const warning = kept
-        ? ''
-        : ' Your browser does not let Tillroll keep them, so they last until you close the page.';
-      setNotice({tone: 'info', text: `${transactions.length} transactions read from ${file.name}.${warning}`});
+      // The PDFs first: the payments may load everything again.
+      const careerSaved = await addCareer(read.payslips, read.taxNotices);
+      const assuranceVieSaved = await addAssuranceVie(read.assuranceVie.map(item => item.statement));
+      const kept = await addTransactions(read.statements);
+      const saved = careerSaved && assuranceVieSaved;
+      setNotice({
+        tone: read.problems.length > 0 || !saved ? 'error' : 'info',
+        text: [
+          importWords(read),
+          saved ? '' : 'Not everything could be saved: import the PDFs again.',
+          kept ? '' : 'Your browser does not let Tillroll keep them, so they last until you close the page.',
+        ]
+          .filter(Boolean)
+          .join(' '),
+      });
     } catch (error) {
-      setNotice({tone: 'error', text: messageOf(error)});
+      // Every file was read: saving them is what failed, and doing it twice keeps one copy of each.
+      setNotice({tone: 'error', text: `Not everything could be saved, import the files again: ${messageOf(error)}`});
     } finally {
       setBusy(null);
     }
@@ -1172,8 +1125,7 @@ export function useData({focus, setFocus, resetView}: View) {
     renameStore,
     editStore,
     addCategoryFor,
-    importFile,
-    importPayslips,
+    importFiles,
     removePayslip,
     removeSavings,
     setTaxRate,

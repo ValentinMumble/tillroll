@@ -6,7 +6,7 @@ interface Props {
   isOwner: boolean;
   busy: string | null;
   onSample: () => void;
-  onImport: (file: File) => void;
+  onImport: (files: File[]) => void;
   onConnect: () => void;
 }
 
@@ -32,7 +32,7 @@ export function Landing({isOwner, busy, onSample, onImport, onConnect}: Props) {
               Try it with sample data
             </button>
           )}
-          <ImportButton label="Import a statement" busy={busy === 'import'} onFile={onImport} />
+          <ImportButton label="Import statements" busy={busy === 'import'} onFiles={onImport} />
         </div>
       </div>
       <div className="landing-side">
@@ -42,7 +42,7 @@ export function Landing({isOwner, busy, onSample, onImport, onConnect}: Props) {
             <li>Revolut: in the app, open your account, tap ···, then Statement, as Excel or CSV.</li>
             <li>Crédit Coopératif: the CSV export of your account or your card.</li>
             <li>PayPal: Activity, Statements, Activity download, as CSV.</li>
-            <li>Import it here. Import more months any time: Tillroll skips what it already has.</li>
+            <li>Import it here, or several at once. Add more months any time: Tillroll skips what it already has.</li>
           </ol>
         </div>
         {!isOwner && (

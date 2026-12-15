@@ -150,8 +150,7 @@ export default function App() {
     renameStore,
     editStore,
     addCategoryFor,
-    importFile,
-    importPayslips,
+    importFiles,
     removePayslip,
     setTaxRate,
     setSavingsGoal,
@@ -377,7 +376,7 @@ export default function App() {
   );
   const dataActions = (
     <>
-      {hasData && <ImportButton label="Import statement" busy={busy === 'import'} onFile={importFile} withPdf />}
+      {hasData && <ImportButton label="Import files" busy={busy === 'import'} onFiles={importFiles} withPdf />}
       {!isOwner && data && (
         <button type="button" className="button is-quiet" onClick={clearLocal}>
           {data.source === 'sample' ? 'Leave sample' : 'Remove data'}
@@ -517,7 +516,7 @@ export default function App() {
             isOwner={isOwner}
             busy={busy}
             onSample={showSample}
-            onImport={importFile}
+            onImport={importFiles}
             onConnect={() => setDialog({type: 'banks'})}
           />
         </main>
@@ -686,7 +685,7 @@ export default function App() {
                       taxNotices={data?.taxNotices ?? {}}
                       onTaxRate={rate => void setTaxRate(rate)}
                       busy={busy === 'import'}
-                      onAdd={files => void importPayslips(files)}
+                      onAdd={files => void importFiles(files)}
                       onRemove={key => void removePayslip(key)}
                       grants={data?.grants ?? {}}
                     />

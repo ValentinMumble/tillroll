@@ -179,6 +179,9 @@ checking the card: Amazon, Apple, a hotel) is left out. A transfer to one's acco
 move to the livret, though it names the holder like one. Only Revolut gives the time of a payment (in its id): the other
 banks give the day.
 
+**Import files** takes statements, payslips, tax notices and BPCE Vie's PDFs, several at once: each goes where it
+belongs, and one that cannot be read leaves the others alone.
+
 Statements fill the history before a bank's sync starts (where they overlap, the synced rows win, bank by bank).
 Import Revolut's (Excel or CSV), Crédit Coopératif's CSV export, or PayPal's activity download (paypal.com, Activity,
 Statements, Activity download, as CSV; in English or French). Crédit Coopératif's export uses the bank's own
@@ -239,16 +242,16 @@ few background syncs a day (often 4); syncs you start from the page do not count
 ## Assurance vie statements
 
 BPCE Vie's yearly "Relevé de situation détaillé" (one PDF a year, from the insurer's site) lists every payment, fee,
-interest and switch between funds, and the value fund by fund. Import statement takes it: Tillroll reads it in the
+interest and switch between funds, and the value fund by fund. Import files takes it: Tillroll reads it in the
 browser (pdf.js, loaded only then; the PDF never leaves the device), adds its lines and values to the assurance vie's,
 and keeps a statement imported twice once. The contract number is left out. Import each year's when it comes, or
-several years one after the other. The payments they list before the bank data count as paid in, and their values
+several years at once. The payments they list before the bank data count as paid in, and their values
 join the ones typed.
 
 ## Payslips
 
 French payslips (bulletins de paie) and income tax notices (avis d'impôt) go to Career: Add payslips or Add tax
-notices there, or Import statement, takes their PDFs. Tillroll reads them in the browser and keeps the figures only
+notices there, or Import files, takes their PDFs. Tillroll reads them in the browser and keeps the figures only
 (for a payslip: gross, base salary, bonuses and on-call, contributions, taxable, income tax, net, the employer and the
 job; for a notice: the year's salaries, taxable income, tax, what pay took and the balance), never a name, a number or
 an address. It knows Akeneo's two payslip layouts and Sage's. A scan has no text: `node scripts/read-payslips.ts
@@ -276,7 +279,7 @@ owner sends them with `PUT /api/sorting?part=grants`.
   the usual values: euros, booked, from a statement), the pending ones from the last sync, and the owner's choices
   saved by `sorting`. `data` also reads Colisée's `colisee:orders`
   (read only, `_lib/orders.ts`), and `src/orders.ts` matches them to payments.
-- `src/`: the React page. `statement.ts` reads the Revolut files, `stores.ts` and `categories.ts` name and sort the
+- `src/`: the React page. `importFiles.ts` tells imported files apart, `statement.ts` reads the banks', `stores.ts` and `categories.ts` name and sort the
   payments, `rows.ts` turns them into rows (moves between one's own accounts and refunds paired), `report.ts` builds
   the totals, the chart series and the insights, `sample.ts` makes the sample data. `useData.ts` holds the data and
   saves every change; `App.tsx` picks the view, the period and the dialogs. The styles are in `src/styles/`, listed in

@@ -3,14 +3,14 @@ import {useRef} from 'react';
 interface Props {
   label: string;
   busy: boolean;
-  onFile: (file: File) => void;
+  onFiles: (files: File[]) => void;
   className?: string;
-  /** Also a BPCE Vie assurance vie statement (a PDF), once there is data for it to join. */
+  /** Also PDFs (payslips, tax notices, BPCE Vie statements), once there is data for them to join. */
   withPdf?: boolean;
 }
 
-/** A button that opens the file picker for a statement: a bank's (CSV or Excel), or an assurance vie's (PDF). */
-export function ImportButton({label, busy, onFile, className = 'button', withPdf = false}: Props) {
+/** A button that opens the file picker, for one file or several: statements (CSV or Excel), and PDFs. */
+export function ImportButton({label, busy, onFiles, className = 'button', withPdf = false}: Props) {
   const input = useRef<HTMLInputElement>(null);
   return (
     <>
@@ -21,13 +21,14 @@ export function ImportButton({label, busy, onFile, className = 'button', withPdf
         ref={input}
         type="file"
         hidden
+        multiple
         accept={`.csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet${
           withPdf ? ',.pdf,application/pdf' : ''
         }`}
         onChange={event => {
-          const file = event.target.files?.[0];
+          const files = [...(event.target.files ?? [])];
           event.target.value = '';
-          if (file) onFile(file);
+          if (files.length > 0) onFiles(files);
         }}
       />
     </>
