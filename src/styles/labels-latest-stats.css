@@ -267,6 +267,7 @@
 .latest-day {
   color: var(--muted);
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 

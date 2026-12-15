@@ -125,11 +125,13 @@
 }
 
 @media (min-width: 561px) {
-  .payment-day > .seen-time {
+  .payment-day > .seen-time,
+  .latest-day > .seen-time {
     position: relative;
   }
 
-  .payment-day > .seen-time .seen-about {
+  .payment-day > .seen-time .seen-about,
+  .latest-day > .seen-time .seen-about {
     position: absolute;
     right: 100%;
   }

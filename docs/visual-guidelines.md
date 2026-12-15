@@ -263,8 +263,8 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   then what the bank writes, with the bank's name, in the monospaced type.
 - A payment the bank gives no time for (Boursorama gives only the day) shows, wherever a time goes, "~15:05": when
   the sync first saw it that day (`PaymentTime`), in the time's own `--muted` style. Once booked it
-  keeps the time of its pending one. Seen on a later day, it shows none.
-  In a column of times the ~ hangs before the time, so the digits line up.
+  keeps the time of its pending one. Seen on a later day, it shows none. In every column of times (Payments, Latest
+  payments, a calendar day) the ~ hangs before the time and the digits are tabular, so they line up.
 - Edit categories shows each group as a block, in the groups' order, then "Not spending": a heading (the group's
   colour dot, emoji, name and how many it holds) over its categories as chips tinted in its colour (grey when not
   spending), like the category picker's. A tap on a chip outlines it and opens its fields under the group's chips,
