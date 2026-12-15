@@ -925,8 +925,8 @@
   margin: 0 20px;
 }
 
-/* Net worth's Reorder accounts: a link under the bar, then the open accounts in order, each with a round ↑ and ↓ like
-   the period stepper's, saved at each move, and Done. */
+/* Net worth's Reorder accounts: a link under the bar, then the open accounts in order, each with a round ↑ and ↓,
+   saved at each move, and Done. */
 .account-order-open {
   justify-self: start;
   margin-top: 4px;

@@ -1,6 +1,8 @@
 import {useState} from 'react';
 import type {Grain} from '../periods';
 import {type Pace, timeAndMoney} from '../report';
+import {counter} from '../keypad';
+import {Readout} from './Digits';
 
 interface Props {
   pace: Pace;
@@ -104,8 +106,8 @@ function Reel({at, share, className}: {at: number; share: number; className: str
 /**
  * Time against money as a tape deck's two reels: on the left, how much of a usual period was spent (blue, orange past
  * it), on the right, how much of the period has gone (white). More tape on the left than on the right: spending faster
- * than the period goes. Each is named under it in a few words: the amounts are in the figures above. A tap rolls the
- * reels over each other for a moment, to compare them, then apart again.
+ * than the period goes. Under them, the deck's counters give both in percent, the day and the days left: the amounts are
+ * in the figures above. A tap rolls the reels over each other for a moment, to compare them, then apart again.
  */
 export function PaceReels(props: Props) {
   const [meeting, setMeeting] = useState(false);
@@ -141,13 +143,12 @@ export function PaceReels(props: Props) {
           </g>
         </svg>
       </button>
-      <figcaption className="reel-words" aria-hidden="true">
-        <span>
-          <strong>{percent(moneyShare)}</strong> of a usual {word}
-        </span>
-        <span>
-          <strong>{percent(timeShare)}</strong> · {gone}
-        </span>
+      {/* The deck's counters. The button above says the same in words, for a screen reader. */}
+      <figcaption className="reel-counters" aria-hidden="true">
+        <Readout label="% of usual" value={counter(moneyShare * 100)} />
+        <Readout label="Day" value={counter(props.pace.days - left)} />
+        <Readout label="Days left" value={counter(left)} />
+        <Readout label={`% of ${word}`} value={counter(timeShare * 100)} />
       </figcaption>
     </figure>
   );

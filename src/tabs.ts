@@ -47,6 +47,9 @@ export const GROUP_LABELS: Record<TabGroup, string> = {spending: 'Spending', mor
 export const MENU_ONLY: Tab[] = ['calendar', 'money', 'career', 'trips', 'stats'];
 export const PHONE_TABS = TABS.filter(item => !MENU_ONLY.includes(item.key));
 
+/** The views the period bar says nothing about: the calendar and the fun stats pick their own year, the others show all. */
+export const OWN_PERIODS: Tab[] = ['calendar', 'career', 'trips', 'stats'];
+
 /** A view from the address's #: older names lead to the view that took their place. */
 export function tabOf(name: string): Tab | null {
   if (name === 'savings') return 'money';

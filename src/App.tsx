@@ -33,7 +33,6 @@ import {StoreEditor} from './components/StoreEditor';
 import {TabBar} from './components/TabBar';
 import {Toolbar} from './components/Toolbar';
 import {TripsView} from './components/TripsView';
-import {isHomeScreenApp} from './device';
 import type {Pair} from './duplicates';
 import {taxPutAsideBy} from './career';
 import {type Grain, periodEnd, periodOf, periodStart, shiftPeriod, today} from './periods';
@@ -46,7 +45,7 @@ import {FreshPayments} from './freshPayments';
 import {CategorySuggestions, ordersByPayment, PaymentOrders, suggestCategories} from './orders';
 import {TripLabels} from './tripLabels';
 import {tripNames} from './trips';
-import {MENU_ONLY, type Tab, tabOf, TABS} from './tabs';
+import {MENU_ONLY, OWN_PERIODS, type Tab, tabOf, TABS} from './tabs';
 import type {CategoryKey} from './types';
 import {useData} from './useData';
 
@@ -97,7 +96,6 @@ function placeFromHistory(): Place {
  * currency and the filter picked here, with the dialogs that change it.
  */
 export default function App() {
-  const [homeScreenApp] = useState(isHomeScreenApp);
   const [grain, setGrain] = useState<Grain>(loadGrain);
   // How far back the period chart goes: 1, 2 or 3 times its usual length.
   const [chartSpan, setChartSpan] = useState(loadChartSpan);
@@ -300,6 +298,13 @@ export default function App() {
     setChosenPeriod(next);
   }
 
+  /** A month or a year picked by itself (the keypad, a calendar's month), whatever the length shown before. */
+  function openPeriod(nextGrain: Grain, next: string) {
+    setGrain(nextGrain);
+    saveGrain(nextGrain);
+    changePeriod(next);
+  }
+
   /** Narrows the payment list to a category or a store, and opens it. */
   function focusOn(next: Focus | null) {
     setFocus(next);
@@ -416,7 +421,6 @@ export default function App() {
         {/* The owner's banks, each with its last sync: too long for a phone's header, they open the ⋯ menu there. */}
         {status && <span className="status">{status}</span>}
         {reconnectActions}
-        {!homeScreenApp && syncButton}
         {/* The views first (the phone's tab bar has only four), then the data and the account, after a rule. */}
         <Menu label="More">
           {hasData &&
@@ -435,7 +439,7 @@ export default function App() {
             ))}
           {hasData && <hr className="menu-rule" />}
           {bankStatus && <div className="menu-status">{bankStatus}</div>}
-          {homeScreenApp && canSync && (
+          {canSync && (
             <button type="button" className="button is-quiet" disabled={busy !== null} onClick={() => void sync()}>
               {busy === 'sync' ? 'Syncing…' : 'Sync now'}
             </button>
@@ -567,11 +571,17 @@ export default function App() {
           canGoBack={period > firstPeriod}
           canGoForward={period < latestPeriod}
           onToday={period < latestPeriod ? () => changePeriod(latestPeriod) : undefined}
+          onPick={openPeriod}
+          firstDay={firstDay}
+          lastDay={lastDay}
+          onSync={canSync ? () => void sync() : undefined}
+          syncing={busy === 'sync'}
+          busy={busy !== null}
           currencies={currencies}
           currency={currency}
           onCurrency={changeCurrency}
           fetching={fetching}
-          periods={tab !== 'calendar'}
+          periods={!OWN_PERIODS.includes(tab)}
         />
 
         <main className="view">
@@ -654,9 +664,7 @@ export default function App() {
                       labelNames={labelNames}
                       onLabels={changes => void setLabels(changes)}
                       onOpenMonth={month => {
-                        setGrain('month');
-                        saveGrain('month');
-                        changePeriod(month);
+                        openPeriod('month', month);
                         setFocus(null);
                         setTab('overview');
                         window.scrollTo({top: 0});

@@ -21,7 +21,8 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   (`--up` for more spending, `--down` green for less) always comes with an arrow. `--up` is for text; a shape (a bar, a
   budget gone over) takes `--up-fill`, brighter.
 - The look is **a small machine in the spirit of Teenage Engineering's**, on every screen: a matte grey case (`--page`,
-  light grey or near black), keys that stand a little proud of it, a black screen for the receipt, and emojis on knobs.
+  light grey or near black), keys that stand a little proud of it, a black screen for the receipt, emojis on knobs, and,
+  from a CD player, red digits and square keys in a black bed (`machine.css`).
   Nothing is see-through but the phone's dock, and nothing has a fill it does not need: hairlines (`--line`) part the
   page.
 - **The phone's dock is the one thing in glass** (`.tabbar`), the same recipe as the docks of Statva, Chords and hk: a
@@ -31,13 +32,22 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   the dark mode's glass (`is-over-screen`), so its labels stay readable in light mode. Solid with "Reduce transparency",
   and the lens jumps with Reduce Motion.
 - **The receipt is the screen**: black in both modes (the `.receipt` block of tokens), in a thin frame
-  (`--screen-edge`, `--screen-rim`). It is the only black surface.
+  (`--screen-edge`, `--screen-rim`). It is the only large black surface: the others are the small windows of the red
+  digits and the beds of the square keys (`--bed`), the same black in both modes.
+- **Red digits (`Digits`, `--digit`) are for counts and dates**: a day, a year, a percent, a number of payments, and an
+  amount only while it is typed on a keypad. An amount of money is always in thin type. They sit on black only: straight
+  on the receipt (`Readout`, its name over a hairline), or in a small window on the case (`windowed`). The bars not lit
+  show faintly, and what they say is read out from a label, not from the digits.
+- **Square keys (`PadKey`, `.pad`) move or type**: black for a direction, a digit or a month, light grey for what helps
+  (Today, Clear, No budget), blue (`--pad-blue`) for the one that does the job (Sync, Save), one blue key at most in
+  sight. Off, a key keeps its colour, darker. Everything else stays an ordinary key: a choice, a filter, a link.
 - **Keys** (buttons, switches, chips, the sidebar's tabs): `--key` with a `--edge` outline, a light on
   top and a short shadow under (`--lift`). A key that can be on carries a small light at its top left (beside its word
   on a low one): `--led-off`, orange when on, with the key pressed in (`--key-on`, no shadow). A dialog's main action is
   a key filled with ink (`--accent-fill`, `--on-accent`). A field is cut into the case (`--well`).
 - **Orange (`--orange`) is only for what is on or needs a look**: a key's light, a count of payments or stores to
-  check. Text on it is dark (`--on-orange`). Never a title, a link or a decoration.
+  check, the month picked on the disc, and the logo's knob. Text on it is dark (`--on-orange`). Never a title, a link or
+  a decoration.
 - **A category is its emoji in a ring** (`Ring`, `.ring`): a disc (`--face`) in a ring filled from the lower left like a
   knob's lights, in the category's colour, as far as its share. The share is of the biggest
   on the overview's knobs and for a store, of all that was spent on a mixer's channel, of its group for a category, and
@@ -64,11 +74,12 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   hold up the first screen. Amounts, days and times stay in the body type with even-width digits.
 - The wordmark is thin Helvetica: tillroll. The phone's large titles match it: tillroll on the overview, the view's
   name on the others.
-- In the app the logo is the icon's knob, in `--ink`, in a ring of `--cat-1`, `--cat-2` and `--cat-3`
-  (`src/components/Logo.tsx`): it only shows while something loads. The browser tab, too small for a knob, shows three
-  bars in those colours (`public/favicon.svg`).
+- In the app the logo is the icon's orange knob (`src/components/Logo.tsx`), always beside the tillroll name. While
+  something loads, its ring lights up around it (`--cat-1`, `--cat-4`, `--cat-3`: no orange, the knob has it) and the
+  knob turns back and forth; beside another view's title it shows only then. The browser tab, too small for a knob,
+  shows three bars (`public/favicon.svg`).
 - The app icon (the iPhone's home screen and the web app, `public/apple-touch-icon.png` and `public/icon.png`) is a
-  white knob on the dark case, its mark black, in a ring filled by the first three categories' colours, full bleed
+  orange knob on the dark case, its mark black, in a ring filled by three categories' colours, full bleed
   (iOS rounds it). It is drawn in `design/app-icon.svg`: change that, then run `sh design/render-icons.sh`
   (headless Chrome, macOS) to render both PNGs.
 - The home-screen app has no launch image (`apple-touch-startup-image`): iOS takes one away on its own clock, and when
@@ -125,6 +136,10 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   from savings) is a bar up from a middle line or down below it. In Money's kept columns, the savings' part is yellow
   (`--saved`) against the middle line and the bank's part beyond it, 2px apart; each part goes up or down on its own (a
   month that took from the bank to save draws yellow up and orange down), and the tooltip splits the savings by account.
+- Fun stats opens on **a year on a disc** (`YearDisc`): a bar for each month from the hub out, January at the top,
+  against the year's dearest, which is orange and named with its amount beside the disc. A tap (or the pointer) picks
+  another month, its whole slice being the target. Two square keys change the year and its disc spins into place (it
+  fades in with Reduce Motion); red digits give the year, its payments and its stores.
 - Money shows no pay chart: pay month by month is Career's, from the payslips (gross, tax, net, base salary and raises).
 - Career shows the payslips and the tax notices. A card with the latest base salary, the net after tax and the job. Then
   "Income tax in 2026, taxed alone": the latest year's income tax for one person taxed alone
@@ -177,7 +192,8 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   goal", or how far it got, "€540 of €800 goal" (money taken back from savings shows as less than nothing: "−€500 of
   €800 goal"). The goal sits at the right of the columns' name: a link with this month's ("Savings goal €1,200 a month",
   or "Set a savings goal") that opens, under it, each change from the month it starts (newest first, each with a ×) and
-  a form (the month, the amount, Set, Done; 0 is no goal from then). Under the chart, a Savings goal card turns the goal
+  "Change the goal", the amount keypad with the month it starts from (No goal: none from then), opened at once when
+  there is no goal yet. Under the chart, a Savings goal card turns the goal
   into a game for the chosen period's year (this year's for All time; none for a year with no goal): what went toward
   the goals as its total, "of €9,600" beside it, a 10px `--saved` bar on `--fill` with a 2px `--ink` mark where the
   goals' pace is by today, then "€479 ahead of pace" in green or "€656 behind pace" in red (a year over: "✓ The year
@@ -189,8 +205,8 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   card shows, under its total, freedom days: "412 days" in 17px bold `--ink`, "of freedom" in `--ink-soft`, what this
   month added ("+31 this month" in green, or less in red) and an ⓘ saying how it is worked out (what one owns over a
   usual day's spending, the last 12 months'). Then where the money is: one bar split by account, the savings in the
-  order chosen with "Reorder accounts" under the bar (a list of the open accounts, each with a round ↑ and ↓ like the
-  period stepper's, saved at each move, then Done; the cards below and the savings everywhere follow it), each part with
+  order chosen with "Reorder accounts" under the bar (a list of the open accounts, each with a round ↑ and ↓, saved at
+  each move, then Done; the cards below and the savings everywhere follow it), each part with
   its bank's letter where it fits (in the bank's colour on a round `--surface` chip, like a logo), the bank's in `--bar`
   and the savings' in `--saved`, each next account of a side a lighter shade (in the order the sides list them, never by
   amount, so an account keeps its colour; hovered or tapped, a part says its account, amount, share and where the amount
@@ -289,6 +305,15 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   merged names, look-alike stores) goes in `<details className="fold" open>`: one quiet line each with a chevron, under a hairline,
   open at first and folded with a tap.
 
+### Keypads
+
+- **An amount set on its own is typed on a keypad** (`AmountKeypad`: a budget, the savings goal): what it is for, the
+  amount in red digits as it is typed, then the digits with Clear and "No budget" in grey and a tall blue Save. A
+  computer's own keys type on it too. A form with several fields keeps its text fields.
+- **The date in the period bar opens the keypad of months** (`PeriodKeypad`): the year in red digits with a key each
+  side, the twelve months (the one on show lit, one with no payments off), and "All of 2026".
+- Keys are 58px tall at least; three columns of months on a phone, four on a computer.
+
 ### Lists of stores, payments, labels
 
 - A row is: the name (in `--ink`, 500), then `N payments · €X` in `.muted`, then its action as a `.link-button` at
@@ -353,11 +378,12 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    tall), the period's spending day by day against the one before (`PaceCompare`: last month dashed `--muted` for all
    its days, this one `--bar-strong` over a fill fading to nothing, up to today with a dot, or whole with no dot once
    the period is over; no key, a day's tooltip under the finger names both: "This month" and "Last month", or the two
-   months in short, "Nov" and "Oct"). Then a tape deck's two reels (`PaceReels`), drawn as real ones: the tape wound on each shows through its wheel's
+   months in short, "Nov" and "Oct"). Beside the large number, when it is what was kept, **a level meter** (`LevelMeter`):
+   two columns of red lights, In and Out, on one scale, the larger one full. Then a tape deck's two reels (`PaceReels`), drawn as real ones: the tape wound on each shows through its wheel's
    three windows, and runs under two rollers and through the head to the other. The left one fills with how much of a
    usual period was spent (`--bar-strong`, `--orange` past it), the right one with how much of the period has gone
-   (`--ink`); each says its percent in a few words under it, and nothing more: the amounts and how the spending compares
-   are in the money list. A tap rolls the two over each other, holds them a second to compare, and rolls them apart (a
+   (`--ink`). Under them, a tape deck's four counters in red digits: % of usual, day, days left, % of month (of week, of
+   year). The amounts and how the spending compares are in the money list. A tap rolls the two over each other, holds them a second to compare, and rolls them apart (a
    fade in place with Reduce Motion). With no reels, one grey line says the day and the days left
    ("Day 18 of 31 · 13 days left"). While the period waits for its pay (less than half of what usually comes in, see
    `waitingForPay`) or nothing came in, the large number is what was spent instead, how it compares under it, and the
@@ -395,7 +421,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    fast, with "All budgets" to Categories, where they are all set), fixed and flexible, regular payments, insights.
    Money in and out lives in Money, above the savings.
 6. A budget's row: its category (dot, emoji, name), "€300 of €500", the bar with a tick where spending would be by
-   today on pace (said once above the bars), and one short word: On pace, Spending fast, €40 over, or €200 under for a
+   today on pace (said once above the bars), a pencil that opens its keypad, and one short word: On pace, Spending fast, €40 over, or €200 under for a
    past period. A week or all time has no budgets: the card says so with "See this month".
 
 ## Phone (560px and below)
@@ -414,7 +440,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   in the header next to the logo (the wordmark, tillroll, on the overview; the view's name on the others), and taps
   that dim a button or grey a row while pressed. The first card's title that says the view's name again
   (`.view-title`) is hidden there, still read by a screen reader.
-- Every tap target is 44px at least: the stepper's arrows and the chips look smaller, and take the rest around them.
+- Every tap target is 44px at least: the chips look smaller, and take the rest around them.
 - Two tiles a row for the facts (Fun stats, Trips, Your year), smaller; two months a row in the calendar, under "Tap a
   day to see its payments"; a table keeps the columns that fit and never scrolls sideways (`.is-wide` columns go).
 - The views come in two groups. Spending: Overview, Payments, Categories, Stores, Calendar (where the money goes, period
@@ -423,7 +449,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   groups under small headings like a card's title; the phone's tab bar holds Overview, Payments, Categories and Stores,
   and its ⋯ menu the rest: the views first, then after a rule the sync, the currency, the banks and the data. An old
   address keeps working: #savings opens Money.
-- Calendar picks its own year: the period bar keeps only the currency there (or nothing but the moving logo).
+- Calendar and Fun stats pick their own year, Career and Trips show everything (`OWN_PERIODS`): no period bar there,
+  only the currency (or nothing but the moving logo).
 - A payment Colisée knows the order of (the owner's shop and second-hand orders, matched by shop, amount and date)
   shows that order's photo before its tags: a 28px rounded square (22px on a phone, on the second line) with a faint
   `--line` ring so a product shot on white stays apart from the card, the order's title on hover, and a tap opens the
@@ -449,8 +476,10 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   show whole), "to check" and Filters, which opens the sort, the switches ("Not spending": money in and payments
   ignored; "My accounts"; "Money in", on at first, off to list only money going out), the category and the bank under
   them, with a count of the ones not at their usual setting.
-- On a phone the period bar is one row: the lengths on the left, the stepper on the right. Keep it narrow enough for
-  a 360px screen.
+- The period bar is a player's: the lengths (week, month, year, all), then the date in red digits and the transport
+  keys, back, forward, Today in grey and Sync in blue (a wide screen has Sync in its sidebar). The date's window has one
+  width, so the keys never move from one length to another. On a phone it takes two rows, each the screen's width: the
+  lengths, which scroll away, then the date and the keys, which stay at the top. It fits a 320px screen.
 - Anything a row's buttons do on a computer must also be reachable from the sheet or the store's dialog: the sheet
   for one payment holds its labels too.
 - The category sheet for one payment asks where the choice applies in one switch, equal parts side by side: Whole
@@ -467,8 +496,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   "Syncing" until it is done. The logo's knob turns up as the finger pulls, then back and forth. The
   logo is the one loader, never a spinner, and one moves at a time: scrolled down, the circle under the period bar
   takes over from it.
-- So the home-screen app's header has no Sync button: a pull syncs, and "Sync now" stays in the ⋯ menu. A Safari tab
-  keeps the button, since Safari's own pull only reloads the page.
+- The header has no Sync button: the period bar's blue key syncs (its light blinks meanwhile), so does a pull in the
+  home-screen app, and "Sync now" stays in the ⋯ menu for the views without that bar.
 - The owner's banks show one a row above Sync (the sidebar, the ⋯ menu): the bank's letter, its name, and on the
   right when it last synced in `--muted` ("5 min ago"; "Access expired" in `--up`). Disconnecting is rare and lives in
   the Banks dialog ("Manage banks"), never as links under the buttons.

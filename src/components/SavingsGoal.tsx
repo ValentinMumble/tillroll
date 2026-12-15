@@ -1,8 +1,9 @@
 import {useState} from 'react';
-import {money, parseAmount} from '../format';
+import {money} from '../format';
 import {periodLabel, shiftPeriod} from '../periods';
 import {goalFor} from '../savings';
 import type {SavingsGoals} from '../types';
+import {AmountKeypad} from './AmountKeypad';
 
 interface Props {
   goals: SavingsGoals;
@@ -15,85 +16,85 @@ interface Props {
 
 /**
  * The monthly savings goal, beside the kept columns' name: this month's, as a link. Opened, each change with the month
- * it starts from, newest first (each taken off with its ×), and a form to set one from a month on: 0 is no goal.
+ * it starts from, newest first (each taken off with its ×), and the keypad to set one from a month on. With no goal yet
+ * the link opens the keypad at once.
  */
 export function SavingsGoal({goals, thisMonth, currency, onSave}: Props) {
   const [open, setOpen] = useState(false);
+  const [keypad, setKeypad] = useState(false);
   const [month, setMonth] = useState(thisMonth);
-  const [amount, setAmount] = useState('');
   const now = goalFor(goals, thisMonth);
-  if (!open) {
-    return (
-      <button type="button" className="link-button" onClick={() => setOpen(true)}>
-        {now ? `Savings goal ${money(now, currency)} a month` : 'Set a savings goal'}
-      </button>
-    );
-  }
   const changes = Object.entries(goals).sort(([first], [second]) => (first < second ? 1 : -1));
   // A year ahead to three years back, newest first.
   const months = Array.from({length: 48}, (_item, index) => shiftPeriod(thisMonth, 'month', 12 - index));
-
-  function set() {
-    const value = parseAmount(amount);
-    if (value === null || value < 0) return;
-    onSave(month, value);
-    setAmount('');
+  const inForce = goalFor(goals, month);
+  const keys = keypad && (
+    <AmountKeypad
+      title="Savings goal"
+      hint="What to put in savings each month, from the month picked on."
+      label={`${currency} a month`}
+      current={inForce}
+      onSave={amount => onSave(month, amount)}
+      none="No goal"
+      onNone={inForce ? () => onSave(month, 0) : undefined}
+      onClose={() => setKeypad(false)}
+    >
+      <select
+        className="select"
+        aria-label="From the month"
+        value={month}
+        onChange={event => setMonth(event.target.value)}
+      >
+        {months.map(item => (
+          <option key={item} value={item}>
+            From {periodLabel(item, 'month')}
+          </option>
+        ))}
+      </select>
+    </AmountKeypad>
+  );
+  if (!open || changes.length === 0) {
+    return (
+      <>
+        <button
+          type="button"
+          className="link-button"
+          onClick={() => (changes.length > 0 ? setOpen(true) : setKeypad(true))}
+        >
+          {now ? `Savings goal ${money(now, currency)} a month` : 'Set a savings goal'}
+        </button>
+        {keys}
+      </>
+    );
   }
 
   return (
     <div className="goal-panel">
-      {changes.length > 0 && (
-        <ul className="goal-list">
-          {changes.map(([from, value]) => (
-            <li key={from}>
-              <span>From {periodLabel(from, 'month')}</span>
-              <span className="goal-amount">{value > 0 ? `${money(value, currency)} a month` : 'No goal'}</span>
-              <button
-                type="button"
-                className="link-button"
-                aria-label={`Take off the goal from ${periodLabel(from, 'month')}`}
-                onClick={() => onSave(from, null)}
-              >
-                ×
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <form
-        className="goal-form"
-        onSubmit={event => {
-          event.preventDefault();
-          set();
-        }}
-      >
-        <select
-          className="select"
-          aria-label="From the month"
-          value={month}
-          onChange={event => setMonth(event.target.value)}
-        >
-          {months.map(item => (
-            <option key={item} value={item}>
-              From {periodLabel(item, 'month')}
-            </option>
-          ))}
-        </select>
-        <input
-          className="text-input"
-          inputMode="decimal"
-          aria-label="Savings goal a month (0 for none)"
-          placeholder={`A month, ${currency}`}
-          value={amount}
-          onChange={event => setAmount(event.target.value)}
-        />
-        <button type="submit" className="button" disabled={!amount.trim()}>
-          Set
+      <ul className="goal-list">
+        {changes.map(([from, value]) => (
+          <li key={from}>
+            <span>From {periodLabel(from, 'month')}</span>
+            <span className="goal-amount">{value > 0 ? `${money(value, currency)} a month` : 'No goal'}</span>
+            <button
+              type="button"
+              className="link-button"
+              aria-label={`Take off the goal from ${periodLabel(from, 'month')}`}
+              onClick={() => onSave(from, null)}
+            >
+              ×
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="goal-actions">
+        <button type="button" className="button" onClick={() => setKeypad(true)}>
+          Change the goal
         </button>
         <button type="button" className="link-button" onClick={() => setOpen(false)}>
           Done
         </button>
-      </form>
+      </div>
+      {keys}
     </div>
   );
 }

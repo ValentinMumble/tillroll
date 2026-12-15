@@ -32,11 +32,13 @@ that come back every month.
 
 The screenshots show the sample data (Try it with sample data on the first screen), in your theme, light or dark.
 
-Eight views, under a period bar that stays at the top: in a sidebar on wide screens; on a phone, a tab bar holds
+Eight views, under a period bar like a CD player's (the date in red digits, which opens a keypad of months, then back,
+forward, today and sync) that stays at the top: in a sidebar on wide screens; on a phone, a tab bar holds
 Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, Money, Trips and Fun stats:
 
 - **Overview**: what you kept, as a till roll of money in, spent (day by day against the month before, past months
-  too), savings and what stayed in the bank, then what to put aside (the income tax when pay takes none, and the savings
+  too), savings and what stayed in the bank, with a level meter of what came in and went out and two tape reels with
+  their counters (how much of a usual month is spent, how far the month is), then what to put aside (the income tax when pay takes none, and the savings
   goal on top), each ticked once savings cover it; beside the balances, the
   income tax in one line (what the year still needs, and why); the chart (spending, with what went to savings beside
   it), the categories as knobs, the top stores, the budgets to watch, the latest payments (each with its category to change, new
@@ -47,7 +49,7 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   days, like a trip, and its payments can get one label together, unticking the ones that do not belong. A month's
   name opens it in the overview.
 - **Categories**: the total, each group of categories (Food, Hobbies...) as a channel of a mixer, a tap showing its trend and its
-  categories, the budgets, and the **Labels**: each label with its total, payments and dates, to open, and after Edit, to make a
+  categories, the budgets (typed on a keypad), and the **Labels**: each label with its total, payments and dates, to open, and after Edit, to make a
   trip, rename or delete everywhere. **Trends** shows a small bar chart per category
   instead (twelve months in the month view, each its own scale, two by two on a phone); one opens the category: its
   month by month, its average and where the money went over the last twelve months.
@@ -76,7 +78,7 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   options (how many can be bought now), and time on Pôle Emploi; every payslip.
 - **Trips**: the labels marked as trips, on a map and side by side (what each cost, by category and by day), then the
   train tickets.
-- **Fun stats**: your year in a few numbers, an average day by weekday, spending by hour, the biggest day, the longest
+- **Fun stats**: each year on a disc, month by month, your year in a few numbers, an average day by weekday, spending by hour, the biggest day, the longest
   runs with and without spending, the most loyal store, coffees, hobbies, the payday effect.
 
 A payment shows its time when the source gives one: statements do, and a synced Revolut payment carries it in its id
@@ -155,7 +157,7 @@ payments with an order: an Amazon order of bike pedals goes to Bike, not to Amaz
 
 In Safari, Share, then Add to Home Screen: Tillroll opens full screen like an app, with a tab bar for its four
 sections (Overview, Payments, Categories, Stores), and a swipe sideways slides between them. Tillroll looks like
-a small machine on every screen (a grey case, keys with a light, a black screen, emojis on knobs), in light and in
+a small machine on every screen (a grey case, keys with a light, a black screen, red digits, emojis on knobs), in light and in
 dark; on a phone it also has large titles, and sheets that rise from the bottom and close with a swipe down anywhere on them. A home-screen app keeps its own cookies,
 apart from Safari's: the owner enters their key once there, through the Owner key link at the bottom of the page.
 On opening (until something is tapped) and coming back to the front (at most once a minute), it reloads itself when

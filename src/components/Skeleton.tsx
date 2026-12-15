@@ -21,8 +21,8 @@ export function OverviewSkeleton() {
   return (
     <div className="skeleton-view" role="status" aria-busy="true" aria-label="Loading your spending">
       <div className="skeleton-toolbar">
-        <span className="skeleton is-pill" style={{width: 'min(300px, 56%)'}} />
-        <span className="skeleton is-pill" style={{width: 'min(170px, 34%)'}} />
+        <span className="skeleton is-pill" />
+        <span className="skeleton is-pill" />
       </div>
       <section className="receipt">
         <span className="skeleton is-line" style={{width: '24%'}} />

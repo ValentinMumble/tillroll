@@ -1,0 +1,525 @@
+/* The parts borrowed from a tape machine and a CD player: red digits, square keys in a black bed, keypads, a level
+   meter and the year's disc. Black, red and blue plastic in both modes. */
+
+/* Red digits, as high as --size: the bars that are lit glow, the others show faintly. On black only. */
+.digits {
+  --size: 18px;
+  display: block;
+  width: auto;
+  height: var(--size);
+  overflow: visible;
+  filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--digit) 55%, transparent));
+}
+
+.digits path,
+.digits circle {
+  fill: var(--digit);
+}
+
+.digits path:not(.is-lit) {
+  opacity: 0.1;
+}
+
+/* A number under its name: a hairline between them on the screen, a black window under the name on the case. */
+.readout {
+  display: grid;
+  justify-items: start;
+  gap: 7px;
+}
+
+.readout-label {
+  width: 100%;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--axis);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.readout.is-windowed {
+  gap: 2px;
+}
+
+.readout.is-windowed .readout-label {
+  padding-bottom: 0;
+  border: 0;
+}
+
+.is-windowed .readout-window {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: var(--bed);
+  box-shadow: 0 1px 0 var(--bed-edge);
+}
+
+/* A square key in its black bed. */
+.pad {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 3px solid var(--bed);
+  border-radius: 9px;
+  background:
+    linear-gradient(var(--shine, var(--pad-top)), var(--plastic, var(--pad))) padding-box,
+    var(--bed);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -2px 3px rgba(0, 0, 0, 0.25),
+    0 1px 0 var(--bed-edge);
+  color: var(--on-pad);
+  font-size: 14px;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.pad.is-grey {
+  --shine: var(--pad-grey-top);
+  --plastic: var(--pad-grey);
+  color: var(--on-pad-grey);
+}
+
+.pad.is-blue {
+  --shine: var(--pad-blue-top);
+  --plastic: var(--pad-blue);
+}
+
+.pad:hover:not(:disabled) {
+  --shine: var(--plastic, var(--pad));
+}
+
+.pad:active:not(:disabled),
+.pad[aria-pressed='true'] {
+  --shine: var(--plastic, var(--pad));
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.55);
+}
+
+.pad:active:not(:disabled) {
+  padding-top: 2px;
+}
+
+/* Off: its plastic stays, its print and its shine go down. */
+.pad:disabled {
+  background:
+    linear-gradient(
+        color-mix(in srgb, var(--shine, var(--pad-top)) 45%, var(--bed)),
+        color-mix(in srgb, var(--plastic, var(--pad)) 45%, var(--bed))
+      )
+      padding-box,
+    var(--bed);
+  box-shadow: 0 1px 0 var(--bed-edge);
+  color: color-mix(in srgb, var(--on-pad) 42%, transparent);
+  cursor: default;
+}
+
+.pad.has-light::before,
+.pad[aria-busy='true']::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pad-led-off);
+}
+
+.pad[aria-pressed='true']::before,
+.pad[aria-busy='true']::before {
+  background: var(--orange);
+  box-shadow: 0 0 6px var(--orange);
+}
+
+/* While a sync runs, its key's light blinks and its word stays readable. */
+.pad[aria-busy='true'] {
+  color: var(--on-pad);
+}
+
+.pad[aria-busy='true']::before {
+  animation: pad-blink 1s steps(2, jump-none) infinite;
+}
+
+@keyframes pad-blink {
+  to {
+    opacity: 0.2;
+  }
+}
+
+.pad-icon {
+  width: 20px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pad-icon.is-erase {
+  width: 24px;
+  fill: none;
+}
+
+/* The period bar's date and keys, as a player's. The date is one window, opened by a tap, as wide for a week or a year
+   as for a month: the keys beside it never move. */
+.transport {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+.transport .pad {
+  min-width: 52px;
+}
+
+.transport-date {
+  display: flex;
+  flex: none;
+  min-width: 103px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.transport-date .readout:last-child {
+  flex: 1;
+}
+
+.transport-date .readout-window {
+  justify-self: stretch;
+}
+
+.transport-date .readout-label {
+  padding-left: 8px;
+}
+
+/* Over its neighbour by a pixel, or a zoomed page shows a line between the two. */
+.transport-date .readout:not(:first-child) .readout-window {
+  margin-left: -1px;
+  padding-left: 1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.transport-date .readout:not(:last-child) .readout-window {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.transport-date .readout:not(:first-child) .readout-label {
+  padding-left: 0;
+}
+
+/* A wide screen has the sync in its sidebar. */
+@media (min-width: 961px) {
+  .transport-sync {
+    display: none;
+  }
+}
+
+/* The level columns beside the receipt's large number. */
+.summary-number {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.hero-room {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.level-meter {
+  display: flex;
+  flex: none;
+  gap: 6px;
+}
+
+.level-column {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 14px;
+}
+
+.level-column i {
+  width: 18px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--digit);
+  opacity: 0.13;
+}
+
+.level-column i.is-lit {
+  opacity: 1;
+  box-shadow: 0 0 4px color-mix(in srgb, var(--digit) 60%, transparent);
+}
+
+/* A tape deck's counters, under its reels. */
+.reel-counters {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 4px 4px;
+}
+
+/* The keypads: the display on top, then the keys. */
+.keypad-top {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  padding: 6px 20px 16px;
+}
+
+.keypad {
+  display: grid;
+  grid-auto-rows: minmax(58px, auto);
+  gap: 10px;
+  padding: 0 20px 22px;
+}
+
+.keypad .pad {
+  font-size: 17px;
+}
+
+.keypad .is-wide {
+  grid-column: 1 / -1;
+}
+
+.keypad .is-tall {
+  grid-row: span 2;
+}
+
+.keypad.is-months {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.period-keypad .digits {
+  --size: 32px;
+}
+
+.period-keypad .keypad-top {
+  justify-content: flex-end;
+}
+
+.period-keypad .keypad-top .readout {
+  margin-right: auto;
+}
+
+.period-keypad .keypad-top .pad {
+  width: 64px;
+  min-height: 46px;
+}
+
+.keypad.is-amount {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.keypad.is-amount .pad:not(.is-grey, .is-blue) {
+  font-size: 24px;
+  font-weight: 300;
+}
+
+.keypad.is-amount .is-grey,
+.keypad.is-amount .is-blue {
+  font-size: 15px;
+}
+
+.amount-keypad .digits {
+  --size: 34px;
+}
+
+.amount-keypad .keypad-top {
+  display: grid;
+  gap: 14px;
+}
+
+@media (max-width: 560px) {
+  .keypad.is-months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Room for both side by side: what the amount is for and its digits, then the keys. */
+@media (min-width: 561px) {
+  .amount-keypad[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+
+  .amount-keypad .dialog-head {
+    grid-column: 1 / -1;
+  }
+
+  .amount-keypad .keypad-top {
+    align-content: start;
+  }
+
+  .amount-keypad .keypad {
+    padding-left: 0;
+  }
+}
+
+.budget-add {
+  margin-top: 18px;
+}
+
+.goal-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* A year on a disc: the disc, then the month picked and the keys beside it. */
+.year-disc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 40px;
+  margin: 4px 0 32px;
+}
+
+.year-disc > svg {
+  flex: 1 1 260px;
+  max-width: 360px;
+  touch-action: manipulation;
+}
+
+.year-disc figcaption {
+  flex: 2 1 260px;
+}
+
+.disc-rim {
+  fill: var(--disc-rim);
+}
+
+.disc-sheen-top {
+  stop-color: var(--disc-top);
+}
+
+.disc-sheen-bottom {
+  stop-color: var(--disc);
+}
+
+.disc-month {
+  cursor: pointer;
+}
+
+.disc-slice {
+  fill: transparent;
+}
+
+.disc-month.is-on .disc-slice {
+  fill: color-mix(in srgb, var(--on-disc) 9%, transparent);
+}
+
+.disc-bar {
+  stroke: var(--on-disc);
+  stroke-width: 8;
+}
+
+.disc-month.is-on .disc-bar {
+  stroke: var(--orange);
+}
+
+.disc-month text {
+  fill: var(--on-disc);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.disc-hub {
+  fill: var(--bed);
+  stroke: var(--disc-rim);
+  stroke-width: 1;
+}
+
+.disc-clamp {
+  fill: var(--pad);
+  stroke: var(--pad-led-off);
+  stroke-width: 0.8;
+}
+
+.disc-clip {
+  stroke: var(--pad-led-off);
+  stroke-width: 5;
+}
+
+.disc-spindle {
+  fill: var(--on-pad);
+}
+
+/* Another year's disc spins into place, the way its key points. */
+.disc-turn {
+  animation: disc-turn 0.9s cubic-bezier(0.15, 0.75, 0.25, 1);
+}
+
+.disc-turn.is-next {
+  --from: -300deg;
+}
+
+.disc-turn.is-back {
+  --from: 300deg;
+}
+
+@keyframes disc-turn {
+  from {
+    transform: rotate(var(--from));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc-turn {
+    animation: disc-fade 0.3s ease-out;
+  }
+
+  .pad[aria-busy='true']::before {
+    animation: none;
+  }
+}
+
+@keyframes disc-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.disc-month-name {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.disc-amount {
+  margin: 2px 0 18px;
+  font-size: 44px;
+  font-weight: 200;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.disc-keys,
+.disc-counts {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+
+.disc-counts {
+  margin-top: 14px;
+}
+
+.year-disc .digits {
+  --size: 22px;
+}
+
+.disc-keys .pad {
+  width: 56px;
+}

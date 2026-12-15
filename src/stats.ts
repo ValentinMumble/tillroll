@@ -26,6 +26,38 @@ export interface FunStats {
   facts: Fact[];
 }
 
+/** One year for the disc: what each month cost (January first), its payments and the stores they went to. */
+export interface DiscYear {
+  year: string;
+  months: number[];
+  payments: number;
+  stores: number;
+}
+
+/** Every year with spending, the first one first. Refunds come off their month, as in the overview's totals. */
+export function discYears(rows: Row[]): DiscYear[] {
+  const years = new Map<string, {months: number[]; payments: number; stores: Set<string>}>();
+  for (const row of rows) {
+    if (!row.counts || row.leftOut || row.spend === 0) continue;
+    const key = row.date.slice(0, 4);
+    const year = years.get(key) ?? {months: Array.from({length: 12}, () => 0), payments: 0, stores: new Set<string>()};
+    year.months[Number(row.date.slice(5, 7)) - 1] += row.spend;
+    if (row.spend > 0) {
+      year.payments += 1;
+      year.stores.add(row.storeKey);
+    }
+    years.set(key, year);
+  }
+  return [...years]
+    .sort(([first], [second]) => (first < second ? -1 : 1))
+    .map(([year, {months, payments, stores}]) => ({
+      year,
+      months: months.map(value => Math.max(0, value)),
+      payments,
+      stores: stores.size,
+    }));
+}
+
 const COFFEE = /caf[eé]|coffee|starbucks|espresso|kaffe|kafé|costa|columbus|kitsun/i;
 
 function plural(count: number, word: string) {

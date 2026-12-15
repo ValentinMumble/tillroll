@@ -6,6 +6,7 @@ import {goalMet, putAsideSplit} from '../savings';
 import {Delta} from './Delta';
 import {PaceCompare} from './PaceCompare';
 import {LedgerRow} from './Ledger';
+import {LevelMeter} from './LevelMeter';
 import {PaceReels} from './PaceReels';
 
 interface Props {
@@ -23,8 +24,8 @@ interface Props {
 }
 
 /**
- * The receipt, on a black screen: what the period kept of what came in, very large, then what it comes from side by
- * side (money in, what was spent and how it compares) and a list of what follows it, each figure once: what went to
+ * The receipt, on a black screen: what the period kept of what came in, very large, with the two as level columns
+ * beside it (see LevelMeter), then what it comes from side by side (money in, what was spent and how it compares) and a list of what follows it, each figure once: what went to
  * savings, and what that left in the bank. Under it, apart, what to put aside: the income tax pay took none of and the
  * savings goal, each ticked once what went to savings covers it. Then the spending day by day against the period
  * before's, and two tape reels (time against money), or one grey line with the day when there are none. The balances and the income tax beside; the biggest categories are the knobs under it. While a period still waits for its pay (or nothing came in), what it kept means nothing yet: the large number is
@@ -105,7 +106,10 @@ export function Summary({report, grain, currency, toSavings, savingsGoal = null,
             {/* The number and its lines on the left; the small chart beside them, as tall. */}
             <div className="summary-top">
               <div className="summary-figures">
-                <Hero value={`${kept < 0 ? '−' : ''}${money(Math.abs(kept), currency)}`} />
+                <div className="summary-number">
+                  <Hero value={`${kept < 0 ? '−' : ''}${money(Math.abs(kept), currency)}`} />
+                  <LevelMeter moneyIn={current.moneyIn} spent={current.total} />
+                </div>
                 <dl className="screen-pair">
                   <div>
                     <dt>Money in</dt>
@@ -127,7 +131,9 @@ export function Summary({report, grain, currency, toSavings, savingsGoal = null,
             <p className="eyebrow">{spentWords}</p>
             <div className="summary-top">
               <div className="summary-figures">
-                <Hero value={money(current.total, currency)} />
+                <div className="summary-number">
+                  <Hero value={money(current.total, currency)} />
+                </div>
                 {comparison && <p className="summary-note">{comparison}</p>}
                 {(current.moneyIn >= 0.5 || moved || targets) && (
                   <div className="ledger summary-ledger">
@@ -162,9 +168,11 @@ export function Summary({report, grain, currency, toSavings, savingsGoal = null,
 /** The large figure, as large as its length lets it be on one line (see .hero). */
 function Hero({value}: {value: string}) {
   return (
-    <p className="hero" style={{'--digits': value.length} as CSSProperties}>
-      {value}
-    </p>
+    <div className="hero-room">
+      <p className="hero" style={{'--digits': value.length} as CSSProperties}>
+        {value}
+      </p>
+    </div>
   );
 }
 

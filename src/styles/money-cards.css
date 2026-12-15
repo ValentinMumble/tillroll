@@ -336,19 +336,6 @@
   font-weight: 500;
 }
 
-.goal-form {
-  display: grid;
-  grid-template-columns: minmax(0, 220px) minmax(0, 160px) auto auto;
-  align-items: center;
-  gap: 8px;
-}
-
-.goal-form .text-input,
-.goal-form .select {
-  width: 100%;
-  min-width: 0;
-}
-
 /* A month's savings goal: a short dashed yellow tick across its column, ringed in the card's colour so it shows on a
    yellow bar too. */
 .flow-goal {
@@ -450,7 +437,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas:
-    'name figures remove'
+    'name figures edit'
     'track track track'
     'status status status';
   align-items: center;
@@ -474,8 +461,8 @@
   font-weight: 400;
 }
 
-.budget-remove {
-  grid-area: remove;
+.budgets .row-edit {
+  grid-area: edit;
 }
 
 .budget-track {
@@ -520,30 +507,6 @@
 .budget-status.is-over,
 .budget-status.is-fast {
   color: var(--up);
-}
-
-.budget-form {
-  display: grid;
-  grid-template-columns: minmax(0, 220px) minmax(0, 1fr) auto;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-/* The category on its own line on a phone, its amount and the button under it. */
-@media (max-width: 560px) {
-  .budget-form {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .budget-form .select {
-    grid-column: 1 / -1;
-  }
-}
-
-.budget-form .text-input,
-.budget-form .select {
-  width: 100%;
-  min-width: 0;
 }
 
 /* Regular payments: the store and its tags, its dates, what it costs a month. */

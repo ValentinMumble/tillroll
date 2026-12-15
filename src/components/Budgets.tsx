@@ -1,9 +1,11 @@
 import {useState} from 'react';
 import {type Categories, colourStyle} from '../categories';
-import {money, parseAmount} from '../format';
+import {money} from '../format';
 import {daysBetween, type Grain, today} from '../periods';
 import type {Report} from '../report';
 import type {Budgets as BudgetList, CategoryKey} from '../types';
+import {AmountKeypad} from './AmountKeypad';
+import {EditButton} from './EditButton';
 import {Info} from './Info';
 
 interface Props {
@@ -27,8 +29,8 @@ interface Props {
  * budgets to watch (over, or spending fast), and nothing when all keep to them: Categories has them all.
  */
 export function BudgetCard({report, grain, categories, budgets, currency, onSave, onEdit, onMonth}: Props) {
-  const [category, setCategory] = useState('');
-  const [amount, setAmount] = useState('');
+  // The category whose budget the keypad sets ('' until one is picked); null while the keypad is closed.
+  const [editing, setEditing] = useState<CategoryKey | null>(null);
   if (grain !== 'month' && grain !== 'year') {
     if (!onSave) return null;
     return (
@@ -60,14 +62,6 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
     .filter(item => !onEdit || item.status !== 'ok');
   if (items.length === 0 && !onSave) return null;
   const spending = categories.alphabetical.filter(item => item.spending);
-
-  function set() {
-    const value = parseAmount(amount);
-    if (!category || value === null || value <= 0 || !onSave) return;
-    onSave(category, value);
-    setCategory('');
-    setAmount('');
-  }
 
   return (
     <section className="card budgets">
@@ -101,9 +95,7 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
         )}
       </header>
       {items.length === 0 ? (
-        <p className="empty">
-          No budget yet: give a category a monthly amount below, and see how each month keeps to it.
-        </p>
+        <p className="empty">No budget yet: give a category a monthly amount, and see how each month keeps to it.</p>
       ) : (
         <ul>
           {items.map(({key, budget, spent, status}) => {
@@ -117,14 +109,7 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
                   {money(spent, currency)} <small>of {money(budget, currency)}</small>
                 </span>
                 {onSave && (
-                  <button
-                    type="button"
-                    className="link-button budget-remove"
-                    aria-label={`Take off the budget of ${details.label}`}
-                    onClick={() => onSave(key, null)}
-                  >
-                    ×
-                  </button>
+                  <EditButton label={`Change the budget of ${details.label}`} onClick={() => setEditing(key)} />
                 )}
                 <span className="budget-track" aria-hidden="true">
                   <span
@@ -148,18 +133,27 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
         </ul>
       )}
       {onSave && (
-        <form
-          className="budget-form"
-          onSubmit={event => {
-            event.preventDefault();
-            set();
-          }}
+        <button type="button" className="button budget-add" onClick={() => setEditing('')}>
+          Set a budget
+        </button>
+      )}
+      {onSave && editing !== null && (
+        <AmountKeypad
+          title={editing && budgets[editing] ? 'Change a budget' : 'Set a budget'}
+          hint="What a category may cost a month."
+          label={`${currency} a month`}
+          current={budgets[editing] ?? null}
+          ready={editing !== ''}
+          onSave={amount => onSave(editing, amount)}
+          none="No budget"
+          onNone={budgets[editing] ? () => onSave(editing, null) : undefined}
+          onClose={() => setEditing(null)}
         >
           <select
             className="select"
             aria-label="Category of the budget"
-            value={category}
-            onChange={event => setCategory(event.target.value)}
+            value={editing}
+            onChange={event => setEditing(event.target.value)}
           >
             <option value="">Category…</option>
             {spending.map(item => (
@@ -169,18 +163,7 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
               </option>
             ))}
           </select>
-          <input
-            className="text-input"
-            inputMode="decimal"
-            aria-label="Monthly budget"
-            placeholder={`A month, ${currency}`}
-            value={amount}
-            onChange={event => setAmount(event.target.value)}
-          />
-          <button type="submit" className="button" disabled={!category || !amount.trim()}>
-            Set
-          </button>
-        </form>
+        </AmountKeypad>
       )}
     </section>
   );

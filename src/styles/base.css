@@ -92,6 +92,25 @@
   --cat-grey: #8a8b87;
   /* Trips (labels marked so): a yellow tint on their chips and dots. */
   --trip: var(--cat-4);
+  /* The black parts of the machine, the same in both modes: the bed its square keys and its red digits sit in, the
+     keys' plastic (black, light grey for what helps, blue for the one that does the job), and the red of what is lit. */
+  --bed: #050505;
+  --bed-edge: rgba(255, 255, 255, 0.16);
+  --pad: #1f1f22;
+  --pad-top: #313135;
+  --on-pad: #f3f3f0;
+  --pad-grey: #a5a5a1;
+  --pad-grey-top: #bdbdb9;
+  --on-pad-grey: #111212;
+  --pad-blue: #162f70;
+  --pad-blue-top: #244b9e;
+  --pad-led-off: #55555a;
+  --digit: #ff2618;
+  /* The fun stats' disc: its blue, its clear rim, and what is printed on it. */
+  --disc: #16305f;
+  --disc-top: #2a5596;
+  --disc-rim: #8d9299;
+  --on-disc: #dfe8fb;
   /* Helvetica Neue, on every Apple device, so nothing has to load; its monospaced cousin for what the bank wrote. */
   --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: ui-monospace, Menlo, monospace;

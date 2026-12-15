@@ -7,6 +7,7 @@ import {funStats} from '../stats';
 import {BarStrip} from './BarStrip';
 import {FactList} from './FactList';
 import {Info} from './Info';
+import {YearDisc} from './YearDisc';
 
 interface Props {
   /** The payments of one currency, all time. */
@@ -18,7 +19,7 @@ interface Props {
 }
 
 /**
- * Playful facts about all the spending: weekdays, hours, seasons, records, streaks, friends, hobbies, labels. Then a
+ * Playful facts about all the spending: a year on a disc (see YearDisc), weekdays, hours, seasons, records, streaks, friends, hobbies, labels. Then a
  * tile per hobby (the categories in the Hobbies group). The trips and the trains have their own view (see TripsView).
  */
 export function FunStats({rows, currency, categories, onEditCategories}: Props) {
@@ -40,6 +41,7 @@ export function FunStats({rows, currency, categories, onEditCategories}: Props) 
             all time, {dayLabel(stats.from, true)} to {dayLabel(stats.to, true)}
           </span>
         </header>
+        <YearDisc rows={rows} currency={currency} />
         <div className="stat-charts">
           <BarStrip
             caption="An average day, by weekday"

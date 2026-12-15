@@ -9,8 +9,8 @@
   padding: 18px 0;
 }
 
-/* The name, thin and large; a view's title on a phone looks the same. The mark joins it only while it moves, after it,
-   so the name never shifts. */
+/* The name, thin and large, its orange knob after it; a view's title on a phone looks the same, its knob there only
+   while it moves. */
 .brand {
   display: inline-flex;
   align-items: center;
@@ -23,11 +23,23 @@
   text-decoration: none;
 }
 
+/* Around the knob, the ring's room: it lights up while something loads. */
 .brand > .brand-mark {
   order: 1;
+  width: 34px;
+  height: 34px;
+  margin: -4px -6px;
 }
 
-.brand > .brand-mark:not(.is-busy) {
+.brand-ring {
+  transition: opacity 0.25s ease-out;
+}
+
+.brand > .brand-mark:not(.is-busy) .brand-ring {
+  opacity: 0;
+}
+
+h1.brand > .brand-mark:not(.is-busy) {
   display: none;
 }
 
@@ -329,11 +341,23 @@
   gap: 16px;
 }
 
+/* The period bar's two parts, side by side, or one over the other on a phone, where each takes the width. */
 .skeleton-toolbar {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0 2px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 0 0;
+}
+
+.skeleton-toolbar .is-pill {
+  flex: 0 1 280px;
+  height: 44px;
+}
+
+@media (max-width: 560px) {
+  .skeleton-toolbar .is-pill {
+    flex-basis: 100%;
+  }
 }
 
 .skeleton-row {
@@ -399,47 +423,4 @@
 .chip.to-check.is-on {
   background: var(--key-on);
   box-shadow: none;
-}
-
-.stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.stepper button {
-  width: 36px;
-  height: 36px;
-  border: 0;
-  background: none;
-  font-size: 22px;
-  font-weight: 300;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.stepper button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.stepper-label {
-  min-width: 150px;
-  text-align: center;
-}
-
-/* Another period than the latest: its name links back to today (the Today button does that on wider screens). */
-.stepper .today-link {
-  width: auto;
-  height: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: inherit;
-  font: inherit;
-}
-
-.toolbar-today {
-  min-height: 36px;
 }

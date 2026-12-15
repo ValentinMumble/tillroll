@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
 import {toRows} from './rows';
-import {funStats} from './stats';
+import {discYears, funStats} from './stats';
 import {trainStats} from './trains';
 import {hobbyStats} from './hobbies';
 import type {Transaction} from './types';
@@ -41,6 +41,36 @@ describe('fun stats', () => {
       payment({description: 'Boulangerie', amount: -2, date: `2026-10-${String(index + 1).padStart(2, '0')}`}),
     );
     expect(titled('Small stuff adds up', coffees)?.value).toBe('€20');
+  });
+});
+
+describe('the year on a disc', () => {
+  const context = {rules: {}, categories, merges: {}, labels: {}, paymentCategories: {}, paybacks: {}};
+
+  it('gives each month what it cost, with the payments and the stores of each year, the first year first', () => {
+    const rows = toRows(
+      [
+        payment({description: 'Boulangerie', amount: -4, date: '2026-01-05'}),
+        payment({description: 'Boulangerie', amount: -6, date: '2026-01-20'}),
+        payment({description: 'Librairie', amount: -30, date: '2026-12-24'}),
+        payment({description: 'Librairie', amount: -12, date: '2025-11-02'}),
+        payment({description: 'Employer', kind: 'income', amount: 2000, date: '2026-01-28'}),
+      ],
+      context,
+    );
+    const [first, second] = discYears(rows);
+    expect([first.year, first.months[10], first.payments, first.stores]).toEqual(['2025', 12, 1, 1]);
+    expect([second.year, second.months[0], second.months[11], second.payments, second.stores]).toEqual([
+      '2026',
+      10,
+      30,
+      3,
+      2,
+    ]);
+  });
+
+  it('has nothing to show without spending', () => {
+    expect(discYears([])).toEqual([]);
   });
 });
 

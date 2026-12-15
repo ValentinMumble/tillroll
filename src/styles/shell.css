@@ -850,16 +850,11 @@
     visibility: hidden;
   }
 
-  .goal-form {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
   /* A year of kept amounts does not fit a phone: every other one, counted back from the latest, and the chosen one. */
   .flow-chart.is-dense .flow-column:nth-last-child(even):not(.is-marked) .flow-amount {
     visibility: hidden;
   }
 
-  /* The period bar on one row: shorter names, smaller buttons. */
   .long {
     display: none;
   }
@@ -870,55 +865,37 @@
 
   .main > .toolbar {
     gap: 8px;
-    padding: 10px 8px 8px;
+    padding: 8px 8px;
   }
 
-  /* Small enough that the lengths and the stepper share a 360px screen's row. */
+  /* The period bar takes two rows, each the screen's width: the lengths, then the date and its keys. It sticks by its
+     second row: the lengths' (44px and the gap) scrolls away under the top of the screen. */
+  .main > .toolbar.has-periods {
+    top: -52px;
+  }
+
+  .main > .toolbar .segmented {
+    flex: 1 0 100%;
+  }
+
   .main > .toolbar .segmented button {
-    min-width: 42px;
+    flex: 1;
     min-height: 44px;
     padding: 15px 6px 3px;
   }
 
-  .main > .toolbar .stepper {
+  .transport {
+    flex: 1 0 100%;
+    gap: 6px;
+  }
+
+  .transport .pad {
     flex: 1;
-    justify-content: space-between;
+    min-width: 0;
+    padding: 0 2px;
   }
 
-  /* The smallest phones (360px): everything on the bar a little tighter, so it stays one row. */
-  @media (max-width: 380px) {
-    .main > .toolbar {
-      gap: 4px;
-    }
-
-    .main > .toolbar .segmented button {
-      min-width: 38px;
-      padding-right: 4px;
-      padding-left: 4px;
-      font-size: 13px;
-    }
-
-    .main > .toolbar .stepper {
-      gap: 0;
-    }
-
-    .main > .toolbar .stepper button {
-      width: 24px;
-    }
-
-    .reel-words {
-      font-size: 12px;
-    }
-  }
-
-  .main > .toolbar .stepper button {
-    position: relative;
-    width: 30px;
-    height: 30px;
-  }
-
-  /* The stepper's arrows and the chips look small but take a 44px tap, as iOS asks. */
-  .main > .toolbar .stepper button:not(.today-link)::after,
+  /* The chips look small but take a 44px tap, as iOS asks. */
   .chip::after {
     position: absolute;
     inset: -7px;
@@ -927,26 +904,6 @@
 
   .chip {
     position: relative;
-  }
-
-  .main > .toolbar .stepper .today-link {
-    width: auto;
-    height: auto;
-    font-size: 14px;
-    text-decoration: underline;
-    text-decoration-color: var(--axis);
-    text-underline-offset: 3px;
-  }
-
-  .toolbar-today {
-    display: none;
-  }
-
-  .stepper-label {
-    flex: 1;
-    min-width: 0;
-    font-size: 14px;
-    white-space: nowrap;
   }
 
   .payments table,
