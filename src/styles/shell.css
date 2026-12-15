@@ -458,6 +458,11 @@
   flex: none;
 }
 
+/* As tall as the search beside them. */
+.payments-filters > .chip {
+  min-height: 38px;
+}
+
 /* A chip with a light holds it on its left. */
 .chip.to-check,
 .list-switches .chip {
@@ -1143,9 +1148,24 @@
   }
 
   /* The sort and the switches, opened by Filters: on one line, the switches with their icons only. */
-  .payments-selects > .segmented button {
-    padding-right: 8px;
-    padding-left: 18px;
+  .payments-selects > .segmented,
+  .payments-selects > .list-switches {
+    gap: 4px;
+  }
+
+  .payments-selects > .segmented button,
+  .payments-selects > .list-switches .chip {
+    padding-right: 7px;
+    padding-left: 17px;
+  }
+
+  .payments-selects > .list-switches .chip::before {
+    left: 7px;
+  }
+
+  /* No room for how many moves between one's accounts: its label still says it. */
+  .payments-selects > .list-switches .chip-count {
+    display: none;
   }
 
   .selection-bar {

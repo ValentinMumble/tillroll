@@ -102,14 +102,19 @@
   margin-left: auto;
 }
 
+/* On one line, whatever is in them: by their text, as the rest of the head, the switches' icons push them up. */
+.payments .card-head > :is(.segmented, .list-switches) {
+  align-self: center;
+}
+
 /* What the list also shows, beside the sort: what is not spending, the moves between one's own accounts, money in. */
 .list-switches {
   display: inline-flex;
-  gap: 6px;
+  gap: 5px;
 }
 
 .list-switches .chip {
-  min-height: 28px;
+  min-height: 30px;
   padding: 0 10px;
 }
 
