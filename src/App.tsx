@@ -141,6 +141,7 @@ export default function App() {
     mergeStores,
     setSavings,
     removeSavings,
+    removeTrade,
     setBudget,
     markDistinct,
     categorize,
@@ -290,6 +291,7 @@ export default function App() {
           payslips: data?.payslips ?? {},
           taxNotices: data?.taxNotices ?? {},
           savingsStatements: data?.savingsStatements ?? {},
+          trades: data?.trades ?? {},
           transactions: data?.transactions ?? [],
           connections: data?.connections ?? [],
           rows,
@@ -751,10 +753,13 @@ export default function App() {
                       currency={currency}
                       values={data?.savingsValues ?? {}}
                       statements={data?.savingsStatements ?? {}}
+                      trades={data?.trades ?? {}}
+                      prices={data?.prices ?? {}}
                       holders={holders}
                       balances={data?.balances ?? []}
                       onSave={(account, record) => void setSavings(account, record)}
                       onRemove={(account, date) => void removeSavings(account, date)}
+                      onRemoveTrade={notice => void removeTrade(notice)}
                       order={savingsOrder}
                       onOrder={order => void setSavingsOrder(order)}
                     />

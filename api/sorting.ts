@@ -1,6 +1,7 @@
-import type {CategoryEdit, Grant, Payslip, SavingsStatement, TaxNotice} from '../src/types';
+import type {CategoryEdit, Grant, Payslip, SavingsStatement, TaxNotice, Trade} from '../src/types';
 import {handle, HttpError, json, readJson} from './_lib/http.js';
 import {requireOwner} from './_lib/owner.js';
+import {refreshPrices} from './_lib/prices.js';
 import {
   BUDGETS,
   CATEGORIES,
@@ -22,6 +23,7 @@ import {
   SKIPPED_FILES,
   TAX_NOTICES,
   TAX_RATE,
+  TRADES,
   TRIPS,
 } from './_lib/store.js';
 
@@ -159,6 +161,25 @@ function isStatement(value: unknown): value is SavingsStatement {
             isAmount(fund.amount),
         ),
     )
+  );
+}
+
+/** A trade's figures as src/trades.ts reads them, and nothing else. */
+function isTrade(value: unknown): value is Trade {
+  const trade = value as Trade;
+  return (
+    typeof trade === 'object' &&
+    trade !== null &&
+    Object.keys(trade).length === 8 &&
+    (trade.side === 'buy' || trade.side === 'sell') &&
+    isDay(trade.date) &&
+    typeof trade.isin === 'string' &&
+    /^[A-Z]{2}[A-Z0-9]{10}$/.test(trade.isin) &&
+    isText(trade.name, 120) &&
+    [trade.quantity, trade.price, trade.fees, trade.net].every(isAmount) &&
+    trade.quantity > 0 &&
+    trade.price > 0 &&
+    trade.fees >= 0
   );
 }
 
@@ -356,6 +377,32 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
   },
 
   /**
+   * { trades: {<notice>: trade or null} }: shares bought and sold in the PEA, read from its trade notices
+   * (src/trades.ts); null takes one off. It answers the prices of the shares held, looked up for a share just added.
+   */
+  async trades({trades}) {
+    const entries = Object.entries((trades ?? {}) as Record<string, unknown>);
+    if (
+      typeof trades !== 'object' ||
+      trades === null ||
+      entries.length === 0 ||
+      entries.length > 1000 ||
+      !entries.every(
+        ([key, trade]) =>
+          key.length > 0 && key.length <= 100 && (trade === null || (isTrade(trade) && key.startsWith(trade.date))),
+      )
+    ) {
+      throw new HttpError(400, 'Expected trades by notice');
+    }
+    const gone = entries.filter(([, trade]) => trade === null).map(([key]) => key);
+    const kept = Object.fromEntries(entries.filter(([, trade]) => trade !== null));
+    if (gone.length) await redis().hdel(TRADES, ...gone);
+    if (Object.keys(kept).length === 0) return;
+    await redis().hset(TRADES, kept);
+    return {prices: await refreshPrices({due: false})};
+  },
+
+  /**
    * { payslips: {"2026-11:akeneo": payslip or null} }: payslips' figures read from their PDFs (src/payslip.ts), the
    * figures only; null takes one off.
    */
@@ -545,7 +592,7 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
 
 /**
  * PUT /api/sorting?part=<rules|earlier-rules|categories|merges|payment-categories|labels|trips|distinct|savings-values|
- * savings-statements|payslips|tax-notices|skipped-files|tax-rate|grants|budgets|savings-goal|savings-order|
+ * savings-statements|trades|payslips|tax-notices|skipped-files|tax-rate|grants|budgets|savings-goal|savings-order|
  * order-payments>, with that part's body.
  */
 export function PUT(request: Request) {
@@ -553,7 +600,7 @@ export function PUT(request: Request) {
     requireOwner(request);
     const save = PARTS[new URL(request.url).searchParams.get('part') ?? ''];
     if (!save) throw new HttpError(404, 'No such part');
-    await save(await readJson(request));
-    return json({ok: true});
+    const answer = await save(await readJson(request));
+    return json({ok: true, ...(answer && typeof answer === 'object' ? answer : {})});
   });
 }

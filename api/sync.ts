@@ -1,12 +1,20 @@
 import {ownerData} from './_lib/data.js';
 import {handle, HttpError, json} from './_lib/http.js';
 import {isCron, requireOwner} from './_lib/owner.js';
+import {refreshPrices} from './_lib/prices.js';
 import {connections, sync, syncDue} from './_lib/sync.js';
 
-/** GET /api/sync: the daily Vercel Cron run (see vercel.json), in the background, every bank with access. */
+/** The shares' prices looked up: never what fails a sync. */
+const lookUp = (due: boolean) => refreshPrices({due}).catch(error => console.error('Prices not looked up', error));
+
+/**
+ * GET /api/sync: the daily Vercel Cron run (see vercel.json), in the background: every bank with access, and the price
+ * of the shares held.
+ */
 export function GET(request: Request) {
   return handle(async () => {
     if (!isCron(request)) throw new HttpError(403, 'Only the scheduled run can call this');
+    await lookUp(false);
     if (!(await connections()).some(connection => !connection.expired)) {
       return json({skipped: 'No bank access to sync'});
     }
@@ -23,8 +31,11 @@ export function GET(request: Request) {
 export function POST(request: Request) {
   return handle(async () => {
     requireOwner(request);
+    // Beside the banks: a price the daily run has missed.
+    const prices = lookUp(true);
     const {due, version} = ((await request.json().catch(() => ({}))) ?? {}) as {due?: boolean; version?: string};
     const latest = async () => {
+      await prices;
       const data = await ownerData();
       return data.version === version ? {unchanged: true} : {data};
     };

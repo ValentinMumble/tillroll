@@ -25,6 +25,10 @@ export const DISTINCT = 'tillroll:distinct';
 export const SAVINGS_VALUES = 'tillroll:savings-values';
 /** An assurance vie's statements read from their PDFs, by account key (a SavingsStatement). */
 export const SAVINGS_STATEMENTS = 'tillroll:savings-statements';
+/** Hash: the shares bought and sold in the PEA, read from its trade notices (src/trades.ts), by notice. */
+export const TRADES = 'tillroll:trades';
+/** Hash: each share's price day by day, by ISIN, looked up once a day (see prices.ts). */
+export const PRICES = 'tillroll:prices';
 /** The payslips' figures read from their PDFs (src/payslip.ts), by month and employer ("2026-11:akeneo"). */
 export const PAYSLIPS = 'tillroll:payslips';
 /** The income tax rate typed from impots.gouv.fr (see TaxRate), or none. */

@@ -1,10 +1,11 @@
 import {useState} from 'react';
 import {bankName} from '../banks';
-import {money, parseAmount} from '../format';
-import {dayLabel, today} from '../periods';
+import {money, parseAmount, unitPrice} from '../format';
+import {addDays, dayLabel, today} from '../periods';
 import type {SavingsAccount} from '../savings';
+import {type Holding, PRICE_OLD_DAYS, type Shares} from '../shares';
 import {loadValuesOpen, saveValuesOpen} from '../storage';
-import type {Balance, SavingsStatement, SavingsValue} from '../types';
+import type {Balance, SavingsStatement, SavingsValue, Trades} from '../types';
 import {accountFigures, byDate} from '../worth';
 import {Info} from './Info';
 import {LedgerRow} from './Ledger';
@@ -25,16 +26,84 @@ const Signed = ({value, currency}: {value: number; currency: string}) => (
   </span>
 );
 
+const countOf = (quantity: number) => quantity.toLocaleString('en-GB', {maximumFractionDigits: 4});
+
+/** "30 shares at €16.125, bought at €16.205": on average, when bought in several times. */
+function holdingWords({quantity, price, cost}: Holding, currency: string) {
+  const shares = `${countOf(quantity)} ${quantity === 1 ? 'share' : 'shares'}`;
+  return `${shares} at ${unitPrice(price, currency)}, bought at ${unitPrice(cost, currency)}`;
+}
+
+/** What the PEA holds: each share with how many, its price and what it cost, then the cash left. */
+const HoldingList = ({shares, currency}: {shares: Shares; currency: string}) => (
+  <section className="account-part">
+    <h4>In it now</h4>
+    <div className="ledger savings-ledger">
+      {shares.holdings.map(holding => (
+        <LedgerRow
+          key={holding.isin}
+          label={holding.name}
+          value={money(holding.value, currency, true)}
+          note={holdingWords(holding, currency)}
+        />
+      ))}
+      <LedgerRow label="Cash" value={money(shares.cash, currency, true)} />
+    </div>
+  </section>
+);
+
+/** Every buy and sale read from the trade notices, newest first, folded; each can be taken off. */
+function TradeList({trades, currency, onRemove}: {trades: Trades; currency: string; onRemove: (key: string) => void}) {
+  const sorted = Object.entries(trades).sort(([first], [second]) => (first < second ? 1 : -1));
+  const severalShares = new Set(sorted.map(([, trade]) => trade.isin)).size > 1;
+  return (
+    <details className="fold savings-value">
+      <summary>Bought and sold ({sorted.length})</summary>
+      <ul className="savings-values savings-trades">
+        {sorted.map(([key, trade]) => {
+          const day = dayLabel(trade.date, true);
+          const verb = trade.side === 'buy' ? 'bought' : 'sold';
+          return (
+            <li key={key}>
+              <span>
+                {day}
+                <span className="muted">
+                  {verb} {countOf(trade.quantity)}
+                  {severalShares ? ` ${trade.name}` : ''} at {unitPrice(trade.price, currency)}
+                  {trade.fees >= 0.005 ? `, ${money(trade.fees, currency, true)} of fees` : ''}
+                </span>
+              </span>
+              <span>{money(trade.net, currency, true)}</span>
+              <button
+                type="button"
+                className="link-button"
+                aria-label={`Take off the ${trade.side === 'buy' ? 'buy' : 'sale'} of ${day}`}
+                onClick={() => onRemove(key)}
+              >
+                ×
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}
+
 /**
  * The savings account picked, beside the meters: the day of its value and its share of the net worth, a link to type
  * its value (its form opens under it), its value over time, a money list of what was paid in and what it grew beyond
- * that, and the values typed, folded. A closed account says when it closed instead.
+ * that, and the values typed, folded. A PEA with trades needs no value typed: it says the day of its shares' price,
+ * what it holds and, folded, what was bought and sold. A closed account says when it closed instead.
  */
 export function AccountPanel({
   account,
   currency,
   values,
   statement,
+  shares,
+  trades,
+  onRemoveTrade,
   share,
   historyFrom,
   onValues,
@@ -47,6 +116,10 @@ export function AccountPanel({
   /** The values typed by hand. */
   values: SavingsValue[];
   statement?: SavingsStatement;
+  /** A PEA's shares and cash, worked out from its trades. */
+  shares?: Shares | null;
+  trades?: Trades;
+  onRemoveTrade: (notice: string) => void;
   /** Its part of the net worth, from 0 to 1; null when it holds nothing. */
   share: number | null;
   /** The first day of its bank's payments in Tillroll: what was paid in before it is unknown. */
@@ -63,17 +136,25 @@ export function AccountPanel({
   const [value, setValue] = useState('');
   const [allValues, setAllValues] = useState(false);
   // The form is shut, but for an account with no value typed yet: that is what it needs.
-  const [typing, setTyping] = useState(!values.length && !closedOn);
+  const [typing, setTyping] = useState(!values.length && !closedOn && !shares);
   // The values typed fold as last left in this browser.
   const [valuesOpen, setValuesOpen] = useState(() => loadValuesOpen()[account.key] ?? false);
-  const typed = byDate(values);
+  // A value typed on a day its shares tell is not used (see knownValues), so not listed either.
+  const workedDays = new Set(shares?.values.map(item => item.date));
+  const typed = byDate(values.filter(item => !workedDays.has(item.date)));
   const {sorted, latest, estimate, opened, growth, since, end, sums} = accountFigures(
     account,
     values,
     statement,
     historyFrom,
     Boolean(closedOn),
+    shares?.values,
   );
+  // Its latest value comes from its shares, not from one typed since their last price.
+  const isWorked = Boolean(latest && workedDays.has(latest.date));
+  const isLookedUp = Boolean(shares?.holdings.some(holding => holding.lookedUp));
+  // The shares' price tells the value: typing one is only for when no price has come for a week.
+  const canType = !shares || !latest || addDays(latest.date, PRICE_OLD_DAYS) < today();
   const years = new Map<string, number>();
   for (const month of account.months) {
     years.set(month.month.slice(0, 4), (years.get(month.month.slice(0, 4)) ?? 0) + month.paidIn - month.takenOut);
@@ -85,7 +166,7 @@ export function AccountPanel({
   function add() {
     const amount = parseAmount(value);
     if (amount === null || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
-    onValues([...typed.filter(item => item.date !== date), {date, value: amount}]);
+    onValues([...byDate(values).filter(item => item.date !== date), {date, value: amount}]);
     setValue('');
     setTyping(false);
   }
@@ -105,7 +186,17 @@ export function AccountPanel({
           ) : latest && estimate ? (
             <>
               {share !== null && `${shareWords(share)}, `}
-              {estimate.isEstimate ? (
+              {isWorked ? (
+                <span className="account-priced">
+                  priced on {dayLabel(latest.date, true)}{' '}
+                  <Info label="About its value">
+                    Its shares at their price, plus its cash.{' '}
+                    {isLookedUp
+                      ? 'The price is looked up once a day on Yahoo Finance.'
+                      : 'No price was found for them yet, so it is the one last paid.'}
+                  </Info>
+                </span>
+              ) : estimate.isEstimate ? (
                 <>
                   estimated from {dayLabel(latest.date, true)}{' '}
                   <Info>
@@ -123,7 +214,7 @@ export function AccountPanel({
             'no value typed yet, so not in the total'
           )}
         </p>
-        {!typing && (
+        {!typing && canType && (
           <button type="button" className="link-button account-type" onClick={() => setTyping(true)}>
             Type its value
           </button>
@@ -210,6 +301,8 @@ export function AccountPanel({
           {sums && valueNow}
         </div>
       )}
+      {shares && !closedOn && <HoldingList shares={shares} currency={currency} />}
+      {trades && <TradeList trades={trades} currency={currency} onRemove={onRemoveTrade} />}
       {typed.length > 0 && (
         <details
           className="fold savings-value"

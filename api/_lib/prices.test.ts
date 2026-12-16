@@ -1,0 +1,108 @@
+import {afterEach, describe, expect, it, vi} from 'vitest';
+import type {SharePrices, Trade} from '../../src/types';
+import {fitsTrades, lookUpPrices, rangeFrom} from './prices.js';
+
+const ISIN = 'FR0000000001';
+const trade: Trade = {
+  side: 'buy',
+  date: '2026-03-05',
+  isin: ISIN,
+  name: 'EXAMPLE WORLD ETF',
+  quantity: 20,
+  price: 10,
+  fees: 0,
+  net: 200,
+};
+const NOW = Date.parse('2026-03-10T05:00:00Z');
+/** 9:00 in Paris, in winter. */
+const at = (day: string) => Date.parse(`${day}T08:00:00Z`) / 1000;
+
+const chart = (closes: Record<string, number | null>, currency = 'EUR') => ({
+  chart: {
+    result: [
+      {
+        meta: {currency, gmtoffset: 3600},
+        timestamp: Object.keys(closes).map(at),
+        indicators: {quote: [{close: Object.values(closes)}]},
+      },
+    ],
+  },
+});
+
+/** Yahoo Finance, answering each address with the first entry its text holds. */
+function stubLookup(answers: Record<string, unknown>) {
+  const asked: string[] = [];
+  vi.stubGlobal('fetch', async (url: string) => {
+    asked.push(url);
+    const key = Object.keys(answers).find(part => url.includes(part));
+    return key ? Response.json(answers[key]) : new Response('', {status: 404});
+  });
+  return asked;
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('the prices of a share', () => {
+  const search = {
+    quotes: [
+      {symbol: `${ISIN}.SG`, exchange: 'STU', shortname: 'Example'},
+      {symbol: 'EXW.PA', exchange: 'PAR', longname: 'Example World ETF'},
+    ],
+  };
+
+  it('come from Paris first, from the first trade on, without the days that have none', async () => {
+    const asked = stubLookup({
+      search,
+      'EXW.PA': chart({'2026-03-04': 9.9, '2026-03-05': 10.1234567, '2026-03-06': null, '2026-03-09': 10.5}),
+    });
+    const prices = await lookUpPrices(ISIN, [trade], undefined, NOW);
+    expect(prices).toEqual({
+      name: 'Example World ETF',
+      symbol: 'EXW.PA',
+      checkedAt: '2026-03-10T05:00:00.000Z',
+      closes: {'2026-03-05': 10.1235, '2026-03-09': 10.5},
+    });
+    // Nothing of the trade is in what is asked.
+    expect(asked.join(' ')).not.toMatch(/2026-03|200/);
+  });
+
+  it('skip a place in another currency, or one whose price is of another share', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    stubLookup({
+      search,
+      'EXW.PA': chart({'2026-03-05': 10}, 'USD'),
+      [`${ISIN}.SG`]: chart({'2026-03-05': 55}),
+    });
+    expect(await lookUpPrices(ISIN, [trade], undefined, NOW)).toMatchObject({symbol: null, closes: {}});
+  });
+
+  it('keep the ones already there when the lookup fails', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    stubLookup({});
+    const kept: SharePrices = {name: 'Example', symbol: 'EXW.PA', checkedAt: '', closes: {'2026-03-05': 10}};
+    expect(await lookUpPrices(ISIN, [trade], kept, NOW)).toEqual({...kept, checkedAt: '2026-03-10T05:00:00.000Z'});
+  });
+
+  it('add the new days to the ones kept, with no search again', async () => {
+    const asked = stubLookup({'EXW.PA': chart({'2026-03-09': 10.5})});
+    const kept: SharePrices = {name: 'Example', symbol: 'EXW.PA', checkedAt: '', closes: {'2026-03-05': 10}};
+    const {closes} = await lookUpPrices(ISIN, [trade], kept, NOW);
+    expect(closes).toEqual({'2026-03-05': 10, '2026-03-09': 10.5});
+    expect(asked).toHaveLength(1);
+  });
+
+  it('are asked for over a usual length, never from a day', () => {
+    expect(rangeFrom('2026-03-05', NOW)).toBe('1mo');
+    expect(rangeFrom('2025-06-01', NOW)).toBe('1y');
+    expect(rangeFrom('2010-01-01', NOW)).toBe('max');
+  });
+
+  it('fit a trade within a fifth of what it paid', () => {
+    expect(fitsTrades({'2026-03-05': 11}, [trade])).toBe(true);
+    expect(fitsTrades({'2026-03-05': 5}, [trade])).toBe(false);
+    expect(fitsTrades({'2026-03-06': 5}, [trade])).toBe(true);
+  });
+});

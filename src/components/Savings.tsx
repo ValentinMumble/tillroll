@@ -14,7 +14,8 @@ import {
   savingsAccounts,
   valueOn,
 } from '../savings';
-import type {Balance, SavingsRecord, SavingsStatements, SavingsValues} from '../types';
+import {SHARES_ACCOUNT, sharesOf} from '../shares';
+import type {Balance, Prices, SavingsRecord, SavingsStatements, SavingsValues, Trades} from '../types';
 import {accountFigures, knownValues} from '../worth';
 import {AccountPanel, BankPanel} from './AccountPanel';
 import {Info} from './Info';
@@ -29,6 +30,9 @@ interface Props {
   values: SavingsValues;
   /** An assurance vie's statements read from their PDFs, by account. */
   statements: SavingsStatements;
+  /** The shares bought and sold in the PEA, and their prices: its value is worked out from them. */
+  trades: Trades;
+  prices: Prices;
   /** The account holders each bank names, as the bank connections give them. */
   holders: Record<string, string[]>;
   /** The bank accounts' balances at their last sync, for the net worth. */
@@ -37,6 +41,8 @@ interface Props {
   onSave: (account: string, record: SavingsRecord | null) => void;
   /** A value typed taken off (by its day), or with null an account added by hand, with an Undo. */
   onRemove: (account: string, date: string | null) => void;
+  /** A trade taken off, by its notice, with an Undo. */
+  onRemoveTrade: (notice: string) => void;
   /** The accounts' keys in the order chosen, and its change (see AccountOrder). */
   order: string[];
   onOrder: (order: string[]) => void;
@@ -167,20 +173,29 @@ export function Savings({
   currency,
   values,
   statements,
+  trades,
+  prices,
   holders,
   balances,
   onSave,
   onRemove,
+  onRemoveTrade,
   order,
   onOrder,
 }: Props) {
   const [picked, setPicked] = useState<string | null>(null);
-  const accounts = inOrder(savingsAccounts(rows, today().slice(0, 7), values, holders, statements), order);
+  // The PEA's trades are in euros: another currency's page has none.
+  const tradeList = currency === 'EUR' ? Object.values(trades) : [];
+  const accounts = inOrder(savingsAccounts(rows, today().slice(0, 7), values, holders, statements, tradeList), order);
+  const sharesAccount = accounts.find(account => account.key === SHARES_ACCOUNT);
+  const worked = sharesAccount ? sharesOf(sharesAccount, tradeList, prices) : null;
+  const sharesIn = (account: SavingsAccount) => (account.key === SHARES_ACCOUNT ? worked : null);
   // Each bank's first payment in Tillroll (rows come newest first).
   const firstDays = new Map<string, string>();
   for (const row of rows) firstDays.set(row.bank ?? 'Revolut', row.date);
   const historyFrom = (account: SavingsAccount) => (account.bank ? firstDays.get(account.bank) : undefined);
-  const known = (account: SavingsAccount) => knownValues(values[account.key]?.values ?? [], statements[account.key]);
+  const known = (account: SavingsAccount) =>
+    knownValues(values[account.key]?.values ?? [], statements[account.key], sharesIn(account)?.values);
   // Each account's value now, estimated from its latest value typed. One with no value yet is left out of the total.
   // An account emptied (its value now under €1, its last move money taken out, or with no move a value before it, like
   // a flat once paid out) is closed: it has no meter, and moves to the closed accounts' fold; its past stays in the net
@@ -193,6 +208,8 @@ export function Savings({
         values[account.key]?.values ?? [],
         statements[account.key],
         historyFrom(account),
+        false,
+        sharesIn(account)?.values,
       ),
     }))
     .filter(({account, figures: {estimate, sorted}}) => {
@@ -220,8 +237,14 @@ export function Savings({
   const worth = bankTotal + savedTotal;
   const bankOn = (date: string) =>
     [...banks.values()].reduce((sum, balance) => sum + balanceOn(balance, rows, date), 0);
+  // An account known from its first payment on (see sharesOf) held nothing before it.
+  const notOpen = (account: SavingsAccount, date: string) =>
+    Boolean(sharesIn(account) && account.first && date < account.first);
   const savingsOn = (date: string) =>
-    accounts.reduce((sum, account) => sum + (valueOn(account, known(account), date) ?? 0), 0);
+    accounts.reduce(
+      (sum, account) => sum + (notOpen(account, date) ? 0 : (valueOn(account, known(account), date) ?? 0)),
+      0,
+    );
   // At each month's end, from the first payment, over two years at most; this month's is today's.
   const thisMonth = today().slice(0, 7);
   const firstMonth = rows.at(-1)?.date.slice(0, 7) ?? thisMonth;
@@ -285,6 +308,9 @@ export function Savings({
       currency={currency}
       values={values[account.key]?.values ?? []}
       statement={statements[account.key]}
+      shares={sharesIn(account)}
+      trades={sharesIn(account) ? trades : undefined}
+      onRemoveTrade={onRemoveTrade}
       share={closedOn ? null : shareOf(shown?.amount)}
       onValues={list =>
         onSave(account.key, account.added ? {name: account.name, values: list} : list.length ? {values: list} : null)
@@ -355,7 +381,7 @@ export function Savings({
       <header className="card-head">
         <h2>{banks.size > 0 ? 'Net worth' : 'Savings'}</h2>
         {(banks.size > 0 || isValued) && <span className="view-total">{money(worth, currency)}</span>}
-        {isEstimate && <Info>Worked out from the latest value typed in each account and the payments since.</Info>}
+        {isEstimate && <Info>Worked out from the latest value known of each account and the payments since.</Info>}
         {(gained !== null || freedom !== null) && (
           <p className="hint worth-hint">
             {gained !== null && Math.abs(gained) >= 0.5 && (

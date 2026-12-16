@@ -1,7 +1,7 @@
 import {byMonth, usual} from './career';
 import {addDays, compactPeriodLabel, dayLabel, daysBetween, periodLabel, shiftPeriod} from './periods';
 import type {Row} from './rows';
-import type {Connection, Payslips, SavingsStatements, TaxNotices, Transaction} from './types';
+import type {Connection, Payslips, SavingsStatements, TaxNotices, Trades, Transaction} from './types';
 
 /** A file Tillroll would expect from what it holds, and does not have. */
 export interface WantedFile {
@@ -46,6 +46,7 @@ export interface HeldFiles {
   payslips: Payslips;
   taxNotices: TaxNotices;
   savingsStatements: SavingsStatements;
+  trades: Trades;
   transactions: Transaction[];
   connections: Connection[];
   rows: Row[];
@@ -228,6 +229,23 @@ function assuranceVieFiles({savingsStatements}: HeldFiles, day: string) {
   };
 }
 
+/** The PEA's trade notices: one after each buy or sale, so none is ever missing as far as Tillroll can tell. */
+function tradeFiles({trades}: HeldFiles) {
+  const name = 'PEA trade notices';
+  const days = Object.values(trades)
+    .map(trade => trade.date)
+    .sort();
+  const [first] = days;
+  const last = days.at(-1);
+  if (!first || !last) return {name, have: null, next: null, wanted: []};
+  return {
+    name,
+    have: span(dayLabel(first, true), dayLabel(last, true)),
+    next: 'after your next buy or sale',
+    wanted: [],
+  };
+}
+
 function bankFiles({transactions, connections}: HeldFiles) {
   const banks = new Map<string, {count: number; from: string; read: string; synced: string}>();
   for (const {bank = 'Revolut', date, source} of transactions) {
@@ -269,10 +287,9 @@ export function filesOverview(held: HeldFiles, day: string): FilesOverview {
   const rank = (item: WantedFile) => (item.skipped ? 2 : item.late ? 0 : 1);
   const marked = (wanted: Draft[]) =>
     wanted.map(item => ({...item, skipped: skipped.has(item.key)})).sort((first, second) => rank(first) - rank(second));
-  const kinds = [payslipFiles(held, day), taxFiles(held, day), assuranceVieFiles(held, day)].map(kind => ({
-    ...kind,
-    wanted: marked(kind.wanted),
-  }));
+  const kinds = [payslipFiles(held, day), taxFiles(held, day), assuranceVieFiles(held, day), tradeFiles(held)].map(
+    kind => ({...kind, wanted: marked(kind.wanted)}),
+  );
   const banks = bankFiles(held).map(bank => ({...bank, wanted: marked(bank.wanted)}));
   const late = [...kinds, ...banks].flatMap(item => item.wanted).filter(item => item.late && !item.skipped).length;
   return {kinds, banks, late};

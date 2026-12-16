@@ -22,6 +22,7 @@ import {
   saveOrderPayments,
   saveSavingsOrder,
   saveTaxRate,
+  saveTrades,
   saveSavingsStatement,
   saveSavingsValues,
   signIn,
@@ -61,6 +62,7 @@ import type {
   PaymentCategories,
   Payslip,
   Payslips,
+  Prices,
   Rules,
   SavingsRecord,
   SavingsStatement,
@@ -70,6 +72,7 @@ import type {
   TaxNotice,
   TaxNotices,
   TaxRate,
+  Trades,
   Transaction,
   Trip,
   Trips,
@@ -94,6 +97,10 @@ export interface Data {
   savingsValues: SavingsValues;
   /** An assurance vie's statements read from their PDFs: the owner's only. */
   savingsStatements?: SavingsStatements;
+  /** The shares bought and sold in the PEA, read from its trade notices. */
+  trades?: Trades;
+  /** Those shares' prices, looked up by the server: the owner's only. */
+  prices?: Prices;
   /** The payslips' figures read from their PDFs. */
   payslips?: Payslips;
   /** The income tax rate typed from impots.gouv.fr. */
@@ -163,6 +170,8 @@ function fromOwner(owner: OwnerData): Data {
     distinct: owner.distinct ?? [],
     savingsValues: owner.savingsValues ?? {},
     savingsStatements: owner.savingsStatements ?? {},
+    trades: owner.trades ?? {},
+    prices: owner.prices ?? {},
     payslips: owner.payslips ?? {},
     taxRate: owner.taxRate ?? null,
     taxNotices: owner.taxNotices ?? {},
@@ -958,6 +967,38 @@ export function useData({focus, setFocus, resetView}: View) {
     return change({savingsStatements}, () => saveSavingsStatement(BPCE_ACCOUNT, statement));
   }
 
+  /** PEA trades added to the ones kept, each notice once; the server answers with their shares' prices. */
+  async function addTrades(added: Trades) {
+    if (Object.keys(added).length === 0) return true;
+    return change({trades: {...dataNow.current?.trades, ...added}}, async () => {
+      const {prices} = await saveTrades(added);
+      if (!prices) return;
+      setData(previous => previous && {...previous, prices});
+      if (dataNow.current) dataNow.current = {...dataNow.current, prices};
+    });
+  }
+
+  /** A trade taken off, by its notice, with an Undo. */
+  async function removeTrade(key: string) {
+    const removed = data?.trades?.[key];
+    if (!data || !removed) return;
+    const trades = {...data.trades};
+    delete trades[key];
+    const saved = await change({trades}, () => saveTrades({[key]: null}));
+    if (!saved) return;
+    setNotice({
+      tone: 'info',
+      text: `The ${removed.side === 'buy' ? 'buy' : 'sale'} of ${dayLabel(removed.date, true)} is taken off.`,
+      action: {
+        label: 'Undo',
+        run: () => {
+          setNotice(null);
+          void addTrades({[key]: removed});
+        },
+      },
+    });
+  }
+
   /**
    * Payments read from statements added to the ones there. False when a visitor's browser does not keep them: they
    * last until the page closes.
@@ -991,6 +1032,7 @@ export function useData({focus, setFocus, resetView}: View) {
             distinct: now.distinct,
             savingsValues: now.savingsValues,
             savingsStatements: now.savingsStatements,
+            trades: now.trades,
             payslips: now.payslips,
             taxRate: now.taxRate,
             taxNotices: now.taxNotices,
@@ -1007,23 +1049,25 @@ export function useData({focus, setFocus, resetView}: View) {
   }
 
   /**
-   * Files of any kind Tillroll reads, several at once (see readFiles), each put where it belongs: payments, Career or
-   * the assurance vie's card. One notice says what was read and what was not. A scan has no text to read:
+   * Files of any kind Tillroll reads, several at once (see readFiles), each put where it belongs: payments, Career, the
+   * assurance vie or the PEA. One notice says what was read and what was not. A scan has no text to read:
    * scripts/read-payslips.ts reads those.
    */
   async function importFiles(files: File[]) {
     setBusy('import');
     try {
       const read = await readFiles(files);
-      if (!data && read.payslips.length + read.taxNotices.length + read.assuranceVie.length > 0) {
+      const documents = read.payslips.length + read.taxNotices.length + read.assuranceVie.length + read.trades.length;
+      if (!data && documents > 0) {
         setNotice({tone: 'error', text: 'Import a bank statement first, on its own: the PDFs add to your payments.'});
         return;
       }
       // The PDFs first: the payments may load everything again.
       const careerSaved = await addCareer(read.payslips, read.taxNotices);
       const assuranceVieSaved = await addAssuranceVie(read.assuranceVie.map(item => item.statement));
+      const tradesSaved = await addTrades(Object.assign({}, ...read.trades.map(item => item.trades)));
       const kept = await addTransactions(read.statements);
-      const saved = careerSaved && assuranceVieSaved;
+      const saved = careerSaved && assuranceVieSaved && tradesSaved;
       setNotice({
         tone: read.problems.length > 0 || !saved ? 'error' : 'info',
         text: [
@@ -1138,6 +1182,7 @@ export function useData({focus, setFocus, resetView}: View) {
     addCategoryFor,
     importFiles,
     removePayslip,
+    removeTrade,
     skipFile,
     removeSavings,
     setTaxRate,

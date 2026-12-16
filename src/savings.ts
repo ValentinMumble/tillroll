@@ -1,8 +1,9 @@
 import {addDays, shiftPeriod, today} from './periods';
 import type {Row} from './rows';
-import type {Balance, SavingsGoals, SavingsStatements, SavingsValue, SavingsValues} from './types';
+import type {Balance, SavingsGoals, SavingsStatements, SavingsValue, SavingsValues, Trade} from './types';
 import {namesMe} from './categories';
 import {money} from './format';
+import {SHARES_ACCOUNT, unseenPayments} from './shares';
 import {plain} from './text';
 
 /**
@@ -216,7 +217,7 @@ export function goalFor(goals: SavingsGoals, month: string) {
  * Every savings account: the ones found from the payments (of one currency) and the ones added by hand. A found
  * account with no money moved is left out, an added one always shows. `holders` are the account holders each bank
  * names, as the bank connections give them. An account with statements (an assurance vie's) also counts the payments
- * they list before the bank data.
+ * they list before the bank data, and the PEA the money its trades needed that no payment shows (see unseenPayments).
  */
 export function savingsAccounts(
   rows: Row[],
@@ -224,6 +225,7 @@ export function savingsAccounts(
   stored: SavingsValues,
   holders: Record<string, string[]> = {},
   statements: SavingsStatements = {},
+  trades: Trade[] = [],
 ): SavingsAccount[] {
   const added = Object.entries(stored)
     .filter(([key, record]) => isAddedAccount(key) && record.name)
@@ -256,10 +258,11 @@ export function savingsAccounts(
       const earlier: Flow[] = (statements[key]?.movements ?? [])
         .filter(item => (item.kind === 'payment' || item.kind === 'withdrawal') && (!before || item.date < before))
         .map(item => ({date: item.date, amount: item.kind === 'payment' ? -item.amount : item.amount}));
-      const flows = [
-        ...moves.map(row => ({date: row.date, amount: row.amount, ignored: !countsAsSaved(row)})),
-        ...earlier,
-      ].sort((first, second) => (first.date < second.date ? 1 : first.date > second.date ? -1 : 0));
+      const seen: Flow[] = moves.map(row => ({date: row.date, amount: row.amount, ignored: !countsAsSaved(row)}));
+      const unseen = key === SHARES_ACCOUNT ? unseenPayments(seen, trades) : [];
+      const flows = [...seen, ...earlier, ...unseen].sort((first, second) =>
+        first.date < second.date ? 1 : first.date > second.date ? -1 : 0,
+      );
       if (flows.length === 0 && !isAdded) return null;
       const byMonth = new Map<string, {paidIn: number; takenOut: number; ignored: number}>();
       for (const flow of flows) {

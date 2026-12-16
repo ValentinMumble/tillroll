@@ -423,6 +423,15 @@
   margin: 0;
 }
 
+/* The day of its price wraps with its ⓘ, never the ⓘ alone. */
+.account-priced {
+  white-space: nowrap;
+}
+
+.account-priced .info-tip {
+  white-space: normal;
+}
+
 .account-panel-head .account-type {
   grid-column: 1 / -1;
   justify-self: start;
@@ -807,6 +816,25 @@
   align-items: center;
   gap: 12px;
   font-variant-numeric: tabular-nums;
+}
+
+/* A buy or a sale: what it was under its day, its amount beside both. */
+.savings-trades .muted {
+  display: block;
+  font-size: 13px;
+}
+
+/* What the PEA holds, under what was paid in: a small heading, like a chart's name. */
+.account-part {
+  display: grid;
+  gap: 6px;
+}
+
+.account-part h4 {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 400;
 }
 
 @media (max-width: 560px) {

@@ -16,6 +16,15 @@ export function money(value: number, currency: string, cents = false) {
   return format.format(value);
 }
 
+/** What one share costs, to a tenth of a cent when it has one: "€16.205", "€41.50". */
+export const unitPrice = (value: number, currency: string) =>
+  new Intl.NumberFormat('en-GB', {
+    style: 'currency',
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 3,
+  }).format(value);
+
 /** "1 913,37", "1913.37" or "1,913.37": a typed amount, or null. */
 export function parseAmount(text: string) {
   const value = text.replace(/[\s  €]/g, '');

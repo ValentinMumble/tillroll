@@ -48,9 +48,9 @@ const isUnitValue = (left: number) => left >= 370 && left <= 395;
 /** Rows of one table line can sit a point or two apart (a long fund name, a bolder figure). */
 const SAME_ROW = 3;
 
-const amountOf = (text: string) => Number(text.replace(/[\s  ]/g, '').replace(',', '.'));
+export const amountOf = (text: string) => Number(text.replace(/[\s  ]/g, '').replace(',', '.'));
 
-function dayOf(text: string) {
+export function dayOf(text: string) {
   const match = DATE.exec(text);
   return match ? `${match[3]}-${match[2]}-${match[1]}` : null;
 }

@@ -67,7 +67,8 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   Revolut's savings, a PEA, a flat's share added by hand): what was paid in, year by year, and, from a value typed now
   and then, how much it grew (counted from the first value the bank's payments in Tillroll cover,
   so an old statement's value only draws the chart). An assurance vie's yearly statements add every payment, fee and
-  interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)). An account no
+  interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)). A PEA's value
+  works itself out from its trade notices and its shares' daily price (see [PEA trade notices](#pea-trade-notices)). An account no
   payment shows can be added by hand; a closed one leaves the total for a folded "Closed accounts" list. Open Banking
   only reaches payment accounts, so an assurance vie, a livret or a PEA cannot be connected itself.
 - **Career**: your payslips and tax notices back to your first job (see [Payslips](#payslips)): this year's income tax
@@ -178,7 +179,7 @@ checking the card: Amazon, Apple, a hotel) is left out. A transfer to one's acco
 move to the livret, though it names the holder like one. Only Revolut gives the time of a payment (in its id): the other
 banks give the day.
 
-**Import files** takes statements, payslips, tax notices and BPCE Vie's PDFs, several at once (picked, or dropped on its
+**Import files** takes statements, payslips, tax notices, BPCE Vie's PDFs and PEA trade notices, several at once (picked, or dropped on its
 window): each goes where it belongs, and one that cannot be read leaves the others alone. Its window lists what is in,
 kind by kind and bank by bank, what comes next, and what is missing: a payslip 5 days after its pay reached the bank, a
 tax notice from September, BPCE Vie's year from April, a month or a year missing between two, a hole between a bank's
@@ -250,6 +251,17 @@ and keeps a statement imported twice once. The contract number is left out. Impo
 several years at once. The payments they list before the bank data count as paid in, and their values
 join the ones typed.
 
+## PEA trade notices
+
+BoursoBank's "Opération de bourse" (one PDF for each buy or sale, under Documents) says how many shares, of what, at what
+price and for how much. Import files reads it in the browser, like the statements above, and leaves out the name, the
+address and the account number. With the payments to the PEA, the notices give its shares and its cash; a buy no payment
+explains counts as money paid in. The server looks up each share's price once a day on Yahoo Finance (with the daily sync,
+and when a notice comes in), so the PEA's value, what it grew and its chart follow without typing. Yahoo is asked for a
+share by its ISIN, never how many you hold. It is not an official service: if it stops, the last price stays, and after a
+week the value can be typed again. Only a PEA in euros is read, and a share split is not followed. A visitor's PEA keeps
+the price it last paid.
+
 ## Payslips
 
 French payslips (bulletins de paie) and income tax notices (avis d'impôt) go to Career: Add payslips or Add tax
@@ -272,12 +284,12 @@ owner sends them with `PUT /api/sorting?part=grants`.
   sync (the daily cron, or the owner's page, which gets the data back with it, or "unchanged" when the version of
   the data it sent is still the latest), `data` returns the owner's
   transactions, `sorting` saves the owner's choices (categories per store and per payment, categories, merges, labels,
-  trips, stores marked not the same, savings values and statements, payslips, tax notices, files one does not have,
+  trips, stores marked not the same, savings values and statements, PEA trades, payslips, tax notices, files one does not have,
   grants, budgets), `import`
   saves the owner's statement
   rows, `disconnect` ends the access.
   `_lib/bank.ts` talks to Enable Banking: requests are signed with the application's key (an RS256 token made with
-  `node:crypto`, no library).
+  `node:crypto`, no library). `_lib/prices.ts` looks up the PEA's share prices.
 - Redis keys, all `tillroll:*`: the bank sessions, the booked transactions by id (stored lean, without their id and
   the usual values: euros, booked, from a statement), the pending ones from the last sync, and the owner's choices
   saved by `sorting`. `data` also reads Colisée's `colisee:orders`

@@ -158,6 +158,38 @@ export interface SavingsStatement {
 /** By account key, like SavingsValues. */
 export type SavingsStatements = Record<string, SavingsStatement>;
 
+/** Shares bought or sold in the PEA, read from its bank's trade notice (src/trades.ts): never the account's number. */
+export interface Trade {
+  side: 'buy' | 'sell';
+  date: string;
+  isin: string;
+  /** The bank's short name for it ("EX.PEA WORLD UC.ETF ACC"). */
+  name: string;
+  quantity: number;
+  /** What one share cost, in euros. */
+  price: number;
+  /** The commission and the tax on financial transactions. */
+  fees: number;
+  /** What left the account's cash (a buy) or came back to it (a sale), fees in. */
+  net: number;
+}
+
+/** By the notice's day, time, ISIN and reference, so a notice imported twice counts once. */
+export type Trades = Record<string, Trade>;
+
+/** A share's price day by day, as the server looks it up once a day (api/_lib/prices.ts). */
+export interface SharePrices {
+  /** Its full name, when the lookup found it. */
+  name: string | null;
+  symbol: string | null;
+  checkedAt: string;
+  /** The price at the end of each day, in euros; the last one may be from during its day. */
+  closes: Record<string, number>;
+}
+
+/** By ISIN. */
+export type Prices = Record<string, SharePrices>;
+
 /**
  * A payslip's figures, read from its PDF (src/payslip.ts): never the holder's details (social security number,
  * address).

@@ -10,11 +10,13 @@ import type {
   Paybacks,
   PaymentCategories,
   Payslips,
+  Prices,
   Rules,
   TaxNotices,
   TaxRate,
   SavingsStatements,
   SavingsValues,
+  Trades,
   Trips,
 } from '../../src/types';
 import {
@@ -31,6 +33,7 @@ import {
   PAYBACKS,
   PAYMENT_CATEGORIES,
   PAYSLIPS,
+  PRICES,
   redis,
   RULES,
   SAVINGS_GOALS,
@@ -41,6 +44,7 @@ import {
   type StoredTransaction,
   TAX_NOTICES,
   TAX_RATE,
+  TRADES,
   TRANSACTIONS,
   TRIPS,
 } from './store.js';
@@ -53,7 +57,7 @@ import {connections, pendingByBank} from './sync.js';
  * The owner's data, for GET /api/data and the answer to a sync: the transactions (bank sync and imported
  * statements), how they are sorted (categories per store, categories changed, stores merged, money in linked to what
  * it pays back, labels and the trips among them), the savings values typed by hand and the statements read from PDFs,
- * the payslips' figures, the budgets and the savings goals, and the bank connections with their accounts' balances. Its `version` is a fingerprint of all that:
+ * the PEA's trades and its shares' prices, the payslips' figures, the budgets and the savings goals, and the bank connections with their accounts' balances. Its `version` is a fingerprint of all that:
  * the page sends the one it has, and a sync answers "unchanged" instead of the same few megabytes again.
  */
 export async function ownerData() {
@@ -84,6 +88,8 @@ async function readOwnerData() {
     distinct,
     savingsValues,
     savingsStatements,
+    trades,
+    prices,
     payslips,
     taxRate,
     taxNotices,
@@ -110,6 +116,8 @@ async function readOwnerData() {
     store.smembers(DISTINCT),
     store.hgetall<SavingsValues>(SAVINGS_VALUES),
     store.hgetall<SavingsStatements>(SAVINGS_STATEMENTS),
+    store.hgetall<Trades>(TRADES),
+    store.hgetall<Prices>(PRICES),
     store.hgetall<Payslips>(PAYSLIPS),
     store.get<TaxRate>(TAX_RATE),
     store.hgetall<TaxNotices>(TAX_NOTICES),
@@ -141,6 +149,8 @@ async function readOwnerData() {
     distinct: (distinct ?? []).sort(byText),
     savingsValues: inKeyOrder(savingsValues),
     savingsStatements: inKeyOrder(savingsStatements),
+    trades: inKeyOrder(trades),
+    prices: inKeyOrder(prices),
     payslips: inKeyOrder(payslips),
     taxRate: taxRate ?? null,
     taxNotices: inKeyOrder(taxNotices),

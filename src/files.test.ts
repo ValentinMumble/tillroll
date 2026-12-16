@@ -62,6 +62,7 @@ function overview(fields: Partial<HeldFiles>, day: string) {
       payslips: {},
       taxNotices: {},
       savingsStatements: {},
+      trades: {},
       connections: [],
       skipped: [],
       ...fields,
@@ -218,5 +219,14 @@ describe('banks', () => {
 
   it('leaves the sample out', () => {
     expect(overview({transactions: [row('2025-01-04', 'sample')]}, '2025-05-01').banks).toEqual([]);
+  });
+});
+
+describe('trade notices', () => {
+  it('say the days they go from and to, and never that one is missing', () => {
+    const trade = {side: 'buy', isin: 'FR0000000001', name: 'ETF', quantity: 1, price: 10, fees: 0, net: 10} as const;
+    const trades = {first: {...trade, date: '2026-03-05'}, second: {...trade, date: '2026-05-04'}};
+    const kind = overview({trades}, '2026-12-01').kinds.find(item => item.name === 'PEA trade notices');
+    expect(kind).toMatchObject({have: '5 Mar 2026 to 4 May 2026', next: 'after your next buy or sale', wanted: []});
   });
 });

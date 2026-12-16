@@ -5,7 +5,7 @@ interface Props {
   busy: boolean;
   onFiles: (files: File[]) => void;
   className?: string;
-  /** Also PDFs (payslips, tax notices, BPCE Vie statements), once there is data for them to join. */
+  /** Also PDFs (payslips, tax notices, BPCE Vie statements, PEA trade notices), once there is data for them to join. */
   withPdf?: boolean;
 }
 

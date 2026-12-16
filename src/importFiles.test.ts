@@ -42,11 +42,45 @@ const assuranceVie = page([
   [770, [[28, 'BPCE Vie, Société anonyme']]],
 ]);
 
+const tradeNotice = page([
+  [55, [[361, 'OPERATION DE BOURSE']]],
+  [285, [[142, 'Compte PEA']]],
+  [325, [[14, 'ACHAT COMPTANT']]],
+  [
+    402,
+    [
+      [31, '05/03/2026'],
+      [119, '20'],
+      [162, 'EXAMPLE WORLD ETF'],
+    ],
+  ],
+  [
+    432,
+    [
+      [162, 'Code ISIN :'],
+      [215, 'FR0000000001'],
+      [388, 'Cours exécuté :'],
+      [540, '10,125 EUR'],
+    ],
+  ],
+  [481, [[68, 'Montant brut']]],
+  [
+    496,
+    [
+      [70, '202,50 EUR'],
+      [217, '0,00 EUR'],
+      [481, '202,50 EUR'],
+    ],
+  ],
+  [818, [[27, 'Boursorama S.A.']]],
+]);
+
 /** What pdf.js would read of each made-up PDF, by its name. */
 const PDFS: Record<string, PdfLine[]> = {
   'notice-2024.pdf': taxNotice(2024),
   'notice-2025.pdf': taxNotice(2025),
   'life.pdf': assuranceVie,
+  'trade.pdf': tradeNotice,
   'payslip.pdf': page([[19, [[403, 'BULLETIN DE PAIE']]]]),
   'recipe.pdf': page([[19, [[40, 'Tarte aux pommes']]]]),
   'scan.pdf': [],
@@ -78,6 +112,14 @@ describe('files imported together', () => {
     );
   });
 
+  it('reads a trade notice for the PEA, once when picked twice', async () => {
+    const read = await readFiles([pdf('trade.pdf'), pdf('trade.pdf')], readPdf);
+    expect(read.problems).toEqual([]);
+    expect(importWords(read)).toBe(
+      'PEA trade notice read: 20 EXAMPLE WORLD ETF bought on 5 Mar 2026. It is in Money, on the PEA.',
+    );
+  });
+
   it('counts a payment in two statements once', async () => {
     const read = await readFiles([revolut('first.csv', LIDL), revolut('second.csv', LIDL, BAKERY)], readPdf);
     expect(importWords(read)).toBe('2 transactions read from 2 files.');
@@ -97,8 +139,8 @@ describe('files imported together', () => {
     expect(read.statements).toHaveLength(1);
     expect(importWords(read)).toBe(
       '1 transaction read from november.csv. ' +
-        'Not read: recipe.pdf, scan.pdf. Tillroll reads payslips, income tax notices and BPCE Vie statements, ' +
-        'as PDFs with text in them (a scan has none). ' +
+        'Not read: recipe.pdf, scan.pdf. Tillroll reads payslips, income tax notices, BPCE Vie statements and ' +
+        'BoursoBank trade notices, as PDFs with text in them (a scan has none). ' +
         'Not read: payslip.pdf. A payslip in a layout Tillroll does not know. ' +
         'Not read: ages.csv. Not a Revolut, Crédit Coopératif or PayPal statement: it has no Description column.',
     );

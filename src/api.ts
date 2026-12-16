@@ -14,6 +14,7 @@ import type {
   PaymentCategories,
   Payslip,
   Payslips,
+  Prices,
   Rules,
   TaxNotice,
   TaxNotices,
@@ -22,6 +23,8 @@ import type {
   SavingsStatement,
   SavingsStatements,
   SavingsValues,
+  Trade,
+  Trades,
   Transaction,
   Trip,
   Trips,
@@ -78,6 +81,8 @@ export interface OwnerData {
   distinct: string[];
   savingsValues: SavingsValues;
   savingsStatements?: SavingsStatements;
+  trades?: Trades;
+  prices?: Prices;
   payslips?: Payslips;
   taxRate?: TaxRate | null;
   taxNotices?: TaxNotices;
@@ -189,6 +194,14 @@ export function saveSavingsStatement(account: string, statement: SavingsStatemen
   return request<{ok: true}>('/api/sorting?part=savings-statements', {
     method: 'PUT',
     body: JSON.stringify({account, statement}),
+  });
+}
+
+/** Shares bought and sold in the PEA, by notice (null takes one off); it answers the shares' prices when some are added. */
+export function saveTrades(trades: Record<string, Trade | null>) {
+  return request<{ok: true; prices?: Prices}>('/api/sorting?part=trades', {
+    method: 'PUT',
+    body: JSON.stringify({trades}),
   });
 }
 

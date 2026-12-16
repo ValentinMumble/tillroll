@@ -15,6 +15,7 @@ import type {
   TaxRate,
   SavingsStatements,
   SavingsValues,
+  Trades,
   Transaction,
   Trips,
 } from './types';
@@ -36,6 +37,7 @@ const DISTINCT = 'tillroll.distinct';
 const SKIPPED_FILES = 'tillroll.skipped-files';
 const SAVINGS_VALUES = 'tillroll.savings-values';
 const SAVINGS_STATEMENTS = 'tillroll.savings-statements';
+const TRADES = 'tillroll.trades';
 const PAYSLIPS = 'tillroll.payslips';
 const TAX_RATE = 'tillroll.tax-rate';
 const TAX_NOTICES = 'tillroll.tax-notices';
@@ -94,6 +96,7 @@ export function loadLocalSorting() {
     distinct: read<string[]>(DISTINCT) ?? [],
     savingsValues: read<SavingsValues>(SAVINGS_VALUES) ?? {},
     savingsStatements: read<SavingsStatements>(SAVINGS_STATEMENTS) ?? {},
+    trades: read<Trades>(TRADES) ?? {},
     payslips: read<Payslips>(PAYSLIPS) ?? {},
     taxRate: read<TaxRate>(TAX_RATE) ?? null,
     taxNotices: read<TaxNotices>(TAX_NOTICES) ?? {},
@@ -117,6 +120,7 @@ export function saveLocalSorting(
     distinct?: string[];
     savingsValues?: SavingsValues;
     savingsStatements?: SavingsStatements;
+    trades?: Trades;
     payslips?: Payslips;
     taxRate?: TaxRate | null;
     taxNotices?: TaxNotices;
@@ -139,6 +143,7 @@ export function saveLocalSorting(
       DISTINCT,
       SAVINGS_VALUES,
       SAVINGS_STATEMENTS,
+      TRADES,
       PAYSLIPS,
       TAX_RATE,
       TAX_NOTICES,
@@ -152,6 +157,7 @@ export function saveLocalSorting(
   }
   if (sorting.savingsValues) write(SAVINGS_VALUES, sorting.savingsValues);
   if (sorting.savingsStatements) write(SAVINGS_STATEMENTS, sorting.savingsStatements);
+  if (sorting.trades) write(TRADES, sorting.trades);
   if (sorting.payslips) write(PAYSLIPS, sorting.payslips);
   if (sorting.taxRate !== undefined) write(TAX_RATE, sorting.taxRate);
   if (sorting.taxNotices) write(TAX_NOTICES, sorting.taxNotices);
