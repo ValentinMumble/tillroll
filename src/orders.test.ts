@@ -37,6 +37,18 @@ describe('orders by payment', () => {
     expect(found.has(late.id)).toBe(false);
   });
 
+  it('finds a shop the bank names without its ending ("momox shop" is "Momox")', () => {
+    const records = order({shop: 'momox shop', cents: 2190, date: '2026-03-02'});
+    const bottle = order({shop: 'Example.fr', cents: 1200, date: '2026-03-02'});
+    const paid = payment({description: 'Momox', amount: -21.9, date: '2026-03-02', pending: true});
+    const other = payment({description: 'Momox', amount: -8, date: '2026-03-02'});
+    const paidToo = payment({description: 'EXAMPLE PARIS', amount: -12, date: '2026-03-03'});
+    const found = ordersByPayment(toRows([paid, other, paidToo], sorting), [records, bottle]);
+    expect(found.get(paid.id)).toBe(records);
+    expect(found.has(other.id)).toBe(false);
+    expect(found.get(paidToo.id)).toBe(bottle);
+  });
+
   it('takes a price turned into euros when it is close', () => {
     const cable = order({shop: 'aliexpress', cents: 512, exact: false, date: '2026-05-10'});
     const paid = payment({description: 'AliExpress', amount: -5.29, date: '2026-05-10'});

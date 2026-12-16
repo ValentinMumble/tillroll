@@ -54,6 +54,15 @@ const BALANCE_DAYS = 2;
 /** A name as letters and digits only, for finding a shop in a store's name ("Materiel.Net" has "materielnet"). */
 const letters = remembering(text => plain(text).replace(/[^a-z0-9]/g, ''));
 
+/** Words that end a shop's name on its orders but are often left out by the bank ("momox shop" is paid to "Momox"). */
+const SHOP_ENDING = /(?:[\s.-]+(?:shop|store|france|fr|eu))+$/;
+
+/** An order's shop as letters, without such an ending unless too little is left to find it by. */
+const shopLetters = remembering(shop => {
+  const short = letters(plain(shop).trim().replace(SHOP_ENDING, ''));
+  return short.length >= 4 ? short : letters(shop);
+});
+
 const DAY = 86_400_000;
 
 /** The most payments an order is split into. */
@@ -79,7 +88,7 @@ function partsOf(rows: Row[], cents: number) {
 export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
   const found = new Map<string, ShopOrder>();
   if (orders.length === 0) return found;
-  const shops = [...new Set(orders.map(order => letters(order.shop)))].filter(shop => shop.length >= 3);
+  const shops = [...new Set(orders.map(order => shopLetters(order.shop)))].filter(shop => shop.length >= 3);
   const shopsIn = remembering(name => shops.filter(shop => letters(name).includes(shop)));
   // The payments at each shop, in euros: not a bank payment that only topped up PayPal, nor a refund of a payment (money
   // in linked by hand to a payment, like a sale that pays back its purchase, has its own order).
@@ -95,7 +104,7 @@ export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
   const pairs: {order: ShopOrder; row: Row; gap: number; part: boolean}[] = [];
   for (const order of orders) {
     const orderedAt = Date.parse(order.date);
-    for (const {row, at} of atShop.get(letters(order.shop)) ?? []) {
+    for (const {row, at} of atShop.get(shopLetters(order.shop)) ?? []) {
       if ((order.side === 'purchase') !== row.amount < 0) continue;
       const gap = (at - orderedAt) / DAY;
       if (gap < -BEFORE || gap > AFTER) continue;
@@ -131,7 +140,7 @@ export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
   for (const order of orders) {
     if (used.has(order.key) || !order.exact) continue;
     const orderedAt = Date.parse(order.date);
-    const free = (atShop.get(letters(order.shop)) ?? [])
+    const free = (atShop.get(shopLetters(order.shop)) ?? [])
       .filter(({row, at}) => {
         const gap = (at - orderedAt) / DAY;
         return gap >= -BEFORE && gap <= AFTER && !found.has(row.id) && (order.side === 'purchase') === row.amount < 0;
