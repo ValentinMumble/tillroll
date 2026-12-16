@@ -386,7 +386,7 @@
 
 /* The counters under it keep the whole width. */
 .reel-deck svg {
-  max-width: 320px;
+  max-width: 336px;
   margin: 0 auto 8px;
 }
 
@@ -485,16 +485,16 @@
   stroke-width: 1.8;
 }
 
-/* The reels meet halfway (54 of the drawing's units from each), their spokes rolling, while the tape's path makes room. */
+/* The reels meet halfway (60 of the drawing's units from each), their spokes rolling, while the tape's path makes room. */
 .is-meeting .reel {
-  --way: 54px;
-  --roll: 150deg;
+  --way: 60px;
+  --roll: 165deg;
   animation: reel-meet 2.6s ease-in-out;
 }
 
 .is-meeting .reel.is-time {
-  --way: -54px;
-  --roll: -150deg;
+  --way: -60px;
+  --roll: -165deg;
 }
 
 .is-meeting .reel-wheel {

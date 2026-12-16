@@ -11,9 +11,9 @@ interface Props {
   currency: string;
 }
 
-/** A tape deck, drawn 232 by 136: the two reels' centres, almost touching as on a real one, and how thin and how thick
+/** A tape deck, drawn 244 by 136: the two reels' centres, close together as on a real one, and how thin and how thick
  * the tape on one can be. */
-const WIDTH = 232;
+const WIDTH = 244;
 const MONEY_REEL = 62;
 const TIME_REEL = WIDTH - MONEY_REEL;
 const REEL_Y = 54;
