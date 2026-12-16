@@ -413,19 +413,15 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    edge bright and a sheen on it; the tape runs down their outer sides, round one plain roller each, under the
    reel's centre so it never swings outside, and straight under the heads' cover (its light orange) to the other. The left one fills with how much of a usual period was spent (`--bar-strong`, `--orange` past it), the right one with how much of the period has gone
    (`--ink`). Under them, a tape deck's four counters in red digits: % of usual, day, days left, % of month (of week, of
-   year). The amounts and how the spending compares are in the money list. A tap rolls the two over each other, holds them a second to compare, and rolls them apart (a
+   year). The amounts and how the spending compares are in the money list. A tap rolls the two over each other, the one on top see-through but for its tape's bright edge, holds them a second to
+   compare, and rolls them apart (a
    fade in place with Reduce Motion). With no reels, one grey line says the day and the days left
    ("Day 18 of 31 · 13 days left"). While the period waits for its pay (less than half of what usually comes in, see
    `waitingForPay`) or nothing came in, the large number is what was spent instead, how it compares under it, and the
    list keeps money in so far, savings and the tax, with nothing left to count. The balances (owner only) fill the space
    on its right: their total, then each bank's balance from its last sync, Revolut first (the everyday account), then by
-   balance. Under them, after a rule, the income tax (`TaxStatus`, owner with payslips), two lines at most: a dot
-   (`--up` while something is still to pay, `--down` when pay takes it all) and what the year still needs ("€2,400 to
-   pay from September", "About €300 back next summer", "Nothing more to pay for 2026"), then in small grey type why
-   (what the latest payslip took, or since when pay takes none, a rate typed from impots.gouv.fr not on a payslip yet,
-   and a month's share to put aside only when the view is no month); for a past month, what its payslip took; for a past
-   year, what its payslips took and its notice's tax; nothing for a past week or all time; then Career →. Under 720px
-   the balances and the income tax come last in the receipt. With no balances, the reels take the right on a wide
+   balance, then Savings →. The year's income tax stays in Career: here, only a month's share to put aside, on the
+   months whose pay took none. Under 720px the balances come last in the receipt. With no balances, the reels take the right on a wide
    screen. Under the screen, the groups of categories as knobs.
 2. The prompts, when there is something to do: stores to sort, payments to check. Each opens its deck, one store
    or one payment at a time (the payments to check start on "This payment" for a transfer to someone, else on

@@ -39,8 +39,7 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 - **Overview**: what you kept, as a till roll of money in, spent (day by day against the month before, past months
   too), savings and what stayed in the bank, with a level meter of what came in and went out and two tape reels with
   their counters (how much of a usual month is spent, how far the month is), then what to put aside (the income tax when pay takes none, and the savings
-  goal on top), each ticked once savings cover it; beside the balances, the
-  income tax in one line (what the year still needs, and why); the chart (spending, with what went to savings beside
+  goal on top), each ticked once savings cover it; the balances; the chart (spending, with what went to savings beside
   it), the categories as knobs, the top stores, the budgets to watch, the latest payments (each with its category to change, new
   ones sliding in as a sync brings them, and a "new payments" button to reach them when they are off the screen) and a
   few quiet notes on what stands out.
@@ -313,7 +312,8 @@ npm run dev   # http://127.0.0.1:5192, serves api/ too (local-api.ts)
 
 The visitor side needs nothing else. For the owner side, pull the variables with
 `vercel env pull .env.local --environment=production` and open `http://127.0.0.1:5192/#owner=<OWNER_KEY>`. Local and
-production share the Redis store, so they show the same data. Enable Banking only sends the bank's answer to an https
+production share the Redis store, so they show the same data; the local page never syncs the banks by itself, only on
+Sync. Enable Banking only sends the bank's answer to an https
 address: Connect Revolut from local goes through the production callback and lands on the site.
 Before a commit: `npm run format`, `npm run lint` and `npm run build`. The app icon is drawn in `design/app-icon.svg`;
 `sh design/render-icons.sh` renders it to `public/`. The categories' and facts' icons

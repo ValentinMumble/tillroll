@@ -5,9 +5,8 @@ import type {Report} from '../report';
 import type {Row} from '../rows';
 import type {Tab} from '../tabs';
 import {goalFor} from '../savings';
-import type {Balance, Budgets, CategoryKey, Labels, Payslips, SavingsGoals, TaxNotices, TaxRate, Trips} from '../types';
+import type {Balance, Budgets, CategoryKey, Labels, Payslips, SavingsGoals, TaxRate, Trips} from '../types';
 import {Balances} from './Balances';
-import {TaxStatus} from './TaxStatus';
 import {CategoryKnobs, type Focus, StoreBreakdown} from './Breakdown';
 import {ChartSpan} from './ChartSpan';
 import {BudgetCard} from './Budgets';
@@ -30,9 +29,8 @@ interface Props {
   /** Every payment in this currency, from every period. */
   allRows: Row[];
   balances: Balance[];
-  /** The payslips and the rate typed from impots.gouv.fr: the income tax at a glance, under the balances. */
+  /** The payslips and the rate typed from impots.gouv.fr: the income tax to put aside. */
   payslips: Payslips;
-  taxNotices: TaxNotices;
   taxRate: TaxRate | null;
   budgets: Budgets;
   /** Stores waiting to be sorted, and payments whose category is a guess to check. */
@@ -87,7 +85,6 @@ export function Overview({
   allRows,
   balances,
   payslips,
-  taxNotices,
   taxRate,
   budgets,
   toSort,
@@ -130,19 +127,7 @@ export function Overview({
           savingsGoal={grain === 'month' ? goalFor(savingsGoals, period) : null}
           incomeTax={putAside}
           isSyncing={fetching}
-          balances={
-            <Balances balances={balances} currency={currency} onSavings={() => onShow('money')}>
-              <TaxStatus
-                payslips={payslips}
-                taxNotices={taxNotices}
-                taxRate={taxRate}
-                period={period}
-                grain={grain}
-                ongoing={report.ongoing}
-                onCareer={() => onShow('career')}
-              />
-            </Balances>
-          }
+          balances={<Balances balances={balances} currency={currency} onSavings={() => onShow('money')} />}
         />
       </section>
       <CategoryKnobs {...breakdown} />

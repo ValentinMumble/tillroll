@@ -1,4 +1,3 @@
-import type {ReactNode} from 'react';
 import {bankName} from '../banks';
 import {money} from '../format';
 import {dayLabel, today} from '../periods';
@@ -13,16 +12,13 @@ interface Props {
   currency: string;
   /** The savings view, with the net worth. */
   onSavings: () => void;
-  /** What follows them in their column (the income tax at a glance). */
-  children?: ReactNode;
 }
 
 /**
  * What is in the bank right now, in the receipt beside its total (at its end on a phone): all of it, then each bank's
- * balance (its accounts together, in whole euros, the cents on hover), and the way to the savings; then what is given
- * after them.
+ * balance (its accounts together, in whole euros, the cents on hover), and the way to the savings.
  */
-export function Balances({balances, currency, onSavings, children}: Props) {
+export function Balances({balances, currency, onSavings}: Props) {
   const banks = [...bankBalances(balances, currency).values()].sort(byBank);
   if (banks.length === 0) return null;
   const total = banks.reduce((sum, balance) => sum + balance.amount, 0);
@@ -49,7 +45,6 @@ export function Balances({balances, currency, onSavings, children}: Props) {
       <button type="button" className="link-button balances-savings" onClick={onSavings}>
         Savings →
       </button>
-      {children}
     </section>
   );
 }

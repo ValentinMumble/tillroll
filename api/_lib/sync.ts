@@ -227,8 +227,9 @@ export async function sync(request: Request | null, only?: string) {
     synced += 1;
   }
   await redis().set(PENDING, pending);
+  // Every bank can fail for the same reason: said once.
   if (synced === 0)
-    throw new HttpError(errors.some(error => error.includes('few syncs')) ? 429 : 409, errors.join(' '));
+    throw new HttpError(errors.some(error => error.includes('few syncs')) ? 429 : 409, [...new Set(errors)].join(' '));
   const total = Object.values(pending).reduce((sum, items) => sum + items.length, 0);
   return {syncedAt: new Date().toISOString(), booked, pending: total, errors};
 }

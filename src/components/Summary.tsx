@@ -17,7 +17,7 @@ interface Props {
   toSavings: number;
   /** The month's savings goal, if any: its savings line says how it does against it. */
   savingsGoal?: number | null;
-  /** The income tax to put aside for the period, when pay took none (see TaxStatus); 0 otherwise. */
+  /** The income tax to put aside for the period, when pay took none (see taxPutAsideBy); 0 otherwise. */
   incomeTax?: number;
   /** The banks' balances (see Balances), beside the total on a wide screen, at the end on a phone. */
   balances?: ReactNode;
@@ -30,7 +30,7 @@ interface Props {
  * beside it (see LevelMeter), then what it comes from side by side (money in, what was spent and how it compares) and a list of what follows it, each figure once: what went to
  * savings, and what that left in the bank. Under it, apart, what to put aside: the income tax pay took none of and the
  * savings goal, each ticked once what went to savings covers it. Then the spending day by day against the period
- * before's, and two tape reels (time against money), or one grey line with the day when there are none. The balances and the income tax beside; the biggest categories are the knobs under it. While a period still waits for its pay (or nothing came in), what it kept means nothing yet: the large number is
+ * before's, and two tape reels (time against money), or one grey line with the day when there are none. The balances beside; the biggest categories are the knobs under it. While a period still waits for its pay (or nothing came in), what it kept means nothing yet: the large number is
  * what it cost, and nothing is left to count.
  */
 export function Summary({

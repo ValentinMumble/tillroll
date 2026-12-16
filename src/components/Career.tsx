@@ -461,7 +461,11 @@ function TaxTable({
               )}
               {estimate.perMonth !== null && (
                 <LedgerRow
-                  label={`To put aside a month since ${monthName(estimate.untaxed?.from ?? estimate.latest)}`}
+                  label={
+                    estimate.untaxed
+                      ? `To put aside a month since ${monthName(estimate.untaxedOfYear[0])}`
+                      : 'To put aside for each month with none taken'
+                  }
                   value={eur(estimate.perMonth)}
                 />
               )}

@@ -122,8 +122,8 @@
     inset 0 0 0 5px var(--screen-rim);
 }
 
-/* The total, its figures and the reels on the left, the balances and the income tax on the right; on a phone
-   one under the other, the balances last. */
+/* The total, its figures and the reels on the left, the balances on the right; on a phone one under the other, the
+   balances last. */
 .summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -501,6 +501,19 @@
   animation: reel-roll 2.6s ease-in-out;
 }
 
+/* The one on top lets the other show through, its tape's bright edge kept: the two edges are what to compare. */
+.is-meeting .is-time .reel-tape {
+  --through: 0.3;
+  animation: reel-through 2.6s ease-in-out;
+}
+
+.is-meeting .is-time .reel-wheel {
+  --through: 0.4;
+  animation:
+    reel-roll 2.6s ease-in-out,
+    reel-through 2.6s ease-in-out;
+}
+
 .is-meeting .reel-run {
   animation: reel-clear 2.6s ease-in-out;
 }
@@ -519,6 +532,13 @@
   }
 }
 
+@keyframes reel-through {
+  30%,
+  68% {
+    opacity: var(--through);
+  }
+}
+
 @keyframes reel-clear {
   15%,
   85% {
@@ -534,6 +554,10 @@
 
   .is-meeting .reel-wheel {
     animation-name: none;
+  }
+
+  .is-meeting .is-time .reel-wheel {
+    animation-name: reel-through;
   }
 }
 
@@ -1019,56 +1043,6 @@
 .notes .link-button {
   justify-self: start;
   font-size: 13px;
-}
-
-/* Income tax at a glance, under the balances: a dot (taken from pay, or not), what the year still needs. */
-.tax-status {
-  display: grid;
-  gap: 4px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
-}
-
-.tax-status p {
-  margin: 0;
-}
-
-.tax-status-line {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.tax-status-dot {
-  flex: none;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  transform: translateY(-1px);
-}
-
-.tax-status-dot.is-taken {
-  background: var(--down);
-}
-
-.tax-status-dot.is-not-taken {
-  background: var(--up-fill);
-}
-
-/* Why, in grey under the line, lined up with its text after the dot. */
-.tax-status-figure {
-  padding-left: 16px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.tax-status-go {
-  justify-self: start;
-  margin-top: 4px;
 }
 
 /* A money list, like a receipt's (the overview's, Career's tax estimate and pay tooltip): labels on the left, amounts

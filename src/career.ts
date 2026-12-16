@@ -159,9 +159,8 @@ export function untaxedMonths(payslips: Payslip[]) {
  * payslips so far, and each month still to come as the latest base salary plus what the same month brought on top a
  * year before (the holiday bonus in December), at the latest payslip's share of taxable in gross. What is still to pay
  * is that tax less what pay had taken and will take, at the latest payslip's rate or, two months after it was typed,
- * the rate from impots.gouv.fr (`rateNow`); spread over the months since tax stopped being
- * taken (see untaxedMonths) and the ones to come, it is what to put aside a month. Null before 2019 (no tax taken from
- * pay) or with no payslip.
+ * the rate from impots.gouv.fr (`rateNow`); spread over the year's months pay took none of, so far and to come
+ * (`untaxedOfYear`), it is what to put aside for each. Null before 2019 (no tax taken from pay) or with no payslip.
  */
 export function yearEstimate(payslips: Payslip[], rateNow: TaxRate | null = null) {
   const sorted = byMonth(payslips);
@@ -191,8 +190,15 @@ export function yearEstimate(payslips: Payslip[], rateNow: TaxRate | null = null
   const rateOf = (month: string) => (rateNow && typedFrom && month >= typedFrom ? rateNow.rate : (latest.taxRate ?? 0));
   const toBeTaken = coming.reduce((sum, item) => sum + (item.taxable * rateOf(item.month)) / 100, 0);
   const {tax, scaleYear, proposed} = incomeTaxAlone(projected, year);
-  const untaxed = untaxedMonths(payslips);
   const toPay = tax - taken - toBeTaken;
+  // Only once pay has been taxed: before its first rate, no tax is what to expect.
+  const firstTaxed = sorted.find(payslip => (payslip.taxRate ?? 0) > 0)?.month;
+  const untaxedOfYear = firstTaxed
+    ? [
+        ...ofYear.filter(payslip => !payslip.taxRate && payslip.month > firstTaxed).map(payslip => payslip.month),
+        ...coming.filter(item => !rateOf(item.month)).map(item => item.month),
+      ]
+    : [];
   return {
     year,
     latest: latest.month,
@@ -206,25 +212,25 @@ export function yearEstimate(payslips: Payslip[], rateNow: TaxRate | null = null
     taken,
     toBeTaken,
     toPay,
-    untaxed,
-    perMonth: untaxed && toPay > 0 ? toPay / (untaxed.months + coming.length) : null,
+    untaxed: untaxedMonths(payslips),
+    untaxedOfYear,
+    perMonth: untaxedOfYear.length > 0 && toPay > 0 ? toPay / untaxedOfYear.length : null,
     scaleYear,
     proposed,
   };
 }
 
 /**
- * The income tax a month puts aside (see yearEstimate): its share of what is still to pay, from the first month of the
- * latest year pay took none of; 0 for any other month.
+ * The income tax a month puts aside (see yearEstimate): its share of what is still to pay when its own pay took none;
+ * 0 for a month whose pay is taxed, so it goes by itself once pay takes tax again, and stays on the months before.
  */
 export function taxPutAside(estimate: ReturnType<typeof yearEstimate>, month: string) {
-  const applies = estimate?.untaxed && month >= estimate.untaxed.from && month.startsWith(estimate.year);
-  return applies && estimate.perMonth ? estimate.perMonth : 0;
+  return estimate?.untaxedOfYear.includes(month) ? (estimate.perMonth ?? 0) : 0;
 }
 
 /**
  * The income tax each month puts aside (see taxPutAside), each from its own year's estimate on the payslips to the end
- * of that year: the months pay took none of keep theirs once a later year's pay takes tax again.
+ * of that year.
  */
 export function taxPutAsideBy(payslips: Payslip[], rateNow: TaxRate | null = null) {
   const byYear = new Map<string, ReturnType<typeof yearEstimate>>();

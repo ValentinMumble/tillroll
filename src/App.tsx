@@ -638,7 +638,6 @@ export default function App() {
                       allRows={currencyRows}
                       balances={data?.balances ?? []}
                       payslips={data?.payslips ?? {}}
-                      taxNotices={data?.taxNotices ?? {}}
                       taxRate={data?.taxRate ?? null}
                       budgets={data?.budgets ?? {}}
                       toSort={toSort.length}

@@ -334,13 +334,15 @@ export function useData({focus, setFocus, resetView}: View) {
 
   // The fresh data, after a sync when a bank with access was last synced more than 5 minutes ago: one call when data is
   // on screen already. With nothing to show yet, the data comes first and the sync after, so a sync never holds up the
-  // first screen. One at a time.
+  // first screen. One at a time. `npm run dev` only loads the data: it shares the site's store and often has no key to
+  // the banks, so there only Sync asks them.
   const refreshing = useRef(false);
   const refresh = useCallback(async () => {
     if (refreshing.current) return;
     refreshing.current = true;
     try {
-      if (shown.current) await sync(true);
+      if (import.meta.env.DEV) await loadOwner();
+      else if (shown.current) await sync(true);
       else {
         const owner = await loadOwner();
         if (owner && syncDue(owner.connections ?? [])) await sync(true);
