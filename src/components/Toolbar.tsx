@@ -41,21 +41,13 @@ const GRAINS: [Grain, string, string][] = [
   ['all', 'All time', 'All'],
 ];
 
-/** The period as the display shows it: each number under a word, "12" under "Dec" and "2026" under "Year". */
+/** The period as the display shows it, each part under a word: "DEC" under "Month" and "2026" under "Year". */
 function dateParts(period: string, grain: Grain, firstDay: string): {label: string; value: string}[] {
   if (grain === 'all') return [{label: 'Since', value: firstDay.slice(0, 4)}];
   if (grain === 'year') return [{label: 'Year', value: period}];
   const [year, month, day] = periodStart(period, grain).split('-');
-  const name = MONTHS[Number(month) - 1];
-  return grain === 'month'
-    ? [
-        {label: name, value: month},
-        {label: 'Year', value: year},
-      ]
-    : [
-        {label: 'From', value: day},
-        {label: name, value: month},
-      ];
+  const name = {label: 'Month', value: MONTHS[Number(month) - 1]};
+  return grain === 'month' ? [name, {label: 'Year', value: year}] : [{label: 'From', value: day}, name];
 }
 
 /**

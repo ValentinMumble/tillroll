@@ -1,4 +1,8 @@
-/** Which of a digit's seven bars are lit: a on top, then clockwise to f, and g across the middle. */
+/**
+ * Which of a digit's seven bars are lit: a on top, then clockwise to f, and g across the middle. A month's letters have
+ * them too, and some need more: h and j slope down to the middle, k and m from it, i and l stand above and under it,
+ * and p is the right half of g.
+ */
 const LIT: Record<string, string> = {
   '0': 'abcdef',
   '1': 'bc',
@@ -11,6 +15,25 @@ const LIT: Record<string, string> = {
   '8': 'abcdefg',
   '9': 'abcdfg',
   ' ': '',
+  A: 'abcefg',
+  B: 'cdefg',
+  C: 'adef',
+  D: 'bcdeg',
+  E: 'adefg',
+  F: 'aefg',
+  G: 'acdefp',
+  J: 'bcde',
+  L: 'def',
+  M: 'bcefhj',
+  N: 'bcefhm',
+  O: 'abcdef',
+  P: 'abefg',
+  R: 'abefgm',
+  S: 'acdfg',
+  T: 'ail',
+  U: 'bcdef',
+  V: 'efjk',
+  Y: 'hjl',
 };
 
 /** A digit is drawn 12 by 20, each bar with pointed ends. */
@@ -26,12 +49,24 @@ const BARS = Object.entries({
   g: across(10),
 });
 
+/** The bars only letters have, drawn when lit: the faint ones stay a digit's seven. */
+const slope = (top: number, from: number, to: number) => `M${from - 0.95} ${top}h1.9L${to + 0.95} ${top + 5.5}h-1.9Z`;
+const LETTER_BARS = Object.entries({
+  h: slope(3.1, 3.4, 5.6),
+  j: slope(3.1, 8.6, 6.4),
+  k: slope(11.4, 5.6, 3.4),
+  m: slope(11.4, 6.4, 8.6),
+  i: down(6, 2.3),
+  l: down(6, 10.3),
+  p: 'M6 10l1 -1.15H8.7L9.9 10L8.7 11.15H7Z',
+});
+
 /** From one digit to the next, and the room at each end for their slant. */
 const STEP = 15;
 const MARGIN = 3;
 
 interface Props {
-  /** Digits, spaces (a place left unlit) and one comma or dot, which takes no place of its own. */
+  /** Digits, a month's letters, spaces (a place left unlit) and one comma or dot, which takes no place of its own. */
   value: string;
   /** How many digits it always has room for, the first ones unlit. */
   places?: number;
@@ -40,13 +75,14 @@ interface Props {
 /**
  * A number in red seven-bar digits, as on an old CD player's display, the bars that are off showing faintly. Its size
  * comes from the CSS (`.digits`, by its height). For counts and dates, on black only: an amount of money stays in type.
+ * A month is written in the same bars ("DEC").
  */
 export function Digits({value, places = 0}: Props) {
   const cells: {digit: string; point: boolean}[] = [];
   for (const character of value) {
     if (character === ',' || character === '.') {
       if (cells.length > 0) cells[cells.length - 1].point = true;
-    } else cells.push({digit: character, point: false});
+    } else cells.push({digit: character.toUpperCase(), point: false});
   }
   while (cells.length < places) cells.unshift({digit: ' ', point: false});
   const width = cells.length * STEP + MARGIN;
@@ -64,6 +100,9 @@ export function Digits({value, places = 0}: Props) {
           {BARS.map(([bar, shape]) => (
             <path key={bar} d={shape} className={LIT[digit]?.includes(bar) ? 'is-lit' : undefined} />
           ))}
+          {LETTER_BARS.map(
+            ([bar, shape]) => LIT[digit]?.includes(bar) && <path key={bar} d={shape} className="is-lit" />,
+          )}
           {point && <circle className="is-lit" cx="13.6" cy="18.6" r="1.4" />}
         </g>
       ))}

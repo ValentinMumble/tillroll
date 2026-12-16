@@ -154,7 +154,7 @@
 }
 
 /* The period bar's date and keys, as a player's. The date is one window, opened by a tap, as wide for a week or a year
-   as for a month: the keys beside it never move. */
+   as for a month, whatever its name: the keys beside it never move. */
 .transport {
   display: flex;
   align-items: end;
@@ -168,7 +168,7 @@
 .transport-date {
   display: flex;
   flex: none;
-  min-width: 103px;
+  width: 116px;
   padding: 0;
   border: 0;
   background: none;
@@ -204,6 +204,21 @@
 
 .transport-date .readout:not(:first-child) .readout-label {
   padding-left: 0;
+}
+
+/* The narrowest phones: a little smaller, so that Today fits its key. */
+@media (max-width: 350px) {
+  .transport-date {
+    width: 105px;
+  }
+
+  .transport-date .digits {
+    --size: 16px;
+  }
+
+  .transport .pad {
+    font-size: 12px;
+  }
 }
 
 /* A wide screen has the sync in its sidebar. */

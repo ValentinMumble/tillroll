@@ -49,7 +49,8 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - **Red digits (`Digits`, `--digit`) are for counts and dates**: a day, a year, a percent, a number of payments, and an
   amount only while it is typed on a keypad. An amount of money is always in thin type. They always sit in
   a small black window under their name (`Readout`), on the receipt as on the case. The bars not lit
-  show faintly, and what they say is read out from a label, not from the digits.
+  show faintly, and what they say is read out from a label, not from the digits. A month is written in the same red
+  bars, three letters ("DEC", its D and B small), with slanted bars where a letter needs them: those never show when off.
 - **Square keys (`PadKey`, `.pad`) move or type**: black for a direction, a digit or a month, light grey for what helps
   (Today, Clear, No budget), blue (`--pad-blue`) for the one that does the job (Sync, Save), one blue key at most in
   sight. Off, a key keeps its colour, darker. Everything else stays an ordinary key: a choice, a filter, a link.
@@ -513,9 +514,9 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   show whole), "to check" and Filters, which opens the sort, the switches ("Not spending": money in and payments
   ignored; "My accounts"; "Money in", on at first, off to list only money going out), the category and the bank under
   them, with a count of the ones not at their usual setting.
-- The period bar is a player's: the lengths (week, month, year, all), then the date in red digits and the transport
-  keys, back, forward, Today in grey and Sync in blue (a wide screen has Sync in its sidebar). The date's window has one
-  width, so the keys never move from one length to another. On a phone it takes two rows, each the screen's width: the
+- The period bar is a player's: the lengths (week, month, year, all), then the date in red, "DEC" under
+  Month and "2026" under Year, and the transport keys, back, forward, Today in grey and Sync in blue (a wide screen has
+  Sync in its sidebar). The date's window has one width, so the keys never move, from one month or one length to another. On a phone it takes two rows, each the screen's width: the
   lengths, which scroll away, then the date and the keys, which stay at the top. It fits a 320px screen.
 - Anything a row's buttons do on a computer must also be reachable from the sheet or the store's dialog: the sheet
   for one payment holds its labels too.
