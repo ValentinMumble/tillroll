@@ -254,14 +254,6 @@
 }
 
 /* What this month added, and the days all this would last: one line that breaks between the two. */
-.worth-hint {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 16px;
-  margin: 0;
-}
-
 /* What opens on request sits under the meters, beside the account picked; one under the other where there is no room. */
 .worth-desk {
   grid-template-areas:
@@ -272,11 +264,42 @@
   gap: 18px 24px;
 }
 
-/* As wide as its accounts need: one alone would stretch across the card. */
+/* Two cases, the savings and the current accounts: side by side with the same width for each account, one under the
+   other where they do not fit. */
 .worth-meters {
+  --account-least: 70px;
+
+  display: flex;
   grid-area: meters;
-  width: 100%;
+  flex-wrap: wrap;
+  gap: 18px 24px;
+  min-width: 0;
+}
+
+/* As wide as its accounts need: one alone would stretch across the card. */
+.worth-side {
+  display: flex;
+  flex: var(--accounts) 1 calc(var(--accounts) * var(--account-least));
+  flex-direction: column;
+  min-width: 0;
   max-width: calc(var(--accounts) * 140px);
+}
+
+.worth-side > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.worth-side > header h3 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 400;
 }
 
 .worth-account {
@@ -295,15 +318,26 @@
   }
 }
 
-/* A name of two lines at most, the bank's letter, the lights, the amount and what it grew. */
-.worth-meters {
-  grid-auto-columns: minmax(70px, 1fr);
+/* An account is a name of two lines at most, the bank's letter, the lights, the amount and what it grew; a case is as
+   tall as the one beside it. */
+.worth-side .mixer {
+  flex: 1;
+  grid-auto-columns: minmax(var(--account-least), 1fr);
 }
 
-/* On a phone they scroll sideways, at a width that leaves the last one in sight cut. */
+/* On a phone they scroll sideways, at a width that leaves the last one in sight cut, and the lights are flatter: the
+   two cases and the account picked then follow closely. */
 @media (max-width: 560px) {
   .worth-meters {
-    grid-auto-columns: minmax(78px, 1fr);
+    --account-least: 78px;
+  }
+
+  .worth-meters .worth-lights {
+    gap: 2px;
+  }
+
+  .worth-meters .worth-lights i {
+    height: 4px;
   }
 }
 
@@ -323,11 +357,6 @@
 
 .worth-bank .bank-badge {
   margin: 0;
-}
-
-/* The savings, then past a thicker line the banks. */
-.worth-meters > li.is-next-side {
-  border-left: 2px solid var(--axis);
 }
 
 /* A level meter: 18 lights, green for savings, the ink's for a bank; the ones past its level stay off. */

@@ -4,6 +4,7 @@ import {bankName} from '../banks';
 import {useDialog} from '../useDialog';
 import {plain} from '../text';
 import type {Connection} from '../types';
+import {Name} from './Name';
 
 interface Props {
   /** The banks already connected: listed first, each with Disconnect, and marked in the list below. */
@@ -71,7 +72,9 @@ export function BankDialog({connections, busy, onConnect, onDisconnect, onClose}
 
   const line = (name: string) => (
     <li key={name}>
-      <span>{bankName(name)}</span>
+      <span>
+        <Name>{bankName(name)}</Name>
+      </span>
       {connected.includes(name) ? (
         <span className="muted">connected</span>
       ) : (
@@ -106,7 +109,9 @@ export function BankDialog({connections, busy, onConnect, onDisconnect, onClose}
           <ul>
             {connections.map(item => (
               <li key={item.id}>
-                <span>{bankName(item.bank)}</span>
+                <span>
+                  <Name>{bankName(item.bank)}</Name>
+                </span>
                 <button type="button" className="button is-quiet" disabled={busy} onClick={() => onDisconnect(item)}>
                   Disconnect
                 </button>

@@ -76,8 +76,9 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - Body: Helvetica Neue (on every Apple device, so nothing loads; `--font-body`), 15px, line height 1.45.
 - **All lowercase on screen**, set once on the body (`text-transform`): write labels in sentence case in the code, so a
   screen reader and a copy get real sentences. What someone types, a bank's letter and what a bank wrote keep their
-  capitals, and so does **the name of a payment or a store**, everywhere it shows: wrap it in `<Name>`; in a sentence
-  put together elsewhere (a note, a fact, a notice), list it in the sentence's `names` (`WithNames` draws it).
+  capitals, and so does **a name**, everywhere it shows: a payment's, a store's, a bank's, an account's ("PEA", "Livret
+  A") and a fund's. Wrap it in `<Name>`; in a sentence put together elsewhere (a note, a fact, a notice), list it
+  in the sentence's `names` (`WithNames` draws it).
 - **The larger, the thinner**: weight 200 for the big figures (with tight letter spacing), 300 from 20px (titles, rows'
   amounts), 400 for small type, 500 for emphasis. Never thinner than 400 under 18px: a phone in the sun must show it.
   Never 600 or more.
@@ -94,10 +95,10 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   while the knob points past it and `--axis` otherwise: orange is the logo's only colour. Beside another view's title it
   shows only then. The browser tab, too small for a knob,
   shows three bars (`public/favicon.svg`).
-- The app icon (the iPhone's home screen and the web app, `public/apple-touch-icon.png` and `public/icon.png`) is a
-  orange knob on the dark case, its mark black, with the same marks around it, white up to where it points, full bleed
-  (iOS rounds it). It is drawn in `design/app-icon.svg`: change that, then run `sh design/render-icons.sh`
-  (headless Chrome, macOS) to render both PNGs.
+- The app icon (the iPhone's home screen and the web app, `public/apple-touch-icon.png` and `public/icon.png`) is
+  Tillroll's t, a white receipt torn at its end, on black with an orange light that is on, full bleed (iOS rounds it).
+  HK's is its h in red bars on a grey case, so the two never look alike. It is drawn in `design/app-icon.svg`: change
+  that, then run `sh design/render-icons.sh` (headless Chrome, macOS) to render both PNGs.
 - The home-screen app has no launch image (`apple-touch-startup-image`): iOS takes one away on its own clock, and when
   the page has not painted yet, the empty web view under it flashes white. So iOS starts on black, and the page opens
   on the app's own loading screen (header, tab bar, the overview's grey outline) before its script runs: the markup in
@@ -194,13 +195,14 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   unknown.
 - Money shows each figure once, in three parts: the net worth, the period, then each month.
   **The net worth** comes first: its total, then in grey what this month added ("▲ €827 in December", green, or ▼ in
-  orange) and "312 days of freedom" with an ⓘ (what one owns over a usual day's spending, the last 12 months'). Under it
-  **a level meter per account** (`WorthMeters`, in the Categories mixer's case): the savings first, in the order chosen,
-  then past a 2px line the banks; each a name of two lines at most, the bank's letter, 18 lights of 28 by 7px lit against
-  the largest account (`--saved` for savings, `--ink-soft` for a bank; at least one as soon as it holds a euro, none in
-  the red), its amount in whole euros (≈ when estimated, "no value" when none was typed) and what a savings account
-  grew. A channel is 140px wide at most, so a few accounts leave the case short;
-  they scroll sideways where they do not fit, the last in sight cut, and the one picked comes whole into sight.
+  orange). Under it **a level meter per account** (`WorthMeters`), in two cases like the Categories mixer's, 24px apart:
+  "Savings", in the order chosen, then "Current accounts", each under its name and what it holds in all (unless it is
+  the only case), every account as wide as the others side by side; one case under the other where they do not fit. An account is a
+  name of two lines at most, the bank's letter, 18 lights of 28 by 7px (4px tall on a phone) lit against the largest
+  account of both (`--saved` for savings, `--ink-soft` for a bank; at least one as soon as it holds a euro, none in the
+  red), its amount in whole euros (≈ when estimated, "no value" when none was typed) and what a savings account grew. A
+  channel is 140px wide at most, so a few accounts leave the case short; they scroll sideways where they do not fit, the
+  last in sight cut, and the one picked comes whole into sight.
   The account picked (the first at first) is a key that is on, under the orange light, and shows beside the meters,
   under them below 1180px: its share of the net worth and the day of its value, "Type its value" (a link that opens the
   form; open by itself only while there is no value), its value over time, then a money list: what was paid in (year by
@@ -390,7 +392,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    grey type how that compares ("▼ €1,033 vs last month"), nothing more; then, only when there are some, what went to
    savings ("To savings", or "Taken from savings") and what that left in the bank, a total in bold ("Left in the bank",
    or "Taken from the bank" when savings took more than was kept: never "Short", which reads as overspending), its
-   amount green (`--down`) or orange (`--up`), here and in Money in and out. Under it,
+   amount green (`--down`), or orange (`--up`) with a minus, here and in Money in and out. Under it,
    apart, a small "Put aside" heading (as the eyebrow) and what to put aside each month, never subtracted: the income
    tax pay took none of and the month's savings goal on top of it (the tax is covered first by what stayed in the bank,
    then by what went to savings; the goal gets the rest of the savings), each on one line: a `--down` ✓ and its amount
@@ -404,9 +406,11 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    its days, this one `--bar-strong` over a fill fading to nothing, up to today with a dot, or whole with no dot once
    the period is over; no key, a day's tooltip under the finger names both: "This month" and "Last month", or the two
    months in short, "Nov" and "Oct"). Beside the large number, when it is what was kept, **a level meter** (`LevelMeter`):
-   two columns of red lights, In and Out, on one scale, the larger one full. Then a tape deck's two reels (`PaceReels`), drawn as real ones: the tape wound on each shows through its wheel's
-   three windows, and runs under two rollers and through the head to the other. The left one fills with how much of a
-   usual period was spent (`--bar-strong`, `--orange` past it), the right one with how much of the period has gone
+   two columns of red lights, In and Out, on one scale, the larger one full; while a sync runs they jump at random like
+   a song's left and right, then settle (still with Reduce Motion). Then a tape deck's two reels (`PaceReels`), drawn as
+   real ones: metal wheels almost touching, lit from above, their three spokes thin so the tape wound on each shows, its
+   edge bright and a sheen on it; the tape runs down their outer sides, round one plain roller each, and
+   straight under the heads' cover (its light orange) to the other. The left one fills with how much of a usual period was spent (`--bar-strong`, `--orange` past it), the right one with how much of the period has gone
    (`--ink`). Under them, a tape deck's four counters in red digits: % of usual, day, days left, % of month (of week, of
    year). The amounts and how the spending compares are in the money list. A tap rolls the two over each other, holds them a second to compare, and rolls them apart (a
    fade in place with Reduce Motion). With no reels, one grey line says the day and the days left

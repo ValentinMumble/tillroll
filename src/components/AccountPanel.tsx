@@ -9,6 +9,7 @@ import type {Balance, SavingsStatement, SavingsValue, Trades} from '../types';
 import {accountFigures, byDate} from '../worth';
 import {Info} from './Info';
 import {LedgerRow} from './Ledger';
+import {Name} from './Name';
 import {ValueChart} from './ValueChart';
 
 /** An account lists this many of its latest values; the rest on request. */
@@ -42,7 +43,7 @@ const HoldingList = ({shares, currency}: {shares: Shares; currency: string}) => 
       {shares.holdings.map(holding => (
         <LedgerRow
           key={holding.isin}
-          label={holding.name}
+          label={<Name>{holding.name}</Name>}
           value={money(holding.value, currency, true)}
           note={holdingWords(holding, currency)}
         />
@@ -69,7 +70,13 @@ function TradeList({trades, currency, onRemove}: {trades: Trades; currency: stri
                 {day}
                 <span className="muted">
                   {verb} {countOf(trade.quantity)}
-                  {severalShares ? ` ${trade.name}` : ''} at {unitPrice(trade.price, currency)}
+                  {severalShares && (
+                    <>
+                      {' '}
+                      <Name>{trade.name}</Name>
+                    </>
+                  )}{' '}
+                  at {unitPrice(trade.price, currency)}
                   {trade.fees >= 0.005 ? `, ${money(trade.fees, currency, true)} of fees` : ''}
                 </span>
               </span>
@@ -174,7 +181,9 @@ export function AccountPanel({
   return (
     <div className="account-panel">
       <div className="account-panel-head">
-        <h3>{account.name}</h3>
+        <h3>
+          <Name>{account.name}</Name>
+        </h3>
         {onRemove && (
           <button type="button" className="link-button" onClick={onRemove}>
             Remove
@@ -366,7 +375,9 @@ export function BankPanel({
   return (
     <div className="account-panel is-bank">
       <div className="account-panel-head">
-        <h3>{bankName(balance.bank)}</h3>
+        <h3>
+          <Name>{bankName(balance.bank)}</Name>
+        </h3>
         <p className="hint">
           {share !== null && `${shareWords(share)}, `}
           balance on {dayLabel(balance.date, true)}

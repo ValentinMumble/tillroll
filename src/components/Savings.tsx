@@ -8,7 +8,6 @@ import {
   balanceOn,
   bankBalances,
   byBank,
-  dailySpending,
   inOrder,
   type SavingsAccount,
   savingsAccounts,
@@ -19,6 +18,7 @@ import type {Balance, Prices, SavingsRecord, SavingsStatements, SavingsValues, T
 import {accountFigures, knownValues} from '../worth';
 import {AccountPanel, BankPanel} from './AccountPanel';
 import {Info} from './Info';
+import {Name} from './Name';
 import {StatementSection} from './StatementSection';
 import {WorthChart, type WorthMonth} from './WorthChart';
 import {type WorthMeter, WorthMeters} from './WorthMeters';
@@ -76,7 +76,9 @@ function AccountOrder({accounts, onOrder}: {accounts: SavingsAccount[]; onOrder:
       <ol>
         {accounts.map((account, index) => (
           <li key={account.key}>
-            <span>{account.name}</span>
+            <span>
+              <Name>{account.name}</Name>
+            </span>
             <button
               type="button"
               className="order-button"
@@ -266,10 +268,6 @@ export function Savings({
   // What this month added: the chart's last two points, the end of last month and today.
   const [lastMonthEnd, now] = history.slice(-2);
   const gained = lastMonthEnd && now ? now.bank + now.savings - lastMonthEnd.bank - lastMonthEnd.savings : null;
-  // Freedom days: how long what one owns would last at the usual spending, and what this month added to them.
-  const perDay = dailySpending(rows, today());
-  const freedom = perDay && worth >= perDay ? Math.floor(worth / perDay) : null;
-  const freedomGained = freedom !== null && perDay && gained !== null ? Math.round(gained / perDay) : 0;
 
   const bankMeter = (bank: string) => `bank:${bank}`;
   const bankList = [...banks.values()].sort(byBank);
@@ -332,14 +330,18 @@ export function Savings({
     <div className="worth-more">
       {accounts.length === 0 && (
         <p className="empty">
-          No savings found yet: money moved to an assurance vie, a livret or Revolut's savings shows here. An account no
-          payment shows can be added below.
+          No savings found yet: money moved to an assurance vie, a livret or <Name>Revolut</Name>'s savings shows here.
+          An account no payment shows can be added below.
         </p>
       )}
       <div className="folds worth-folds">
         {shownAccount && shownStatement && (
           <details className="fold" key={shownAccount.key}>
-            <summary>{shownAccount.name}: its statements, fund by fund</summary>
+            <summary>
+              <span>
+                <Name>{shownAccount.name}</Name>: its statements, fund by fund
+              </span>
+            </summary>
             <StatementSection statement={shownStatement} currency={currency} />
           </details>
         )}
@@ -382,29 +384,12 @@ export function Savings({
         <h2>{banks.size > 0 ? 'Net worth' : 'Savings'}</h2>
         {(banks.size > 0 || isValued) && <span className="view-total">{money(worth, currency)}</span>}
         {isEstimate && <Info>Worked out from the latest value known of each account and the payments since.</Info>}
-        {(gained !== null || freedom !== null) && (
-          <p className="hint worth-hint">
-            {gained !== null && Math.abs(gained) >= 0.5 && (
-              <span>
-                <span className={gained > 0 ? 'is-up-good' : 'is-down-bad'}>
-                  {gained > 0 ? '▲' : '▼'} {money(Math.abs(gained), currency)}
-                </span>{' '}
-                in {periodLabel(thisMonth, 'month').split(' ')[0]}
-              </span>
-            )}
-            {freedom !== null && perDay && (
-              <span>
-                {freedom.toLocaleString('en-GB')} days of freedom{' '}
-                <Info label="About freedom days">
-                  How long all this would last if no money came in: it divided by what a usual day costs,{' '}
-                  {money(perDay, currency)} (your spending over the last 12 months). Saving or spending less adds days
-                  {freedomGained
-                    ? `: this month ${freedomGained > 0 ? 'added' : 'took'} ${Math.abs(freedomGained).toLocaleString('en-GB')}`
-                    : ''}
-                  .
-                </Info>
-              </span>
-            )}
+        {gained !== null && Math.abs(gained) >= 0.5 && (
+          <p className="hint">
+            <span className={gained > 0 ? 'is-up-good' : 'is-down-bad'}>
+              {gained > 0 ? '▲' : '▼'} {money(Math.abs(gained), currency)}
+            </span>{' '}
+            in {periodLabel(thisMonth, 'month').split(' ')[0]}
           </p>
         )}
       </header>

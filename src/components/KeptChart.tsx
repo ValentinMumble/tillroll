@@ -8,6 +8,7 @@ import {ChartSpan} from './ChartSpan';
 import {ChartTip} from './ChartTip';
 import {GoalRing} from './GoalRing';
 import {LedgerRow} from './Ledger';
+import {WithNames} from './Name';
 import {SavingsGoal} from './SavingsGoal';
 
 interface Props {
@@ -136,22 +137,27 @@ export function KeptChart({
                       <LedgerRow
                         label={item.saved > -0.5 ? 'To savings' : 'Taken from savings'}
                         value={money(Math.abs(item.saved), currency)}
-                        note={[
-                          ...item.parts.map(part =>
-                            item.parts.length === 1
-                              ? part.name
-                              : `${part.name} ${part.net < 0 ? '−' : ''}${money(Math.abs(part.net), currency)}`,
-                          ),
-                          item.goal !== null ? goalWords(item.towardGoal, item.goal, currency) : '',
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
+                        note={
+                          <WithNames
+                            text={[
+                              ...item.parts.map(part =>
+                                item.parts.length === 1
+                                  ? part.name
+                                  : `${part.name} ${part.net < 0 ? '−' : ''}${money(Math.abs(part.net), currency)}`,
+                              ),
+                              item.goal !== null ? goalWords(item.towardGoal, item.goal, currency) : '',
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
+                            names={item.parts.map(part => part.name)}
+                          />
+                        }
                       />
                     )}
                     {Math.abs(item.saved) >= 0.5 && (
                       <LedgerRow
                         label={item.bank >= 0 ? 'Left in the bank' : 'Taken from the bank'}
-                        value={money(Math.abs(item.bank), currency)}
+                        value={`${item.bank <= -0.5 ? '−' : ''}${money(Math.abs(item.bank), currency)}`}
                       />
                     )}
                   </ChartTip>

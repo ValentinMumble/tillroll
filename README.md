@@ -58,8 +58,8 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 - **Payments**: the total, by day like a bank statement or by amount or store, with a search ("lidl or aldi" finds
   either) and filters by category (one or more, or a whole group) and by bank; switches show what is not spending and
   the moves between your accounts, or hide money in (refunds, paybacks, sales) to see only what went out.
-- **Money**: the net worth (what the month added, the days it would last at your usual spending, month by month) as a
-  row of level meters, the savings in green, then the banks; where the period's money went (a flow from what came in to
+- **Money**: the net worth (what the month added, month by month) as a level meter per account, the savings in one case
+  and the current accounts in another; where the period's money went (a flow from what came in to
   each category and to savings); and what each month kept, with a ring filled by how much of its savings goal went to
   savings (a goal set from any month on; the receipt's Put aside list ticks it, on top of the income tax to put aside),
   the months in a row that reached it and how far ahead or behind its pace the year is. Pick a meter for the account

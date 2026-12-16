@@ -244,9 +244,8 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
-/* All in lowercase, but what was typed or written by a bank: a field, a payment's or a store's name (see Name) and a
-   bank's text keep their capitals. The larger
-   the type, the thinner: 200 for the big figures, 300 from 20px, 400 under that. */
+/* All in lowercase, but what was typed or written by a bank: a field, a name (a payment's, a store's, a bank's, an
+   account's or a fund's, see Name) and a bank's text keep their capitals. The larger the type, the thinner: 200 for the big figures, 300 from 20px, 400 under that. */
 body {
   margin: 0;
   background: var(--page);

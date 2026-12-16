@@ -34,7 +34,7 @@ import {type Category, categoriesFrom, editsFrom, newCategoryKey} from './catego
 import type {Focus} from './components/Breakdown';
 import {findDuplicates} from './duplicates';
 import {freshPayments} from './freshPayments';
-import {importWords, readFiles, type ReadFiles} from './importFiles';
+import {importNames, importWords, readFiles, type ReadFiles} from './importFiles';
 import {labelsByLastUse, withLabel, withoutLabel} from './labels';
 import {dayLabel, periodLabel, today} from './periods';
 import {forgetOwnerKey, isOwnerBrowser, keepOwnerKey, pendingOwnerKey} from './owner';
@@ -128,7 +128,7 @@ export interface Data {
 export interface Notice {
   tone: 'info' | 'error';
   text: string;
-  /** The stores named in the text, shown as written. */
+  /** The stores, banks and accounts named in the text, shown as written. */
   names?: string[];
   /** A button beside the text, as Undo after something taken off. */
   action?: {label: string; run: () => void};
@@ -203,6 +203,7 @@ function noticeFromAddress(): Notice | null {
   return {
     tone: 'info',
     text: `${query.get('name') ?? 'The bank'} is connected: ${query.get('count') ?? 'its'} transactions synced.`,
+    names: [query.get('name') ?? ''],
   };
 }
 
@@ -1077,6 +1078,7 @@ export function useData({focus, setFocus, resetView}: View) {
         ]
           .filter(Boolean)
           .join(' '),
+        names: importNames(read),
       });
     } catch (error) {
       // Every file was read: saving them is what failed, and doing it twice keeps one copy of each.

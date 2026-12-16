@@ -1,4 +1,5 @@
 import {ImportButton} from './ImportButton';
+import {Name} from './Name';
 
 const REPOSITORY = 'https://github.com/ValentinMumble/tillroll';
 
@@ -18,9 +19,9 @@ export function Landing({isOwner, busy, onSample, onImport, onConnect}: Props) {
         <p className="eyebrow">Your money, on one till roll</p>
         <h1>See where your money goes.</h1>
         <p className="lede">
-          Statements from Revolut, Crédit Coopératif or PayPal, read in your browser: every payment sorted by store and
-          category, each week, month and year against your usual ones, what came in and what you kept, your savings,
-          your trips and a calendar of every day.
+          Statements from <Name>Revolut</Name>, <Name>Crédit Coopératif</Name> or <Name>PayPal</Name>, read in your
+          browser: every payment sorted by store and category, each week, month and year against your usual ones, what
+          came in and what you kept, your savings, your trips and a calendar of every day.
         </p>
         <div className="landing-actions">
           {isOwner ? (
@@ -39,9 +40,15 @@ export function Landing({isOwner, busy, onSample, onImport, onConnect}: Props) {
         <div className="card">
           <h2>Get your statement</h2>
           <ol className="steps">
-            <li>Revolut: in the app, open your account, tap ···, then Statement, as Excel or CSV.</li>
-            <li>Crédit Coopératif: the CSV export of your account or your card.</li>
-            <li>PayPal: Activity, Statements, Activity download, as CSV.</li>
+            <li>
+              <Name>Revolut</Name>: in the app, open your account, tap ···, then Statement, as Excel or CSV.
+            </li>
+            <li>
+              <Name>Crédit Coopératif</Name>: the CSV export of your account or your card.
+            </li>
+            <li>
+              <Name>PayPal</Name>: Activity, Statements, Activity download, as CSV.
+            </li>
             <li>Import it here, or several at once. Add more months any time: Tillroll skips what it already has.</li>
           </ol>
         </div>

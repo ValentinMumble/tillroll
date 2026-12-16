@@ -129,6 +129,7 @@ export function Overview({
           toSavings={toSavings}
           savingsGoal={grain === 'month' ? goalFor(savingsGoals, period) : null}
           incomeTax={putAside}
+          isSyncing={fetching}
           balances={
             <Balances balances={balances} currency={currency} onSavings={() => onShow('money')}>
               <TaxStatus

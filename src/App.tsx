@@ -27,7 +27,7 @@ import {Savings} from './components/Savings';
 import {Sidebar} from './components/Sidebar';
 import {OverviewSkeleton} from './components/Skeleton';
 import {CheckDeck} from './components/CheckDeck';
-import {WithNames} from './components/Name';
+import {Name, WithNames} from './components/Name';
 import {Sorter} from './components/Sorter';
 import {StoreDialog} from './components/StoreDialog';
 import {StoreEditor} from './components/StoreEditor';
@@ -373,7 +373,7 @@ export default function App() {
         disabled={busy !== null}
         onClick={() => void connect({name: item.bank, country: item.id.split('|')[1] ?? 'FR'})}
       >
-        Reconnect {bankName(item.bank)}
+        Reconnect <Name>{bankName(item.bank)}</Name>
       </button>
     ));
   const canSync = isOwner && live.length > 0;

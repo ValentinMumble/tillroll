@@ -77,7 +77,7 @@ export function MoneyFlow({report, grain, currency, categories, toSavings}: Prop
           )}
           <LedgerRow
             label={kept - toSavings < 0 ? 'Taken from the bank' : 'Left in the bank'}
-            value={money(Math.abs(kept - toSavings), currency)}
+            value={`${kept - toSavings <= -0.5 ? '−' : ''}${money(Math.abs(kept - toSavings), currency)}`}
             balance={kept - toSavings}
             total
           />

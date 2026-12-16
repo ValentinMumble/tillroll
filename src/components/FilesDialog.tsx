@@ -6,6 +6,7 @@ import {dayLabel} from '../periods';
 import {useDialog} from '../useDialog';
 import {BankBadge} from './BankBadge';
 import {ImportButton} from './ImportButton';
+import {Name, WithNames} from './Name';
 
 interface Props {
   files: FilesOverview;
@@ -111,7 +112,9 @@ export function FilesDialog({files, isSample, busy, onFiles, onSkip, onClose}: P
             {files.kinds.map(({name, have, next, wanted}) => (
               <li key={name}>
                 <p className="files-line">
-                  <span>{name}</span>
+                  <span>
+                    <WithNames text={name} names={['BPCE Vie', 'PEA']} />
+                  </span>
                   <span className={have ? undefined : 'muted'}>{have ?? 'None yet'}</span>
                 </p>
                 {next && <p className="hint">Next: {next}</p>}
@@ -131,7 +134,7 @@ export function FilesDialog({files, isSample, busy, onFiles, onSkip, onClose}: P
                       <span aria-hidden="true">
                         <BankBadge bank={item.bank} />
                       </span>
-                      {bankName(item.bank)}
+                      <Name>{bankName(item.bank)}</Name>
                     </span>
                     <span>{bankSpan(item)}</span>
                   </p>
@@ -143,7 +146,7 @@ export function FilesDialog({files, isSample, busy, onFiles, onSkip, onClose}: P
           )}
           <p className="hint files-read">
             {isSample && 'Your first statement takes the place of the sample data. '}
-            Tillroll reads statements from Revolut, Crédit Coopératif and PayPal.
+            Tillroll reads statements from <Name>Revolut</Name>, <Name>Crédit Coopératif</Name> and <Name>PayPal</Name>.
           </p>
         </section>
       </div>

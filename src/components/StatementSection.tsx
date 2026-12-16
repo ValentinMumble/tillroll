@@ -3,6 +3,7 @@ import {money} from '../format';
 import {dayLabel} from '../periods';
 import type {SavingsStatement, StatementKind, StatementMovement} from '../types';
 import {Info} from './Info';
+import {Name} from './Name';
 
 /** The insurer's lines in plain words. */
 const KIND_LABELS: Record<StatementKind, string> = {
@@ -88,7 +89,8 @@ export function StatementSection({statement, currency}: {statement: SavingsState
   return (
     <section className="statement" aria-labelledby="statement-title">
       <h3 id="statement-title">
-        {statement.contract} <span className="hint">from its statements, to {dayLabel(latest.date, true)}</span>{' '}
+        <Name>{statement.contract}</Name>{' '}
+        <span className="hint">from its statements, to {dayLabel(latest.date, true)}</span>{' '}
         <Info label="About these figures">
           Interest is the euro fund's, after social charges. Grown is the change in value beyond what was paid in: the
           funds' ups and downs, the interest and the fees together.
@@ -138,7 +140,9 @@ export function StatementSection({statement, currency}: {statement: SavingsState
       <ul className="statement-funds">
         {funds.slice(0, allFunds ? undefined : FUNDS_SHOWN).map(fund => (
           <li key={`${fund.name}-${fund.isin}`}>
-            <span className="statement-fund-name">{fund.name}</span>
+            <span className="statement-fund-name">
+              <Name>{fund.name}</Name>
+            </span>
             <span className="statement-share">{Math.round((fund.amount / latest.value) * 100)}%</span>
             <span>{money(fund.amount, currency, true)}</span>
           </li>

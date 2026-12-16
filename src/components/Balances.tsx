@@ -5,6 +5,7 @@ import {dayLabel, today} from '../periods';
 import {bankBalances, byBank} from '../savings';
 import type {Balance} from '../types';
 import {BankBadge} from './BankBadge';
+import {Name} from './Name';
 
 interface Props {
   /** The bank accounts' balances at their last sync. */
@@ -37,7 +38,7 @@ export function Balances({balances, currency, onSavings, children}: Props) {
           <li key={balance.bank} title={`${bankName(balance.bank)}: ${money(balance.amount, currency, true)}`}>
             <span className="balance-bank">
               <BankBadge bank={balance.bank} />
-              <span>{bankName(balance.bank)}</span>
+              <Name>{bankName(balance.bank)}</Name>
             </span>
             <span className={`balance-amount${balance.amount < 0 ? ' is-negative' : ''}`}>
               {money(balance.amount, currency)}

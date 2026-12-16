@@ -21,6 +21,8 @@ interface Props {
   incomeTax?: number;
   /** The banks' balances (see Balances), beside the total on a wide screen, at the end on a phone. */
   balances?: ReactNode;
+  /** New payments are on their way: the level columns jump about meanwhile. */
+  isSyncing?: boolean;
 }
 
 /**
@@ -31,7 +33,16 @@ interface Props {
  * before's, and two tape reels (time against money), or one grey line with the day when there are none. The balances and the income tax beside; the biggest categories are the knobs under it. While a period still waits for its pay (or nothing came in), what it kept means nothing yet: the large number is
  * what it cost, and nothing is left to count.
  */
-export function Summary({report, grain, currency, toSavings, savingsGoal = null, incomeTax = 0, balances}: Props) {
+export function Summary({
+  report,
+  grain,
+  currency,
+  toSavings,
+  savingsGoal = null,
+  incomeTax = 0,
+  balances,
+  isSyncing = false,
+}: Props) {
   const {current, baseline, ongoing} = report;
   const pace = report.pace;
   const left = pace ? pace.days - pace.spent.length : 0;
@@ -75,7 +86,7 @@ export function Summary({report, grain, currency, toSavings, savingsGoal = null,
       {leftOver !== null && (
         <LedgerRow
           label={leftOver < 0 ? 'Taken from the bank' : 'Left in the bank'}
-          value={money(Math.abs(leftOver), currency)}
+          value={`${leftOver <= -0.5 ? '−' : ''}${money(Math.abs(leftOver), currency)}`}
           balance={leftOver}
           total
         />
@@ -109,7 +120,7 @@ export function Summary({report, grain, currency, toSavings, savingsGoal = null,
               <div className="summary-figures">
                 <div className="summary-number">
                   <Hero value={`${kept < 0 ? '−' : ''}${money(Math.abs(kept), currency)}`} />
-                  <LevelMeter moneyIn={current.moneyIn} spent={current.total} />
+                  <LevelMeter moneyIn={current.moneyIn} spent={current.total} isSyncing={isSyncing} />
                 </div>
                 <dl className="screen-pair">
                   <div>

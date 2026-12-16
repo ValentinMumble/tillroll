@@ -127,3 +127,13 @@ export function importWords({statements, payslips, taxNotices, assuranceVie, tra
   for (const [reason, names] of reasons) words.push(`Not read: ${names.join(', ')}. ${reason.replace(/\.$/, '')}.`);
   return words.join(' ');
 }
+
+/** The names in those words, shown as written: the accounts, their funds, who sent the files and the files themselves. */
+export function importNames({assuranceVie, trades, problems}: ReadFiles) {
+  return [
+    ...assuranceVie.flatMap(({file, statement}) => [file, statement.contract || 'Assurance vie']),
+    ...trades.flatMap(item => Object.values(item.trades).map(trade => trade.name)),
+    ...problems.map(item => item.file),
+    ...['PEA', 'BPCE Vie', 'BoursoBank'],
+  ];
+}
