@@ -16,7 +16,8 @@ interface Props {
 
 /**
  * What is in the bank right now, in the receipt beside its total (at its end on a phone): all of it, then each bank's
- * balance (its accounts together, in whole euros, the cents on hover), and the way to the savings.
+ * balance (its accounts together, in whole euros, the cents on hover) with the card payments taken off it before their
+ * debit, and the way to the savings.
  */
 export function Balances({balances, currency, onSavings}: Props) {
   const banks = [...bankBalances(balances, currency).values()].sort(byBank);
@@ -36,6 +37,9 @@ export function Balances({balances, currency, onSavings}: Props) {
               <BankBadge bank={balance.bank} />
               <Name>{bankName(balance.bank)}</Name>
             </span>
+            {Boolean(balance.toDebit) && (
+              <small className="balance-card">−{money(balance.toDebit ?? 0, currency)} on card</small>
+            )}
             <span className={`balance-amount${balance.amount < 0 ? ' is-negative' : ''}`}>
               {money(balance.amount, currency)}
             </span>

@@ -50,6 +50,8 @@ export interface Balance {
   date: string;
   /** Every balance the bank sent, by type (CLBD booked, XPCD expected, ITAV available...), from syncs since Nov 2026. */
   byType?: Record<string, number>;
+  /** The card payments not debited yet, already taken off the amount (see withCardToDebit): the page works it out. */
+  toDebit?: number;
 }
 
 export type BuiltInCategory =

@@ -4,7 +4,7 @@ import {useEffect, useState} from 'react';
 const BARS = 12;
 
 /** How often the columns move while a sync runs, in milliseconds. */
-const BEAT = 110;
+const BEAT = 240;
 
 /** Something is never nothing: one bar at least. */
 const barsFor = (value: number, top: number) => (value < 0.5 ? 0 : Math.max(1, Math.round((value / top) * BARS)));

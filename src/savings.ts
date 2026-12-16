@@ -1,6 +1,6 @@
 import {addDays, shiftPeriod, today} from './periods';
 import type {Row} from './rows';
-import type {Balance, SavingsGoals, SavingsStatements, SavingsValue, SavingsValues, Trade} from './types';
+import type {Balance, SavingsGoals, SavingsStatements, SavingsValue, SavingsValues, Trade, Transaction} from './types';
 import {namesMe} from './categories';
 import {money} from './format';
 import {SHARES_ACCOUNT, unseenPayments} from './shares';
@@ -338,7 +338,12 @@ export function bankBalances(balances: Balance[], currency: string) {
     banks.set(
       balance.bank,
       other
-        ? {...other, amount: other.amount + balance.amount, date: other.date < balance.date ? other.date : balance.date}
+        ? {
+            ...other,
+            amount: other.amount + balance.amount,
+            toDebit: (other.toDebit ?? 0) + (balance.toDebit ?? 0),
+            date: other.date < balance.date ? other.date : balance.date,
+          }
         : balance,
     );
   }
@@ -356,6 +361,37 @@ const BOOKED_BALANCES = ['ITBD', 'CLBD', 'OPBD'];
 function countsPending({byType}: Balance) {
   if (!byType) return false;
   return 'XPCD' in byType || !BOOKED_BALANCES.some(type => type in byType);
+}
+
+/**
+ * A payment by a deferred debit card its bank has not debited yet. Crédit Coopératif lists it the day it is made with
+ * the store and the card ("CAFE POP   123456******7"), then, once debited at the start of the next month, as
+ * "CB CAFE POP FACT 270826   123456******7". What it books at once starts with its kind too ("CB" for a refund,
+ * "RETRAIT DAB" for cash).
+ */
+const isToDebit = ({source, pending, description}: Transaction) =>
+  source === 'bank' &&
+  !pending &&
+  /\s\d{6}\*{4,}\d*\s*$/.test(description) &&
+  !/^(cb|retrait|avoir)\s/i.test(description);
+
+/**
+ * The balances less the card payments not debited yet, where the bank counts booked ones only: what is left once they
+ * are, as the banks with an expected balance give it.
+ */
+export function withCardToDebit(balances: Balance[], transactions: Transaction[]) {
+  const keyOf = ({bank, currency}: {bank?: string; currency: string}) => `${bank}|${currency}`;
+  const toDebit = new Map<string, number>();
+  for (const item of transactions.filter(isToDebit)) {
+    toDebit.set(keyOf(item), (toDebit.get(keyOf(item)) ?? 0) - Math.round(item.amount * 100));
+  }
+  return balances.map(balance => {
+    const cents = toDebit.get(keyOf(balance));
+    if (!cents || isCard(balance) || countsPending(balance)) return balance;
+    // A payment does not say which of the bank's accounts it is from: the first one takes them all.
+    toDebit.delete(keyOf(balance));
+    return {...balance, amount: Math.round(balance.amount * 100 - cents) / 100, toDebit: cents / 100};
+  });
 }
 
 /**

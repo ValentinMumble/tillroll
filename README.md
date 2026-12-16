@@ -174,7 +174,8 @@ others. In Enable Banking's free mode, link the bank's accounts in the Control P
 before connecting it here. BoursoBank's card lines ("CARTE 05/12/26 CAFE POP CB*1234", "AVOIR" for a refund) give the
 store, and the day the card was used. It lists a card payment on both the account and its card, pending then booked: the
 two count once, and the card's own balance is left out. A bank's balance is its expected one when it sends one: it takes
-off the card payments still pending, which BoursoBank's booked balance waits days for. A €0 card payment (a shop
+off the card payments still pending, which BoursoBank's booked balance waits days for. Crédit Coopératif only sends its
+booked one, so the card payments its deferred card has not debited yet are taken off here. A €0 card payment (a shop
 checking the card: Amazon, Apple, a hotel) is left out. A transfer to one's account at another bank is never taken for a
 move to the livret, though it names the holder like one. Only Revolut gives the time of a payment (in its id): the other
 banks give the day.

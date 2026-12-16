@@ -361,7 +361,7 @@ export function AccountPanel({
 
 /**
  * The bank picked, beside the meters: the day of its balance and its share of the net worth, its balance at each
- * month's end, and what it moved by since the last one.
+ * month's end, the card payments still to be debited, taken off it, and what it moved by since the last month's end.
  */
 export function BankPanel({
   balance,
@@ -389,6 +389,15 @@ export function BankPanel({
       </div>
       <ValueChart values={history} currency={currency} name="Balance" opensOn="year" />
       <div className="ledger savings-ledger">
+        {Boolean(balance.toDebit) && (
+          <>
+            <LedgerRow label="At the bank" value={money(balance.amount + (balance.toDebit ?? 0), currency, true)} />
+            <LedgerRow
+              label="Card payments not debited yet"
+              value={`−${money(balance.toDebit ?? 0, currency, true)}`}
+            />
+          </>
+        )}
         <LedgerRow
           label="Balance now"
           value={`${balance.amount < 0 ? '−' : ''}${money(Math.abs(balance.amount), currency, true)}`}

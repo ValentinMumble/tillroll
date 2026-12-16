@@ -218,7 +218,8 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   form; open by itself only while there is no value), its value over time, then a money list: what was paid in (year by
   year under it, unless a statement's table has the years), what it grew, and its value now as a total when the two add
   up to it (growth counted from the first payment), else first. A bank shows its balance over time and what it moved by
-  since last month. What opens on request sits under the meters, folded: the account's statements, "Net worth, month by
+  since last month, and, with a deferred card, how its balance now is reached: at the bank, less the card payments not
+  debited yet. What opens on request sits under the meters, folded: the account's statements, "Net worth, month by
   month" (the savings stacked on the bank's money, 2px apart, both in the tooltip) and "Closed accounts (1)"; then two
   links, "Add an account" and "Reorder accounts" (the open accounts, each with a round ↑ and ↓, saved at each move, then
   Done; the savings everywhere follow it). An account emptied (under €1 now, after money taken out, or with no move a
@@ -418,8 +419,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    its days, this one `--bar-strong` over a fill fading to nothing, up to today with a dot, or whole with no dot once
    the period is over; no key, a day's tooltip under the finger names both: "This month" and "Last month", or the two
    months in short, "Nov" and "Oct"). Beside the large number, when it is what was kept, **a level meter** (`LevelMeter`):
-   two columns of red lights, In and Out, on one scale, the larger one full; while a sync runs they jump at random like
-   a song's left and right, then settle (still with Reduce Motion). Then a tape deck's two reels (`PaceReels`), drawn as
+   two columns of red lights, In and Out, on one scale, the larger one full; while a sync runs they move at random like
+   a slow song's left and right, about four times a second with a short fade, then settle (still with Reduce Motion). Then a tape deck's two reels (`PaceReels`), drawn as
    real ones: metal wheels close together, lit from above, their three spokes thin so the tape wound on each shows, its
    edge bright and a sheen on it; the tape runs down their outer sides, round one plain roller each, under the
    reel's centre so it never swings outside, and straight under the heads' cover (its light orange) to the other. The left one fills with how much of a usual period was spent (`--bar-strong`, `--orange` past it), the right one with how much of the period has gone
@@ -431,7 +432,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    `waitingForPay`) or nothing came in, the large number is what was spent instead, how it compares under it, and the
    list keeps money in so far, savings and the tax, with nothing left to count. The balances (owner only) fill the space
    on its right: their total, then each bank's balance from its last sync, Revolut first (the everyday account), then by
-   balance, then Savings →. The year's income tax stays in Career: here, only a month's share to put aside, on the
+   balance, with what a deferred card still has to take under the bank's name ("−€120 on card", small and
+   muted), then Savings →. The year's income tax stays in Career: here, only a month's share to put aside, on the
    months whose pay took none. Under 720px the balances come last in the receipt. With no balances, the reels take the right on a wide
    screen. Under the screen, the groups of categories as knobs.
 2. The prompts, when there is something to do: stores to sort, payments to check. Each opens its deck, one store

@@ -39,7 +39,7 @@ import type {Pair} from './duplicates';
 import {taxPutAsideBy} from './career';
 import {filesOverview} from './files';
 import {type Grain, periodEnd, periodOf, periodStart, shiftPeriod, today} from './periods';
-import {countsAsSaved, inOrder, savingsAccounts} from './savings';
+import {countsAsSaved, inOrder, savingsAccounts, withCardToDebit} from './savings';
 import {buildReport} from './report';
 import {isUnsure, rowsBetween, type StoreToSort, storesToSort} from './rows';
 import {linkedOrder, orderDays, orderSpot, paidSpot, type Spot} from './spot';
@@ -275,6 +275,10 @@ export default function App() {
   const periodRows = useMemo(() => rowsBetween(currencyRows, report.from, report.to), [currencyRows, report]);
   // The savings accounts; the payments that put money in one or take it back, by id, but the ones ignored by hand (see
   // countsAsSaved), and what the period put in, less what it took back.
+  const balances = useMemo(
+    () => withCardToDebit(data?.balances ?? [], data?.transactions ?? []),
+    [data?.balances, data?.transactions],
+  );
   const savingsOrder = useMemo(() => data?.savingsOrder ?? [], [data?.savingsOrder]);
   const savings = useMemo(
     () => inOrder(savingsAccounts(currencyRows, today().slice(0, 7), data?.savingsValues ?? {}, holders), savingsOrder),
@@ -659,7 +663,7 @@ export default function App() {
                       categories={categories}
                       rows={periodRows}
                       allRows={currencyRows}
-                      balances={data?.balances ?? []}
+                      balances={balances}
                       payslips={data?.payslips ?? {}}
                       taxRate={data?.taxRate ?? null}
                       budgets={data?.budgets ?? {}}
@@ -780,7 +784,7 @@ export default function App() {
                       trades={data?.trades ?? {}}
                       prices={data?.prices ?? {}}
                       holders={holders}
-                      balances={data?.balances ?? []}
+                      balances={balances}
                       onSave={(account, record) => void setSavings(account, record)}
                       onRemove={(account, date) => void removeSavings(account, date)}
                       onRemoveTrade={notice => void removeTrade(notice)}

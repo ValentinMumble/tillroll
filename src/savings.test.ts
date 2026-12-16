@@ -12,6 +12,7 @@ import {
   inOrder,
   putAsideSplit,
   savingsAccounts,
+  withCardToDebit,
   withSavingsCategory,
 } from './savings';
 import type {Balance, SavingsStatement, Transaction} from './types';
@@ -96,6 +97,50 @@ describe('bank balances', () => {
     expect(before({CLBD: 80, XPCD: 60})).toBe(120);
     expect(before({ITAV: 60})).toBe(120);
     expect(before({CLBD: 60})).toBe(100);
+  });
+
+  describe('with a deferred debit card', () => {
+    const bank = 'Crédit Coopératif';
+    const card = '123456******7';
+    const line = (date: string, amount: number, description: string): Transaction => ({
+      ...debit(date, amount),
+      id: `${date}-${amount}`,
+      bank,
+      description,
+      kind: 'card',
+    });
+    const lines = [
+      line('2026-03-04', 30, `CB GROCER          FACT 200226      ${card}`),
+      line('2026-03-05', 12.5, `CAFE POP                              ${card}`),
+      line('2026-03-10', 40.1, `BAKERY 24/24                          ${card}`),
+      line('2026-03-11', 60, `RETRAIT DAB 10-03-12345-67890A        ${card}`),
+      line('2026-03-12', -8, `CB BOOKSHOP                           ${card}`),
+      line('2026-03-13', 100, 'PRLV INSURANCE'),
+    ];
+
+    it('take off the card payments not debited yet, and only those', () => {
+      const [left] = withCardToDebit([balance({bank, amount: 500, byType: {CLBD: 500}})], lines);
+      expect(left).toMatchObject({amount: 447.4, toDebit: 52.6});
+      expect(bankBalances([left], 'EUR').get(bank)).toMatchObject({amount: 447.4, toDebit: 52.6});
+    });
+
+    it('count a payment on the day it was made, debited or not', () => {
+      const paid = toRows(lines, {
+        rules: {},
+        categories: categoriesFrom([]),
+        merges: {},
+        labels: {},
+        paymentCategories: {},
+      });
+      const [left] = withCardToDebit([balance({bank, amount: 500, byType: {CLBD: 500}})], lines);
+      expect(balanceOn(left, paid, '2026-03-09')).toBeCloseTo(447.4 + 40.1 + 60 - 8 + 100);
+      expect(balanceOn(left, paid, '2026-03-04')).toBeCloseTo(balanceOn(left, paid, '2026-02-20'));
+    });
+
+    it('leave a balance alone when its bank takes them off itself', () => {
+      const expected = balance({bank, amount: 500, byType: {CLBD: 552.6, XPCD: 500}});
+      expect(withCardToDebit([expected], lines)).toEqual([expected]);
+    });
   });
 });
 
