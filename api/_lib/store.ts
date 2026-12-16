@@ -1,6 +1,7 @@
 import {Redis} from '@upstash/redis';
 import type {Transaction} from '../../src/types';
 import {HttpError} from './http.js';
+import {countTraffic} from './traffic.js';
 
 /** The bank sessions (see Session in bank.ts), by "<bank>|<country>". */
 export const SESSIONS = 'tillroll:sessions';
@@ -72,6 +73,7 @@ export function redis() {
   const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) throw new HttpError(503, 'The data store is not connected yet');
+  countTraffic('tillroll', url, token);
   client ??= new Redis({url, token});
   return client;
 }
