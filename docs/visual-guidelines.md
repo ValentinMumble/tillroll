@@ -189,7 +189,8 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   value nor folds back where values sit a day apart) over a light fill, dots at least 4% of the width apart, in
   `--saved` (a bank's balance at each month's end in `--ink-soft`). It goes back 3 months, 1 year or all the way (a
   year-end value from a statement would squeeze the latest into a corner), opening on the shortest range with two values
-  (a bank's on 1 year). The values typed fold under "Values typed (11)", folded at first, then as last left in this
+  (a bank's on 1 year). When money moved since the latest value, the line goes on to today, dashed, and ends in a hollow
+  dot at the estimate, the same as "Value now". The values typed fold under "Values typed (11)", folded at first, then as last left in this
   browser (by account): the 6 latest, newest first, then "Show all 11". A value from before the bank's payments Tillroll has (an old statement)
   draws the chart, but what it grew counts from the first value those payments cover: what was paid in before them is
   unknown.
@@ -408,7 +409,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    months in short, "Nov" and "Oct"). Beside the large number, when it is what was kept, **a level meter** (`LevelMeter`):
    two columns of red lights, In and Out, on one scale, the larger one full; while a sync runs they jump at random like
    a song's left and right, then settle (still with Reduce Motion). Then a tape deck's two reels (`PaceReels`), drawn as
-   real ones: metal wheels almost touching, lit from above, their three spokes thin so the tape wound on each shows, its
+   real ones: metal wheels close together, lit from above, their three spokes thin so the tape wound on each shows, its
    edge bright and a sheen on it; the tape runs down their outer sides, round one plain roller each, under the
    reel's centre so it never swings outside, and straight under the heads' cover (its light orange) to the other. The left one fills with how much of a usual period was spent (`--bar-strong`, `--orange` past it), the right one with how much of the period has gone
    (`--ink`). Under them, a tape deck's four counters in red digits: % of usual, day, days left, % of month (of week, of

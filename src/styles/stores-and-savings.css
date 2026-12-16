@@ -453,11 +453,11 @@
 }
 
 /* The day of its price wraps with its ⓘ, never the ⓘ alone. */
-.account-priced {
+.account-dated {
   white-space: nowrap;
 }
 
-.account-priced .info-tip {
+.account-dated .info-tip {
   white-space: normal;
 }
 
@@ -737,6 +737,10 @@
   stroke-linejoin: round;
 }
 
+.value-line .value-estimate {
+  stroke-dasharray: 4 3;
+}
+
 .value-line .value-area {
   fill: color-mix(in srgb, var(--line-colour) 16%, transparent);
   stroke: none;
@@ -753,6 +757,12 @@
   cursor: pointer;
 }
 
+/* Worked out, not typed: hollow, at the end of the dashes. */
+.value-dot.is-estimate {
+  border-color: var(--line-colour);
+  background: var(--surface);
+}
+
 /* A bank's balance, in the ink as its meter: green is the savings'. */
 .account-panel.is-bank .value-chart {
   --line-colour: var(--ink-soft);
@@ -761,10 +771,6 @@
 /* A ring, not a bigger dot: scaling it would scale its tooltip too. */
 .value-dot.is-hovered {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--line-colour) 45%, transparent);
-}
-
-.value-dot .chart-tip {
-  left: 50%;
 }
 
 .value-dates {

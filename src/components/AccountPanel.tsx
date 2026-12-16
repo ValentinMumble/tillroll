@@ -196,7 +196,7 @@ export function AccountPanel({
             <>
               {share !== null && `${shareWords(share)}, `}
               {isWorked ? (
-                <span className="account-priced">
+                <span className="account-dated">
                   priced on {dayLabel(latest.date, true)}{' '}
                   <Info label="About its value">
                     Its shares at their price, plus its cash.{' '}
@@ -206,7 +206,7 @@ export function AccountPanel({
                   </Info>
                 </span>
               ) : estimate.isEstimate ? (
-                <>
+                <span className="account-dated">
                   estimated from {dayLabel(latest.date, true)}{' '}
                   <Info>
                     {money(latest.value, currency, true)} typed on {dayLabel(latest.date, true)},{' '}
@@ -214,7 +214,7 @@ export function AccountPanel({
                       ? `plus ${money(estimate.moved, currency, true)} paid in since.`
                       : `less ${money(-estimate.moved, currency, true)} taken out since.`}
                   </Info>
-                </>
+                </span>
               ) : (
                 `value on ${dayLabel(latest.date, true)}`
               )}
@@ -269,7 +269,11 @@ export function AccountPanel({
           </form>
         </div>
       )}
-      <ValueChart values={sorted} currency={currency} />
+      <ValueChart
+        values={sorted}
+        currency={currency}
+        estimate={estimate?.isEstimate && !closedOn ? {...estimate, date: today()} : undefined}
+      />
       {/* A money list, each figure once: what was paid in (year by year under it, unless the statements have the years),
           what it grew beyond that, and its value: as their total when the two add up to it, else first. */}
       {(valueNow || account.first || growth !== null) && (

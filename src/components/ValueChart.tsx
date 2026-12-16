@@ -5,8 +5,9 @@ import {addDays, dayLabel} from '../periods';
 import type {SavingsValue} from '../types';
 import {ChartTip} from './ChartTip';
 
-/** The least room between two dots, in percent of the chart's width. */
+/** The least room between two dots, in percent of the chart's width, or of its height beside today's estimate. */
 const MIN_DOT_GAP = 4;
+const MIN_DOT_RISE = 12;
 
 /** How far back the chart goes, counted from the latest value. */
 const RANGES = [
@@ -20,6 +21,8 @@ interface Props {
   /** The values typed by hand, oldest first. */
   values: SavingsValue[];
   currency: string;
+  /** Its value today when it is an estimate: the latest one typed and what moved since. */
+  estimate?: {date: string; value: number; moved: number};
   /** What the values are. */
   name?: string;
   /** The range it opens on, when it has one to show; else the shortest. */
@@ -31,9 +34,10 @@ interface Props {
  * its lowest and highest value (not from zero, so a few percent show). It goes back 3 months, 1 year or all the way:
  * a year-end value from a statement would squeeze the values typed lately into one corner. It opens on the shortest
  * range with two values, and offers only the ranges that show more. Each value is a dot with a tooltip: its day, the
- * value, and the change since the one before. None with fewer than two values.
+ * value, and the change since the one before. Money moved since the latest value carries the line on to today, dashed,
+ * to a hollow dot at the estimate. None with fewer than two values.
  */
-export function ValueChart({values, currency, name = 'Value', opensOn}: Props) {
+export function ValueChart({values, currency, estimate, name = 'Value', opensOn}: Props) {
   const [hovered, setHovered] = useState<number | null>(null);
   const [chosen, setChosen] = useState<Range | null>(null);
   if (values.length < 2) return null;
@@ -52,7 +56,8 @@ export function ValueChart({values, currency, name = 'Value', opensOn}: Props) {
   const wanted = chosen ?? opensOn;
   const range = wanted && starts.has(wanted) ? wanted : (starts.keys().next().value ?? 'all');
   const start = starts.get(range) ?? 0;
-  const shown = values.slice(start);
+  const typed = values.slice(start);
+  const shown = estimate ? [...typed, estimate] : typed;
   const times = shown.map(item => Date.parse(item.date));
   const [first, last] = [times[0], times[times.length - 1]];
   const lowest = Math.min(...shown.map(item => item.value));
@@ -62,12 +67,17 @@ export function ValueChart({values, currency, name = 'Value', opensOn}: Props) {
   const [low, high] = [lowest - room, highest + room];
   const x = (index: number) => (last === first ? 50 : ((times[index] - first) / (last - first)) * 100);
   const y = (value: number) => ((value - low) / (high - low)) * 100;
-  const path = monotonePath(shown.map((item, index) => ({x: x(index), y: 100 - y(item.value)})));
+  const path = monotonePath(typed.map((item, index) => ({x: x(index), y: 100 - y(item.value)})));
+  const lastTyped = typed.length - 1;
+  const toToday = estimate ? ` L100,${100 - y(estimate.value)}` : '';
   // A dot for each value at least 4% of the width from the next one kept, so values typed days apart do not pile up:
-  // the latest always has one, and the list under the chart has them all.
+  // the latest always has one, and the list under the chart has them all. The latest one typed also keeps its own next
+  // to today's estimate, when it sits well above or below it.
   const dotted = new Set<number>();
   for (let index = shown.length - 1, kept = Infinity; index >= 0; index -= 1) {
-    if (kept - x(index) >= MIN_DOT_GAP) {
+    const isClear =
+      estimate && index === lastTyped && Math.abs(y(estimate.value) - y(shown[index].value)) >= MIN_DOT_RISE;
+    if (kept - x(index) >= MIN_DOT_GAP || isClear) {
       dotted.add(index);
       kept = x(index);
     }
@@ -98,17 +108,25 @@ export function ValueChart({values, currency, name = 'Value', opensOn}: Props) {
         <span className="value-axis is-top">{compactMoney(highest, currency)}</span>
         <span className="value-axis is-bottom">{compactMoney(lowest, currency)}</span>
         <svg className="value-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path className="value-area" d={`${path} L100,100 L0,100 Z`} />
+          <path className="value-area" d={`${path}${toToday} L100,100 L0,100 Z`} />
           <path d={path} vectorEffect="non-scaling-stroke" />
+          {estimate && (
+            <path
+              className="value-estimate"
+              d={`M${x(lastTyped)},${100 - y(typed[lastTyped].value)}${toToday}`}
+              vectorEffect="non-scaling-stroke"
+            />
+          )}
         </svg>
         {shown.map((item, index) => {
           if (!dotted.has(index)) return null;
           // The change since the value typed before it, even one before the range.
           const before = values[start + index - 1];
+          const isEstimate = index > lastTyped;
           return (
             <span
               key={item.date}
-              className={`value-dot${hovered === index ? ' is-hovered' : ''}`}
+              className={`value-dot${isEstimate ? ' is-estimate' : ''}${hovered === index ? ' is-hovered' : ''}`}
               style={{left: `${x(index)}%`, bottom: `${y(item.value)}%`}}
               onPointerEnter={() => setHovered(index)}
               onPointerLeave={() => setHovered(null)}
@@ -117,9 +135,15 @@ export function ValueChart({values, currency, name = 'Value', opensOn}: Props) {
             >
               {hovered === index && (
                 <ChartTip edge={x(index) < 15 ? 'start' : x(index) > 85 ? 'end' : null} bottom="14px">
-                  <strong>{dayLabel(item.date, true)}</strong>
+                  <strong>{isEstimate ? 'Today, estimated' : dayLabel(item.date, true)}</strong>
                   <span>{money(item.value, currency, true)}</span>
-                  {before && (
+                  {isEstimate && estimate && before && (
+                    <span>
+                      {money(Math.abs(estimate.moved), currency, true)} {estimate.moved > 0 ? 'paid in' : 'taken out'}{' '}
+                      since {dayLabel(before.date, true)}
+                    </span>
+                  )}
+                  {!isEstimate && before && (
                     <span>
                       {item.value >= before.value ? '+' : '−'}
                       {money(Math.abs(item.value - before.value), currency, true)} since {dayLabel(before.date, true)}
@@ -133,7 +157,7 @@ export function ValueChart({values, currency, name = 'Value', opensOn}: Props) {
       </div>
       <div className="value-dates" aria-hidden="true">
         <span>{dayLabel(shown[0].date, true)}</span>
-        <span>{dayLabel(shown[shown.length - 1].date, true)}</span>
+        <span>{estimate ? 'Today' : dayLabel(shown[shown.length - 1].date, true)}</span>
       </div>
     </figure>
   );
