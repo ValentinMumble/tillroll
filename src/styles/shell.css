@@ -854,6 +854,11 @@
     visibility: hidden;
   }
 
+  /* Three years of them: one label in six, where a computer has one in three. */
+  .flow-chart.is-long .flow-column:nth-last-child(6n + 4) :is(.flow-amount, .flow-label) {
+    visibility: hidden;
+  }
+
   .long {
     display: none;
   }

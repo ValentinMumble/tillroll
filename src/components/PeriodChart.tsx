@@ -37,7 +37,7 @@ function difference(value: number, currency: string) {
 /**
  * Spending per week or month, one column each: its fixed part (decided in advance) darker at the bottom, a tick at
  * what the same period cost a year before, and for the period still going, a dashed outline up to where it should
- * land. What a period put in savings stands beside it, a narrower bar in yellow on the same scale, so the spending's own
+ * land. What a period put in savings stands beside it, a narrower bar in green on the same scale, so the spending's own
  * marks (the tick, the outline, the trend) still read against the spending alone. The chosen period has a band behind
  * it. The tooltip tells it all, with the period's top categories.
  */

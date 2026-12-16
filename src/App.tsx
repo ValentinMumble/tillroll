@@ -17,7 +17,8 @@ import {Landing} from './components/Landing';
 import {Logo} from './components/Logo';
 import {Menu} from './components/Menu';
 import {MergesDialog} from './components/MergesDialog';
-import {GoalCard} from './components/GoalCard';
+import {GoalLine} from './components/GoalLine';
+import {KeptChart} from './components/KeptChart';
 import {MoneyFlow} from './components/MoneyFlow';
 import {Overview} from './components/Overview';
 import {Payments} from './components/Payments';
@@ -745,32 +746,6 @@ export default function App() {
                     />
                   )}
                   {tab === 'money' && (
-                    <MoneyFlow
-                      report={report}
-                      grain={grain}
-                      currency={currency}
-                      categories={categories}
-                      toSavings={toSavings}
-                      savings={savings}
-                      savingsGoals={data?.savingsGoals ?? {}}
-                      taxFor={taxFor}
-                      onSavingsGoal={(month, amount) => void setSavingsGoal(month, amount)}
-                      span={chartSpan}
-                      onSpan={changeChartSpan}
-                    />
-                  )}
-                  {tab === 'money' && (
-                    <GoalCard
-                      rows={currencyRows}
-                      categories={categories}
-                      savings={savings}
-                      goals={data?.savingsGoals ?? {}}
-                      taxFor={taxFor}
-                      year={grain === 'all' ? today().slice(0, 4) : periodStart(period, grain).slice(0, 4)}
-                      currency={currency}
-                    />
-                  )}
-                  {tab === 'money' && (
                     <Savings
                       rows={currencyRows}
                       currency={currency}
@@ -783,6 +758,39 @@ export default function App() {
                       order={savingsOrder}
                       onOrder={order => void setSavingsOrder(order)}
                     />
+                  )}
+                  {tab === 'money' && (
+                    <MoneyFlow
+                      report={report}
+                      grain={grain}
+                      currency={currency}
+                      categories={categories}
+                      toSavings={toSavings}
+                    />
+                  )}
+                  {tab === 'money' && (
+                    <KeptChart
+                      report={report}
+                      grain={grain}
+                      currency={currency}
+                      savings={savings}
+                      savingsGoals={data?.savingsGoals ?? {}}
+                      taxFor={taxFor}
+                      onSavingsGoal={(month, amount) => void setSavingsGoal(month, amount)}
+                      span={chartSpan}
+                      onSpan={changeChartSpan}
+                    >
+                      <GoalLine
+                        rows={currencyRows}
+                        categories={categories}
+                        savings={savings}
+                        goals={data?.savingsGoals ?? {}}
+                        taxFor={taxFor}
+                        year={grain === 'all' ? today().slice(0, 4) : periodStart(period, grain).slice(0, 4)}
+                        hasRings={report.chartGrain === 'month'}
+                        currency={currency}
+                      />
+                    </KeptChart>
                   )}
                   {tab === 'categories' && (
                     <>

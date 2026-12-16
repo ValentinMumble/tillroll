@@ -12,7 +12,7 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   seven fixed groups (`GROUPS` in `src/categories.ts`: Food, Home and bills, Transport and travel, Going out, Hobbies,
   Shopping and personal, Everything else), each group has its own slot, Everything else (cash, other, transfers) and
   anything that is not spending are grey, but Savings (the moves to and from the savings accounts, set by Tillroll,
-  never offered in a picker: `categories.pickable`) wears the savings' `--saved` yellow, as on the Kept chart. Categories
+  never offered in a picker: `categories.pickable`) wears the savings' `--saved` green. Categories
   of one group share its colour and are told apart by their names. Get one with `colourStyle(categories.colours[key])`
   (a group's with `groupColour`), which sets `--cat` on the element. They come from the EP-133's screen and the BC-1's
   keys: food orange, home blue, hobbies steel blue, transport tan, going out magenta, and shopping the ink itself
@@ -22,6 +22,9 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - Never let colour carry meaning alone: a category's colour always comes with its icon or its name, and up or down
   (`--up` for more spending, `--down` green for less) always comes with an arrow. `--up` is for text; a shape (a bar, a
   budget gone over) takes `--up-fill`, brighter.
+- **Green is money kept**: `--down` in text, `--saved` as a shape (money put in savings, what a month kept, a goal's
+  ring, a savings account's lights). Savings were a pale yellow once, the only pastel of the machine and its largest
+  shapes: never bring it back. Money in a bank is the ink's, never green.
 - The look is **a small machine in the spirit of Teenage Engineering's**, on every screen: a matte case (`--page`,
   light grey, or black in dark mode), keys that stand a little proud of it, a dark screen for the receipt, icons on knobs, and,
   from a CD player, red digits and square keys in a black bed (`machine.css`).
@@ -130,24 +133,22 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   (3-month average): up about €95 a month", or "flat").
 - The month chart's columns: the fixed part (`--bar-strong`) at the bottom, flexible above (`--bar`); a short `--ink`
   tick at what the same period cost a year before; for the period still going, a dashed outline up to where it
-  should land. What a period put in savings stands beside the spending (`--saved`, the savings yellow: no category and
+  should land. What a period put in savings stands beside the spending (`--saved`, the savings green: no category and
   neither blue comes near it), a narrower bar 2px to its right on the same scale, never on top: the tick,
   the outline and the trend are the spending's and must read against it alone. Every column keeps room for it once any
-  has one, so the spending bars stay in line. A period that took more back from savings has no yellow bar: its tooltip
+  has one, so the spending bars stay in line. A period that took more back from savings has no green bar: its tooltip
   says how much. The chosen period has a shaded band behind its column, not a different colour.
 - The tooltip says everything a column shows, plus its top three categories. The keys sit in one wrapping row under
   the chart.
 - Every chart's tooltip is a `ChartTip`: the period or part first, in bold, then one line per fact, as wide as its text. It
   shows on hover, and a tap shows and hides it on a phone. Never a `title` on a column, nor an SVG `<title>`: a phone
   never shows them. A tooltip that adds up (Career's pay, Money's kept columns) is a money list (`.ledger-tip`).
-- A chart's name sits above it, 15px in `--ink-soft` (`.chart-caption`, or the figure's `figcaption`): Where it
-  went, Kept.
+- A chart's name sits above it, 15px in `--ink-soft` (the figure's `figcaption`): Where it went, Value.
 - A category's or a store's small trend line in the lists curves through its periods with a soft fill in its colour. The period
   still going joins it dashed, and a faint dashed line marks its usual (its tooltip gives the amount).
-- Money that goes both ways (what a period kept or spent beyond what came in, what a month put aside or took back
-  from savings) is a bar up from a middle line or down below it. In Money's kept columns, the savings' part is yellow
-  (`--saved`) against the middle line and the bank's part beyond it, 2px apart; each part goes up or down on its own (a
-  month that took from the bank to save draws yellow up and orange down), and the tooltip splits the savings by account.
+- Money that goes both ways (what a month kept, or spent beyond what came in) is one bar, up from a middle line in
+  green (`--saved`) or down below it in orange (`--up-fill`). It is never stacked by where the money went: the tooltip
+  says it (to savings, by account, and left in the bank).
 - Fun stats opens on **a year on a disc** (`YearDisc`): a bar for each month from the hub out, January at the top,
   against the year's dearest, which is orange and named with its amount beside the disc. A tap (or the pointer) picks
   another month, its whole slice being the target. Two square keys change the year and its disc spins into place (it
@@ -183,57 +184,54 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   year to a fold, the latest open, its extras in small grey type under its month, each with its ×; taking one off says
   so with an Undo. On a phone the table drops its contributions column.
 - A savings account's value over time is a smooth line through the values typed (`monotonePath`: it never swings past a
-  value nor folds back where values sit a day apart), dots at least 4% of the width apart. It goes back 3 months, 1 year
-  or all the way (a year-end value from a statement would squeeze the latest into a corner), opening on the shortest
-  range with two values. The values typed fold under "Values typed (11)", open or folded as last left in this browser
-  (by account; at first open while there is none and always on the assurance vie, its value typed most often): the 6
-  latest, newest first, then "Show all 11". A value from before the bank's payments Tillroll has (an old statement)
+  value nor folds back where values sit a day apart) over a light fill, dots at least 4% of the width apart, in
+  `--saved` (a bank's balance at each month's end in `--ink-soft`). It goes back 3 months, 1 year or all the way (a
+  year-end value from a statement would squeeze the latest into a corner), opening on the shortest range with two values
+  (a bank's on 1 year). The values typed fold under "Values typed (11)", folded at first, then as last left in this
+  browser (by account): the 6 latest, newest first, then "Show all 11". A value from before the bank's payments Tillroll has (an old statement)
   draws the chart, but what it grew counts from the first value those payments cover: what was paid in before them is
   unknown.
-- Money shows each figure once. Money in and out's header says what was kept and its share of what came in; for all
-  time, a money list (came in, spent, to savings, left in bold), since there is no flow to name them. Its kept columns
-  are named "Kept, month by month" above them, with a key under them ("Kept", then "To savings" and "Left in the bank"
-  when a month saved); they are the only card in Money that shows savings month by month. Each side of the middle line
-  is as tall as its biggest column needs (one scale), so a small dip leaves no empty band. A 2px `--ink` line joins what
-  each column kept, an 8px dot on each (ringed in `--surface`, larger on the column hovered), above the middle line or
-  under it, dashed into a period still going. Under each column, above its month, what it kept in short, in whole euros
-  (`--ink-soft`, "€1.5K", "−€312", the chosen one in bold `--ink`): every column up to 13, then only the labelled ones;
-  on a phone, every other one of a year, counted back from the latest. A month with a savings goal has a short dashed
-  `--saved` tick across its column at the goal, plus the part of its income tax that what stayed in the bank did not
-  cover (ringed in `--surface`, so it shows on a yellow bar), and "Savings goal" in the key; its tooltip says "✓ €800
-  goal", or how far it got, "€540 of €800 goal" (money taken back from savings shows as less than nothing: "−€500 of
-  €800 goal"). The goal sits at the right of the columns' name: a link with this month's ("Savings goal €1,200 a month",
-  or "Set a savings goal") that opens, under it, each change from the month it starts (newest first, each with a ×) and
-  "Change the goal", the amount keypad with the month it starts from (No goal: none from then), opened at once when
-  there is no goal yet. Under the chart, a Savings goal card turns the goal
-  into a game for the chosen period's year (this year's for All time; none for a year with no goal): what went toward
-  the goals as its total, "of €9,600" beside it, a 10px `--saved` bar on `--fill` with a 2px `--ink` mark where the
-  goals' pace is by today, then "€479 ahead of pace" in green or "€656 behind pace" in red (a year over: "✓ The year
-  reached its goals" or "€300 short of its goals"). Under it a punch card, the twelve months as 28px rings (22px with
-  one-letter months on a phone): a month that reached its goal filled `--saved`, a missed one a 2px `--line` ring, this
-  month dashed `--saved` until it reaches it, a month to come dotted, a month with no goal a short dash, each saying how
-  it did in its tooltip. Last, in bold, the months in a row that reached it ("🔥 5 months in a row, best 7", this year
-  only, and this month never breaks the run before it ends) or how many did ("Reached in 4 of 12 months"). One Net worth
-  card shows, under its total, freedom days: "412 days" in 17px bold `--ink`, "of freedom" in `--ink-soft`, what this
-  month added ("+31 this month" in green, or less in red) and an ⓘ saying how it is worked out (what one owns over a
-  usual day's spending, the last 12 months'). Then where the money is: one bar split by account, the savings in the
-  order chosen with "Reorder accounts" under the bar (a list of the open accounts, each with a round ↑ and ↓, saved at
-  each move, then Done; the cards below and the savings everywhere follow it), each part with
-  its bank's letter where it fits (in the bank's colour on a round `--surface` chip, like a logo), the bank's in `--bar`
-  and the savings' in `--saved`, each next account of a side a lighter shade (in the order the sides list them, never by
-  amount, so an account keeps its colour; hovered or tapped, a part says its account, amount, share and where the amount
-  comes from, and the others fade), then "In the bank" and "In savings" side by side, each with its total and share and
-  each account with its amount alone (≈ when estimated), lined up on the right. Its months stack the savings on the
-  bank's money, 2px apart, with both in the tooltip. An account card's money list: what was paid in (year by year under
-  it, unless a statement's table has the years), what it grew, and its value now as a total when the two add up to it
-  (growth counted from the first payment). An account emptied (under €1 now, after money taken out, or with no move a
-  value before: a flat paid out) is closed: out of the total, its card under a folded "Closed accounts (1)" after the
-  open ones, saying "closed on" its day instead of a value; its past stays in the months.
-- An assurance vie with statements (`StatementSection`) adds, under its value chart: a table year by year (paid in,
+- Money shows each figure once, in three parts: the net worth, the period, then each month.
+  **The net worth** comes first: its total, then in grey what this month added ("▲ €827 in December", green, or ▼ in
+  orange) and "312 days of freedom" with an ⓘ (what one owns over a usual day's spending, the last 12 months'). Under it
+  **a level meter per account** (`WorthMeters`, in the Categories mixer's case): the savings first, in the order chosen,
+  then past a 2px line the banks; each a name of two lines at most, the bank's letter, 18 lights of 28 by 7px lit against
+  the largest account (`--saved` for savings, `--ink-soft` for a bank; at least one as soon as it holds a euro, none in
+  the red), its amount in whole euros (≈ when estimated, "no value" when none was typed) and what a savings account
+  grew. A channel is 140px wide at most, so a few accounts leave the case short;
+  they scroll sideways where they do not fit, the last in sight cut, and the one picked comes whole into sight.
+  The account picked (the first at first) is a key that is on, under the orange light, and shows beside the meters,
+  under them below 1180px: its share of the net worth and the day of its value, "Type its value" (a link that opens the
+  form; open by itself only while there is no value), its value over time, then a money list: what was paid in (year by
+  year under it, unless a statement's table has the years), what it grew, and its value now as a total when the two add
+  up to it (growth counted from the first payment), else first. A bank shows its balance over time and what it moved by
+  since last month. What opens on request sits under the meters, folded: the account's statements, "Net worth, month by
+  month" (the savings stacked on the bank's money, 2px apart, both in the tooltip) and "Closed accounts (1)"; then two
+  links, "Add an account" and "Reorder accounts" (the open accounts, each with a round ↑ and ↓, saved at each move, then
+  Done; the savings everywhere follow it). An account emptied (under €1 now, after money taken out, or with no move a
+  value before: a flat paid out) is closed: no meter, out of the total, "closed on" its day; its past stays in the months.
+  **The period** ("This month", or its name) says what was kept and its share of what came in, then where it went; for
+  all time, a money list (came in, spent, to savings, left in bold), since there is no flow to name them.
+  **Each month** (`KeptChart`; each year for All time) says what its columns kept in all, then draws one bar each, each
+  side of the middle line as tall as its biggest bar needs (one scale), lighter while the month is going. Under it, what
+  it kept in whole euros (`--ink-soft`, "€1.5K", "−€312", the chosen one in bold `--ink`), a ring for its savings goal
+  and its name: all of them up to 13 columns, then one in three (on a phone every other amount of a year, and one label
+  in six over three years). **The goal's ring** (`GoalRing`, 24px or its column's width) is filled clockwise by how much
+  of the goal went to savings, less the part of the income tax that what stayed in the bank did not cover; whole with a
+  ✓ once reached, and left out of a month with no goal. The tooltip says "✓ €800 goal", or how far it got, "€540 of €800
+  goal" (money taken back from savings shows as less than nothing: "−€500 of €800 goal"). The goal is a link at the
+  right of the head ("Savings goal €1,200 a month", or "Set a savings goal") that opens, under it, each change from the
+  month it starts (newest first, each with a ×) and "Change the goal", the amount keypad with the month it starts from
+  (No goal: none from then), opened at once when there is no goal yet. One sentence under the rings, with a ring as
+  their key (`GoalLine`; no ring and no word of them under years), tells the chosen period's year (this year for All time; nothing for a year with no goal): what
+  went toward its goals, the months that reached them, "€479 ahead of pace" in green or "€656 behind pace" in orange (a
+  year over: "✓ the year reached its goals" or "€300 short of its goals"), and from two on the months in a row ("🔥 5 in
+  a row (best 7)", this year only; this month never breaks the run before it ends). The goal has no card of its own.
+- An assurance vie with statements (`StatementSection`) adds, folded under the meters: a table year by year (paid in,
   fees, interest after social charges, its value at the year's end, what it grew), its funds at the latest statement
   (6, then "Show all 34 funds"), and every line of the statements, folded. Its growth counts from the first payment
   when the statements start at nothing. On a phone the table drops fees and interest, so it never scrolls sideways.
-- Where it went (Money in and out, for a month or a year) is a flow: what came in on the left (pay in
+- Where it went (Money, for a month or a year) is a flow: what came in on the left (pay in
   `--bar-strong`, other money in in `--bar`, what was taken from savings or the balance in grey) runs through one
   `--axis` pool to each category in its colour, to savings (`--saved`) and to what is left (`--bar`) on the right. Bands are the
   part's colour at 30% (55% hovered), every part is named with its amount beside it, and its tooltip gives its share.
@@ -441,7 +439,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    the regular place, new places, trips, trains, the biggest day and the dearest weekday.
 5. Everything else: the period chart, top stores, the budgets to watch (only the ones over or spending
    fast, with "All budgets" to Categories, where they are all set), fixed and flexible, regular payments, insights.
-   Money in and out lives in Money, above the savings.
+   Money in and out lives in Money, under the net worth.
 6. A budget's row: its category (dot, icon, name), "€300 of €500", the bar with a tick where spending would be by
    today on pace (said once above the bars), a pencil that opens its keypad, and one short word: On pace, Spending fast, €40 over, or €200 under for a
    past period. A week or all time has no budgets: the card says so with "See this month".
@@ -466,7 +464,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 - Two tiles a row for the facts (Fun stats, Trips, Your year), smaller; two months a row in the calendar, under "Tap a
   day to see its payments"; a table keeps the columns that fit and never scrolls sideways (`.is-wide` columns go).
 - The views come in two groups. Spending: Overview, Payments, Categories, Stores, Calendar (where the money goes, period
-  by period). More: Money (money in and out, then net worth and savings), Career (the payslips), Trips (the map, the
+  by period). More: Money (net worth and savings, then money in and out), Career (the payslips), Trips (the map, the
   trips side by side, their facts, the trains) and Fun stats (the playful facts and hobbies). The sidebar shows the two
   groups under small headings like a card's title; the phone's tab bar holds Overview, Payments, Categories and Stores,
   and its ⋯ menu the rest: the views first, then after a rule the sync, the currency, the banks and the data. An old

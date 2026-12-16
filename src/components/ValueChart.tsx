@@ -20,6 +20,10 @@ interface Props {
   /** The values typed by hand, oldest first. */
   values: SavingsValue[];
   currency: string;
+  /** What the values are. */
+  name?: string;
+  /** The range it opens on, when it has one to show; else the shortest. */
+  opensOn?: Range;
 }
 
 /**
@@ -29,7 +33,7 @@ interface Props {
  * range with two values, and offers only the ranges that show more. Each value is a dot with a tooltip: its day, the
  * value, and the change since the one before. None with fewer than two values.
  */
-export function ValueChart({values, currency}: Props) {
+export function ValueChart({values, currency, name = 'Value', opensOn}: Props) {
   const [hovered, setHovered] = useState<number | null>(null);
   const [chosen, setChosen] = useState<Range | null>(null);
   if (values.length < 2) return null;
@@ -45,7 +49,8 @@ export function ValueChart({values, currency}: Props) {
       previous = start;
     }
   }
-  const range = chosen && starts.has(chosen) ? chosen : (starts.keys().next().value ?? 'all');
+  const wanted = chosen ?? opensOn;
+  const range = wanted && starts.has(wanted) ? wanted : (starts.keys().next().value ?? 'all');
   const start = starts.get(range) ?? 0;
   const shown = values.slice(start);
   const times = shown.map(item => Date.parse(item.date));
@@ -70,7 +75,7 @@ export function ValueChart({values, currency}: Props) {
   return (
     <figure className="value-chart">
       <figcaption>
-        Value over time
+        {name}
         {starts.size > 1 && (
           <span className="segmented is-small" role="group" aria-label="How far back">
             {RANGES.filter(item => starts.has(item.key)).map(item => (
@@ -93,6 +98,7 @@ export function ValueChart({values, currency}: Props) {
         <span className="value-axis is-top">{compactMoney(highest, currency)}</span>
         <span className="value-axis is-bottom">{compactMoney(lowest, currency)}</span>
         <svg className="value-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path className="value-area" d={`${path} L100,100 L0,100 Z`} />
           <path d={path} vectorEffect="non-scaling-stroke" />
         </svg>
         {shown.map((item, index) => {

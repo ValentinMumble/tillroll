@@ -783,7 +783,7 @@
   pointer-events: none;
 }
 
-/* What the period put in savings: beside its spending, in the savings yellow, on the same scale. */
+/* What the period put in savings: beside its spending, in the savings green, on the same scale. */
 .chart-saved {
   flex: none;
   width: var(--saved-width);
@@ -895,18 +895,6 @@
 .chart-key-line {
   width: 14px;
   border-top: 2px dashed var(--ink);
-}
-
-/* Money's savings goal: a dashed yellow tick, as drawn. */
-.chart-key-goal {
-  width: 14px;
-  border-top: 2px dashed var(--saved);
-}
-
-/* Money's kept line: solid, as drawn. */
-.chart-key-kept {
-  width: 14px;
-  border-top: 2px solid var(--ink);
 }
 
 /* As wide as its text, whatever holds it: a value chart's tooltip sits in a 10px dot. */
@@ -1112,13 +1100,8 @@
   background: var(--down);
 }
 
-.ledger-dot.is-short,
 .ledger-dot.is-tax {
   background: var(--up-fill);
-}
-
-.ledger-dot.is-saved {
-  background: var(--saved);
 }
 
 .ledger-dot.is-contributions {

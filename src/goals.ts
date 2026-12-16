@@ -4,7 +4,7 @@ import {goalFor, goalMet, putAsideSplit, type SavingsAccount, savedParts} from '
 import type {SavingsGoals} from './types';
 
 /**
- * The savings goal as a game (see GoalCard): how each month did, the months in a row that reached it, and how a year
+ * The savings goal as a game (see GoalLine): how each month did, the months in a row that reached it, and how a year
  * stands against its goals' pace. A month is worked out as the Kept chart does: what it kept, what went to savings,
  * and the income tax to put aside first (see putAsideSplit).
  */
@@ -68,7 +68,7 @@ export function goalStreaks(months: GoalMonth[]) {
 }
 
 /** The months of a year, January first. */
-export const monthsOf = (year: string) =>
+const monthsOf = (year: string) =>
   Array.from({length: 12}, (_item, index) => shiftPeriod(`${year}-01`, 'month', index));
 
 /**

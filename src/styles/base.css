@@ -56,8 +56,9 @@
   --on-orange: #111212;
   --bar: #8a8b87;
   --bar-strong: #1a6dff;
-  /* Money put in savings (the period chart's stack, the flow, the kept chart): a yellow no category comes near. */
-  --saved: #f2c200;
+  /* Green as a shape (a bar, a meter's light, a ring): money put in savings, and what a month kept. Brighter than its
+     text may be (see --down), and no category comes near it. */
+  --saved: #12945a;
   --accent: var(--ink);
   /* A filled key (a dialog's main action) under its text. */
   --accent-fill: var(--ink);
@@ -172,7 +173,7 @@
     --rest: #3f3f44;
     --bar: #77787b;
     --bar-strong: #2f7dff;
-    --saved: #ffe27a;
+    --saved: #1fc47a;
     --up: #ff6a3d;
     --up-fill: #ff4b12;
     --down: #1fc47a;
@@ -216,7 +217,7 @@
   --fill: rgba(255, 255, 255, 0.08);
   --bar: #77787b;
   --bar-strong: #2f7dff;
-  --saved: #ffe27a;
+  --saved: #1fc47a;
   --accent: var(--ink);
   --up: #ff6a3d;
   --up-fill: #ff4b12;

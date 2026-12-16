@@ -58,15 +58,14 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 - **Payments**: the total, by day like a bank statement or by amount or store, with a search ("lidl or aldi" finds
   either) and filters by category (one or more, or a whole group) and by bank; switches show what is not spending and
   the moves between your accounts, or hide money in (refunds, paybacks, sales) to see only what went out.
-- **Money**: where each period's money went (a flow from what came in to each category and to savings), the net worth
-  (where the money is: in the bank and in savings, each account with its amount, and month by month), what each month
-  kept (a line through it, its amount under it, the part that went to savings in gold, by account in its tooltip, and
-  what stayed in the bank) against a monthly savings goal (set from any month on, so it can change over time; the
-  receipt's Put aside list ticks it, on top of the income tax to put aside), the goal as a game (a punch card of the
-  year's months, the months in a row that reached it, and how far ahead or behind its pace the year is), freedom days
-  (how many days what you own would last at your usual spending), and each savings account, in the order you choose (an
-  assurance vie, a livret, Revolut's savings, a PEA, a flat's share added by hand): what was paid in, year by year, and,
-  from a value typed now and then, how much it grew (counted from the first value the bank's payments in Tillroll cover,
+- **Money**: the net worth (what the month added, the days it would last at your usual spending, month by month) as a
+  row of level meters, the savings in green, then the banks; where the period's money went (a flow from what came in to
+  each category and to savings); and what each month kept, with a ring filled by how much of its savings goal went to
+  savings (a goal set from any month on; the receipt's Put aside list ticks it, on top of the income tax to put aside),
+  the months in a row that reached it and how far ahead or behind its pace the year is. Pick a meter for the account
+  beside it: a bank's balance over time, or a savings account, in the order you choose (an assurance vie, a livret,
+  Revolut's savings, a PEA, a flat's share added by hand): what was paid in, year by year, and, from a value typed now
+  and then, how much it grew (counted from the first value the bank's payments in Tillroll cover,
   so an old statement's value only draws the chart). An assurance vie's yearly statements add every payment, fee and
   interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)). An account no
   payment shows can be added by hand; a closed one leaves the total for a folded "Closed accounts" list. Open Banking

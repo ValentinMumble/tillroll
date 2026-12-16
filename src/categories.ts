@@ -140,7 +140,7 @@ export function categoriesFrom(edits: CategoryEdit[]): Categories {
     alphabetical,
     pickable: alphabetical.filter(category => !SET_BY_TILLROLL.includes(category.key)),
     byKey: Object.fromEntries(list.map(category => [category.key, category])),
-    // Savings wears the savings' yellow, as on the Kept chart; the rest their group's colour.
+    // Savings wears the savings' green, as everywhere else; the rest their group's colour.
     colours: Object.fromEntries(
       list.map(category => [category.key, category.key === 'savings' ? 'var(--saved)' : groupColour(category.group)]),
     ),
