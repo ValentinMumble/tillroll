@@ -264,7 +264,7 @@
   border-radius: 1px;
   background: var(--digit);
   opacity: 0.13;
-  transition: opacity 0.16s linear;
+  transition: opacity 0.12s linear;
 }
 
 .level-column i.is-lit {

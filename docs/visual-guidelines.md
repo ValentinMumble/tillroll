@@ -422,8 +422,9 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    its days, this one `--bar-strong` over a fill fading to nothing, up to today with a dot, or whole with no dot once
    the period is over; no key, a day's tooltip under the finger names both: "This month" and "Last month", or the two
    months in short, "Nov" and "Oct"). Beside the large number, when it is what was kept, **a level meter** (`LevelMeter`):
-   two columns of red lights, In and Out, on one scale, the larger one full; while a sync runs they move at random like
-   a slow song's left and right, about four times a second with a short fade, then settle (still with Reduce Motion). Then a tape deck's two reels (`PaceReels`), drawn as
+   two columns of red lights, In and Out, on one scale, the larger one full; while a sync runs they move like a
+   song's left and right at 94 beats a minute, kick, snare and hi-hat: both jump on the same hit, a little apart, come
+   down bar by bar, and each leaves its top light floating for 0.7 s before that comes down too; then they settle (still with Reduce Motion). Then a tape deck's two reels (`PaceReels`), drawn as
    real ones: metal wheels close together, lit from above, their three spokes thin so the tape wound on each shows, its
    edge bright and a sheen on it; the tape runs down their outer sides, round one plain roller each, under the
    reel's centre so it never swings outside, and straight under the heads' cover (its light orange) to the other. The left one fills with how much of a usual period was spent (`--bar-strong`, `--orange` past it), the right one with how much of the period has gone
