@@ -5,7 +5,7 @@ import type {Report} from '../report';
 import type {Row} from '../rows';
 import type {Tab} from '../tabs';
 import {goalFor} from '../savings';
-import type {Balance, Budgets, CategoryKey, Labels, Payslips, SavingsGoals, TaxRate, Trips} from '../types';
+import type {Balance, Budgets, CategoryKey, GroupKey, Labels, Payslips, SavingsGoals, TaxRate, Trips} from '../types';
 import {Balances} from './Balances';
 import {CategoryKnobs, type Focus, StoreBreakdown} from './Breakdown';
 import {ChartSpan} from './ChartSpan';
@@ -41,6 +41,8 @@ interface Props {
   onFocus: (focus: Focus) => void;
   /** Another view, from its top. */
   onShow: (tab: Tab) => void;
+  /** Opens Categories on a group's channel. */
+  onOpenGroup: (group: GroupKey) => void;
   onSeeAllPayments: () => void;
   onSelectPeriod: (period: string) => void;
   onSort: () => void;
@@ -93,6 +95,7 @@ export function Overview({
   labelNames,
   onFocus,
   onShow,
+  onOpenGroup,
   onSeeAllPayments,
   onSelectPeriod,
   onSort,
@@ -130,7 +133,7 @@ export function Overview({
           balances={<Balances balances={balances} currency={currency} onSavings={() => onShow('money')} />}
         />
       </section>
-      <CategoryKnobs {...breakdown} />
+      <CategoryKnobs report={report} categories={categories} currency={currency} onOpenGroup={onOpenGroup} />
       {toSort > 0 && (
         <button type="button" className="sort-banner" onClick={onSort}>
           {toSort === 1 ? '1 store to sort' : `${toSort} stores to sort`}

@@ -42,13 +42,13 @@ import {countsAsSaved, inOrder, savingsAccounts} from './savings';
 import {buildReport} from './report';
 import {isUnsure, rowsBetween, type StoreToSort, storesToSort} from './rows';
 import {linkedOrder, orderDays, orderSpot, paidSpot, type Spot} from './spot';
-import {loadChartSpan, loadGrain, saveChartSpan, saveGrain, savePaymentSort} from './storage';
+import {loadChartSpan, loadGrain, saveCategoryView, saveChartSpan, saveGrain, savePaymentSort} from './storage';
 import {FreshPayments} from './freshPayments';
 import {CategorySuggestions, ordersByPayment, PaymentOrders, suggestCategories} from './orders';
 import {TripLabels} from './tripLabels';
 import {tripNames} from './trips';
 import {MENU_ONLY, OWN_PERIODS, type Tab, tabOf, TABS} from './tabs';
-import type {CategoryKey} from './types';
+import type {CategoryKey, GroupKey} from './types';
 import {useData} from './useData';
 
 /** The open dialog, with the store it was opened for. */
@@ -109,6 +109,8 @@ export default function App() {
   const [dialog, setDialog] = useState<Dialog | null>(null);
   // One view at a time: picked in the sidebar on wide screens, in the tab bar on a phone.
   const [tab, setTab] = useState<Tab>(() => placeFromHistory().tab);
+  // The group whose channel Categories shows, the biggest with none: it stays picked while its payments are open.
+  const [group, setGroup] = useState<GroupKey | null>(null);
   // Bumped to start the payment list over: a new key gives it a fresh search and no ticks.
   const [paymentsRun, setPaymentsRun] = useState(0);
   // Where the payment list opens around (see Payments' openAt): the payment a money in pays back, from the overview's
@@ -179,7 +181,16 @@ export default function App() {
       setPaymentsRun(run => run + 1);
       window.scrollTo({top: 0});
     }
+    if (next === 'categories') setGroup(null);
     setTab(next);
+  }
+
+  /** One of the overview's knobs: Categories, its mixer on that group's channel. */
+  function openGroup(next: GroupKey) {
+    setGroup(next);
+    saveCategoryView('list');
+    setTab('categories');
+    window.scrollTo({top: 0});
   }
 
   // Each view and filter is a step of the browser's history, in the address too (#payments): Back and Forward move
@@ -649,6 +660,7 @@ export default function App() {
                         openTab(next);
                         window.scrollTo({top: 0});
                       }}
+                      onOpenGroup={openGroup}
                       onSeeAllPayments={() => {
                         setFocus(null);
                         setTab('payments');
@@ -800,6 +812,8 @@ export default function App() {
                     <>
                       <CategoryBreakdown
                         {...breakdown}
+                        picked={group}
+                        onPick={setGroup}
                         onEdit={() => setDialog({type: 'categories', store: null})}
                         onOpenCategory={category => setDialog({type: 'category', category})}
                       />

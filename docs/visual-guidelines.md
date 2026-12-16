@@ -374,7 +374,7 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
 - A category always shows as its icon and its name, with its colour as a ring, a dot or an edge.
 - Spending by category is shown by group first, biggest first. On the overview the groups are **knobs** under the screen
   (`CategoryKnobs`, four on a phone, all of them on a computer): a large ring, the amount, the group's short name, the
-  change; a tap shows its payments. In Categories they are **a mixer** (`.mixer`): a channel a group, its name in full,
+  change; a tap opens Categories on its channel. In Categories they are **a mixer** (`.mixer`): a channel a group, its name in full,
   its ring (the share of all), a fader as high as it is against the biggest, its cap crossed by the group's colour,
   then the amount, the share and the change. A tap on a channel shows its group beside the mixer (under it on a phone),
   the biggest at first: its trend, a link to its payments, one bar split by its categories (biggest first, 2px apart,

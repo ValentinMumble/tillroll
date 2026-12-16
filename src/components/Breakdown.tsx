@@ -170,7 +170,15 @@ function Change({
  * The overview's biggest groups, as knobs under the screen: each ring against the biggest one, its amount and how it
  * changed. A knob opens the group's payments. Four on a phone, all of them on a wide screen.
  */
-export function CategoryKnobs({report, categories, currency, onFocus}: Props) {
+export function CategoryKnobs({
+  report,
+  categories,
+  currency,
+  onOpenGroup,
+}: Omit<Props, 'onFocus'> & {
+  /** Opens Categories on this group's channel. */
+  onOpenGroup: (group: GroupKey) => void;
+}) {
   const groups = spendingGroups(report, categories);
   if (groups.length === 0) return null;
   return (
@@ -181,8 +189,8 @@ export function CategoryKnobs({report, categories, currency, onFocus}: Props) {
             <button
               type="button"
               className="knob"
-              aria-label={`${group.label}: ${money(value, currency)}. See its payments`}
-              onClick={() => onFocus({type: 'category', keys})}
+              aria-label={`${group.label}: ${money(value, currency)}. See its categories`}
+              onClick={() => onOpenGroup(group.key)}
             >
               <Ring icon={group.icon} share={value / groups[0].value} />
               <span className="knob-value">{money(value, currency)}</span>
@@ -261,15 +269,22 @@ export function CategoryBreakdown({
   categories,
   currency,
   onFocus,
+  picked,
+  onPick,
   onEdit,
   onOpenCategory,
-}: Props & {onEdit: () => void; onOpenCategory: (category: CategoryKey) => void}) {
+}: Props & {
+  /** The mixer's channel picked here or by the overview's knob, kept while its payments are open. */
+  picked: GroupKey | null;
+  onPick: (group: GroupKey) => void;
+  onEdit: () => void;
+  onOpenCategory: (category: CategoryKey) => void;
+}) {
   const {current, baseline, series} = report;
   // The categories that are not spending (money in, left out), shown on request.
   const [everyCategory, setEveryCategory] = useState(false);
   // The mixer, or a small chart per category.
   const [view, setView] = useState<CategoryView>(loadCategoryView);
-  const [picked, setPicked] = useState<GroupKey | null>(null);
   const trends = view === 'trends';
   const groups = spendingGroups(report, categories);
   const chosen = groups.find(entry => entry.group.key === picked) ?? groups[0];
@@ -329,7 +344,7 @@ export function CategoryBreakdown({
                   className="channel"
                   aria-pressed={group === chosen.group}
                   aria-controls="mixer-channel"
-                  onClick={() => setPicked(group.key)}
+                  onClick={() => onPick(group.key)}
                 >
                   <span className="channel-name">{group.label}</span>
                   <Ring icon={group.icon} share={value / Math.max(1, current.total)} />
