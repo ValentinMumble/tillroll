@@ -1,7 +1,24 @@
-/** Text to compare loosely: lower case, without accents ("Crédit" matches "credit"). Searches and store keys use it. */
-export function plain(text: string) {
-  return text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase();
+/** The texts remembered at most, before starting again: far more than there are names, so only typed searches add up. */
+const REMEMBERED = 20_000;
+
+/**
+ * A reading of a text that remembers its answers. The same few thousand names are read many times over before the first
+ * picture, which waits for them. An answer is shared: never change it.
+ */
+export function remembering<Answer>(read: (text: string) => Answer) {
+  const answers = new Map<string, Answer>();
+  return (text: string) => {
+    const known = answers.get(text);
+    if (known !== undefined) return known;
+    if (answers.size >= REMEMBERED) answers.clear();
+    const answer = read(text);
+    answers.set(text, answer);
+    return answer;
+  };
 }
+
+/** Text to compare loosely: lower case, without accents ("Crédit" matches "credit"). Searches and store keys use it. */
+export const plain = remembering(text => text.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase());
 
 /** Whether a text holds every word of what is typed, in any order ("lorient nantes" finds "Nantes ⇄ Lorient"). */
 export function hasWords(text: string, typed: string) {

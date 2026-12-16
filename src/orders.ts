@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react';
 import type {Row} from './rows';
-import {plain} from './text';
+import {plain, remembering} from './text';
 import type {CategoryKey, ShopOrder} from './types';
 
 /**
@@ -52,9 +52,9 @@ const BALANCES = new Set(['vinted', 'leboncoin']);
 const BALANCE_DAYS = 2;
 
 /** A name as letters and digits only, for finding a shop in a store's name ("Materiel.Net" has "materielnet"). */
-const letters = (text: string) => plain(text).replace(/[^a-z0-9]/g, '');
+const letters = remembering(text => plain(text).replace(/[^a-z0-9]/g, ''));
 
-const daysBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 86_400_000;
+const DAY = 86_400_000;
 
 /** The most payments an order is split into. */
 const PARTS = 3;
@@ -80,21 +80,24 @@ export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
   const found = new Map<string, ShopOrder>();
   if (orders.length === 0) return found;
   const shops = [...new Set(orders.map(order => letters(order.shop)))].filter(shop => shop.length >= 3);
+  const shopsIn = remembering(name => shops.filter(shop => letters(name).includes(shop)));
   // The payments at each shop, in euros: not a bank payment that only topped up PayPal, nor a refund of a payment (money
   // in linked by hand to a payment, like a sale that pays back its purchase, has its own order).
-  const atShop = new Map<string, Row[]>();
+  const atShop = new Map<string, {row: Row; at: number}[]>();
   for (const row of rows) {
     if (row.currency !== 'EUR' || row.viaPayPal || (row.refundOf && !row.refundOf.byHand)) continue;
-    const names = [row.store, row.ownStore, row.description].map(letters);
-    for (const shop of shops) {
-      if (names.some(name => name.includes(shop))) atShop.set(shop, [...(atShop.get(shop) ?? []), row]);
+    for (const shop of new Set([row.store, row.ownStore, row.description].flatMap(shopsIn))) {
+      const list = atShop.get(shop) ?? [];
+      list.push({row, at: Date.parse(row.date)});
+      atShop.set(shop, list);
     }
   }
   const pairs: {order: ShopOrder; row: Row; gap: number; part: boolean}[] = [];
   for (const order of orders) {
-    for (const row of atShop.get(letters(order.shop)) ?? []) {
+    const orderedAt = Date.parse(order.date);
+    for (const {row, at} of atShop.get(letters(order.shop)) ?? []) {
       if ((order.side === 'purchase') !== row.amount < 0) continue;
-      const gap = daysBetween(order.date, row.date);
+      const gap = (at - orderedAt) / DAY;
       if (gap < -BEFORE || gap > AFTER) continue;
       const off = Math.abs(Math.abs(row.amount) * 100 - order.cents);
       const part =
@@ -127,10 +130,13 @@ export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
   // that add up to its price to the cent. Only one such set, or it is a guess.
   for (const order of orders) {
     if (used.has(order.key) || !order.exact) continue;
-    const free = (atShop.get(letters(order.shop)) ?? []).filter(row => {
-      const gap = daysBetween(order.date, row.date);
-      return !found.has(row.id) && (order.side === 'purchase') === row.amount < 0 && gap >= -BEFORE && gap <= AFTER;
-    });
+    const orderedAt = Date.parse(order.date);
+    const free = (atShop.get(letters(order.shop)) ?? [])
+      .filter(({row, at}) => {
+        const gap = (at - orderedAt) / DAY;
+        return gap >= -BEFORE && gap <= AFTER && !found.has(row.id) && (order.side === 'purchase') === row.amount < 0;
+      })
+      .map(({row}) => row);
     const sets = partsOf(free, order.cents);
     if (sets.length !== 1) continue;
     for (const row of sets[0]) found.set(row.id, order);

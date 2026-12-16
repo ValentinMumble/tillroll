@@ -1,6 +1,6 @@
 import type {CSSProperties} from 'react';
 import type {BuiltInCategory, CategoryEdit, CategoryKey, GroupKey, Transaction} from './types';
-import {plain} from './text';
+import {plain, remembering} from './text';
 
 export interface Category extends Omit<CategoryEdit, 'group' | 'hobby'> {
   /** Added by hand: it can be deleted. */
@@ -280,7 +280,7 @@ const HEALTH_REFUND = /\bcpam\b|\bameli\b|mutuelle|gerep|groupe europeen retrai|
 const OWN_TEXT =
   /\b(pockets?|vault|savings?|coffre|flexible (cash funds|account)|instant access|livret|ldds?|lep)\b|[ée]pargne|^top-?up by\b/i;
 
-const wordsOf = (text: string) => plain(text).match(/[a-z]+/g) ?? [];
+const wordsOf = remembering((text): string[] => plain(text).match(/[a-z]+/g) ?? []);
 
 /** Words around a name in a bank text: "Virement vers M ...", "Payment from ...". */
 const FILLERS = new Set([

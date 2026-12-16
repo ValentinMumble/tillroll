@@ -113,6 +113,9 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   on the app's own loading screen (header, tab bar, the overview's grey outline) before its script runs: the markup in
   `src/loading-frame.html`, shown to an owner by `index.html`. After a change to the header, the tab bar or the
   skeleton, run `npm run build`, then `node design/render-loading-frame.mjs`, then build again.
+- A reload never flashes grey: the outline's grey blocks only show once a load has taken 0.7 s (`is-slow` on the page, set in
+  `index.html`). Before that the sidebar, or the header and the tab bar, stand alone, and the payments kept on the
+  device mostly come first.
 
 ## Shape and space
 

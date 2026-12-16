@@ -357,6 +357,15 @@ h1.brand > .brand-mark:not(.is-busy) {
 .skeleton-view {
   display: grid;
   gap: 16px;
+  transition: opacity 0.2s;
+}
+
+/* Only once the load is slow (is-slow, set by index.html): a reload has its payments sooner, and grey blocks shown for
+   a moment would blink. */
+html:not(.is-slow) .skeleton-view,
+html:not(.is-slow) .side-account .skeleton {
+  opacity: 0;
+  animation: none;
 }
 
 /* The period bar's two parts, side by side, or one over the other on a phone, where each takes the width. */

@@ -99,6 +99,9 @@
          design/render-loading-frame.mjs and put here by vite.config.ts. -->
     <template id="loading-frame"><!-- loading frame --></template>
     <script>
+      // The outline's grey blocks wait: the payments kept on the device mostly come first, and would make them blink
+      // (see .skeleton-view in src/styles/header-and-controls.css).
+      setTimeout(() => document.documentElement.classList.add('is-slow'), 700);
       // Owner mode, as isOwnerBrowser in src/owner.ts tells it: a visitor's page opens on the first screen instead.
       try {
         if (document.cookie.split(/;\s*/).includes('tillroll_owner=1') || localStorage.getItem('tillroll.owner')) {
