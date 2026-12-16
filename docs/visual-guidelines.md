@@ -540,7 +540,9 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   home-screen app, and "Sync now" stays in the ⋯ menu for the views without that bar.
 - The owner's banks show one a row above Sync (the sidebar, the ⋯ menu): the bank's letter, its name, and on the
   right when it last synced in `--muted` ("5 min ago"; "Access expired" in `--up`). Disconnecting is rare and lives in
-  the Banks dialog ("Manage banks"), never as links under the buttons.
+  the Banks dialog ("Manage banks"), never as links beside it.
+- Under them in the sidebar, Sync, Manage banks, Import files and Leave owner view are small `--muted` links, two a row
+  (`.side-actions.is-small`), never keys: the whole block stays quiet. Only a bank to reconnect gets a key there.
 - Once payments are on screen, new ones on their way (the owner's first load after the copy kept on the device, or a
   sync) show as the logo's knob turning back and forth (`<Logo busy>`), never a spinner or a banner over
   the page. The skeleton is only for a first load with nothing kept. On a phone, once the header has scrolled away,

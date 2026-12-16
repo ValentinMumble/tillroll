@@ -148,6 +148,46 @@
   width: 100%;
 }
 
+/* Small links, two a row in columns, so "Syncing…" moves nothing. A bank to reconnect keeps its key, on its own row. */
+.side-actions.is-small {
+  grid-template-columns: 1fr 1fr;
+  gap: 0 8px;
+}
+
+.side-actions.is-small .is-primary {
+  grid-column: 1 / -1;
+  margin-bottom: 8px;
+}
+
+.side-actions.is-small .button:not(.is-primary),
+.side-actions.is-small .link-button {
+  justify-content: flex-start;
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.side-actions.is-small .button:not(.is-primary):hover:not(:disabled),
+.side-actions.is-small .link-button:hover {
+  color: var(--ink);
+}
+
+/* The banks above them are as quiet. */
+.side-account .bank-status {
+  gap: 4px;
+  font-size: 12px;
+}
+
+.side-account .bank-status-name {
+  color: var(--muted);
+}
+
 .side-links {
   color: var(--muted);
   font-size: 12px;

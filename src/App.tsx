@@ -396,7 +396,9 @@ export default function App() {
         disabled={busy !== null}
         onClick={() => void connect({name: item.bank, country: item.id.split('|')[1] ?? 'FR'})}
       >
-        Reconnect <Name>{bankName(item.bank)}</Name>
+        <span>
+          Reconnect <Name>{bankName(item.bank)}</Name>
+        </span>
       </button>
     ));
   const canSync = isOwner && live.length > 0;
@@ -609,12 +611,24 @@ export default function App() {
       >
         {status && <p className="status">{status}</p>}
         {bankStatus}
-        <div className="side-actions">
-          {syncAction}
-          {addBank}
-          {dataActions}
-        </div>
-        <p className="side-links">{links}</p>
+        {/* Once a bank is connected these are rarely needed: small links, two a row. */}
+        {isOwner && connections.length > 0 ? (
+          <div className="side-actions is-small">
+            {syncAction}
+            {addBank}
+            {dataActions}
+            {linkList}
+          </div>
+        ) : (
+          <>
+            <div className="side-actions">
+              {syncAction}
+              {addBank}
+              {dataActions}
+            </div>
+            <p className="side-links">{links}</p>
+          </>
+        )}
       </Sidebar>
 
       <div className="main">
