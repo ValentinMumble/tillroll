@@ -13,6 +13,7 @@ import {Career} from './components/Career';
 import {FilesDialog} from './components/FilesDialog';
 import {FunStats} from './components/FunStats';
 import {LabelList} from './components/LabelList';
+import {HomeLink} from './components/HomeLink';
 import {Landing} from './components/Landing';
 import {Logo} from './components/Logo';
 import {Menu} from './components/Menu';
@@ -183,6 +184,13 @@ export default function App() {
     }
     if (next === 'categories') setGroup(null);
     setTab(next);
+  }
+
+  /** The logo: the overview as it opens, on the latest period with no filter, without loading the page again. */
+  function openHome() {
+    resetView();
+    openTab('overview');
+    window.scrollTo({top: 0});
   }
 
   /** One of the overview's knobs: Categories, its mixer on that group's channel. */
@@ -461,10 +469,7 @@ export default function App() {
           {title}
         </h1>
       ) : (
-        <a className="brand" href="/">
-          <Logo busy={fetching} />
-          Tillroll
-        </a>
+        <HomeLink busy={fetching} onHome={openHome} />
       )}
       <div className="top-actions">
         {/* The owner's banks, each with its last sync: too long for a phone's header, they open the ⋯ menu there. */}
@@ -543,7 +548,7 @@ export default function App() {
   if (loading) {
     return (
       <div className="shell">
-        <Sidebar tab={tab} onTab={openTab} toSort={0} onSort={() => undefined}>
+        <Sidebar tab={tab} onTab={openTab} onHome={openHome} toSort={0} onSort={() => undefined}>
           <span className="skeleton is-line" style={{width: '70%'}} />
         </Sidebar>
         <div className="main">
@@ -590,7 +595,14 @@ export default function App() {
 
   return (
     <div className="shell">
-      <Sidebar tab={tab} onTab={openTab} toSort={toSort.length} onSort={openSorter} fetching={fetching}>
+      <Sidebar
+        tab={tab}
+        onTab={openTab}
+        onHome={openHome}
+        toSort={toSort.length}
+        onSort={openSorter}
+        fetching={fetching}
+      >
         {status && <p className="status">{status}</p>}
         {bankStatus}
         <div className="side-actions">

@@ -1,7 +1,6 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
-import './index.css';
 import {captureOwnerKey} from './owner';
 
 // A page opened before a deploy asks for a file the new deploy no longer has (the trips map's): reload to get the new

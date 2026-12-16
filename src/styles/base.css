@@ -240,7 +240,10 @@
   box-sizing: border-box;
 }
 
+/* index.html paints the page in these two colours before this file is read, so a page load never flashes white: change
+   them there too. */
 html {
+  background: var(--page);
   -webkit-text-size-adjust: 100%;
 }
 

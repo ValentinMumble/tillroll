@@ -1,11 +1,13 @@
 import type {ReactNode} from 'react';
 import {GROUP_LABELS, type Tab, type TabGroup, TABS} from '../tabs';
 import {TabIcon} from './TabBar';
-import {Logo} from './Logo';
+import {HomeLink} from './HomeLink';
 
 interface Props {
   tab: Tab;
   onTab: (tab: Tab) => void;
+  /** The logo: back to the overview. */
+  onHome: () => void;
   /** Stores with an unsure category: the deck that sorts them. */
   toSort: number;
   onSort: () => void;
@@ -22,13 +24,10 @@ const GROUPS: TabGroup[] = ['spending', 'more'];
  * The wide-screen navigation: the views in two groups under small headings (Spending, with the stores to sort at its
  * end, then More), then the account.
  */
-export function Sidebar({tab, onTab, toSort, onSort, fetching = false, children}: Props) {
+export function Sidebar({tab, onTab, onHome, toSort, onSort, fetching = false, children}: Props) {
   return (
     <aside className="sidebar">
-      <a className="brand" href="/">
-        <Logo busy={fetching} />
-        Tillroll
-      </a>
+      <HomeLink busy={fetching} onHome={onHome} />
       <nav className="side-nav" aria-label="Views">
         {GROUPS.map(group => (
           <div key={group} className="side-group" role="group" aria-labelledby={`side-group-${group}`}>

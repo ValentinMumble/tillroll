@@ -99,6 +99,9 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   Tillroll's t, a white receipt torn at its end, on black with an orange light that is on, full bleed (iOS rounds it).
   HK's is its h in red bars on a grey case, so the two never look alike. It is drawn in `design/app-icon.svg`: change
   that, then run `sh design/render-icons.sh` (headless Chrome, macOS) to render both PNGs.
+- A page load never shows white: `index.html` paints the page in `--page`'s two colours before any stylesheet (change
+  them in both places), and links the stylesheet rather than leaving it to the script. A tap inside the app, the logo
+  included (`HomeLink`, the overview on its latest period), never loads the page again.
 - The home-screen app has no launch image (`apple-touch-startup-image`): iOS takes one away on its own clock, and when
   the page has not painted yet, the empty web view under it flashes white. So iOS starts on black, and the page opens
   on the app's own loading screen (header, tab bar, the overview's grey outline) before its script runs: the markup in

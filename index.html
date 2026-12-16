@@ -2,6 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <!-- The page's own colour (--page in src/styles/base.css) from the first paint: a browser shows a page that still
+         waits for its stylesheet in white. The stylesheet is linked below, not imported by the script, so nothing shows
+         before its styles when working locally either. -->
+    <meta name="color-scheme" content="light dark" />
+    <style>
+      html {
+        background: #e9e9e6;
+      }
+      @media (prefers-color-scheme: dark) {
+        html {
+          background: #050505;
+        }
+      }
+    </style>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta
@@ -20,6 +34,7 @@
     <!-- No launch image (apple-touch-startup-image): iOS takes it away on its own clock, and when the page has not
          painted yet, the empty web view under it flashes white. Without one, iOS starts on black. -->
     <title>Tillroll</title>
+    <link rel="stylesheet" href="/src/index.css" />
   </head>
   <body>
     <div id="root"></div>

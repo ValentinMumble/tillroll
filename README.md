@@ -161,7 +161,8 @@ dark; on a phone it also has large titles, and sheets that rise from the bottom 
 apart from Safari's: the owner enters their key once there, through the Owner key link at the bottom of the page.
 On opening (until something is tapped) and coming back to the front (at most once a minute), it reloads itself when
 a newer deploy is out, so it never sits on an old version. It opens straight on its loading screen, drawn before its
-script runs (there is no iOS launch image: iOS swapped it for the page with a white flash).
+script runs (there is no iOS launch image: iOS swapped it for the page with a white flash). The logo goes back to the
+overview without loading the page again.
 
 ## Several banks
 
