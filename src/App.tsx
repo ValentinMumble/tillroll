@@ -703,6 +703,7 @@ export default function App() {
                         setTab('payments');
                       }}
                       toSavings={toSavings}
+                      hasSavings={savingsMoves.size > 0}
                       chartSaved={chartSaved}
                       savingsGoals={data?.savingsGoals ?? {}}
                       chartSpan={chartSpan}

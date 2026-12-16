@@ -1,4 +1,4 @@
-/* Colours as roles, for a small machine in the spirit of Teenage Engineering's: a matte case (light grey, or black),
+/* Colours as roles, for a small machine in the spirit of Teenage Engineering's: a matte case (light grey, or near black),
    keys that stand a little proud of it with a light that comes on, a dark screen for the receipt, thin lowercase type, and orange kept
    for what is on or needs a look. Nothing is see-through but the phone's dock, and nothing has a fill it does not need:
    hairlines part the page. Up and down always come with an arrow. Every text colour has 4.5:1 on the page, on a panel and on a key. */
@@ -42,8 +42,8 @@
   --cap: #f2f2ef;
   --cap-edge: #111212;
   --cap-shadow: 0 3px 6px rgba(0, 0, 0, 0.28);
-  /* The screen (the receipt): black on the light case, grey on the black one. Its frame: the thin edge where it meets
-     the case (barely lighter than the screen on the black one), and the rim inside it. */
+  /* The screen (the receipt): black on the light case, dark grey on the darker one. Its frame: the thin edge where it meets
+     the case (barely lighter than the screen on the dark one), and the rim inside it. */
   --screen: #050505;
   --screen-line: #2b2b2d;
   --screen-edge: #b9b9b4;
@@ -99,8 +99,10 @@
   --trip: var(--cat-4);
   /* The black parts of the machine, the same in both modes: the bed its square keys and its red digits sit in, the
      keys' plastic (black, light grey for what helps, blue for the one that does the job), and the red of what is lit. */
-  --bed: #050505;
+  --bed: #000000;
   --bed-edge: rgba(255, 255, 255, 0.16);
+  /* Round the red digits' window, or the dark case would swallow it. */
+  --window-edge: 0 1px 0 var(--bed-edge), 0 0 0 1px rgba(255, 255, 255, 0.09);
   --pad: #1f1f22;
   --pad-top: #313135;
   --on-pad: #f3f3f0;
@@ -110,7 +112,7 @@
   --pad-blue: #162f70;
   --pad-blue-top: #244b9e;
   --pad-led-off: #55555a;
-  --digit: #ff2618;
+  --digit: #ff2217;
   /* The fun stats' disc: its blue, its clear rim, and what is printed on it. */
   --disc: #16305f;
   --disc-top: #2a5596;
@@ -141,15 +143,18 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #050505;
-    --panel: #1e1e20;
-    --surface-sunk: #18181a;
-    --key: #262629;
-    --key-on: #3b3b3f;
-    --edge: #353538;
-    --lift: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 0 #0a0a0b;
+    /* The page, the keys, the lines, the text, orange and the red digits are shared with Chords, HK and Flightdown and
+       can be changed on Usage (see index.html): a shade that goes with one of them is mixed from it. The page is very
+       dark, never full black: the windows of the red digits are, and look cut into it. */
+    --page: #0b0b0c;
+    --panel: color-mix(in srgb, var(--page), #ffffff 8%);
+    --surface-sunk: color-mix(in srgb, var(--page), #ffffff 6%);
+    --key: #2b2b2e;
+    --key-on: color-mix(in srgb, var(--key), #ffffff 10%);
+    --edge: color-mix(in srgb, var(--key), #ffffff 7%);
+    --lift: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 2px 0 color-mix(in srgb, var(--page), #000000 72%);
     --led-off: #4c4c50;
-    --well: #0f0f10;
+    --well: color-mix(in srgb, var(--page), #000000 45%);
     --float: 0 10px 26px rgba(0, 0, 0, 0.6);
     --dock: color-mix(in srgb, var(--page) 30%, transparent);
     --dock-sheen: linear-gradient(to bottom, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 55%);
@@ -161,16 +166,17 @@
     --fill: rgba(255, 255, 255, 0.08);
     --fill-strong: rgba(255, 255, 255, 0.16);
     --ink: #f3f3f0;
-    --ink-soft: #dcdcd9;
-    --muted: #9fa0a2;
-    --line: #323235;
+    --ink-soft: color-mix(in srgb, var(--ink), var(--page) 10%);
+    --muted: #a6a7a9;
+    --line: #2f2f32;
     --axis: #4a4a4e;
     --tick: #4e4e53;
-    --screen: #161617;
-    --screen-line: #343437;
-    --screen-edge: #1e1e20;
-    --face: #303034;
-    --rest: #3f3f44;
+    --screen: color-mix(in srgb, var(--page), #ffffff 5%);
+    --screen-line: color-mix(in srgb, var(--page), #ffffff 17%);
+    --screen-edge: color-mix(in srgb, var(--page), #ffffff 10%);
+    --screen-rim: color-mix(in srgb, var(--page), #ffffff 2%);
+    --face: color-mix(in srgb, var(--key), #ffffff 4%);
+    --rest: color-mix(in srgb, var(--key), #ffffff 10%);
     --bar: #77787b;
     --bar-strong: #2f7dff;
     --saved: #1fc47a;
@@ -208,7 +214,7 @@
   color-scheme: dark;
   --page: var(--screen);
   --surface: var(--page);
-  --surface-sunk: #1c1c1e;
+  --surface-sunk: #1e1e20;
   --ink: #ffffff;
   --ink-soft: #dcdcd9;
   --muted: #9a9b9d;
@@ -234,6 +240,13 @@
   --lens: rgba(118, 118, 128, 0.24);
   --lens-edge: rgba(255, 255, 255, 0.12);
   color: var(--ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  .receipt,
+  .tabbar.is-over-screen {
+    --surface-sunk: var(--panel);
+  }
 }
 
 * {

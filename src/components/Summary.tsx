@@ -19,6 +19,8 @@ interface Props {
   savingsGoal?: number | null;
   /** The income tax to put aside for the period, when pay took none (see taxPutAsideBy); 0 otherwise. */
   incomeTax?: number;
+  /** The most lines and small headings the money list has in any period of this length: room is kept for them. */
+  room?: {lines: number; heads: number};
   /** The banks' balances (see Balances), beside the total on a wide screen, at the end on a phone. */
   balances?: ReactNode;
   /** New payments are on their way: the level columns jump about meanwhile. */
@@ -28,8 +30,9 @@ interface Props {
 /**
  * The receipt, on a black screen: what the period kept of what came in, very large, with the two as level columns
  * beside it (see LevelMeter), then what it comes from side by side (money in, what was spent and how it compares) and a list of what follows it, each figure once: what went to
- * savings, and what that left in the bank. Under it, apart, what to put aside: the income tax pay took none of and the
- * savings goal, each ticked once what went to savings covers it. Then the spending day by day against the period
+ * savings, and what that left in the bank. Under it, apart, what to put aside: the savings goal and, last as it comes
+ * and goes, the income tax pay took none of, each ticked once what went to savings covers it. The list keeps room for
+ * the most lines it can have, so nothing under it moves from one period to the next. Then the spending day by day against the period
  * before's, and two tape reels (time against money), or one grey line with the day when there are none. The balances beside; the biggest categories are the knobs under it. While a period still waits for its pay (or nothing came in), what it kept means nothing yet: the large number is
  * what it cost, and nothing is left to count.
  */
@@ -40,6 +43,7 @@ export function Summary({
   toSavings,
   savingsGoal = null,
   incomeTax = 0,
+  room = {lines: 0, heads: 0},
   balances,
   isSyncing = false,
 }: Props) {
@@ -92,10 +96,11 @@ export function Summary({
         />
       )}
       {targets && <p className="ledger-head">Put aside</p>}
-      {tax > 0 && <Target label="Income tax" amount={tax} done={split.taxCovered} currency={currency} />}
       {savingsGoal !== null && (
         <Target label="Savings goal" amount={savingsGoal} done={split.towardGoal} currency={currency} />
       )}
+      {/* Last: it comes and goes from one month to the next, and the goal stays in its place. */}
+      {tax > 0 && <Target label="Income tax" amount={tax} done={split.taxCovered} currency={currency} />}
     </>
   );
   // This period's spending day by day against the one before's, small beside the large number; a period over is drawn
@@ -109,7 +114,7 @@ export function Summary({
       };
   const compare = pace && <PaceCompare pace={pace} currency={currency} names={names} ongoing={ongoing} />;
   return (
-    <div className="summary">
+    <div className="summary" style={{'--lines': room.lines, '--heads': room.heads} as CSSProperties}>
       <div className="summary-main">
         {showKept ? (
           <>

@@ -8,6 +8,11 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - Use the tokens on `:root` (`--page`, `--surface`, `--surface-sunk`, `--ink`, `--ink-soft`, `--muted`, `--line`,
   `--axis`, `--accent`, `--up`, `--down`, ...). Never write a hex value in a component or a new rule. Each token has a
   light and a dark value (`prefers-color-scheme`), so a screen built from tokens works in both themes.
+- **Seven dark colours are shared** with Chords, HK and Flightdown: `--page`, `--key`, `--line`, `--ink`, `--muted`,
+  `--orange` and `--digit`. The Teenage Engineering card on Usage changes them in all four at once (the script in
+  `index.html` reads them and keeps them on the device). So in dark mode a shade that goes with one of them (a panel, a
+  key's edge, the receipt's screen) is mixed from it with `color-mix`, never a value of its own. Change a built-in value
+  in all four apps, HK's Mac app (`Theme.swift`) and Usage's `api/_lib/theme.ts`.
 - **Categories have colours, their group's** (`--cat-1` to `--cat-7`, `--cat-grey`): each spending category is in one of
   seven fixed groups (`GROUPS` in `src/categories.ts`: Food, Home and bills, Transport and travel, Going out, Hobbies,
   Shopping and personal, Everything else), each group has its own slot, Everything else (cash, other, transfers) and
@@ -26,7 +31,7 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   ring, a savings account's lights). Savings were a pale yellow once, the only pastel of the machine and its largest
   shapes: never bring it back. Money in a bank is the ink's, never green.
 - The look is **a small machine in the spirit of Teenage Engineering's**, on every screen: a matte case (`--page`,
-  light grey, or black in dark mode), keys that stand a little proud of it, a dark screen for the receipt, icons on knobs, and,
+  light grey, or a very dark grey in dark mode, never full black), keys that stand a little proud of it, a dark screen for the receipt, icons on knobs, and,
   from a CD player, red digits and square keys in a black bed (`machine.css`).
   Nothing is see-through but the phone's dock, and nothing has a fill it does not need: hairlines (`--line`) part the
   page.
@@ -36,10 +41,11 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   tab, whose icon is orange; its labels are in the system's type, 10px. While the receipt's screen passes under it, it takes
   the dark mode's glass (`is-over-screen`), so its labels stay readable in light mode. Solid with "Reduce transparency",
   and the lens jumps with Reduce Motion.
-- **The receipt is the screen** (`--screen`, and the `.receipt` block of tokens): black on the light case, dark grey on
-  the black one, with light text in both modes. A dark rim runs inside it (`--screen-rim`); the thin line around it
-  (`--screen-edge`) is grey on the light case and stays faint on the black one, never a bright outline. The small
-  windows of the red digits and the beds of the square keys (`--bed`) are the same black in both modes.
+- **The receipt is the screen** (`--screen`, and the `.receipt` block of tokens): black on the light case, on
+  the dark one a grey a little lighter than it, with light text in both modes. A dark rim runs inside it (`--screen-rim`); the thin line around it
+  (`--screen-edge`) is grey on the light case and stays faint on the dark one, never a bright outline. The small
+  windows of the red digits and the beds of the square keys (`--bed`) are the same black in both modes, so on the dark case they look cut into it. A window also has a thin rim (`--window-edge`), or the
+  nearly black case would swallow it.
 - **Red digits (`Digits`, `--digit`) are for counts and dates**: a day, a year, a percent, a number of payments, and an
   amount only while it is typed on a keypad. An amount of money is always in thin type. They always sit in
   a small black window under their name (`Readout`), on the receipt as on the case. The bars not lit
@@ -93,12 +99,11 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - In the app the logo is the icon's orange knob (`src/components/Logo.tsx`), always beside the tillroll name. While
   something loads, an amplifier's eleven marks show around it and the knob turns back and forth, each mark lit (`--ink`)
   while the knob points past it and `--axis` otherwise: orange is the logo's only colour. Beside another view's title it
-  shows only then. The browser tab, too small for a knob,
-  shows three bars (`public/favicon.svg`).
+  shows only then. The browser tab shows the app icon's t, its corners rounded (`public/favicon.svg`).
 - The app icon (the iPhone's home screen and the web app, `public/apple-touch-icon.png` and `public/icon.png`) is
   Tillroll's t, a white receipt torn at its end, on black with an orange light that is on, full bleed (iOS rounds it).
   HK's is its h in red bars on a grey case, so the two never look alike. It is drawn in `design/app-icon.svg`: change
-  that, then run `sh design/render-icons.sh` (headless Chrome, macOS) to render both PNGs.
+  that, then run `sh design/render-icons.sh` (headless Chrome, macOS) to render both PNGs and the tab's SVG.
 - A page load never shows white: `index.html` paints the page in `--page`'s two colours before any stylesheet (change
   them in both places), and links the stylesheet rather than leaving it to the script. A tap inside the app, the logo
   included (`HomeLink`, the overview on its latest period), never loads the page again.
@@ -393,20 +398,22 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 1. The receipt, a till roll of the period, each figure once. Its large number: what the period has kept so far (money in
    less what was spent; its label says only "Kept so far", the period is in the bar above). Under it, its money list
    (`LedgerRow`: labels left, amounts lined up right): money in; what was spent ("Spent so far"), with under it in small
-   grey type how that compares ("▼ €1,033 vs last month"), nothing more; then, only when there are some, what went to
+   grey type how that compares ("▼ €1,033 vs last month", "vs usual" once the period is over: always one line), nothing more; then, only when there are some, what went to
    savings ("To savings", or "Taken from savings") and what that left in the bank, a total in bold ("Left in the bank",
    or "Taken from the bank" when savings took more than was kept: never "Short", which reads as overspending), its
    amount green (`--down`), or orange (`--up`) with a minus, here and in Money in and out. Under it,
-   apart, a small "Put aside" heading (as the eyebrow) and what to put aside each month, never subtracted: the income
-   tax pay took none of and the month's savings goal on top of it (the tax is covered first by what stayed in the bank,
+   apart, a small "Put aside" heading (as the eyebrow) and what to put aside each month, never subtracted: the month's
+   savings goal and, last as it comes and goes, the income tax pay took none of (the tax is covered first by what stayed in the bank,
    then by what went to savings; the goal gets the rest of the savings), each on one line: a `--down` ✓ and its amount
    once what went to savings covers it, or an `--up` ✗ and how far it got, "€800 of €1,200" (never a gap like "−€400 /
    €1,200", hard to read) (then "To savings" and what stayed in the bank show even when nothing moved). One note per
-   line, never two joined. Every label fits one line on a phone. The list keeps its lines and the figures one width
-   (290px) from one period to the next, so switching periods never moves what is beside or under it. A chart's tooltip
+   line, never two joined. Every label fits one line on a phone. **Switching periods never moves what is beside or under the figures**: they
+   keep one width, the large number's line is as tall as its largest size, and the block is as tall as the fullest list a
+   period of that length can have (`--lines` and `--heads`, see Overview); the day chart takes the room a shorter list
+   leaves. A chart's tooltip
    stays inside the card (its torn edge cuts the rest): the day chart's sits above the day's higher point, or hangs
-   under it when that point is in the top half. On their right, as tall as them (under them on a phone, as wide, 96px
-   tall), the period's spending day by day against the one before (`PaceCompare`: last month dashed `--muted` for all
+   under it when that point is in the top half. On their right, as tall as them (under them on a phone, as wide, at least
+   96px tall), the period's spending day by day against the one before (`PaceCompare`: last month dashed `--muted` for all
    its days, this one `--bar-strong` over a fill fading to nothing, up to today with a dot, or whole with no dot once
    the period is over; no key, a day's tooltip under the finger names both: "This month" and "Last month", or the two
    months in short, "Nov" and "Oct"). Beside the large number, when it is what was kept, **a level meter** (`LevelMeter`):

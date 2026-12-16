@@ -484,15 +484,18 @@
     gap: 14px;
   }
 
+  .summary-top:has(.pace-compare) {
+    min-height: calc(var(--figures) + 14px + 96px);
+  }
+
   .summary-figures {
     flex: none;
     max-width: none;
   }
 
   .pace-compare {
-    flex: none;
+    flex: 1 0 96px;
     max-width: none;
-    height: 96px;
   }
 
   /* One row above the list: the search, the Filters button and the "to check" switch (no tick-all box: a phone does

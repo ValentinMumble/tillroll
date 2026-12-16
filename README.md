@@ -157,7 +157,7 @@ payments with an order: an Amazon order of bike pedals goes to Bike, not to Amaz
 In Safari, Share, then Add to Home Screen: Tillroll opens full screen like an app, with a tab bar for its four
 sections (Overview, Payments, Categories, Stores), and a swipe sideways slides between them. Tillroll looks like
 a small machine on every screen (a grey or black case, keys with a light, a dark screen, red digits, pixel icons on knobs), in light and in
-dark; on a phone it also has large titles, and sheets that rise from the bottom and close with a swipe down anywhere on them. A home-screen app keeps its own cookies,
+dark (its main dark colours come from the author's Usage page, shared with Chords, HK and Flightdown (the script in `index.html`, remove it to keep your own)); on a phone it also has large titles, and sheets that rise from the bottom and close with a swipe down anywhere on them. A home-screen app keeps its own cookies,
 apart from Safari's: the owner enters their key once there, through the Owner key link at the bottom of the page.
 On opening (until something is tapped) and coming back to the front (at most once a minute), it reloads itself when
 a newer deploy is out, so it never sits on an old version. It opens straight on its loading screen, drawn before its

@@ -111,7 +111,7 @@
 
 /* Overview: the receipt (total and chart), the notes, then the top categories and stores */
 
-/* The screen: black on the light case, grey on the black one (its colours are in base.css), with a thin edge. */
+/* The screen: black on the light case, dark grey on the darker one (its colours are in base.css), with a thin edge. */
 .receipt {
   position: relative;
   padding: 20px 24px 18px;
@@ -196,6 +196,14 @@
   gap: clamp(20px, 4vw, 40px);
 }
 
+/* As tall as with the fullest list a period of this length has (--lines and --heads, see Overview: the large number and
+   the pair take 208px, a line 26, a small heading 32), so going from one to the next moves nothing under it: the chart
+   takes the room a shorter list leaves. */
+.summary-top:has(.pace-compare) {
+  --figures: calc(208px + var(--lines) * 26px + var(--heads) * 32px);
+  min-height: var(--figures);
+}
+
 /* One width whatever its numbers, so going from one period to the next never moves the chart beside it. */
 .summary-figures {
   display: grid;
@@ -249,7 +257,6 @@
   font-size: 13px;
   font-weight: 400;
   letter-spacing: 0;
-  white-space: normal;
 }
 
 /* The money list under them, its amounts lined up. */

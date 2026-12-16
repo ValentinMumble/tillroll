@@ -1,3 +1,4 @@
+import {useMemo} from 'react';
 import {taxPutAsideBy} from '../career';
 import type {Categories} from '../categories';
 import type {Grain} from '../periods';
@@ -58,6 +59,8 @@ interface Props {
   onShowPaid: (row: Row) => void;
   /** What the period put in savings accounts, less what it took back (a negative amount when it took back more). */
   toSavings: number;
+  /** Some period moved money to or from savings. */
+  hasSavings: boolean;
   /** The same for each of the period chart's columns. */
   chartSaved: number[];
   /** How much to put in savings each month, by the month it starts: the receipt says how a month does against it. */
@@ -108,6 +111,7 @@ export function Overview({
   onPayback,
   onShowPaid,
   toSavings,
+  hasSavings,
   savingsGoals,
   chartSaved,
   chartSpan,
@@ -118,7 +122,12 @@ export function Overview({
   const breakdown = {report, categories, currency, onFocus};
   // A month of the latest year's run with no income tax taken from pay (and the months after it so far) puts its share
   // of the tax still to pay aside (see yearEstimate): a line of the receipt's money list.
-  const putAside = grain === 'month' ? taxPutAsideBy(Object.values(payslips), taxRate)(period) : 0;
+  const taxFor = useMemo(() => taxPutAsideBy(Object.values(payslips), taxRate), [payslips, taxRate]);
+  const putAside = grain === 'month' ? taxFor(period) : 0;
+  // The lines the receipt's money list can have in a period of this length: it keeps room for them all (see Summary).
+  const hasGoal = grain === 'month' && Object.values(savingsGoals).some(goal => goal > 0);
+  const hasTax = useMemo(() => Object.values(payslips).some(payslip => taxFor(payslip.month) > 0), [payslips, taxFor]);
+  const targets = Number(hasGoal) + Number(grain === 'month' && hasTax);
   return (
     <>
       <section className="receipt">
@@ -129,6 +138,7 @@ export function Overview({
           toSavings={toSavings}
           savingsGoal={grain === 'month' ? goalFor(savingsGoals, period) : null}
           incomeTax={putAside}
+          room={{lines: (hasSavings || targets > 0 ? 2 : 0) + targets, heads: targets > 0 ? 1 : 0}}
           isSyncing={fetching}
           balances={<Balances balances={balances} currency={currency} onSavings={() => onShow('money')} />}
         />

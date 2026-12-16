@@ -485,7 +485,7 @@ export function buildReport(
       };
     }
   } else if (usual !== null) {
-    baseline = {total: usual, categories: usualCategories, label: `your usual ${word}`, short: `a usual ${word}`};
+    baseline = {total: usual, categories: usualCategories, label: `your usual ${word}`, short: 'usual'};
   }
 
   // The chart ends with the latest period unless the chosen one is older. All time shows the years.

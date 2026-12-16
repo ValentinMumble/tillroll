@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><style>path{fill:none;stroke-width:5;stroke-linecap:round}.one{stroke:#2a78d6}.two{stroke:#eb6834}.three{stroke:#1baf7a}@media (prefers-color-scheme:dark){.one{stroke:#3987e5}.two{stroke:#d95926}.three{stroke:#199e70}}</style><path class="one" d="M5 8h22"/><path class="two" d="M5 16h14"/><path class="three" d="M5 24h18"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Tillroll's iPhone home screen icon: its t, a white receipt torn at its end, on a black case, with an orange light
+       that is on, like the app's keys. Full bleed (iOS rounds the corners). design/render-icons.sh draws it to
+       public/. -->
+  <defs><linearGradient id="paper" gradientUnits="userSpaceOnUse" x1="0" y1="130" x2="0" y2="894"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dededa"/></linearGradient></defs>
+  <rect width="1024" height="1024" rx="224" fill="#0b0b0c"/>
+  <path d="M387 130H583V312H755V424H583V656Q583 706 633 706H737L769 729.5L737 753L769 776.5L737 800L769 823.5L737 847L769 870.5L737 894H607Q387 894 387 674V424H255V312H387Z" fill="url(#paper)"/>
+  <g fill="#0b0b0c"><rect x="424" y="486" width="74" height="22"/><rect x="520" y="486" width="32" height="22"/><rect x="424" y="534" width="74" height="22"/><rect x="520" y="534" width="32" height="22"/><rect x="424" y="582" width="74" height="22"/><rect x="520" y="582" width="32" height="22"/><rect x="424" y="630" width="74" height="22"/><rect x="520" y="630" width="32" height="22"/></g>
+  <circle cx="712" cy="206" r="44" fill="#ff4b12"/>
+</svg>

@@ -41,7 +41,7 @@
   padding: 5px 8px;
   border-radius: 4px;
   background: var(--bed);
-  box-shadow: 0 1px 0 var(--bed-edge);
+  box-shadow: var(--window-edge);
 }
 
 /* A square key in its black bed. */
@@ -187,15 +187,17 @@
   padding-left: 8px;
 }
 
-/* Over its neighbour by a pixel, or a zoomed page shows a line between the two. */
+/* Two pixels over its neighbour and its own first one cut, or the rims, or a zoomed page, show a line between the two. */
 .transport-date .readout:not(:first-child) .readout-window {
-  margin-left: -1px;
-  padding-left: 1px;
+  clip-path: inset(-2px -2px -2px 1px);
+  margin-left: -2px;
+  padding-left: 2px;
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
 
 .transport-date .readout:not(:last-child) .readout-window {
+  clip-path: inset(-2px 0 -2px -2px);
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
 }
@@ -211,11 +213,13 @@
   }
 }
 
-/* The level columns beside the receipt's large number. */
+/* The receipt's large number with the level columns beside it: as tall as the largest figure (.hero at 98px), so a longer
+   one, smaller, moves nothing. */
 .summary-number {
   display: flex;
   align-items: center;
   gap: 18px;
+  min-height: 104px;
 }
 
 .hero-room {
