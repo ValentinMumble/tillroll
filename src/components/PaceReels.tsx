@@ -25,8 +25,9 @@ const TURN = 2.4;
 /** A wheel's three spokes, and the windows between them. */
 const SPOKES = [90, 210, 330];
 const WINDOWS = [30, 150, 270];
-/** The left side's roller (the right one's is the same, mirrored): the tape goes round it, then straight to the heads. */
-const ROLLER = {x: 20, y: 117, radius: 5};
+/** The left side's roller, under its reel's centre so the tape never swings outside (the right one's is the same,
+ * mirrored): the tape goes round it, then straight to the heads. */
+const ROLLER = {x: MONEY_REEL, y: 117, radius: 5};
 const TAPE_Y = ROLLER.y + ROLLER.radius;
 
 const percent = (share: number) => `${Math.round(share * 100)}%`;
@@ -177,12 +178,10 @@ export function PaceReels(props: Props) {
           </g>
           <Reel at={MONEY_REEL} share={moneyShare} className={moneyShare > 1 ? 'is-money is-over' : 'is-money'} />
           <Reel at={TIME_REEL} share={timeShare} className="is-time" />
-          {/* The heads, under their cover: its two screws, and the light of the one that reads. */}
+          {/* The heads, under their small cover, and the light of the one that reads. */}
           <g className="reel-run" transform={`translate(${WIDTH / 2} ${TAPE_Y})`}>
-            <rect className="reel-cover" x="-36" y="-11.5" width="72" height="23" rx="11.5" />
-            <circle className="reel-bolt" cx="-25" r="1.2" />
-            <circle className="reel-bolt" cx="25" r="1.2" />
-            <path className="reel-light" d="M0 -4.5v9" />
+            <rect className="reel-cover" x="-20" y="-7.5" width="40" height="15" rx="7.5" />
+            <path className="reel-light" d="M0 -3.5v7" />
           </g>
         </svg>
       </button>

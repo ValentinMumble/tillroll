@@ -409,8 +409,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    two columns of red lights, In and Out, on one scale, the larger one full; while a sync runs they jump at random like
    a song's left and right, then settle (still with Reduce Motion). Then a tape deck's two reels (`PaceReels`), drawn as
    real ones: metal wheels almost touching, lit from above, their three spokes thin so the tape wound on each shows, its
-   edge bright and a sheen on it; the tape runs down their outer sides, round one plain roller each, and
-   straight under the heads' cover (its light orange) to the other. The left one fills with how much of a usual period was spent (`--bar-strong`, `--orange` past it), the right one with how much of the period has gone
+   edge bright and a sheen on it; the tape runs down their outer sides, round one plain roller each, under the
+   reel's centre so it never swings outside, and straight under the heads' cover (its light orange) to the other. The left one fills with how much of a usual period was spent (`--bar-strong`, `--orange` past it), the right one with how much of the period has gone
    (`--ink`). Under them, a tape deck's four counters in red digits: % of usual, day, days left, % of month (of week, of
    year). The amounts and how the spending compares are in the money list. A tap rolls the two over each other, holds them a second to compare, and rolls them apart (a
    fade in place with Reduce Motion). With no reels, one grey line says the day and the days left
