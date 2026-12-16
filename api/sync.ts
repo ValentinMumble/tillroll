@@ -1,4 +1,4 @@
-import {ownerData} from './_lib/data.js';
+import {ownerData, type Parts} from './_lib/data.js';
 import {handle, HttpError, json} from './_lib/http.js';
 import {isCron, requireOwner} from './_lib/owner.js';
 import {refreshPrices} from './_lib/prices.js';
@@ -26,17 +26,22 @@ export function GET(request: Request) {
  * POST /api/sync: the owner's page, on Sync, and when it opens with `{"due": true}`: then only when a bank with access
  * was last synced more than 5 minutes ago. The owner is there, so the banks limit less. The answer carries the owner's
  * data (see ownerData), so the page downloads it once, or `unchanged` when the `version` the page sent is the data's
- * still. When the page opens, a sync that fails still sends it, with the error.
+ * still, and leaves out the parts the page `has` (see Parts in data.ts). When the page opens, a sync that fails still
+ * sends it, with the error.
  */
 export function POST(request: Request) {
   return handle(async () => {
     requireOwner(request);
     // Beside the banks: a price the daily run has missed.
     const prices = lookUp(true);
-    const {due, version} = ((await request.json().catch(() => ({}))) ?? {}) as {due?: boolean; version?: string};
+    const {due, version, has} = ((await request.json().catch(() => ({}))) ?? {}) as {
+      due?: boolean;
+      version?: string;
+      has?: Parts;
+    };
     const latest = async () => {
       await prices;
-      const data = await ownerData();
+      const data = await ownerData(has);
       return data.version === version ? {unchanged: true} : {data};
     };
     if (due && !syncDue(await connections())) return json({synced: false, ...(await latest())});

@@ -30,6 +30,7 @@ import type {
   Trips,
   ShopOrder,
 } from './types';
+import {wholeOwnerData, type OwnerAnswer} from './ownerAnswer';
 
 export class RequestError extends Error {
   readonly status: number;
@@ -102,11 +103,16 @@ export interface OwnerData {
   orderPayments?: Record<string, string>;
   /** A fingerprint of the data (see api/_lib/data.ts): a sync answers "unchanged" when the page has this one. */
   version?: string;
+  /** How many of the transactions are booked: they come first, the pending ones after. */
+  booked?: number;
+  /** The ids of the booked payments and of the orders, to not be sent them again (see Parts in api/_lib/data.ts). */
+  parts?: {payments?: string; orders?: string};
 }
 
-/** Owner only, like every call below. */
-export function fetchOwnerData() {
-  return request<OwnerData>('/api/data');
+/** Owner only, like every call below. `held`, the data the page has, completes the answer: what it has is not sent. */
+export async function fetchOwnerData(held: OwnerData | null) {
+  const query = new URLSearchParams(Object.entries(held?.parts ?? {}).filter(([, id]) => id));
+  return wholeOwnerData(await request<OwnerAnswer>(`/api/data?${query}`), held);
 }
 
 /** The address of the bank's login page, for a bank by its Enable Banking name and country. */
@@ -135,10 +141,14 @@ export interface SyncResult {
 
 /**
  * Syncs the banks, or with `due` only those last synced more than 5 minutes ago, and answers with the data, or only
- * that it is unchanged when it is still `version`.
+ * that it is unchanged when it is still `version`. `held`, the data the page has, completes the answer.
  */
-export function syncBank(due = false, version?: string) {
-  return request<SyncResult>('/api/sync', {method: 'POST', body: JSON.stringify({due, version})});
+export async function syncBank(due: boolean, version: string | undefined, held: OwnerData | null): Promise<SyncResult> {
+  const {data, ...result} = await request<Omit<SyncResult, 'data'> & {data?: OwnerAnswer}>('/api/sync', {
+    method: 'POST',
+    body: JSON.stringify({due, version, has: held?.parts}),
+  });
+  return data ? {...result, data: wholeOwnerData(data, held)} : result;
 }
 
 /** Ends the access to one bank, by its connection id. */

@@ -1,3 +1,5 @@
+import {randomUUID} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {Redis} from '@upstash/redis';
 import type {Transaction} from '../../src/types';
 import {HttpError} from './http.js';
@@ -7,8 +9,12 @@ import {countTraffic} from './traffic.js';
 export const SESSIONS = 'tillroll:sessions';
 /** Booked transactions, by id, each stored lean (see toStored). */
 export const TRANSACTIONS = 'tillroll:transactions';
+/** A random id, new each time a booked transaction changes: the page reads them again only then (see data.ts). */
+export const TRANSACTIONS_VERSION = 'tillroll:transactions-version';
 /** Colisée's orders: the owner's other app keeps them on the same store (read only, see orders.ts). */
 export const COLISEE_ORDERS = 'colisee:orders';
+/** How many times Colisée changed its orders (the field `orders`). */
+export const COLISEE_VERSIONS = 'colisee:versions';
 /**
  * Pending transactions from the last sync of each bank ({ "<bank>|<country>": [...] }): they have no lasting id, so
  * each sync replaces its bank's.
@@ -102,14 +108,29 @@ export function fromStored(id: string, stored: StoredTransaction): Transaction {
   return {id, ...USUAL, ...stored};
 }
 
-/** Writes transactions by id, in chunks: Upstash caps the size of one request. */
+/** Whether two transactions are stored the same (a value left undefined is not stored). */
+const storedSame = (first: StoredTransaction, second: StoredTransaction) =>
+  isDeepStrictEqual(JSON.parse(JSON.stringify(first)), JSON.parse(JSON.stringify(second)));
+
+/**
+ * Writes the transactions that changed, by id, in chunks: Upstash caps the size of one request. A sync brings the last
+ * ten days each time, mostly as they are already: writing those would make every page read all the payments again.
+ */
 export async function saveTransactions(transactions: Transaction[]) {
   const store = redis();
   for (let start = 0; start < transactions.length; start += 500) {
     const chunk = transactions.slice(start, start + 500);
-    await store.hset(
-      TRANSACTIONS,
-      Object.fromEntries(chunk.map(transaction => [transaction.id, toStored(transaction)])),
-    );
+    const ids = chunk.map(transaction => transaction.id);
+    const kept = (await store.hmget<Record<string, StoredTransaction | null>>(TRANSACTIONS, ...ids)) ?? {};
+    const changed = chunk.filter(transaction => {
+      const before = kept[transaction.id];
+      return !before || !storedSame(toStored(fromStored(transaction.id, before)), toStored(transaction));
+    });
+    if (changed.length === 0) continue;
+    await store
+      .multi()
+      .hset(TRANSACTIONS, Object.fromEntries(changed.map(transaction => [transaction.id, toStored(transaction)])))
+      .set(TRANSACTIONS_VERSION, randomUUID())
+      .exec();
   }
 }

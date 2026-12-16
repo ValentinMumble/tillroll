@@ -264,12 +264,15 @@ export function useData({focus, setFocus, resetView}: View) {
   // The version of the data on screen, as the server sent it: a sync then answers "unchanged" rather than all of it
   // again. None once the page changes it (see change).
   const shownVersion = useRef<string | undefined>(undefined);
+  // The data as the server last sent it, whatever the page changed since: what an answer leaves out comes from it.
+  const held = useRef<OwnerData | null>(null);
   /** Shows the owner's data, from the server or the copy kept on this device. */
   const showOwner = useCallback(
     (owner: OwnerData) => {
       noteFetched(owner.transactions);
       shownConnections.current = owner.connections ?? [];
       shownVersion.current = owner.version;
+      held.current = owner;
       setData(fromOwner(owner));
     },
     [noteFetched],
@@ -290,7 +293,7 @@ export function useData({focus, setFocus, resetView}: View) {
       let before: number;
       do {
         before = edits.current;
-        owner = await fetchOwnerData();
+        owner = await fetchOwnerData(held.current);
       } while (edits.current !== before);
       showOwner(owner);
       void saveCachedOwnerData(owner);
@@ -313,7 +316,7 @@ export function useData({focus, setFocus, resetView}: View) {
       if (marked) setBusy('sync');
       try {
         const before = edits.current;
-        const result = await syncBank(due, shownVersion.current);
+        const result = await syncBank(due, shownVersion.current, held.current);
         if (edits.current !== before) await loadOwner();
         else if (result.data) {
           showOwner(result.data);

@@ -140,7 +140,8 @@ browser. The owner's page opens at once on the copy kept on the device, even wit
 page and its files, `public/sw.js`), and a knob turns while the new payments come in (beside Latest payments
 too). On opening, and back at the front after a minute or more away, one call syncs the banks (all at once) when their
 last sync is over 5 minutes old and brings the data, or only "unchanged" when the copy on screen is still current, so a
-slow connection downloads it once at most.
+slow connection downloads it once at most. The payments and Colisée's orders, nearly all of it, come only when they
+changed (`api/_lib/data.ts`).
 
 **Order photos**: the owner's payments at a shop show what they bought, the photo of the order from
 [Colisée](https://github.com/ValentinMumble/colisee) (his app for shop and second-hand orders, on the same Redis

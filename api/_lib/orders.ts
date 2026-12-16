@@ -1,8 +1,7 @@
 import type {ShopOrder} from '../../src/types';
-import {COLISEE_ORDERS, redis} from './store.js';
 
 /** An order as Colisée keeps it, the fields read here only. */
-interface ColiseeOrder {
+export interface ColiseeOrder {
   key?: string;
   site?: string;
   shop?: string;
@@ -27,8 +26,7 @@ export function shortened(title: string) {
 }
 
 /** Colisée's orders with a price, cut to what a payment needs (the long titles cut too, a photo only from https). */
-export async function shopOrders(): Promise<ShopOrder[]> {
-  const orders = ((await redis().hvals(COLISEE_ORDERS)) ?? []) as ColiseeOrder[];
+export function toShopOrders(orders: ColiseeOrder[]): ShopOrder[] {
   return orders
     .flatMap(order => {
       const exact = (order.currency ?? 'EUR') === 'EUR';

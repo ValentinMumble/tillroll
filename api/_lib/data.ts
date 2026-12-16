@@ -23,6 +23,8 @@ import {
   BALANCES,
   BUDGETS,
   CATEGORIES,
+  COLISEE_ORDERS,
+  COLISEE_VERSIONS,
   DISTINCT,
   EARLIER_RULES,
   fromStored,
@@ -46,12 +48,54 @@ import {
   TAX_RATE,
   TRADES,
   TRANSACTIONS,
+  TRANSACTIONS_VERSION,
   TRIPS,
 } from './store.js';
-import {createHash} from 'node:crypto';
+import {createHash, randomUUID} from 'node:crypto';
 import {preferredAmount} from './bank.js';
-import {shopOrders} from './orders.js';
+import {toShopOrders, type ColiseeOrder} from './orders.js';
 import {connections, pendingByBank} from './sync.js';
+
+/**
+ * The two big parts of the owner's data, 2.9 MB of about 3.3, each with the id of what it holds: the payments booked and
+ * Colisée's orders. The page sends the ids it has, and a part it has already is neither read nor sent: the shared Redis
+ * has 10 GB a month for every app.
+ */
+export interface Parts {
+  payments?: string;
+  orders?: string;
+}
+
+/** Goes into the parts' ids: raise it when what the page gets of a payment or an order changes, so it reads them again. */
+export const SHAPE = 1;
+
+const partId = (version: unknown) => (version === null || version === undefined ? undefined : `${SHAPE}.${version}`);
+
+/** The payments booked, or only their id when the page has them. The id and the payments are read at the same moment. */
+async function paymentsUnless(has: string | undefined) {
+  const store = redis();
+  const version = await store.get<string>(TRANSACTIONS_VERSION);
+  if (version !== null && partId(version) === has) return {id: has, booked: null};
+  if (version === null) await store.set(TRANSACTIONS_VERSION, randomUUID(), {nx: true});
+  const [latest, stored] = await store
+    .multi()
+    .get<string>(TRANSACTIONS_VERSION)
+    .hgetall<Record<string, StoredTransaction>>(TRANSACTIONS)
+    .exec();
+  return {
+    id: partId(latest),
+    booked: Object.entries(inKeyOrder(stored)).map(([id, transaction]) => fromStored(id, transaction)),
+  };
+}
+
+/** Colisée's orders, or only their id when the page has them. */
+async function ordersUnless(has: string | undefined) {
+  const store = redis();
+  const version = await store.hget<number>(COLISEE_VERSIONS, 'orders');
+  if (version !== null && partId(version) === has) return {id: has, list: null};
+  const [latest, orders] = await store.multi().hget<number>(COLISEE_VERSIONS, 'orders').hvals(COLISEE_ORDERS).exec();
+  return {id: partId(latest), list: toShopOrders((orders ?? []) as ColiseeOrder[])};
+}
 
 /**
  * The owner's data, for GET /api/data and the answer to a sync: the transactions (bank sync and imported
@@ -60,9 +104,12 @@ import {connections, pendingByBank} from './sync.js';
  * the PEA's trades and its shares' prices, the payslips' figures, the budgets and the savings goals, and the bank connections with their accounts' balances. Its `version` is a fingerprint of all that:
  * the page sends the one it has, and a sync answers "unchanged" instead of the same few megabytes again.
  */
-export async function ownerData() {
-  const data = await readOwnerData();
-  return {...data, version: createHash('sha1').update(JSON.stringify(data)).digest('base64url')};
+export async function ownerData(has: Parts = {}) {
+  const data = await readOwnerData(has);
+  // A part with an id counts by it, so the version is the same whether the part was read or not.
+  const {payments, orders} = data.parts;
+  const counted = {...data, ...(payments && {transactions: null, booked: null}), ...(orders && {orders: null})};
+  return {...data, version: createHash('sha1').update(JSON.stringify(counted)).digest('base64url')};
 }
 
 const byText = (first: string, second: string) => (first < second ? -1 : first > second ? 1 : 0);
@@ -72,10 +119,10 @@ function inKeyOrder<Hash extends object>(hash: Hash | null) {
   return Object.fromEntries(Object.entries(hash ?? {}).sort(([first], [second]) => byText(first, second))) as Hash;
 }
 
-async function readOwnerData() {
+async function readOwnerData(has: Parts) {
   const store = redis();
   const [
-    booked,
+    payments,
     pending,
     rules,
     earlierRules,
@@ -103,7 +150,7 @@ async function readOwnerData() {
     orders,
     orderPayments,
   ] = await Promise.all([
-    store.hgetall<Record<string, StoredTransaction>>(TRANSACTIONS),
+    paymentsUnless(has.payments),
     pendingByBank(),
     store.hgetall<Rules>(RULES),
     store.hgetall<EarlierRules>(EARLIER_RULES),
@@ -128,16 +175,18 @@ async function readOwnerData() {
     store.get<string[]>(SAVINGS_ORDER),
     store.hgetall<Record<string, Balance>>(BALANCES),
     connections(),
-    shopOrders(),
+    ordersUnless(has.orders),
     store.get<Record<string, string>>(ORDER_PAYMENTS),
   ]);
+  const waiting = Object.values(pending).flat();
   // In a fixed order: Redis hands a hash's fields and a set's members in any order, and the same data must read the
   // same, for its version.
   return {
-    transactions: [
-      ...Object.entries(inKeyOrder(booked)).map(([id, stored]) => fromStored(id, stored)),
-      ...Object.values(pending).flat(),
-    ],
+    // Without the payments booked when the page has them: it puts the pending ones after its own (see ownerAnswer.ts).
+    transactions: payments.booked && [...payments.booked, ...waiting],
+    booked: payments.booked && payments.booked.length,
+    pending: waiting,
+    parts: {payments: payments.id, orders: orders.id},
     rules: inKeyOrder(rules),
     earlierRules: inKeyOrder(earlierRules),
     categories: categories ?? [],
@@ -166,6 +215,6 @@ async function readOwnerData() {
       .filter(balance => current.some(item => item.bank === balance.bank))
       .map(balance => ({...balance, amount: (balance.byType && preferredAmount(balance.byType)) ?? balance.amount})),
     connections: current.sort((first, second) => byText(first.id, second.id)),
-    orders,
+    orders: orders.list,
   };
 }
