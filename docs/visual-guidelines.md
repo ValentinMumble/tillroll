@@ -37,8 +37,9 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   the dark mode's glass (`is-over-screen`), so its labels stay readable in light mode. Solid with "Reduce transparency",
   and the lens jumps with Reduce Motion.
 - **The receipt is the screen** (`--screen`, and the `.receipt` block of tokens): black on the light case, dark grey on
-  the black one, in a thin frame (`--screen-edge`, `--screen-rim`), with light text in both modes. The small windows of
-  the red digits and the beds of the square keys (`--bed`) are the same black in both modes.
+  the black one, with light text in both modes. A dark rim runs inside it (`--screen-rim`); the thin line around it
+  (`--screen-edge`) is grey on the light case and stays faint on the black one, never a bright outline. The small
+  windows of the red digits and the beds of the square keys (`--bed`) are the same black in both modes.
 - **Red digits (`Digits`, `--digit`) are for counts and dates**: a day, a year, a percent, a number of payments, and an
   amount only while it is typed on a keypad. An amount of money is always in thin type. They always sit in
   a small black window under their name (`Readout`), on the receipt as on the case. The bars not lit

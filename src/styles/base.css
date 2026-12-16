@@ -43,7 +43,7 @@
   --cap-edge: #111212;
   --cap-shadow: 0 3px 6px rgba(0, 0, 0, 0.28);
   /* The screen (the receipt): black on the light case, grey on the black one. Its frame: the thin edge where it meets
-     the case, and the rim inside it. */
+     the case (barely lighter than the screen on the black one), and the rim inside it. */
   --screen: #050505;
   --screen-line: #2b2b2d;
   --screen-edge: #b9b9b4;
@@ -168,7 +168,7 @@
     --tick: #4e4e53;
     --screen: #161617;
     --screen-line: #343437;
-    --screen-edge: #39393c;
+    --screen-edge: #1e1e20;
     --face: #303034;
     --rest: #3f3f44;
     --bar: #77787b;
