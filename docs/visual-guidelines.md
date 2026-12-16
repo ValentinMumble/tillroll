@@ -8,8 +8,8 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - Use the tokens on `:root` (`--page`, `--surface`, `--surface-sunk`, `--ink`, `--ink-soft`, `--muted`, `--line`,
   `--axis`, `--accent`, `--up`, `--down`, ...). Never write a hex value in a component or a new rule. Each token has a
   light and a dark value (`prefers-color-scheme`), so a screen built from tokens works in both themes.
-- **Seven dark colours are shared** with Chords, HK and Flightdown: `--page`, `--key`, `--line`, `--ink`, `--muted`,
-  `--orange` and `--digit`. The Teenage Engineering card on Usage changes them in all four at once (the script in
+- **Ten dark colours are shared** with Chords, HK and Flightdown: `--page`, `--key`, `--line`, `--ink`, `--muted`,
+  `--orange`, `--digit`, and good, careful and bad (`--good-on-dark`...). Blue stays Tillroll's own. The Teenage Engineering card on Usage changes them in all four at once (the script in
   `index.html` reads them and keeps them on the device). So in dark mode a shade that goes with one of them (a panel, a
   key's edge, the receipt's screen) is mixed from it with `color-mix`, never a value of its own. Change a built-in value
   in all four apps, HK's Mac app (`Theme.swift`) and Usage's `api/_lib/theme.ts`.

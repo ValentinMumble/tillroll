@@ -67,6 +67,10 @@
   /* Up as a shape (a bar, a budget gone over): brighter than its text may be. */
   --up-fill: #f2490f;
   --down: #0b7443;
+  /* Good, careful and bad on a dark ground: shared with Chords, HK and Flightdown, set on Usage (see index.html). */
+  --good-on-dark: #1fc47a;
+  --careful-on-dark: #f5a300;
+  --bad-on-dark: #ff6a3d;
   /* The calendar's single blue ramp, from a little (light) to a lot (dark); step 0 is a day with nothing spent. */
   --heat-0: var(--surface-sunk);
   --heat-1: #cfddf8;
@@ -179,10 +183,10 @@
     --rest: color-mix(in srgb, var(--key), #ffffff 10%);
     --bar: #77787b;
     --bar-strong: #2f7dff;
-    --saved: #1fc47a;
-    --up: #ff6a3d;
+    --saved: var(--good-on-dark);
+    --up: var(--bad-on-dark);
     --up-fill: #ff4b12;
-    --down: #1fc47a;
+    --down: var(--good-on-dark);
     /* On the dark surface the ramp runs the other way: a lot is the brightest. */
     --heat-1: #152440;
     --heat-2: #193a78;
@@ -203,7 +207,7 @@
     --cat-5: #f4f4f2;
     --cat-7: #b03a6c;
     --cat-grey: #7e7f82;
-    --warn: #f5a300;
+    --warn: var(--careful-on-dark);
   }
 }
 
@@ -223,11 +227,11 @@
   --fill: rgba(255, 255, 255, 0.08);
   --bar: #77787b;
   --bar-strong: #2f7dff;
-  --saved: #1fc47a;
+  --saved: var(--good-on-dark);
   --accent: var(--ink);
-  --up: #ff6a3d;
+  --up: var(--bad-on-dark);
   --up-fill: #ff4b12;
-  --down: #1fc47a;
+  --down: var(--good-on-dark);
   --bank-paypal: #4f9bff;
   --bank-credit-cooperatif: #ff5c70;
   --bank-la-nef: #8aa8ff;
