@@ -386,13 +386,10 @@
   cursor: pointer;
 }
 
-.reels svg {
-  display: block;
-  width: 100%;
-}
-
 /* The counters under it keep the whole width. */
 .reel-deck svg {
+  display: block;
+  width: 100%;
   max-width: 336px;
   margin: 0 auto 8px;
 }
@@ -591,7 +588,7 @@
 /* A wide screen with no balances on it: the reels on the right of the chart. */
 @media (min-width: 1100px) {
   .summary:not(:has(.receipt-balances)) .summary-main:has(.reels) {
-    grid-template-columns: minmax(0, 1fr) 270px;
+    grid-template-columns: minmax(0, 1fr) 280px;
     column-gap: 40px;
   }
 

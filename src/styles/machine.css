@@ -20,26 +20,29 @@
   opacity: 0.1;
 }
 
-/* A number in a small black window, under its name. */
+/* A number in a small black window, its name printed over it in small capitals on a thin line, as wide. */
 .readout {
-  display: grid;
-  justify-items: start;
-  gap: 2px;
+  display: inline-grid;
+  gap: 4px;
 }
 
 .readout-label {
-  width: 100%;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 14px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--muted);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
   text-align: left;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .readout-window {
-  display: block;
-  padding: 5px 8px;
-  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  padding: 6px;
   background: var(--bed);
   box-shadow: var(--window-edge);
 }
@@ -153,8 +156,8 @@
   fill: none;
 }
 
-/* The period bar's date and keys, as a player's. The date is one window, opened by a tap, as wide for a week or a year
-   as for a month, whatever its name: the keys beside it never move. */
+/* The period bar's date and keys, as a player's. The date, opened by a tap, is as wide for a week or a year as for a
+   month, whatever its name: the keys beside it never move. */
 .transport {
   display: flex;
   align-items: end;
@@ -168,7 +171,8 @@
 .transport-date {
   display: flex;
   flex: none;
-  width: 116px;
+  gap: 4px;
+  width: 118px;
   padding: 0;
   border: 0;
   background: none;
@@ -180,30 +184,7 @@
 }
 
 .transport-date .readout-window {
-  justify-self: stretch;
-}
-
-.transport-date .readout-label {
-  padding-left: 8px;
-}
-
-/* Two pixels over its neighbour and its own first one cut, or the rims, or a zoomed page, show a line between the two. */
-.transport-date .readout:not(:first-child) .readout-window {
-  clip-path: inset(-2px -2px -2px 1px);
-  margin-left: -2px;
-  padding-left: 2px;
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
-}
-
-.transport-date .readout:not(:last-child) .readout-window {
-  clip-path: inset(-2px 0 -2px -2px);
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
-}
-
-.transport-date .readout:not(:first-child) .readout-label {
-  padding-left: 0;
+  padding-inline: 5px;
 }
 
 /* The narrowest phones: a little smaller, so that Today fits its key. */
@@ -243,19 +224,34 @@
   container-type: inline-size;
 }
 
+/* As tall as the large number's row, 104px, names included: it must not make it taller. */
 .level-meter {
-  display: flex;
+  display: grid;
   flex: none;
+  grid-template-columns: 18px 18px;
   gap: 6px;
+  padding: 0 7px;
+}
+
+/* The red bars sit in a black window, as the red digits do, each column over its name. */
+.level-window {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 6px;
+  margin: 0 -7px;
+  padding: 5px 7px;
 }
 
 .level-column {
   display: grid;
   gap: 3px;
-  justify-items: center;
+}
+
+.level-name {
   color: var(--muted);
   font-size: 12px;
-  line-height: 14px;
+  line-height: 12px;
+  text-align: center;
 }
 
 .level-column i {
@@ -275,9 +271,23 @@
 /* A tape deck's counters, under its reels. */
 .reel-counters {
   display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 10px 4px 4px;
+  gap: 6px;
+  margin: 10px 0 4px;
+}
+
+.reel-counters .readout {
+  flex: 1 1 auto;
+}
+
+/* The narrowest phones: a little smaller, so that the four fit. */
+@media (max-width: 350px) {
+  .reel-counters {
+    gap: 4px;
+  }
+
+  .reel-counters .digits {
+    --size: 14px;
+  }
 }
 
 /* The keypads: the display on top, then the keys. */

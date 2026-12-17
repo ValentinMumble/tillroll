@@ -1,14 +1,14 @@
 import {useEffect, useState} from 'react';
 
 /** Bars in a column. */
-const BARS = 12;
+const BARS = 11;
 
 /** While a sync runs, how often the columns move, in milliseconds. */
 const STEP = 80;
 /** Steps between two hits of the song they seem to play: eighth notes at 94 beats a minute. */
 const EIGHTH = 4;
 /** How loud each eighth of a bar hits, in lit bars: the kick on 1 and 3, the snare on 2 and 4, a hi-hat between. */
-const HITS = [11, 5, 9, 4, 10, 7, 9.5, 5];
+const HITS = [10, 5, 8, 4, 9, 6, 8.5, 5];
 /** What plays under the drums, in lit bars: a column never falls lower. */
 const BED = 2;
 /** Eighths the song takes to swell and calm down: four bars. */
@@ -77,17 +77,24 @@ function useDance(isSyncing: boolean) {
 export function LevelMeter({moneyIn, spent, isSyncing}: {moneyIn: number; spent: number; isSyncing: boolean}) {
   const top = Math.max(moneyIn, spent, 1);
   const dance = useDance(isSyncing);
+  const columns = [
+    {name: 'In', lit: barsFor(moneyIn, top), peak: 0, ...dance?.[0]},
+    {name: 'Out', lit: barsFor(spent, top), peak: 0, ...dance?.[1]},
+  ];
   return (
     <span className="level-meter" aria-hidden="true">
-      {[
-        {name: 'In', lit: barsFor(moneyIn, top), peak: 0, ...dance?.[0]},
-        {name: 'Out', lit: barsFor(spent, top), peak: 0, ...dance?.[1]},
-      ].map(({name, lit, peak}) => (
-        <span key={name} className="level-column">
-          {Array.from({length: BARS}, (_value, index) => (
-            <i key={index} className={BARS - index <= lit || BARS - index === peak ? 'is-lit' : undefined} />
-          ))}
-          <span>{name}</span>
+      <span className="readout-window level-window">
+        {columns.map(({name, lit, peak}) => (
+          <span key={name} className="level-column">
+            {Array.from({length: BARS}, (_value, index) => (
+              <i key={index} className={BARS - index <= lit || BARS - index === peak ? 'is-lit' : undefined} />
+            ))}
+          </span>
+        ))}
+      </span>
+      {columns.map(({name}) => (
+        <span key={name} className="level-name">
+          {name}
         </span>
       ))}
     </span>
