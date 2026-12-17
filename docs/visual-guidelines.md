@@ -49,8 +49,7 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 - **Red digits (`Digits`, `--digit`) are for counts and dates**: a day, a year, a percent, a number of payments, and an
   amount only while it is typed on a keypad. An amount of money is always in thin type. They always sit in
   a small black window with square corners, under their name (`Readout`), on the receipt as on the case. The name is
-  laid out as on HK, in Tillroll's own type: small capitals (11px, `--ink`) on a thin `--muted` line as wide as the
-  window. The bars not lit
+  a plain label, 12px and `--muted`, as In and Out are under the level meter: no capitals, no line. The bars not lit
   show faintly, and what they say is read out from a label, not from the digits. A month is written in the same red
   bars, three letters ("DEC", its D and B small), with slanted bars where a letter needs them: those never show when off.
 - **Square keys (`PadKey`, `.pad`) move or type**: black for a direction, a digit or a month, light grey for what helps
@@ -83,7 +82,7 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
 ## Type
 
 - Body: Helvetica Neue (on every Apple device, so nothing loads; `--font-body`), 15px, line height 1.45.
-- **All lowercase on screen**, but for the names over the red digits, set once on the body (`text-transform`): write labels in sentence case in the code, so a
+- **All lowercase on screen**, set once on the body (`text-transform`): write labels in sentence case in the code, so a
   screen reader and a copy get real sentences. What someone types, a bank's letter and what a bank wrote keep their
   capitals, and so does **a name**, everywhere it shows: a payment's, a store's, a bank's, an account's ("PEA", "Livret
   A") and a fund's. Wrap it in `<Name>`; in a sentence put together elsewhere (a note, a fact, a notice), list it

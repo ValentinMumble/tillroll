@@ -20,22 +20,17 @@
   opacity: 0.1;
 }
 
-/* A number in a small black window, its name printed over it in small capitals on a thin line, as wide. */
+/* A number in a small black window, under its name. */
 .readout {
   display: inline-grid;
   gap: 4px;
 }
 
 .readout-label {
-  padding-bottom: 3px;
-  border-bottom: 1px solid var(--muted);
-  color: var(--ink);
-  font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0;
-  line-height: 1;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 12px;
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
