@@ -18,8 +18,9 @@ type Phase = 'pull' | 'ready' | 'running';
 /**
  * Pull to refresh, in the home-screen app only: at the top of the page, a drag down brings a pill down with the finger
  * (--pull on the page, from 0 to 1), with the logo and what comes next ("Pull to sync", then "Let go to sync"). The
- * logo's knob turns up on the way; let go there and the pill stays, its knob turning back and forth, until the refresh
- * is done. Never under an open dialog.
+ * logo's knob turns up on the way. Let go there and a sync leaves at once: the header's knob, the Sync key's light and
+ * the level meter already show it running. A reload keeps the pill, its knob turning, until the page goes. Never under
+ * an open dialog.
  */
 export function PullToRefresh({onRefresh, syncs}: Props) {
   const [phase, setPhase] = useState<Phase>('pull');
@@ -91,7 +92,7 @@ export function PullToRefresh({onRefresh, syncs}: Props) {
     : {pull: 'Pull to refresh', ready: 'Let go to refresh', running: 'Refreshing'};
   // Hidden from a screen reader: the page says "Getting new payments" to it.
   return (
-    <p className={`pull-mark is-${phase}`} aria-hidden="true">
+    <p className={`pull-mark is-${phase}${syncs && phase === 'running' ? ' is-gone' : ''}`} aria-hidden="true">
       <Logo busy={phase === 'running'} />
       {words[phase]}
     </p>

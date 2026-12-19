@@ -1,7 +1,6 @@
 import {useState} from 'react';
 import {type Grain, MONTHS, periodLabel, periodStart} from '../periods';
 import {Readout} from './Digits';
-import {FetchingMark} from './FetchingMark';
 import {PadIcon, PadKey} from './PadKey';
 import {PeriodKeypad} from './PeriodKeypad';
 
@@ -27,8 +26,6 @@ interface Props {
   currencies: string[];
   currency: string;
   onCurrency: (currency: string) => void;
-  /** New payments are on their way: on a phone, the moving logo hangs under the bar once the header is gone. */
-  fetching?: boolean;
   /** False on a view the period does not change (see OWN_PERIODS): only the currency stays. */
   periods?: boolean;
 }
@@ -54,20 +51,15 @@ function dateParts(period: string, grain: Grain, firstDay: string): {label: stri
  * The controls over every view: the length of the period, then, as a player's, its date in red digits (a tap opens the
  * keypad of months) and the transport keys: back, forward, today and the sync, then the currency when there are
  * several. On a phone the lengths are a row of their own, which scrolls away; the date and the keys stay. On a view
- * with periods of its own, the currency alone, or nothing but the moving logo.
+ * with periods of its own, the currency alone, or nothing.
  */
 export function Toolbar(props: Props) {
-  const {grain, onGrain, period, onStep, canGoBack, canGoForward, onToday, currencies, currency, onCurrency, fetching} =
-    props;
+  const {grain, onGrain, period, onStep, canGoBack, canGoForward, onToday, currencies, currency, onCurrency} = props;
   const {firstDay, lastDay, onSync} = props;
   const [keypad, setKeypad] = useState(false);
   const periods = props.periods ?? true;
   if (!periods && currencies.length <= 1) {
-    return fetching ? (
-      <div className="toolbar is-bare">
-        <FetchingMark />
-      </div>
-    ) : null;
+    return null;
   }
   const label = periodLabel(period, grain);
   return (
@@ -154,7 +146,6 @@ export function Toolbar(props: Props) {
           ))}
         </select>
       )}
-      {fetching && <FetchingMark />}
     </div>
   );
 }

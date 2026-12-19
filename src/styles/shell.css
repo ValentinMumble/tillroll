@@ -225,46 +225,6 @@
   background: var(--page);
 }
 
-/* On a view with periods of its own and one currency, the bar holds only the moving logo, no space. */
-.main > .toolbar.is-bare {
-  height: 0;
-  padding: 0;
-}
-
-/* A phone's moving logo once the header has scrolled away (FetchingMark): a small circle hanging under the period
-   bar, like the pull to refresh one. Wide screens have the sidebar's logo. */
-.fetching-mark {
-  display: none;
-}
-
-@media (max-width: 960px) {
-  .fetching-mark {
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: var(--panel);
-    box-shadow: var(--float);
-    translate: -50% 4px;
-    pointer-events: none;
-    animation: fetching-mark-in 0.2s ease-out;
-  }
-
-  .fetching-mark .brand-mark {
-    margin-top: -1px;
-  }
-}
-
-@keyframes fetching-mark-in {
-  from {
-    opacity: 0;
-  }
-}
-
 /* Pull to refresh (PullToRefresh), in the home-screen app: a pill with the logo and what comes next. It comes down
    from the top with the finger (--pull, from 0 to 1), and stays while the refresh runs. */
 .pull-mark {
@@ -308,11 +268,10 @@
   translate: -50% 8px;
 }
 
-/* Scrolled down while it runs, the circle under the period bar takes over: one moving logo at a time. */
-@media (max-width: 960px) {
-  :root:has(.fetching-mark) .pull-mark.is-running {
-    opacity: 0;
-  }
+/* A sync started by a pull: the pill goes back up, the page shows the sync elsewhere. */
+.pull-mark.is-running.is-gone {
+  opacity: 0;
+  translate: -50% -48px;
 }
 
 /* Wide screens: the sidebar has the brand, the account, the links and the stores to sort. */

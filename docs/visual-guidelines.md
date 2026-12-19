@@ -495,7 +495,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   and its ⋯ menu the rest: the views first, then after a rule the sync, the currency, the banks and the data. An old
   address keeps working: #savings opens Money.
 - Calendar and Fun stats pick their own year, Career and Trips show everything (`OWN_PERIODS`): no period bar there,
-  only the currency (or nothing but the moving logo).
+  only the currency (or nothing).
 - A payment Colisée knows the order of (the owner's shop and second-hand orders, matched by shop, amount and date)
   shows that order's photo before its tags: a 28px rounded square (22px on a phone, on the second line) with a faint
   `--line` ring so a product shot on white stays apart from the card, the order's title on hover, and a tap opens the
@@ -537,10 +537,10 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   Never a browser datalist, which a phone hardly shows.
 - The home-screen app has no browser around it, so it has its own pull to refresh at the top of the page
   (`PullToRefresh`): it syncs the banks for the owner and loads the page again for anyone else. A small panel comes down from
-  the top with the finger, with the logo and what comes next: "Pull to sync", then "Let go to sync" in `--ink`, then
-  "Syncing" until it is done. The logo's knob turns up as the finger pulls, then back and forth. The
-  logo is the one loader, never a spinner, and one moves at a time: scrolled down, the circle under the period bar
-  takes over from it.
+  the top with the finger, with the logo and what comes next: "Pull to sync", then "Let go to sync" in `--ink`. The
+  logo's knob turns up as the finger pulls. Let go, a sync sends the panel back up at once: the header's knob, the Sync
+  key's light and the level meter already say it runs, so no loader of its own. A reload keeps it, "Refreshing", until
+  the page goes.
 - The header has no Sync button: the period bar's blue key syncs (its light blinks meanwhile), so does a pull in the
   home-screen app, and "Sync now" stays in the ⋯ menu for the views without that bar.
 - The owner's banks show one a row above Sync (the sidebar, the ⋯ menu): the bank's letter, its name, and on the
@@ -550,9 +550,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   (`.side-actions.is-small`), never keys: the whole block stays quiet. Only a bank to reconnect gets a key there.
 - Once payments are on screen, new ones on their way (the owner's first load after the copy kept on the device, or a
   sync) show as the logo's knob turning back and forth (`<Logo busy>`), never a spinner or a banner over
-  the page. The skeleton is only for a first load with nothing kept. On a phone, once the header has scrolled away,
-  the moving logo hangs in a small circle under the period bar (`FetchingMark`), so it stays in view. The overview's
-  Latest payments shows it too, 20px beside its title, while the period still going waits for them.
+  the page, and no loader of its own floating over the page either (a circle under the period bar was dropped as
+  redundant). The skeleton is only for a first load with nothing kept. The overview's Latest payments shows it too, 20px beside its title, while the period still going waits for them.
 
 ## Words
 

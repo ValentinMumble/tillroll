@@ -659,7 +659,6 @@ export default function App() {
           currencies={currencies}
           currency={currency}
           onCurrency={changeCurrency}
-          fetching={fetching}
           periods={!OWN_PERIODS.includes(tab)}
         />
 
