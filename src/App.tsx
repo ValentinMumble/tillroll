@@ -469,6 +469,21 @@ export default function App() {
   // With payments to show, the header (a phone's) names the view in large type, as an iPhone app does; the overview,
   // the app's home, and the first screen show the app's name instead.
   const title = hasData && tab !== 'overview' ? TABS.find(item => item.key === tab)?.label : undefined;
+  // The currency, when there are several: in the sidebar on a wide screen, in the ⋯ menu on a phone. A click on the
+  // list must not close the menu before a currency is picked.
+  const currencyField = (className: string) =>
+    currencies.length > 1 && (
+      <label className={className} onClick={event => event.stopPropagation()}>
+        Currency
+        <select className="select" value={currency} onChange={event => changeCurrency(event.target.value)}>
+          {currencies.map(item => (
+            <option key={item} value={item}>
+              {item}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
   const header = (
     <header className="top">
       {title ? (
@@ -506,19 +521,7 @@ export default function App() {
               {busy === 'sync' ? 'Syncing…' : unreached ? 'No connection, retry' : 'Sync now'}
             </button>
           )}
-          {currencies.length > 1 && (
-            // A click on the list must not close the menu before a currency is picked.
-            <label className="menu-field" onClick={event => event.stopPropagation()}>
-              Currency
-              <select className="select" value={currency} onChange={event => changeCurrency(event.target.value)}>
-                {currencies.map(item => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          {currencyField('menu-field')}
           {addBank}
           {dataActions}
           {linkList}
@@ -611,6 +614,7 @@ export default function App() {
         onSort={openSorter}
         fetching={fetching}
       >
+        {currencyField('side-field')}
         {status && <p className="status">{status}</p>}
         {bankStatus}
         {/* Once a bank is connected these are rarely needed: small links, two a row. */}
@@ -659,9 +663,6 @@ export default function App() {
           syncing={busy === 'sync'}
           unreached={unreached}
           busy={busy !== null}
-          currencies={currencies}
-          currency={currency}
-          onCurrency={changeCurrency}
           periods={!OWN_PERIODS.includes(tab)}
         />
 

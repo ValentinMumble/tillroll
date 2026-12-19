@@ -495,7 +495,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   and its ⋯ menu the rest: the views first, then after a rule the sync, the currency, the banks and the data. An old
   address keeps working: #savings opens Money.
 - Calendar and Fun stats pick their own year, Career and Trips show everything (`OWN_PERIODS`): no period bar there,
-  only the currency (or nothing).
+  nothing. The currency, when there are several, is picked in the sidebar on a wide screen (above the banks) and in
+  the ⋯ menu on a phone, never in the period bar.
 - A payment Colisée knows the order of (the owner's shop and second-hand orders, matched by shop, amount and date)
   shows that order's photo before its tags: a 28px rounded square (22px on a phone, on the second line) with a faint
   `--line` ring so a product shot on white stays apart from the card, the order's title on hover, and a tap opens the

@@ -25,10 +25,7 @@ interface Props {
   unreached?: boolean;
   /** Something else is running: no sync meanwhile. */
   busy?: boolean;
-  currencies: string[];
-  currency: string;
-  onCurrency: (currency: string) => void;
-  /** False on a view the period does not change (see OWN_PERIODS): only the currency stays. */
+  /** False on a view the period does not change (see OWN_PERIODS): no bar at all. */
   periods?: boolean;
 }
 
@@ -51,18 +48,16 @@ function dateParts(period: string, grain: Grain, firstDay: string): {label: stri
 
 /**
  * The controls over every view: the length of the period, then, as a player's, its date in red digits (a tap opens the
- * keypad of months) and the transport keys: back, forward, today and the sync, then the currency when there are
- * several. On a phone the lengths are a row of their own, which scrolls away; the date and the keys stay. On a view
- * with periods of its own, the currency alone, or nothing.
+ * keypad of months) and the transport keys: back, forward, today and the sync. On a phone the lengths are a row of
+ * their own, which scrolls away; the date and the keys stay. On a view with periods of its own, nothing. The currency
+ * is picked in the sidebar or the ⋯ menu.
  */
 export function Toolbar(props: Props) {
-  const {grain, onGrain, period, onStep, canGoBack, canGoForward, onToday, currencies, currency, onCurrency} = props;
+  const {grain, onGrain, period, onStep, canGoBack, canGoForward, onToday} = props;
   const {firstDay, lastDay, onSync} = props;
   const [keypad, setKeypad] = useState(false);
   const periods = props.periods ?? true;
-  if (!periods && currencies.length <= 1) {
-    return null;
-  }
+  if (!periods) return null;
   const label = periodLabel(period, grain);
   return (
     <div className={`toolbar${periods ? ' has-periods' : ''}`}>
@@ -135,20 +130,6 @@ export function Toolbar(props: Props) {
           onPick={props.onPick}
           onClose={() => setKeypad(false)}
         />
-      )}
-      {currencies.length > 1 && (
-        <select
-          className="select toolbar-currency"
-          aria-label="Currency"
-          value={currency}
-          onChange={event => onCurrency(event.target.value)}
-        >
-          {currencies.map(item => (
-            <option key={item} value={item}>
-              {item}
-            </option>
-          ))}
-        </select>
       )}
     </div>
   );

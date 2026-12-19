@@ -188,6 +188,21 @@
   color: var(--muted);
 }
 
+/* The currency, as quiet as the links: its name, then the list. */
+.side-field {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.side-field .select {
+  width: 100%;
+  min-height: 30px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
 .side-links {
   color: var(--muted);
   font-size: 12px;
@@ -649,11 +664,6 @@
   .top-actions {
     flex-wrap: nowrap;
     min-width: 0;
-  }
-
-  /* The currency picker lives in the ⋯ menu on a phone, so the period bar keeps one row. */
-  .toolbar-currency {
-    display: none;
   }
 
   /* Whatever turns out too wide never makes the whole page slide sideways. */
