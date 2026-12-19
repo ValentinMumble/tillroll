@@ -17,7 +17,7 @@ interface Props {
   currency: string;
   /** Sets a budget, or takes it off (null). Without it the card only shows them (the overview). */
   onSave?: (category: CategoryKey, amount: number | null) => void;
-  /** The overview's link to where budgets are set: the overview then lists only the budgets over or spending fast. */
+  /** The overview's link to where budgets are set (Categories). */
   onEdit?: () => void;
   /** Shows this month, from a week or all time, where budgets have nothing to say. */
   onMonth?: () => void;
@@ -26,8 +26,8 @@ interface Props {
 /**
  * Monthly budgets per category: what the period spent against each (twelve months' worth for a year), and while the
  * period runs, whether it is on pace: the share of the budget spent against the share of the period gone, marked on
- * the bar. A month or a year only: on a week or all time, a way to a month. The overview (onEdit) lists only the
- * budgets to watch (over, or spending fast), and nothing when all keep to them: Categories has them all.
+ * the bar. A month or a year only: on a week or all time, a way to a month. The overview (onEdit) lists them all too,
+ * the furthest along first, and nothing when there is none: they are set in Categories.
  */
 export function BudgetCard({report, grain, categories, budgets, currency, onSave, onEdit, onMonth}: Props) {
   // The category whose budget the keypad sets ('' until one is picked); null while the keypad is closed.
@@ -59,15 +59,14 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
       const status = spent > budget ? 'over' : report.ongoing && spent > budget * pace * 1.1 ? 'fast' : 'ok';
       return {key, budget, spent, status};
     })
-    .sort((first, second) => second.spent / second.budget - first.spent / first.budget)
-    .filter(item => !onEdit || item.status !== 'ok');
+    .sort((first, second) => second.spent / second.budget - first.spent / first.budget);
   if (items.length === 0 && !onSave) return null;
   const spending = categories.alphabetical.filter(item => item.spending);
 
   return (
     <section className="card budgets">
       <header className="card-head">
-        <h2>{onEdit ? 'Budgets to watch' : 'Budgets'}</h2>
+        <h2>Budgets</h2>
         {items.length > 0 && !onEdit && (
           <>
             <span className="view-total">
@@ -91,7 +90,7 @@ export function BudgetCard({report, grain, categories, budgets, currency, onSave
         )}
         {onEdit && (
           <button type="button" className="link-button" onClick={onEdit}>
-            All budgets
+            Edit budgets
           </button>
         )}
       </header>

@@ -462,8 +462,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 4. For a year only, "Your 2025": the year in a few numbers, as the fun stats' tiles, beside what the receipt gives
    (never what it cost or kept again, nor the top category or store, which the cards under it give): the biggest month,
    the regular place, new places, trips, trains, the biggest day and the dearest weekday.
-5. Everything else: the period chart, top stores, the budgets to watch (only the ones over or spending
-   fast, with "All budgets" to Categories, where they are all set), fixed and flexible, regular payments, insights.
+5. Everything else: the period chart, top stores, the budgets (all of them, the furthest along first, with "Edit
+   budgets" to Categories, where they are set), fixed and flexible, regular payments, insights.
    Money in and out lives in Money, under the net worth.
 6. A budget's row: its category (dot, icon, name), "€300 of €500", the bar with a tick where spending would be by
    today on pace (said once above the bars), a pencil that opens its keypad, and one short word: On pace, Spending fast, €40 over, or €200 under for a
