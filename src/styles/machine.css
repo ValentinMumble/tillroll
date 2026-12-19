@@ -105,6 +105,7 @@
 }
 
 .pad.has-light::before,
+.pad.is-failed::before,
 .pad[aria-busy='true']::before {
   content: '';
   position: absolute;
@@ -120,6 +121,12 @@
 .pad[aria-busy='true']::before {
   background: var(--orange);
   box-shadow: 0 0 6px var(--orange);
+}
+
+/* Tillroll could not be reached: the Sync key's light is red and steady, its word says retry. */
+.pad.is-failed::before {
+  background: var(--digit);
+  box-shadow: 0 0 6px var(--digit);
 }
 
 /* While a sync runs, its key's light blinks and its word stays readable. */

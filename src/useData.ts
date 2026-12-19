@@ -5,6 +5,7 @@ import {
   importStatement,
   type OwnerData,
   RequestError,
+  isUnreached,
   saveBudget,
   saveCategories,
   saveDistinct,
@@ -228,6 +229,8 @@ export function useData({focus, setFocus, resetView}: View) {
   const [starting, setStarting] = useState(isOwner);
   const [notice, setNotice] = useState<Notice | null>(noticeFromAddress);
   const [busy, setBusy] = useState<string | null>(null);
+  // The last load or sync could not reach Tillroll: the Sync key says so (its light red) until one gets through.
+  const [unreached, setUnreached] = useState(false);
 
   /** Back to the public version, for instance after the owner key changed. */
   const leaveOwnerMode = useCallback((message: string) => {
@@ -282,6 +285,7 @@ export function useData({focus, setFocus, resetView}: View) {
     (error: unknown) => {
       if (error instanceof RequestError && error.status === 403)
         leaveOwnerMode('This owner key is not valid: you see the public version.');
+      else if (isUnreached(error) && shownConnections.current.length > 0) setUnreached(true);
       else setNotice({tone: 'error', text: messageOf(error)});
     },
     [leaveOwnerMode],
@@ -296,6 +300,7 @@ export function useData({focus, setFocus, resetView}: View) {
         owner = await fetchOwnerData(held.current);
       } while (edits.current !== before);
       showOwner(owner);
+      setUnreached(false);
       void saveCachedOwnerData(owner);
       return owner;
     } catch (error) {
@@ -317,6 +322,7 @@ export function useData({focus, setFocus, resetView}: View) {
       try {
         const before = edits.current;
         const result = await syncBank(due, shownVersion.current, held.current);
+        setUnreached(false);
         if (edits.current !== before) await loadOwner();
         else if (result.data) {
           showOwner(result.data);
@@ -325,7 +331,7 @@ export function useData({focus, setFocus, resetView}: View) {
         if (result.error) setNotice({tone: 'error', text: result.error});
         return result;
       } catch (error) {
-        if (due) ownerFailed(error);
+        if (due || isUnreached(error)) ownerFailed(error);
         else setNotice({tone: 'error', text: messageOf(error)});
         return null;
       } finally {
@@ -1163,6 +1169,7 @@ export function useData({focus, setFocus, resetView}: View) {
     notice,
     setNotice,
     busy,
+    unreached,
     categories,
     rows,
     holders,

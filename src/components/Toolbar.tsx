@@ -21,6 +21,8 @@ interface Props {
   /** Fetches the banks' latest payments, for an owner with a bank: the blue key, on every screen. */
   onSync?: () => void;
   syncing?: boolean;
+  /** The last load or sync could not reach Tillroll: the key's light is red and it says retry. */
+  unreached?: boolean;
   /** Something else is running: no sync meanwhile. */
   busy?: boolean;
   currencies: string[];
@@ -111,12 +113,14 @@ export function Toolbar(props: Props) {
           {onSync && (
             <PadKey
               tone="blue"
-              className="transport-sync"
+              className={`transport-sync${props.unreached && !props.syncing ? ' is-failed' : ''}`}
               disabled={props.busy}
               aria-busy={props.syncing}
+              aria-label={props.unreached && !props.syncing ? 'No connection to Tillroll, retry the sync' : undefined}
+              title={props.unreached && !props.syncing ? 'No connection to Tillroll' : undefined}
               onClick={onSync}
             >
-              Sync
+              {props.unreached && !props.syncing ? 'Retry' : 'Sync'}
             </PadKey>
           )}
         </div>
