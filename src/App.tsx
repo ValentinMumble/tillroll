@@ -407,10 +407,11 @@ export default function App() {
       {busy === 'sync' ? 'Syncing…' : 'Sync'}
     </button>
   );
+  // The period bar's blue key syncs; the sidebar's link only on the views without that bar.
   const syncAction = (
     <>
       {reconnectActions}
-      {syncButton}
+      {OWN_PERIODS.includes(tab) && syncButton}
     </>
   );
   const addBank = isOwner && hasData && (

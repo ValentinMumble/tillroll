@@ -197,13 +197,6 @@
   }
 }
 
-/* A wide screen has the sync in its sidebar. */
-@media (min-width: 961px) {
-  .transport-sync {
-    display: none;
-  }
-}
-
 /* The receipt's large number with the level columns beside it: as tall as the largest figure (.hero at 98px), so a longer
    one, smaller, moves nothing. */
 .summary-number {

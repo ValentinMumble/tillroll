@@ -18,7 +18,7 @@ interface Props {
   /** The days of the first and the last payment, where the keypad's keys stop. */
   firstDay: string;
   lastDay: string;
-  /** Fetches the banks' latest payments, for an owner with a bank. A wide screen has it in the sidebar instead. */
+  /** Fetches the banks' latest payments, for an owner with a bank: the blue key, on every screen. */
   onSync?: () => void;
   syncing?: boolean;
   /** Something else is running: no sync meanwhile. */

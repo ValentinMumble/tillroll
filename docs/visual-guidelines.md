@@ -522,8 +522,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   ignored; "My accounts"; "Money in", on at first, off to list only money going out), the category and the bank under
   them, with a count of the ones not at their usual setting.
 - The period bar is a player's: the lengths (week, month, year, all), then the date in red, "DEC" under
-  Month and "2026" under Year, and the transport keys, back, forward, Today in grey and Sync in blue (a wide screen has
-  Sync in its sidebar). The date's window has one width, so the keys never move, from one month or one length to another. On a phone it takes two rows, each the screen's width: the
+  Month and "2026" under Year, and the transport keys, back, forward, Today in grey and Sync in blue (on a wide screen
+  too). The date's window has one width, so the keys never move, from one month or one length to another. On a phone it takes two rows, each the screen's width: the
   lengths, which scroll away, then the date and the keys, which stay at the top. It fits a 320px screen.
 - Anything a row's buttons do on a computer must also be reachable from the sheet or the store's dialog: the sheet
   for one payment holds its labels too.
@@ -546,8 +546,9 @@ The overview answers "how is this month going?" first, above all on a phone, so 
 - The owner's banks show one a row above Sync (the sidebar, the ⋯ menu): the bank's letter, its name, and on the
   right when it last synced in `--muted` ("5 min ago"; "Access expired" in `--up`). Disconnecting is rare and lives in
   the Banks dialog ("Manage banks"), never as links beside it.
-- Under them in the sidebar, Sync, Manage banks, Import files and Leave owner view are small `--muted` links, two a row
-  (`.side-actions.is-small`), never keys: the whole block stays quiet. Only a bank to reconnect gets a key there.
+- Under them in the sidebar, Manage banks, Import files and Leave owner view are small `--muted` links, two a row
+  (`.side-actions.is-small`), never keys: the whole block stays quiet. Sync joins them only on the views without a
+  period bar. Only a bank to reconnect gets a key there.
 - Once payments are on screen, new ones on their way (the owner's first load after the copy kept on the device, or a
   sync) show as the logo's knob turning back and forth (`<Logo busy>`), never a spinner or a banner over
   the page, and no loader of its own floating over the page either (a circle under the period bar was dropped as
