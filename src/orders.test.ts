@@ -49,6 +49,16 @@ describe('orders by payment', () => {
     expect(found.get(paidToo.id)).toBe(bottle);
   });
 
+  it('finds a marketplace purchase paid to its seller (a BrickLink store the bank names)', () => {
+    const parts = order({shop: 'BrickLink', seller: "TOY BLOCK'S STORE", cents: 946, date: '2026-03-02'});
+    const paid = payment({description: "Toy Block's Store", amount: -9.46, date: '2026-03-02'});
+    const sameShop = order({shop: 'BrickLink', seller: 'Other Seller', cents: 500, date: '2026-03-02'});
+    const elsewhere = payment({description: 'Toy Shop', amount: -5, date: '2026-03-02'});
+    const found = ordersByPayment(toRows([paid, elsewhere], sorting), [parts, sameShop]);
+    expect(found.get(paid.id)).toBe(parts);
+    expect(found.has(elsewhere.id)).toBe(false);
+  });
+
   it('takes a price turned into euros when it is close', () => {
     const cable = order({shop: 'aliexpress', cents: 512, exact: false, date: '2026-05-10'});
     const paid = payment({description: 'AliExpress', amount: -5.29, date: '2026-05-10'});

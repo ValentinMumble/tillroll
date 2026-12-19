@@ -5,6 +5,8 @@ export interface ColiseeOrder {
   key?: string;
   site?: string;
   shop?: string;
+  /** The other side: a marketplace's seller, or a buyer. */
+  person?: string;
   side?: string;
   title?: string;
   photo?: string;
@@ -45,6 +47,7 @@ export function toShopOrders(orders: ColiseeOrder[]): ShopOrder[] {
         {
           key: order.key,
           shop: order.site === 'shop' && order.shop ? order.shop : order.site,
+          ...(order.site === 'shop' && order.side === 'purchase' && order.person ? {seller: order.person} : {}),
           side: order.side,
           title: shortened(order.title),
           photo: order.photo?.startsWith('https://') ? order.photo : '',

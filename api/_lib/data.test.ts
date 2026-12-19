@@ -177,9 +177,12 @@ it('gives payments and orders the shape their ids stand for', () => {
   expect({
     shape: SHAPE,
     payment: fromStored('bank:1', {date: '2026-03-14', amount: -4.2, description: 'Corner bakery', kind: 'card'}),
-    orders: toShopOrders([lamp, {...lamp, key: 'shop:2', site: 'shop', shop: 'example.com', stage: 'cancelled'}]),
+    orders: toShopOrders([
+      lamp,
+      {...lamp, key: 'shop:2', site: 'shop', shop: 'example.com', person: 'Example Seller', stage: 'cancelled'},
+    ]),
   }).toEqual({
-    shape: 1,
+    shape: 2,
     payment: {...bakery, source: 'statement'},
     orders: [
       {
@@ -195,6 +198,7 @@ it('gives payments and orders the shape their ids stand for', () => {
       {
         key: 'shop:2',
         shop: 'example.com',
+        seller: 'Example Seller',
         side: 'purchase',
         title: 'Desk lamp',
         photo: 'https://example.com/lamp.jpg',

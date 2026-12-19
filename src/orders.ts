@@ -63,6 +63,10 @@ const shopLetters = remembering(shop => {
   return short.length >= 4 ? short : letters(shop);
 });
 
+/** The names a payment can give an order's shop by: the shop's, or the seller's at a marketplace. */
+const namesOf = (order: ShopOrder) =>
+  [...new Set([order.shop, order.seller ?? ''].map(shopLetters))].filter(name => name.length >= 3);
+
 const DAY = 86_400_000;
 
 /** The most payments an order is split into. */
@@ -88,23 +92,26 @@ function partsOf(rows: Row[], cents: number) {
 export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
   const found = new Map<string, ShopOrder>();
   if (orders.length === 0) return found;
-  const shops = [...new Set(orders.map(order => shopLetters(order.shop)))].filter(shop => shop.length >= 3);
+  const shops = [...new Set(orders.flatMap(namesOf))];
   const shopsIn = remembering(name => shops.filter(shop => letters(name).includes(shop)));
   // The payments at each shop, in euros: not a bank payment that only topped up PayPal, nor a refund of a payment (money
   // in linked by hand to a payment, like a sale that pays back its purchase, has its own order).
   const atShop = new Map<string, {row: Row; at: number}[]>();
   for (const row of rows) {
     if (row.currency !== 'EUR' || row.viaPayPal || (row.refundOf && !row.refundOf.byHand)) continue;
+    // One entry a payment, whatever names it is found by, so an order known by two of them sees it once.
+    const entry = {row, at: Date.parse(row.date)};
     for (const shop of new Set([row.store, row.ownStore, row.description].flatMap(shopsIn))) {
       const list = atShop.get(shop) ?? [];
-      list.push({row, at: Date.parse(row.date)});
+      list.push(entry);
       atShop.set(shop, list);
     }
   }
   const pairs: {order: ShopOrder; row: Row; gap: number; part: boolean}[] = [];
   for (const order of orders) {
     const orderedAt = Date.parse(order.date);
-    for (const {row, at} of atShop.get(shopLetters(order.shop)) ?? []) {
+    const payments = new Set(namesOf(order).flatMap(name => atShop.get(name) ?? []));
+    for (const {row, at} of payments) {
       if ((order.side === 'purchase') !== row.amount < 0) continue;
       const gap = (at - orderedAt) / DAY;
       if (gap < -BEFORE || gap > AFTER) continue;
@@ -140,7 +147,7 @@ export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
   for (const order of orders) {
     if (used.has(order.key) || !order.exact) continue;
     const orderedAt = Date.parse(order.date);
-    const free = (atShop.get(shopLetters(order.shop)) ?? [])
+    const free = [...new Set(namesOf(order).flatMap(name => atShop.get(name) ?? []))]
       .filter(({row, at}) => {
         const gap = (at - orderedAt) / DAY;
         return gap >= -BEFORE && gap <= AFTER && !found.has(row.id) && (order.side === 'purchase') === row.amount < 0;

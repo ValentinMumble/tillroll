@@ -328,6 +328,11 @@ export interface ShopOrder {
   key: string;
   /** The shop's name, as a payment's store would say it: "amazon", "vinted", or a shop of its own. */
   shop: string;
+  /**
+   * The seller of a purchase at a shop that is a marketplace ("BRICK'S STORE" on BrickLink), who the bank often names
+   * instead of the shop.
+   */
+  seller?: string;
   side: 'purchase' | 'sale';
   title: string;
   /** Its first item's photo, or empty when Colisée has none. */
