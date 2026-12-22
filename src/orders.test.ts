@@ -49,6 +49,12 @@ describe('orders by payment', () => {
     expect(found.get(paidToo.id)).toBe(bottle);
   });
 
+  it('finds a shop the bank names without its first word ("Boutique Example Fly" is "Example Fly")', () => {
+    const antenna = order({shop: 'Boutique Example Fly', cents: 1096, date: '2026-03-02'});
+    const paid = payment({description: 'Example Fly', amount: -10.96, date: '2026-03-02', pending: true});
+    expect(ordersByPayment(toRows([paid], sorting), [antenna]).get(paid.id)).toBe(antenna);
+  });
+
   it('finds a marketplace purchase paid to its seller (a BrickLink store the bank names)', () => {
     const parts = order({shop: 'BrickLink', seller: "TOY BLOCK'S STORE", cents: 946, date: '2026-03-02'});
     const paid = payment({description: "Toy Block's Store", amount: -9.46, date: '2026-03-02'});

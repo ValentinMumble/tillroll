@@ -57,9 +57,12 @@ const letters = remembering(text => plain(text).replace(/[^a-z0-9]/g, ''));
 /** Words that end a shop's name on its orders but are often left out by the bank ("momox shop" is paid to "Momox"). */
 const SHOP_ENDING = /(?:[\s.-]+(?:shop|store|france|fr|eu))+$/;
 
-/** An order's shop as letters, without such an ending unless too little is left to find it by. */
+/** Words that start a shop's name on its orders and the bank leaves out ("Boutique FPV FLY" is paid to "Fpv Fly"). */
+const SHOP_START = /^(?:(?:la|le|the)\s+)?(?:boutique|shop|store|magasin)\s+/;
+
+/** An order's shop as letters, without such a start or ending unless too little is left to find it by. */
 const shopLetters = remembering(shop => {
-  const short = letters(plain(shop).trim().replace(SHOP_ENDING, ''));
+  const short = letters(plain(shop).trim().replace(SHOP_START, '').replace(SHOP_ENDING, ''));
   return short.length >= 4 ? short : letters(shop);
 });
 
