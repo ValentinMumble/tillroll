@@ -11,10 +11,22 @@ export const SESSIONS = 'tillroll:sessions';
 export const TRANSACTIONS = 'tillroll:transactions';
 /** A random id, new each time a booked transaction changes: the page reads them again only then (see data.ts). */
 export const TRANSACTIONS_VERSION = 'tillroll:transactions-version';
+/**
+ * The last changes to the booked transactions, the latest last, each the version it made and the ids it wrote: a page
+ * a few versions behind is sent those payments, not all of them.
+ */
+export const TRANSACTIONS_CHANGES = 'tillroll:transactions-changes';
 /** Colisée's orders: the owner's other app keeps them on the same store (read only, see orders.ts). */
 export const COLISEE_ORDERS = 'colisee:orders';
-/** How many times Colisée changed its orders (the field `orders`). */
+/**
+ * How many times Colisée changed its orders (the field `orders`), how many of those changes COLISEE_CHANGES names
+ * (`logged`), and the version COLISEE_PACKED holds (`packed`).
+ */
 export const COLISEE_VERSIONS = 'colisee:versions';
+/** The order keys each of Colisée's last changes wrote or removed, the latest last, or "many". */
+export const COLISEE_CHANGES = 'colisee:orders-changes';
+/** All of Colisée's orders compressed, as they were at some version: a third of the size. */
+export const COLISEE_PACKED = 'colisee:orders-packed';
 /**
  * Pending transactions from the last sync of each bank ({ "<bank>|<country>": [...] }): they have no lasting id, so
  * each sync replaces its bank's.
@@ -108,6 +120,9 @@ export function fromStored(id: string, stored: StoredTransaction): Transaction {
   return {id, ...USUAL, ...stored};
 }
 
+/** How many changes TRANSACTIONS_CHANGES keeps: a page further behind is sent all the payments. */
+const CHANGES_KEPT = 100;
+
 /** Whether two transactions are stored the same (a value left undefined is not stored). */
 const storedSame = (first: StoredTransaction, second: StoredTransaction) =>
   isDeepStrictEqual(JSON.parse(JSON.stringify(first)), JSON.parse(JSON.stringify(second)));
@@ -127,10 +142,13 @@ export async function saveTransactions(transactions: Transaction[]) {
       return !before || !storedSame(toStored(fromStored(transaction.id, before)), toStored(transaction));
     });
     if (changed.length === 0) continue;
+    const version = randomUUID();
     await store
       .multi()
       .hset(TRANSACTIONS, Object.fromEntries(changed.map(transaction => [transaction.id, toStored(transaction)])))
-      .set(TRANSACTIONS_VERSION, randomUUID())
+      .set(TRANSACTIONS_VERSION, version)
+      .rpush(TRANSACTIONS_CHANGES, [version, ...changed.map(transaction => transaction.id)])
+      .ltrim(TRANSACTIONS_CHANGES, -CHANGES_KEPT, -1)
       .exec();
   }
 }

@@ -1,3 +1,4 @@
+import {gzipSync} from 'node:zlib';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import type {OwnerData} from '../../src/api';
 import {wholeOwnerData} from '../../src/ownerAnswer';
@@ -7,9 +8,13 @@ import type {Transaction} from '../../src/types';
 const hashes: Record<string, Record<string, unknown>> = {};
 const values: Record<string, unknown> = {};
 const heavy: string[] = [];
+/** The small lists read. */
+const lists: string[] = [];
+const logs: Record<string, unknown[]> = {};
 const copy = <Value>(value: Value): Value => JSON.parse(JSON.stringify(value));
 const note = (key: string) => {
   if (['tillroll:transactions', 'colisee:orders'].includes(key)) heavy.push(key);
+  else if (!['tillroll:sessions', 'tillroll:balances', 'colisee:versions'].includes(key)) lists.push(key);
 };
 
 vi.mock('@upstash/redis', () => {
@@ -22,13 +27,26 @@ vi.mock('@upstash/redis', () => {
       note(key);
       return copy(Object.values(hashes[key] ?? {}));
     };
-    hget = async (key: string, field: string) => hashes[key]?.[field] ?? null;
     hmget = async (key: string, ...fields: string[]) =>
       copy(Object.fromEntries(fields.map(field => [field, hashes[key]?.[field] ?? null])));
     hset = async (key: string, entries: Record<string, unknown>) => {
       hashes[key] = {...hashes[key], ...copy(entries)};
     };
-    smembers = async () => [];
+    smembers = async (key: string) => {
+      note(key);
+      return [];
+    };
+    lrange = async (key: string, start: number, end: number) =>
+      copy((logs[key] ?? []).slice(start, end === -1 ? undefined : end + 1));
+    rpush = async (key: string, entry: unknown) => {
+      (logs[key] ??= []).push(copy(entry));
+    };
+    ltrim = async (key: string, start: number) => {
+      logs[key] = (logs[key] ?? []).slice(start);
+    };
+    /** The digests script (see DIGESTS): what matters is that they change with the content, not in which order. */
+    evalRo = async (_script: string, keys: string[]) =>
+      keys.map(key => `d${JSON.stringify(Object.entries(hashes[key] ?? {}).sort())}${JSON.stringify(values[key])}`);
     get = async (key: string) => values[key] ?? null;
     set = async (key: string, value: unknown, options?: {nx?: boolean}) => {
       if (!options?.nx || !(key in values)) values[key] = value;
@@ -36,7 +54,7 @@ vi.mock('@upstash/redis', () => {
     multi = () => {
       const steps: (() => Promise<unknown>)[] = [];
       const add =
-        (name: 'get' | 'set' | 'hget' | 'hgetall' | 'hvals' | 'hset') =>
+        (name: 'get' | 'set' | 'hgetall' | 'hvals' | 'hset' | 'lrange' | 'rpush' | 'ltrim') =>
         (...given: unknown[]) => {
           steps.push(() => (this[name] as (...all: unknown[]) => Promise<unknown>)(...given));
           return transaction;
@@ -44,10 +62,12 @@ vi.mock('@upstash/redis', () => {
       const transaction = {
         get: add('get'),
         set: add('set'),
-        hget: add('hget'),
         hgetall: add('hgetall'),
         hvals: add('hvals'),
         hset: add('hset'),
+        lrange: add('lrange'),
+        rpush: add('rpush'),
+        ltrim: add('ltrim'),
         exec: async () => {
           const answers: unknown[] = [];
           for (const step of steps) answers.push(await step());
@@ -93,14 +113,27 @@ const lamp = {
 /** Loads the data as the page does: it says what it has, and completes the answer with it. */
 const load = async (held: OwnerData | null) => {
   heavy.length = 0;
-  return wholeOwnerData(copy(await ownerData(held?.parts)) as never, held);
+  lists.length = 0;
+  return wholeOwnerData(copy(await ownerData({...held?.parts, changes: true})) as never, held);
+};
+
+/** Changes an order as Colisée does, naming it in its log (or not, as an older deployment); null removes it. */
+const writeOrder = (key: string, order: object | null, named = true) => {
+  if (order) hashes['colisee:orders'][key] = copy(order);
+  else delete hashes['colisee:orders'][key];
+  const versions = hashes['colisee:versions'] as Record<string, number>;
+  versions.orders += 1;
+  if (!named) return;
+  versions.logged += 1;
+  (logs['colisee:orders-changes'] ??= []).push([key]);
 };
 
 beforeEach(async () => {
   for (const key of Object.keys(hashes)) delete hashes[key];
   for (const key of Object.keys(values)) delete values[key];
+  for (const key of Object.keys(logs)) delete logs[key];
   hashes['colisee:orders'] = {'shop:1': lamp};
-  hashes['colisee:versions'] = {orders: 7};
+  hashes['colisee:versions'] = {orders: 7, logged: 4};
   values['tillroll:pending-by-bank'] = {'Bank|FR': [waiting]};
   await saveTransactions([bakery]);
 });
@@ -115,20 +148,80 @@ describe('the parts the page has', () => {
     expect(second).toEqual(first);
   });
 
-  it('come again when they change, each on its own', async () => {
+  it('bring only the payments and the orders that changed', async () => {
     const first = await load(null);
-    await saveTransactions([{...bakery, id: 'bank:2'}]);
+    await saveTransactions([
+      {...bakery, id: 'bank:0'},
+      {...bakery, amount: -5},
+    ]);
     const second = await load(first);
-    expect(heavy).toEqual(['tillroll:transactions']);
-    expect(second.transactions.map(item => item.id)).toEqual(['bank:1', 'bank:2', 'bank:9']);
+    expect(heavy).toEqual([]);
+    expect(second.transactions.map(item => [item.id, item.amount])).toEqual([
+      ['bank:0', -4.2],
+      ['bank:1', -5],
+      ['bank:9', -4.2],
+    ]);
     expect(second.version).not.toBe(first.version);
 
-    hashes['colisee:orders']['shop:2'] = {...lamp, key: 'shop:2'};
-    hashes['colisee:versions'].orders = 8;
+    writeOrder('shop:0', {...lamp, key: 'shop:0'});
+    writeOrder('shop:2', {...lamp, key: 'shop:2'});
     const third = await load(second);
-    expect(heavy).toEqual(['colisee:orders']);
-    expect(third.orders?.map(order => order.key)).toEqual(['shop:1', 'shop:2']);
+    expect(heavy).toEqual([]);
+    expect(third.orders?.map(order => order.key)).toEqual(['shop:0', 'shop:1', 'shop:2']);
     expect(third).toEqual(await load(null));
+
+    // Taken off, or left with no price: a payment has no use for either.
+    writeOrder('shop:0', null);
+    writeOrder('shop:2', {...lamp, key: 'shop:2', price: 0});
+    const fourth = await load(third);
+    expect(heavy).toEqual([]);
+    expect(fourth.orders?.map(order => order.key)).toEqual(['shop:1']);
+    expect(fourth).toEqual(await load(null));
+  });
+
+  it('come whole when the logs do not say what changed', async () => {
+    const first = await load(null);
+    hashes['tillroll:transactions']['bank:2'] = {date: '2026-03-14', amount: -1, description: 'Kiosk', kind: 'card'};
+    values[TRANSACTIONS_VERSION] = 'written without the log';
+    writeOrder('shop:2', {...lamp, key: 'shop:2'}, false);
+    const second = await load(first);
+    expect(heavy.sort()).toEqual(['colisee:orders', 'tillroll:transactions']);
+    expect(second).toEqual(await load(null));
+    expect(second.booked).toBe(2);
+    expect(second.orders).toHaveLength(2);
+  });
+
+  it("start from Colisée's compressed copy, with the orders changed since", async () => {
+    const packed = gzipSync(JSON.stringify(hashes['colisee:orders'])).toString('base64');
+    values['colisee:orders-packed'] = {version: 7, logged: 4, orders: packed};
+    hashes['colisee:versions'].packed = 7;
+    writeOrder('shop:2', {...lamp, key: 'shop:2'});
+    const first = await load(null);
+    expect(heavy).toEqual(['tillroll:transactions']);
+    expect(first.orders?.map(order => order.key)).toEqual(['shop:1', 'shop:2']);
+    expect(first.parts?.orders).toBe('3.8.5');
+  });
+
+  it('bring only the small lists that changed', async () => {
+    hashes['tillroll:labels'] = {'bank:1': ['Bread']};
+    const first = await load(null);
+    expect(lists.length).toBeGreaterThan(15);
+    hashes['tillroll:budgets'] = {groceries: 300};
+    const second = await load(first);
+    expect(lists).toEqual(['tillroll:budgets']);
+    expect(second.labels).toEqual({'bank:1': ['Bread']});
+    expect(second).toEqual(await load(null));
+  });
+
+  it('are never left out for a page from before, though it gives the digests back', async () => {
+    hashes['tillroll:labels'] = {'bank:1': ['Bread']};
+    const first = await load(null);
+    await saveTransactions([{...bakery, id: 'bank:2'}]);
+    writeOrder('shop:2', {...lamp, key: 'shop:2'});
+    const answer = await ownerData(first.parts);
+    expect(answer).toMatchObject({labels: {'bank:1': ['Bread']}, budgets: {}, booked: 2});
+    expect(answer.orders).toHaveLength(2);
+    expect(answer).not.toHaveProperty('changedPayments');
   });
 
   it('keep up with the pending payments and the rest, which always come', async () => {
@@ -171,7 +264,7 @@ describe('saving payments', () => {
   });
 });
 
-// This fails when the page gets a payment or an order another way than before: raise SHAPE in data.ts with it, or the
+// This fails when the page gets a payment or an order another way than before: raise its SHAPE in data.ts with it, or the
 // pages that have them already keep the old ones.
 it('gives payments and orders the shape their ids stand for', () => {
   expect({
@@ -190,7 +283,7 @@ it('gives payments and orders the shape their ids stand for', () => {
       },
     ]),
   }).toEqual({
-    shape: 3,
+    shape: {payments: 3, orders: 3},
     payment: {...bakery, source: 'statement'},
     orders: [
       {

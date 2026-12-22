@@ -299,6 +299,8 @@ owner sends them with `PUT /api/sorting?part=grants`.
   the usual values: euros, booked, from a statement), the pending ones from the last sync, and the owner's choices
   saved by `sorting`. `data` also reads Colisée's `colisee:orders`
   (read only, `_lib/orders.ts`), and `src/orders.ts` matches them to payments.
+  A page says what it has, and `_lib/data.ts` reads only what changed since: the payments and orders the change logs
+  name, and the small lists whose digest (made in Redis) differs.
 - `src/`: the React page. `importFiles.ts` tells imported files apart, `files.ts` finds the missing ones, `statement.ts` reads the banks', `stores.ts` and `categories.ts` name and sort the
   payments, `rows.ts` turns them into rows (moves between one's own accounts and refunds paired), `report.ts` builds
   the totals, the chart series and the insights, `sample.ts` makes the sample data. `useData.ts` holds the data and

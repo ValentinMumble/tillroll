@@ -75,6 +75,16 @@ export function signOut() {
   return request<{ok: true}>('/api/logout', {method: 'POST', body: '{}'});
 }
 
+/** The ids of the booked payments and of the orders, and a digest of each of the small lists. */
+export interface OwnerParts {
+  payments?: string;
+  orders?: string;
+  lists?: Record<string, string>;
+}
+
+/** What to tell the server the page has; `changes`: this page reads an answer with only what changed. */
+const partsOf = (held: OwnerData | null) => ({...held?.parts, changes: true});
+
 export interface OwnerData {
   transactions: Transaction[];
   rules: Rules;
@@ -112,13 +122,13 @@ export interface OwnerData {
   version?: string;
   /** How many of the transactions are booked: they come first, the pending ones after. */
   booked?: number;
-  /** The ids of the booked payments and of the orders, to not be sent them again (see Parts in api/_lib/data.ts). */
-  parts?: {payments?: string; orders?: string};
+  /** What the page has of all that, to not be sent it again (see Parts in api/_lib/data.ts). */
+  parts?: OwnerParts;
 }
 
 /** Owner only, like every call below. `held`, the data the page has, completes the answer: what it has is not sent. */
 export async function fetchOwnerData(held: OwnerData | null) {
-  const query = new URLSearchParams(Object.entries(held?.parts ?? {}).filter(([, id]) => id));
+  const query = new URLSearchParams({has: JSON.stringify(partsOf(held))});
   return wholeOwnerData(await request<OwnerAnswer>(`/api/data?${query}`), held);
 }
 
@@ -153,7 +163,7 @@ export interface SyncResult {
 export async function syncBank(due: boolean, version: string | undefined, held: OwnerData | null): Promise<SyncResult> {
   const {data, ...result} = await request<Omit<SyncResult, 'data'> & {data?: OwnerAnswer}>('/api/sync', {
     method: 'POST',
-    body: JSON.stringify({due, version, has: held?.parts}),
+    body: JSON.stringify({due, version, has: partsOf(held)}),
   });
   return data ? {...result, data: wholeOwnerData(data, held)} : result;
 }
