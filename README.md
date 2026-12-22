@@ -112,7 +112,8 @@ Each one is matched with the payment it gives back (the latest one at that store
 amount first), and that payment then costs what is left, in its own week and month: a flight refunded in April makes
 March cheaper, not April. Payments shows "refund of 12 Mar" on the refund and "refunded" on the payment. A refund with
 no payment found lowers the spending of the week it came in. Money in that paid for a sale Colisée knows is a sale,
-never a refund of something bought at the same marketplace.
+never a refund of something bought at the same marketplace. A refund Colisée knows of an order (one item sent back)
+finds its money in by amount and day, even named after you, and gives back that part of the order's payment.
 
 **Paybacks** are money in that pays a payment back (a friend's share, something sold later): link it by hand from the
 money in's sheet, or tick both in Payments and press Link as payback, and the payment costs that much less in its own

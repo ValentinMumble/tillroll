@@ -271,6 +271,48 @@ describe('day totals', () => {
   });
 });
 
+describe('refunds Colisée knows of an order', () => {
+  const sorting = {
+    rules: {},
+    categories: categoriesFrom([]),
+    merges: {},
+    labels: {},
+    paymentCategories: {},
+    me: ['Valentin Dijkstra'],
+  };
+  const order = {
+    key: 'amazon:1',
+    shop: 'amazon',
+    side: 'purchase' as const,
+    title: 'Desk lamp + 2 more',
+    photo: '',
+    cents: 4000,
+    exact: true,
+    date: '2026-03-02',
+    refunds: [{date: '2026-03-06', cents: 1500}],
+  };
+
+  it('give back a part of the card payment, even named after the card holder', () => {
+    const paid = payment({description: 'Amzn Mktp Fr*ab12cd34e', amount: -40, date: '2026-03-02'});
+    const refund = payment({description: 'Valentin Jan Dijkstra', kind: 'income', amount: 15, date: '2026-03-07'});
+    const rows = toRows([paid, refund], {...sorting, orders: [order]});
+    const row = (transaction: Transaction) => rows.find(item => item.id === transaction.id) as Row;
+    expect(row(refund).refundOf).toMatchObject({id: paid.id, byHand: false});
+    expect(row(paid).spend).toBeCloseTo(25);
+  });
+
+  it('leave money in of another amount, at another bank or long after', () => {
+    const paid = payment({description: 'Amzn Mktp Fr*ab12cd34e', amount: -40, date: '2026-03-02'});
+    const credits = [
+      payment({description: 'Valentin Jan Dijkstra', kind: 'income', amount: 16, date: '2026-03-07'}),
+      payment({description: 'Valentin Dijkstra', kind: 'transfer', amount: 15, date: '2026-03-07', bank: 'Other'}),
+      payment({description: 'Valentin Jan Dijkstra', kind: 'income', amount: 15, date: '2026-03-20'}),
+    ];
+    const rows = toRows([paid, ...credits], {...sorting, orders: [order]});
+    expect(credits.map(credit => rows.find(item => item.id === credit.id)?.refundOf)).toEqual([null, null, null]);
+  });
+});
+
 describe('card refunds named after the holder', () => {
   const sorting = {
     rules: {},

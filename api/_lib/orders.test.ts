@@ -37,4 +37,17 @@ describe('shop orders', () => {
     expect(sold.seller).toBeUndefined();
     expect(site.seller).toBeUndefined();
   });
+
+  it('keeps the refunds of an order in euros, on their day', () => {
+    const refunds = [
+      {at: '2026-03-05T22:18:00.000Z', amount: 400, what: 'Plate 2 x 4'},
+      {at: '2026-03-06T10:00:00.000Z'},
+    ];
+    const [euros, pounds] = toShopOrders([
+      {...bought, side: 'purchase', refunds},
+      {...bought, key: 'shop:example.com/2', side: 'purchase', currency: 'GBP', euros: 1100, refunds},
+    ]);
+    expect(euros.refunds).toEqual([{date: '2026-03-05', cents: 400}]);
+    expect(pounds.refunds).toBeUndefined();
+  });
 });

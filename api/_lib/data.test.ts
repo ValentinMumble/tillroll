@@ -179,10 +179,18 @@ it('gives payments and orders the shape their ids stand for', () => {
     payment: fromStored('bank:1', {date: '2026-03-14', amount: -4.2, description: 'Corner bakery', kind: 'card'}),
     orders: toShopOrders([
       lamp,
-      {...lamp, key: 'shop:2', site: 'shop', shop: 'example.com', person: 'Example Seller', stage: 'cancelled'},
+      {
+        ...lamp,
+        key: 'shop:2',
+        site: 'shop',
+        shop: 'example.com',
+        person: 'Example Seller',
+        stage: 'cancelled',
+        refunds: [{at: '2026-03-12T09:00:00.000Z', amount: 1999, what: 'Desk lamp'}],
+      },
     ]),
   }).toEqual({
-    shape: 2,
+    shape: 3,
     payment: {...bakery, source: 'statement'},
     orders: [
       {
@@ -206,6 +214,7 @@ it('gives payments and orders the shape their ids stand for', () => {
         exact: true,
         date: '2026-03-10',
         cancelled: true,
+        refunds: [{date: '2026-03-12', cents: 1999}],
       },
     ],
   });

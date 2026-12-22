@@ -345,4 +345,6 @@ export interface ShopOrder {
   date: string;
   /** Cancelled or sent back: its money should come back. */
   cancelled?: boolean;
+  /** What the shop gave back of it (an item sent back), each on its day, in euro cents. */
+  refunds?: {date: string; cents: number}[];
 }

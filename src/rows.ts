@@ -440,6 +440,48 @@ function linkPaybacks(rows: Row[], paybacks: Paybacks) {
   }
 }
 
+/** The bank shows a refund Colisée knows of an order at most this many days after the shop gave it. */
+const ORDER_REFUND_DAYS = 10;
+
+/**
+ * The refunds Colisée knows of an order (an item sent back from a larger order): money in of that amount, at the bank
+ * that paid the order, from the day before the shop gave it to 10 days after, gives back that payment, whatever the
+ * bank calls it (Revolut names a card refund after the card holder, as money from oneself). It can be a part of the
+ * payment: that payment then costs what is left. Money in linked by hand, or with a category picked for it other than
+ * a move between one's accounts, is left to that.
+ */
+function matchOrderRefunds(rows: Row[], purchases: ShopOrder[]) {
+  if (purchases.length === 0) return;
+  const byId = new Map(rows.map(row => [row.id, row]));
+  for (const [id, order] of ordersByPayment(rows, purchases)) {
+    const payment = byId.get(id);
+    if (!payment || payment.amount >= 0 || payment.currency !== 'EUR') continue;
+    for (const refund of order.refunds ?? []) {
+      const credit = rows.find(
+        row =>
+          row.source === 'bank' &&
+          row.amount > 0 &&
+          !row.refundOf &&
+          !(row.ownCategory && row.category !== 'own') &&
+          bankOf(row) === bankOf(payment) &&
+          row.currency === 'EUR' &&
+          cents(row.amount) === refund.cents &&
+          row.date >= addDays(refund.date, -1) &&
+          row.date <= addDays(refund.date, ORDER_REFUND_DAYS),
+      );
+      if (!credit || credit.amount - (-payment.amount - payment.refunded) > 0.005) continue;
+      payment.refunded += credit.amount;
+      credit.refund = true;
+      credit.refundOf = paidPayment(payment, false);
+      if (!credit.ownCategory || credit.category === 'own') {
+        credit.category = payment.category;
+        credit.basis = 'picked';
+        credit.ownCategory = false;
+      }
+    }
+  }
+}
+
 /** A card refund named after the card holder is matched with a card payment this many days before it at most. */
 const HOLDER_REFUND_DAYS = 120;
 
@@ -648,6 +690,10 @@ export function toRows(
   linkOwnTransfers(rows);
   linkPayPal(rows);
   linkPaybacks(rows, paybacks);
+  matchOrderRefunds(
+    rows,
+    orders.filter(order => order.side === 'purchase' && order.refunds),
+  );
   matchHolderRefunds(rows, me);
   const sales = orders.filter(order => order.side === 'sale' && !order.cancelled);
   matchRefunds(rows, categories, new Set(ordersByPayment(rows, sales).keys()));

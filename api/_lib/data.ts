@@ -67,7 +67,7 @@ export interface Parts {
 }
 
 /** Goes into the parts' ids: raise it when what the page gets of a payment or an order changes, so it reads them again. */
-export const SHAPE = 2;
+export const SHAPE = 3;
 
 const partId = (version: unknown) => (version === null || version === undefined ? undefined : `${SHAPE}.${version}`);
 

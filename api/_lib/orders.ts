@@ -15,6 +15,8 @@ export interface ColiseeOrder {
   euros?: number;
   createdAt?: string;
   stage?: string;
+  /** What the shop gave back (an item sent back), in cents of the order's currency. */
+  refunds?: {at?: string; amount?: number; what?: string}[];
 }
 
 /** A title's length at most, its "+ 2 more" (the order's other items) apart. */
@@ -33,6 +35,14 @@ export function toShopOrders(orders: ColiseeOrder[]): ShopOrder[] {
     .flatMap(order => {
       const exact = (order.currency ?? 'EUR') === 'EUR';
       const cents = exact ? order.price : order.euros;
+      // Only in euros: a refund in another currency has no rate of its day here.
+      const refunds = exact
+        ? (order.refunds ?? []).flatMap(({at, amount}) =>
+            typeof at === 'string' && typeof amount === 'number' && amount > 0
+              ? [{date: at.slice(0, 10), cents: amount}]
+              : [],
+          )
+        : [];
       if (
         !order.key ||
         !order.site ||
@@ -55,6 +65,7 @@ export function toShopOrders(orders: ColiseeOrder[]): ShopOrder[] {
           exact,
           date: order.createdAt.slice(0, 10),
           ...(order.stage === 'cancelled' ? {cancelled: true} : {}),
+          ...(refunds.length > 0 ? {refunds} : {}),
         } satisfies ShopOrder,
       ];
     })
