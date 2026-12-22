@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 
 /** Bars in a column. */
 const BARS = 11;
@@ -33,6 +33,12 @@ function stepOf({lit, peak, floated}: Level, hit: number): Level {
   return {lit: next, peak: floated < HOLD ? peak : peak - 1, floated: floated + 1};
 }
 
+/** One step to its figure once the sync is over: a bar up or down, its top light coming down with it. */
+function settledStepOf({lit, peak}: Level, target: number): Level {
+  const next = lit + Math.sign(target - lit);
+  return {lit: next, peak: Math.max(next, peak - 1), floated: 0};
+}
+
 /** Up to this much more or less. */
 const about = (spread: number) => (Math.random() * 2 - 1) * spread;
 
@@ -47,23 +53,38 @@ function hitsAt(eighth: number) {
   return [hit + side, hit - side];
 }
 
-/** The two columns' levels while a sync runs, as a song's left and right; null at rest, or with Reduce Motion. */
-function useDance(isSyncing: boolean) {
+/**
+ * The two columns' levels while a sync runs, as a song's left and right: they start from their figures, and go back to
+ * them bar by bar once it is over. Null at rest, or with Reduce Motion.
+ */
+function useDance(isSyncing: boolean, figures: number[]) {
   const [levels, setLevels] = useState<Level[] | null>(null);
+  const current = useRef<Level[] | null>(null);
+  // As they are now: the sync may change them just before it ends.
+  const latest = useRef(figures);
   useEffect(() => {
-    if (!isSyncing || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let current: Level[] = [0, 0].map(lit => ({lit, peak: lit, floated: 0}));
+    latest.current = figures;
+  });
+  useEffect(() => {
+    // At rest already: nothing to bring back.
+    if (!isSyncing && !current.current) return;
+    if (isSyncing && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let steps = 0;
     const timer = window.setInterval(() => {
-      const hits = steps % EIGHTH === 0 ? hitsAt(steps / EIGHTH) : [0, 0];
-      steps += 1;
-      current = current.map((level, index) => stepOf(level, hits[index]));
-      setLevels(current);
+      const before = current.current ?? latest.current.map(lit => ({lit, peak: lit, floated: 0}));
+      if (isSyncing) {
+        const hits = steps % EIGHTH === 0 ? hitsAt(steps / EIGHTH) : [0, 0];
+        steps += 1;
+        current.current = before.map((level, index) => stepOf(level, hits[index]));
+      } else if (before.every(({lit, peak}, index) => lit === latest.current[index] && peak === lit)) {
+        current.current = null;
+        window.clearInterval(timer);
+      } else {
+        current.current = before.map((level, index) => settledStepOf(level, latest.current[index]));
+      }
+      setLevels(current.current);
     }, STEP);
-    return () => {
-      window.clearInterval(timer);
-      setLevels(null);
-    };
+    return () => window.clearInterval(timer);
   }, [isSyncing]);
   return levels;
 }
@@ -72,15 +93,13 @@ function useDance(isSyncing: boolean) {
  * What came in and what was spent as a tape machine's two level columns, beside the receipt's large number: on one
  * scale, the higher of the two lights its whole column, so the step between them is what was kept (or overspent). The
  * amounts are in the figures under it, so a screen reader skips it. While a sync runs, they move like a song's
- * left and right, each pushing up a light that floats a moment over it, then settle on the figures.
+ * left and right, each pushing up a light that floats a moment over it, then go bar by bar to the figures.
  */
 export function LevelMeter({moneyIn, spent, isSyncing}: {moneyIn: number; spent: number; isSyncing: boolean}) {
   const top = Math.max(moneyIn, spent, 1);
-  const dance = useDance(isSyncing);
-  const columns = [
-    {name: 'In', lit: barsFor(moneyIn, top), peak: 0, ...dance?.[0]},
-    {name: 'Out', lit: barsFor(spent, top), peak: 0, ...dance?.[1]},
-  ];
+  const figures = [barsFor(moneyIn, top), barsFor(spent, top)];
+  const dance = useDance(isSyncing, figures);
+  const columns = ['In', 'Out'].map((name, index) => ({name, lit: figures[index], peak: 0, ...dance?.[index]}));
   return (
     <span className="level-meter" aria-hidden="true">
       <span className="readout-window level-window">
