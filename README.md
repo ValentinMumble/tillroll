@@ -38,7 +38,7 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 
 - **Overview**: what you kept, as a till roll of money in, spent (day by day against the month before, past months
   too), savings and what stayed in the bank, with a level meter of what came in and went out and two tape reels with
-  their counters (how much of a usual month is spent, how far the month is), then what to put aside (the income tax when pay takes none, and the savings
+  their counters (how much of a usual month is spent, how far the month is), then what to put aside (the income tax when the month before's pay took none, as a month lives on the pay of the month before, and the savings
   goal on top), each ticked once savings cover it; the balances; the chart (spending, with what went to savings beside
   it), the categories as knobs (a tap opens the group in Categories), the top stores, the budgets, the latest payments (each with its category to change, new
   ones sliding in as a sync brings them, and a "new payments" button to reach them when they are off the screen) and a

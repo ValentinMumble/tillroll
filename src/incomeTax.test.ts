@@ -71,16 +71,19 @@ describe('yearEstimate', () => {
     const taxFor = taxPutAsideBy(payslips);
     const perMonth = yearEstimate(payslips.slice(0, 12))?.perMonth ?? 0;
     expect(perMonth).toBeGreaterThan(0);
+    // A month goes by the payslip before it: January lives on December's untaxed pay, February on January's taxed one.
     expect(taxFor('2026-11')).toBeCloseTo(perMonth);
-    expect(taxFor('2026-09')).toBe(0);
-    expect(taxFor('2027-01')).toBe(0);
+    expect(taxFor('2027-01')).toBeCloseTo(perMonth);
+    expect(taxFor('2026-10')).toBe(0);
+    expect(taxFor('2027-02')).toBe(0);
   });
 
   it('puts nothing aside from the first payslip that takes tax again', () => {
     const before = [payslip('2026-11', 12), payslip('2026-12', 0), payslip('2027-01', 0)];
     expect(taxPutAsideBy(before)('2027-02')).toBeGreaterThan(0);
     const after = taxPutAsideBy([...before, payslip('2027-02', 12)]);
-    expect([after('2027-02'), after('2027-03')]).toEqual([0, 0]);
+    expect(after('2027-02')).toBeGreaterThan(0);
+    expect([after('2027-03'), after('2027-04')]).toEqual([0, 0]);
   });
 
   it('keeps it on the untaxed months of a year once pay takes tax again in that year', () => {
@@ -92,17 +95,17 @@ describe('yearEstimate', () => {
     const taxFor = taxPutAsideBy(payslips);
     const toPay = yearEstimate(payslips)?.toPay ?? 0;
     expect(toPay).toBeGreaterThan(0);
-    expect(['05', '06', '07'].map(month => taxFor(`2026-${month}`))).toEqual([toPay / 3, toPay / 3, toPay / 3]);
-    expect(['04', '08', '09', '10', '12'].map(month => taxFor(`2026-${month}`))).toEqual([0, 0, 0, 0, 0]);
+    expect(['06', '07', '08'].map(month => taxFor(`2026-${month}`))).toEqual([toPay / 3, toPay / 3, toPay / 3]);
+    expect(['05', '09', '10', '11', '12'].map(month => taxFor(`2026-${month}`))).toEqual([0, 0, 0, 0, 0]);
   });
 
   it('asks nothing of the months to come that a rate typed from impots.gouv.fr will tax', () => {
     const taxFor = taxPutAsideBy([payslip('2026-12', 12), payslip('2027-01', 0)], {rate: 8, set: '2026-12-05'});
-    expect(taxFor('2027-01')).toBeGreaterThan(0);
-    expect(taxFor('2027-02')).toBe(0);
+    expect(taxFor('2027-02')).toBeGreaterThan(0);
+    expect(taxFor('2027-03')).toBe(0);
   });
 
   it('asks nothing before pay was ever taxed', () => {
-    expect(taxPutAsideBy([payslip('2026-01', 0), payslip('2026-02', 0)])('2026-02')).toBe(0);
+    expect(taxPutAsideBy([payslip('2026-01', 0), payslip('2026-02', 0)])('2026-03')).toBe(0);
   });
 });

@@ -230,12 +230,14 @@ export function taxPutAside(estimate: ReturnType<typeof yearEstimate>, month: st
 
 /**
  * The income tax each month puts aside (see taxPutAside), each from its own year's estimate on the payslips to the end
- * of that year.
+ * of that year. A month lives on the pay of the payslip before it (paid at the end of that month), so it goes by that
+ * payslip: the month after the first one that takes tax again puts nothing aside.
  */
 export function taxPutAsideBy(payslips: Payslip[], rateNow: TaxRate | null = null) {
   const byYear = new Map<string, ReturnType<typeof yearEstimate>>();
   return (month: string) => {
-    const year = month.slice(0, 4);
+    const paid = shiftPeriod(month, 'month', -1);
+    const year = paid.slice(0, 4);
     if (!byYear.has(year)) {
       byYear.set(
         year,
@@ -245,7 +247,7 @@ export function taxPutAsideBy(payslips: Payslip[], rateNow: TaxRate | null = nul
         ),
       );
     }
-    return taxPutAside(byYear.get(year) ?? null, month);
+    return taxPutAside(byYear.get(year) ?? null, paid);
   };
 }
 

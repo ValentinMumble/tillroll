@@ -1,7 +1,7 @@
 import {useMemo} from 'react';
 import {taxPutAsideBy} from '../career';
 import type {Categories} from '../categories';
-import type {Grain} from '../periods';
+import {type Grain, shiftPeriod} from '../periods';
 import type {Report} from '../report';
 import type {Row} from '../rows';
 import type {Tab} from '../tabs';
@@ -126,7 +126,10 @@ export function Overview({
   const putAside = grain === 'month' ? taxFor(period) : 0;
   // The lines the receipt's money list can have in a period of this length: it keeps room for them all (see Summary).
   const hasGoal = grain === 'month' && Object.values(savingsGoals).some(goal => goal > 0);
-  const hasTax = useMemo(() => Object.values(payslips).some(payslip => taxFor(payslip.month) > 0), [payslips, taxFor]);
+  const hasTax = useMemo(
+    () => Object.values(payslips).some(payslip => taxFor(shiftPeriod(payslip.month, 'month', 1)) > 0),
+    [payslips, taxFor],
+  );
   const targets = Number(hasGoal) + Number(grain === 'month' && hasTax);
   return (
     <>
