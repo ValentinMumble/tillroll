@@ -91,7 +91,24 @@ describe('the prices of a share', () => {
     const kept: SharePrices = {name: 'Example', symbol: 'EXW.PA', checkedAt: '', closes: {'2026-03-05': 10}};
     const {closes} = await lookUpPrices(ISIN, [trade], kept, NOW);
     expect(closes).toEqual({'2026-03-05': 10, '2026-03-09': 10.5});
-    expect(asked).toHaveLength(1);
+    expect(asked.filter(url => url.includes('search'))).toHaveLength(0);
+  });
+
+  it("fill a day the daily prices leave blank with that day's last hourly price", async () => {
+    const hourly = chart({'2026-03-06': 10.2, '2026-03-09': 10.4});
+    hourly.chart.result[0].timestamp = [at('2026-03-06'), at('2026-03-06') + 3600, at('2026-03-09')];
+    hourly.chart.result[0].indicators.quote[0].close = [10.2, 10.3, 10.4];
+    stubLookup({'interval=1h': hourly, 'EXW.PA': chart({'2026-03-06': null, '2026-03-09': 10.5})});
+    const kept: SharePrices = {name: 'Example', symbol: 'EXW.PA', checkedAt: '', closes: {'2026-03-05': 10}};
+    const {closes} = await lookUpPrices(ISIN, [trade], kept, NOW);
+    expect(closes).toEqual({'2026-03-05': 10, '2026-03-06': 10.3, '2026-03-09': 10.5});
+  });
+
+  it('keep the daily prices when the hourly ones fail', async () => {
+    stubLookup({'interval=1d': chart({'2026-03-09': 10.5})});
+    const kept: SharePrices = {name: 'Example', symbol: 'EXW.PA', checkedAt: '', closes: {'2026-03-05': 10}};
+    const {closes} = await lookUpPrices(ISIN, [trade], kept, NOW);
+    expect(closes).toEqual({'2026-03-05': 10, '2026-03-09': 10.5});
   });
 
   it('are asked for over a usual length, never from a day', () => {

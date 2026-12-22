@@ -260,7 +260,7 @@ BoursoBank's "Opération de bourse" (one PDF for each buy or sale, under Documen
 price and for how much. Import files reads it in the browser, like the statements above, and leaves out the name, the
 address and the account number. With the payments to the PEA, the notices give its shares and its cash; a buy no payment
 explains counts as money paid in. The server looks up each share's price once a day on Yahoo Finance (with the daily sync,
-and when a notice comes in), so the PEA's value, what it grew and its chart follow without typing. Yahoo is asked for a
+and when a notice comes in; a day its daily prices leave blank takes its last hourly one), so the PEA's value, what it grew and its chart follow without typing. Yahoo is asked for a
 share by its ISIN, never how many you hold. It is not an official service: if it stops, the last price stays, and after a
 week the value can be typed again. Only a PEA in euros is read, and a share split is not followed. A visitor's PEA keeps
 the price it last paid.

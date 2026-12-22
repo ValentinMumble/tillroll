@@ -61,9 +61,15 @@ async function findSymbols(isin: string): Promise<Found[]> {
 /** A day where the share is traded, from a time in seconds and the place's hours from UTC. */
 const dayAt = (seconds: number, offset: number) => new Date((seconds + offset) * 1000).toISOString().slice(0, 10);
 
-/** The price at the end of each day, in euros; none for a share quoted in another currency. */
-async function readCloses(symbol: string, range: string): Promise<Record<string, number>> {
-  const {chart} = (await ask(`${CHART}/${encodeURIComponent(symbol)}?range=${range}&interval=1d`)) as {
+/** How far back the hourly prices fill the days the daily ones leave blank. */
+const HOURLY_RANGE = '1mo';
+
+/**
+ * The price at the end of each day, in euros; none for a share quoted in another currency. Hourly (`1h`), the last
+ * price of each day.
+ */
+async function readCloses(symbol: string, range: string, interval = '1d'): Promise<Record<string, number>> {
+  const {chart} = (await ask(`${CHART}/${encodeURIComponent(symbol)}?range=${range}&interval=${interval}`)) as {
     chart?: {
       result?: {
         meta?: {currency?: string; gmtoffset?: number};
@@ -113,7 +119,9 @@ export async function lookUpPrices(
     for (const place of places.slice(0, 4)) {
       const closes = await readCloses(place.symbol, range);
       if (Object.keys(closes).length === 0 || !fitsTrades(closes, trades)) continue;
-      const since = Object.entries({...before.closes, ...closes}).filter(([day]) => day >= bought);
+      // Yahoo's daily prices miss some days its hourly ones have: those fill the blanks of the last weeks.
+      const hourly = await readCloses(place.symbol, HOURLY_RANGE, '1h').catch(() => ({}));
+      const since = Object.entries({...before.closes, ...hourly, ...closes}).filter(([day]) => day >= bought);
       since.sort(([first], [second]) => (first < second ? -1 : 1));
       return {...checked, ...place, closes: Object.fromEntries(since)};
     }
