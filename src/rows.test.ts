@@ -298,6 +298,7 @@ describe('refunds Colisée knows of an order', () => {
     const rows = toRows([paid, refund], {...sorting, orders: [order]});
     const row = (transaction: Transaction) => rows.find(item => item.id === transaction.id) as Row;
     expect(row(refund).refundOf).toMatchObject({id: paid.id, byHand: false});
+    expect(row(refund).store).toBe('Amazon');
     expect(row(paid).spend).toBeCloseTo(25);
   });
 
@@ -358,7 +359,9 @@ describe('card refunds named after the holder', () => {
       merges: {'valentin jan dijkstra': 'Valentin Dijkstra', 'valentin dijkstra': 'Other account'},
     });
     const row = (transaction: Transaction) => rows.find(item => item.id === transaction.id) as Row;
-    expect(row(refund).store).toBe('Other account');
+    // It shows at the shop it gives back, its own name kept for merging.
+    expect(row(refund).store).toBe('Amazon');
+    expect(row(refund).ownStore).toBe('Valentin Jan Dijkstra');
     expect(row(refund).refundOf).toMatchObject({id: order.id, store: 'Amazon'});
     expect(row(order).spend).toBe(0);
   });

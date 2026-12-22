@@ -440,6 +440,15 @@ function linkPaybacks(rows: Row[], paybacks: Paybacks) {
   }
 }
 
+/**
+ * A refund the bank names after the card holder shows at the shop of the payment it gives back ("Amazon", not "Other
+ * account" through the holder's own name merged into it): its own name stays for merging and rules.
+ */
+function takeShop(credit: Row, payment: Row) {
+  credit.store = payment.store;
+  credit.storeKey = payment.storeKey;
+}
+
 /** The bank shows a refund Colisée knows of an order at most this many days after the shop gave it. */
 const ORDER_REFUND_DAYS = 10;
 
@@ -450,7 +459,7 @@ const ORDER_REFUND_DAYS = 10;
  * payment: that payment then costs what is left. Money in linked by hand, or with a category picked for it other than
  * a move between one's accounts, is left to that.
  */
-function matchOrderRefunds(rows: Row[], purchases: ShopOrder[]) {
+function matchOrderRefunds(rows: Row[], purchases: ShopOrder[], me: string[]) {
   if (purchases.length === 0) return;
   const byId = new Map(rows.map(row => [row.id, row]));
   for (const [id, order] of ordersByPayment(rows, purchases)) {
@@ -473,6 +482,7 @@ function matchOrderRefunds(rows: Row[], purchases: ShopOrder[]) {
       payment.refunded += credit.amount;
       credit.refund = true;
       credit.refundOf = paidPayment(payment, false);
+      if (namesMe(credit.description, me)) takeShop(credit, payment);
       if (!credit.ownCategory || credit.category === 'own') {
         credit.category = payment.category;
         credit.basis = 'picked';
@@ -490,7 +500,8 @@ const HOLDER_REFUND_DAYS = 120;
  * as money from oneself. Such money in (from the bank sync, naming the holder, its category not picked by hand) that
  * gives back to the cent what is left of a card payment of the same bank in the 120 days before is that payment's
  * refund, the latest one; unless as much left another bank within a few days, a move between one's own accounts.
- * Its store filed under moves between one's accounts (merged into "Other account", say) says no more than its name.
+ * Its store filed under moves between one's accounts (merged into "Other account", say) says no more than its name,
+ * and it shows at the payment's shop (see takeShop).
  * Only spending gets a refund: never a card payment left out, like a top-up of one's other account.
  */
 function matchHolderRefunds(rows: Row[], me: string[]) {
@@ -544,6 +555,7 @@ function matchHolderRefunds(rows: Row[], me: string[]) {
     credit.refundOf = paidPayment(payment, false);
     credit.category = payment.category;
     credit.basis = 'kind';
+    takeShop(credit, payment);
   }
 }
 
@@ -693,6 +705,7 @@ export function toRows(
   matchOrderRefunds(
     rows,
     orders.filter(order => order.side === 'purchase' && order.refunds),
+    me,
   );
   matchHolderRefunds(rows, me);
   const sales = orders.filter(order => order.side === 'sale' && !order.cancelled);
