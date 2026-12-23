@@ -1,8 +1,15 @@
 import {useState} from 'react';
+import type {Outage} from '../api';
 import {type Grain, MONTHS, periodLabel, periodStart} from '../periods';
 import {Readout} from './Digits';
 import {PadIcon, PadKey} from './PadKey';
 import {PeriodKeypad} from './PeriodKeypad';
+
+/** What the Sync key says when the pointer stays on it, and to a screen reader. */
+const PROBLEMS: Record<Outage, string> = {
+  connection: 'No connection to Tillroll',
+  server: 'Something went wrong on Tillroll',
+};
 
 interface Props {
   grain: Grain;
@@ -21,8 +28,8 @@ interface Props {
   /** Fetches the banks' latest payments, for an owner with a bank: the blue key, on every screen. */
   onSync?: () => void;
   syncing?: boolean;
-  /** The last load or sync could not reach Tillroll: the key's light is red and it says retry. */
-  unreached?: boolean;
+  /** Why the last load or sync did not get through: the key's light is red and it says retry. */
+  outage?: Outage | null;
   /** Something else is running: no sync meanwhile. */
   busy?: boolean;
   /** False on a view the period does not change (see OWN_PERIODS): no bar at all. */
@@ -59,6 +66,7 @@ export function Toolbar(props: Props) {
   const periods = props.periods ?? true;
   if (!periods) return null;
   const label = periodLabel(period, grain);
+  const problem = props.outage && !props.syncing ? PROBLEMS[props.outage] : undefined;
   return (
     <div className={`toolbar${periods ? ' has-periods' : ''}`}>
       {periods && (
@@ -108,14 +116,14 @@ export function Toolbar(props: Props) {
           {onSync && (
             <PadKey
               tone="blue"
-              className={`transport-sync${props.unreached && !props.syncing ? ' is-failed' : ''}`}
+              className={`transport-sync${problem ? ' is-failed' : ''}`}
               disabled={props.busy}
               aria-busy={props.syncing}
-              aria-label={props.unreached && !props.syncing ? 'No connection to Tillroll, retry the sync' : undefined}
-              title={props.unreached && !props.syncing ? 'No connection to Tillroll' : undefined}
+              aria-label={problem && `${problem}, retry the sync`}
+              title={problem}
               onClick={onSync}
             >
-              {props.unreached && !props.syncing ? 'Retry' : 'Sync'}
+              {problem ? 'Retry' : 'Sync'}
             </PadKey>
           )}
         </div>

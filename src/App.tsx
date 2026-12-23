@@ -51,6 +51,10 @@ import {tripNames} from './trips';
 import {MENU_ONLY, OWN_PERIODS, type Tab, tabOf, TABS} from './tabs';
 import type {CategoryKey, GroupKey} from './types';
 import {useData} from './useData';
+import type {Outage} from './api';
+
+/** The sync's words in the sidebar and the ⋯ menu when the last one did not get through. */
+const RETRY: Record<Outage, string> = {connection: 'No connection, retry', server: 'Sync failed, retry'};
 
 /** The open dialog, with the store it was opened for. */
 type Dialog =
@@ -132,7 +136,7 @@ export default function App() {
     notice,
     setNotice,
     busy,
-    unreached,
+    outage,
     categories,
     rows,
     holders,
@@ -405,7 +409,7 @@ export default function App() {
   const canSync = isOwner && live.length > 0;
   const syncButton = canSync && (
     <button type="button" className="button" disabled={busy !== null} onClick={() => void sync()}>
-      {busy === 'sync' ? 'Syncing…' : unreached ? 'No connection, retry' : 'Sync'}
+      {busy === 'sync' ? 'Syncing…' : outage ? RETRY[outage] : 'Sync'}
     </button>
   );
   // The period bar's blue key syncs; the sidebar's link only on the views without that bar.
@@ -518,7 +522,7 @@ export default function App() {
           {bankStatus && <div className="menu-status">{bankStatus}</div>}
           {canSync && (
             <button type="button" className="button is-quiet" disabled={busy !== null} onClick={() => void sync()}>
-              {busy === 'sync' ? 'Syncing…' : unreached ? 'No connection, retry' : 'Sync now'}
+              {busy === 'sync' ? 'Syncing…' : outage ? RETRY[outage] : 'Sync now'}
             </button>
           )}
           {currencyField('menu-field')}
@@ -661,7 +665,7 @@ export default function App() {
           lastDay={lastDay}
           onSync={canSync ? () => void sync() : undefined}
           syncing={busy === 'sync'}
-          unreached={unreached}
+          outage={outage}
           busy={busy !== null}
           periods={!OWN_PERIODS.includes(tab)}
         />

@@ -123,7 +123,7 @@
   box-shadow: 0 0 6px var(--orange);
 }
 
-/* Tillroll could not be reached: the Sync key's light is red and steady, its word says retry. */
+/* The last load or sync did not get through: the Sync key's light is red and steady, its word says retry. */
 .pad.is-failed::before {
   background: var(--digit);
   box-shadow: 0 0 6px var(--digit);

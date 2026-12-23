@@ -32,20 +32,25 @@ import type {
 } from './types';
 import {wholeOwnerData, type OwnerAnswer} from './ownerAnswer';
 
+/**
+ * Why a request failed when there is nothing to do but try again: Tillroll could not be reached at all (no network, or a
+ * Wi-Fi login page answered instead), or it broke down there without saying what is wrong (its store down or full).
+ */
+export type Outage = 'connection' | 'server';
+
 export class RequestError extends Error {
   readonly status: number;
-  /** Tillroll could not be reached at all (no network, or a Wi-Fi login page answered instead). */
-  readonly unreached: boolean;
+  readonly outage: Outage | null;
 
-  constructor(status: number, message: string, unreached = false) {
+  constructor(status: number, message: string, outage: Outage | null = null) {
     super(message);
     this.status = status;
-    this.unreached = unreached;
+    this.outage = outage;
   }
 }
 
-/** Whether an error only says Tillroll could not be reached, rather than what went wrong there. */
-export const isUnreached = (error: unknown) => error instanceof RequestError && error.unreached;
+/** The outage an error tells of; null when it says what went wrong, for the owner to read. */
+export const outageOf = (error: unknown) => (error instanceof RequestError ? error.outage : null);
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
@@ -53,16 +58,22 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   // Owner mode rides on the session cookie the server set (see signIn).
   // Offline (the app opens with no network, see public/sw.js): a plain message rather than the browser's own.
   const response = await fetch(path, {...init, headers, credentials: 'same-origin'}).catch(() => {
-    throw new RequestError(0, 'No connection to Tillroll', true);
+    throw new RequestError(0, 'No connection to Tillroll', 'connection');
   });
   const data: unknown = await response.json().catch(() => undefined);
   if (!response.ok) {
     const message = (data as {error?: string} | undefined)?.error;
-    throw new RequestError(response.status, message ?? `The server answered ${response.status}`);
+    // 500 is what api/_lib/http.ts answers to an error it does not know; with no message, Vercel answered instead.
+    const isBroken = response.status === 500 || (response.status > 500 && message === undefined);
+    throw new RequestError(
+      response.status,
+      message ?? `The server answered ${response.status}`,
+      isBroken ? 'server' : null,
+    );
   }
   // A page instead of data (a café's or a hotel's Wi-Fi login): an error, never empty data shown or kept on this device.
   if (data === undefined)
-    throw new RequestError(response.status, 'No answer from Tillroll: check the connection', true);
+    throw new RequestError(response.status, 'No answer from Tillroll: check the connection', 'connection');
   return data as T;
 }
 

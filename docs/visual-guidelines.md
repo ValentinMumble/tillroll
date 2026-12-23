@@ -544,9 +544,10 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   the page goes.
 - The header has no Sync button: the period bar's blue key syncs (its light blinks meanwhile), so does a pull in the
   home-screen app, and "Sync now" stays in the ⋯ menu for the views without that bar.
-- When a load or a sync cannot reach Tillroll (no network, a Wi-Fi login page), no notice: the Sync key's light turns
-  red and steady and its word says Retry ("No connection, retry" in the ⋯ menu and the sidebar), until one gets
-  through. Other errors, and an owner with no bank, still get a notice.
+- When a load or a sync cannot reach Tillroll (no network, a Wi-Fi login page) or breaks down there without saying why
+  (its store down or full), no notice: the Sync key's light turns red and steady and its word says Retry ("No connection,
+  retry" or "Sync failed, retry" in the ⋯ menu and the sidebar), until one gets through. An error that says what to do (a
+  bank's access expired), and an owner with no bank, still get a notice.
 - The owner's banks show one a row above Sync (the sidebar, the ⋯ menu): the bank's letter, its name, and on the
   right when it last synced in `--muted` ("5 min ago"; "Access expired" in `--up`). Disconnecting is rare and lives in
   the Banks dialog ("Manage banks"), never as links beside it.
