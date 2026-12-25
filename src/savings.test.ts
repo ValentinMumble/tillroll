@@ -194,10 +194,10 @@ describe('a PEA', () => {
       expect(row).toMatchObject({store: 'PEA', category: 'savings', spend: 0});
     });
 
-    it('waits for the bank to book it before it counts in the PEA, and is not spending meanwhile', () => {
+    it('shows as Savings while pending, and counts in the PEA once the bank books it', () => {
       const {pea, row} = read([{...sent, pending: true}]);
       expect(pea).toBeUndefined();
-      expect(row).toMatchObject({store: 'PEA', category: 'own', spend: 0});
+      expect(row).toMatchObject({store: 'PEA', category: 'savings', spend: 0});
     });
 
     it("is a move to one's other bank when that one got the money", () => {

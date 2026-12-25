@@ -7,17 +7,21 @@ import {money} from './format';
 import {SHARES_ACCOUNT, unseenPayments} from './shares';
 import {plain} from './text';
 
+/** A bank text that names the PEA, or the first payment to it. */
+const PEA_TEXT = /\bpea\b|virement creation compte/i;
+
 /**
  * The savings accounts found from the bank text of the money moved to and from them, as the current accounts see
  * it: an assurance vie paid by direct debit, a livret (LDDS, LEP) paid by transfer and paid back into the current
  * account ("VIREMENT VERS COMPTE DE DEPOT" at Crédit Coopératif), Revolut's savings (Vault, Flexible Cash Funds,
  * Instant Access Savings), a PEA (a stock savings plan; Boursorama words the first payment to one it opens "VIR
- * VIREMENT CREATION COMPTE"; see isPeaPayment for the next ones). A pocket's round-ups are left out: they come and go.
+ * VIREMENT CREATION COMPTE"; see isUnnamedPeaPayment for the next ones). A pocket's round-ups are left out: they come
+ * and go.
  */
 const FOUND_ACCOUNTS: {key: string; name: string; pattern: RegExp}[] = [
   {key: 'assurance-vie', name: 'Assurance vie', pattern: /bpce vie|assurance.?vie/i},
   {key: 'livret', name: 'Livret', pattern: /\bldds?\b|\blivret\b|\blep\b|compte de depot/i},
-  {key: 'pea', name: 'PEA', pattern: /\bpea\b|virement creation compte/i},
+  {key: 'pea', name: 'PEA', pattern: PEA_TEXT},
   {
     key: 'revolut-savings',
     name: 'Revolut savings',
@@ -99,8 +103,11 @@ const INTEREST = /\binterest\b|\bint[ée]r[êe]ts?\b/i;
  * A transfer BoursoBank words without saying where it went, taken as one to the PEA: not when it went to one's other
  * bank (it is named after that one then), or when a category of spending was picked for it.
  */
-const isPeaPayment = (row: Row) =>
+const isUnnamedPeaPayment = (row: Row) =>
   PEA_PAYMENT.test(row.description) && row.ownStoreKey === SHARES_ACCOUNT && LEFT_OUT.includes(row.category);
+
+/** Money moved to or from the PEA, booked or not. */
+const isPeaMove = (row: Row) => PEA_TEXT.test(row.description) || isUnnamedPeaPayment(row);
 
 /** An instant transfer, as Crédit Coopératif writes it ("VIR INST"). */
 const INSTANT = /\bvir(ement)? inst/;
@@ -233,7 +240,7 @@ export function savingsAccounts(
     .map(({key, name, pattern}): SavingsAccount | null => {
       const named = rows.filter(
         row =>
-          (pattern.test(row.description) || (key === SHARES_ACCOUNT && isPeaPayment(row))) &&
+          (pattern.test(row.description) || (key === SHARES_ACCOUNT && isPeaMove(row))) &&
           !row.pending &&
           !INTEREST.test(row.description),
       );
@@ -297,10 +304,11 @@ export function savingsAccounts(
 /**
  * The payments with the Savings category: the moves between one's own accounts (My accounts) that Money counts as put
  * in a savings account or taken back from one, in any currency. Only the category's name changes: Savings is left out
- * of every total like My accounts, so no amount moves. A payment picked into another category keeps it.
+ * of every total like My accounts, so no amount moves. A payment picked into another category keeps it. One to the
+ * PEA has it while still pending too, before Money counts it.
  */
 export function withSavingsCategory(rows: Row[], stored: SavingsValues, holders: Record<string, string[]>) {
-  const moves = new Set<string>();
+  const moves = new Set(rows.filter(row => row.pending && isPeaMove(row)).map(row => row.id));
   for (const currency of new Set(rows.map(row => row.currency))) {
     const inCurrency = rows.filter(row => row.currency === currency);
     for (const account of savingsAccounts(inCurrency, today().slice(0, 7), stored, holders)) {
