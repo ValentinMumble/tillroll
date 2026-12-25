@@ -77,7 +77,7 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   options (how many can be bought now), and time on Pôle Emploi; every payslip.
 - **Trips**: the labels marked as trips, on a map and side by side (what each cost, by category and by day), then the
   train tickets.
-- **Fun stats**: each year on a disc, month by month, your year in a few numbers, an average day by weekday, spending by hour, the biggest day, the longest
+- **Fun stats**: each year on a disc, its months as a pile of cassettes (top stores as the track list), your year in a few numbers, an average day by weekday, spending by hour, the biggest day, the longest
   runs with and without spending, the most loyal store, coffees, hobbies, the payday effect.
 
 A payment shows its time when the source gives one: statements do, and a synced Revolut payment carries it in its id

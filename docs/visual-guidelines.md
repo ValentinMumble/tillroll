@@ -168,6 +168,11 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   against the year's dearest, which is orange and named with its amount beside the disc. A tap (or the pointer) picks
   another month, its whole slice being the target. Two square keys change the year and its disc spins into place (it
   fades in with Reduce Motion); red digits give the year, its payments and its stores.
+- Under it, **the same year's months on tape** (`MonthTapes`): cassette spines in a pile, the last month on top, as
+  thick as it cost (50px for the dearest, never under 22px), with its biggest group's colour at the end. The one picked sticks out and lies open
+  beside the pile: a paper label in both modes (never handwriting), a stripe of its groups' colours by their share, the
+  left reel as full as the month was dear, and its five top stores as the track list. A tap on the cassette opens the
+  month in the overview. A phone keeps the two side by side, without the spines' amounts.
 - Money shows no pay chart: pay month by month is Career's, from the payslips (gross, tax, net, base salary and raises).
 - Career shows the payslips and the tax notices. A card with the latest base salary, the net after tax and the job. Then
   "Income tax in 2026, taxed alone": the latest year's income tax for one person taxed alone

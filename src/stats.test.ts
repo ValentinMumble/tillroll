@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
 import {toRows} from './rows';
-import {discYears, funStats} from './stats';
+import {discYears, funStats, monthTapes} from './stats';
 import {trainStats} from './trains';
 import {hobbyStats} from './hobbies';
 import type {Transaction} from './types';
@@ -71,6 +71,32 @@ describe('the year on a disc', () => {
 
   it('has nothing to show without spending', () => {
     expect(discYears([])).toEqual([]);
+    expect(monthTapes([], '2026', categories)).toEqual([]);
+  });
+
+  it('puts each month of a year on tape, with its groups’ shares and its top stores', () => {
+    const rows = toRows(
+      [
+        payment({description: 'Lidl', amount: -60, date: '2026-01-05'}),
+        payment({description: 'Lidl', amount: -15, date: '2026-01-20'}),
+        payment({description: 'SNCF-VOYAGEURS', amount: -25, date: '2026-01-21'}),
+        payment({description: 'Employer', kind: 'income', amount: 2000, date: '2026-01-28'}),
+        payment({description: 'Lidl', amount: -8, date: '2026-03-02'}),
+        payment({description: 'Lidl', amount: -9, date: '2025-12-30'}),
+      ],
+      context,
+    );
+    const [january, march, ...others] = monthTapes(rows, '2026', categories);
+    expect(others).toEqual([]);
+    expect([january.month, january.total, march.month, march.total]).toEqual(['2026-01', 100, '2026-03', 8]);
+    expect(january.groups).toEqual([
+      {key: 'food', share: 0.75},
+      {key: 'transport', share: 0.25},
+    ]);
+    expect(january.stores.map(({name, spend}) => [name, spend])).toEqual([
+      ['Lidl', 75],
+      ['SNCF', 25],
+    ]);
   });
 });
 

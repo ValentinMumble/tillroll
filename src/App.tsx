@@ -356,6 +356,14 @@ export default function App() {
     changePeriod(next);
   }
 
+  /** A month tapped by its name (the calendar's) or its tape (the fun stats'), in the overview. */
+  function openMonth(month: string) {
+    openPeriod('month', month);
+    setFocus(null);
+    setTab('overview');
+    window.scrollTo({top: 0});
+  }
+
   /** Narrows the payment list to a category or a store, and opens it. */
   function focusOn(next: Focus | null) {
     setFocus(next);
@@ -750,12 +758,7 @@ export default function App() {
                       ).slice(0, 4)}
                       labelNames={labelNames}
                       onLabels={changes => void setLabels(changes)}
-                      onOpenMonth={month => {
-                        openPeriod('month', month);
-                        setFocus(null);
-                        setTab('overview');
-                        window.scrollTo({top: 0});
-                      }}
+                      onOpenMonth={openMonth}
                     />
                   )}
                   {tab === 'stats' && (
@@ -764,6 +767,7 @@ export default function App() {
                       currency={currency}
                       categories={categories}
                       onEditCategories={() => setDialog({type: 'categories', store: null})}
+                      onOpenMonth={openMonth}
                     />
                   )}
                   {tab === 'career' && (

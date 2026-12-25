@@ -3,6 +3,7 @@ import {money} from './format';
 import {addDays, dayLabel, daysBetween, weekdayOf} from './periods';
 import {findSubscriptions} from './report';
 import type {Row} from './rows';
+import type {GroupKey} from './types';
 
 /** One playful fact: a big value, what it is, and a line of detail. */
 export interface Fact {
@@ -56,6 +57,54 @@ export function discYears(rows: Row[]): DiscYear[] {
       payments,
       stores: stores.size,
     }));
+}
+
+/** One month on tape: what it cost, its groups' shares of it and its top stores, the biggest first. */
+export interface MonthTape {
+  /** "2026-12". */
+  month: string;
+  total: number;
+  groups: {key: GroupKey; share: number}[];
+  stores: {key: string; name: string; spend: number}[];
+}
+
+/** How many stores a tape's track list holds. */
+const TRACKS = 5;
+
+/** A year's months with spending, the first one first. Refunds come off their month, as on the disc. */
+export function monthTapes(rows: Row[], year: string, categories: Categories): MonthTape[] {
+  const months = new Map<
+    string,
+    {total: number; groups: Map<GroupKey, number>; stores: Map<string, [string, number]>}
+  >();
+  for (const row of rows) {
+    if (!row.counts || row.leftOut || row.spend === 0 || !row.date.startsWith(year)) continue;
+    const key = row.date.slice(0, 7);
+    const month = months.get(key) ?? {total: 0, groups: new Map(), stores: new Map()};
+    const group = categories.byKey[row.category].group ?? 'other';
+    month.total += row.spend;
+    month.groups.set(group, (month.groups.get(group) ?? 0) + row.spend);
+    month.stores.set(row.storeKey, [row.store, (month.stores.get(row.storeKey)?.[1] ?? 0) + row.spend]);
+    months.set(key, month);
+  }
+  return [...months]
+    .filter(([, {total}]) => total >= 0.5)
+    .sort(([first], [second]) => (first < second ? -1 : 1))
+    .map(([month, {total, groups, stores}]) => {
+      // A group or a store that gave back more than it took has no part of the tape.
+      const parts = [...groups].filter(([, spend]) => spend > 0).sort((first, second) => second[1] - first[1]);
+      const whole = parts.reduce((sum, [, spend]) => sum + spend, 0);
+      return {
+        month,
+        total,
+        groups: parts.map(([key, spend]) => ({key, share: spend / whole})),
+        stores: [...stores]
+          .map(([key, [name, spend]]) => ({key, name, spend}))
+          .filter(({spend}) => spend >= 0.5)
+          .sort((first, second) => second.spend - first.spend)
+          .slice(0, TRACKS),
+      };
+    });
 }
 
 const COFFEE = /caf[eé]|coffee|starbucks|espresso|kaffe|kafé|costa|columbus|kitsun/i;

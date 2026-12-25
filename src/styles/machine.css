@@ -537,3 +537,212 @@
 .disc-keys .pad {
   width: 56px;
 }
+
+/* A year's months on tape: the pile of spines, then the one picked, open. */
+.month-tapes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 12px 28px;
+  align-items: start;
+  max-width: 720px;
+  margin: 0 0 32px;
+}
+
+.month-tapes figcaption {
+  grid-column: 1 / -1;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.tape-pile {
+  display: grid;
+  gap: 3px;
+}
+
+.tape-spine {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-right: 14px;
+  padding: 0 10px 0 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s ease-out;
+}
+
+/* The colour of the month's biggest group, at the end of its spine. */
+.tape-spine::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--cat);
+}
+
+.tape-spine-total {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tape-spine[aria-pressed='true'] {
+  border-color: var(--axis);
+  background: var(--key);
+  transform: translateX(14px);
+}
+
+.tape-open {
+  animation: tape-out 0.25s ease-out;
+}
+
+@keyframes tape-out {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+}
+
+.tape-case {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* The label is paper in both modes: what is white elsewhere is printed black on it. */
+.tape {
+  --cat-5: #1b1b1c;
+  display: block;
+  width: 100%;
+}
+
+.tape-shell {
+  fill: var(--pad-top);
+  stroke: var(--pad-led-off);
+}
+
+.tape-label {
+  fill: #ecebe6;
+}
+
+.tape-month,
+.tape-total {
+  fill: #111212;
+}
+
+.tape-month {
+  font-size: 22px;
+  font-weight: 300;
+}
+
+.tape-total {
+  font-size: 15px;
+  text-anchor: end;
+}
+
+.tape-wound {
+  fill: #3a3a3e;
+}
+
+.tape-turn {
+  fill: none;
+  stroke: #77787b;
+  stroke-width: 0.6;
+  opacity: 0.6;
+}
+
+.tape-hub {
+  fill: var(--on-pad);
+}
+
+.tape-hole {
+  fill: #0b0b0c;
+}
+
+.tape-frame {
+  fill: none;
+  stroke: #77787b;
+}
+
+.tape-foot {
+  fill: var(--pad);
+  stroke: var(--pad-led-off);
+}
+
+.tape-screw {
+  fill: #77787b;
+}
+
+.tape-tracks {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: track;
+}
+
+.tape-tracks li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  counter-increment: track;
+}
+
+.tape-tracks li::before {
+  content: counter(track);
+  color: var(--muted);
+}
+
+.tape-tracks li > :first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tape-tracks li > :last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A phone keeps the pile beside the open tape, which has the amount. */
+@media (max-width: 560px) {
+  .month-tapes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    column-gap: 10px;
+  }
+
+  .tape-spine {
+    margin-right: 6px;
+    padding: 0 4px 0 10px;
+  }
+
+  .tape-spine[aria-pressed='true'] {
+    transform: translateX(6px);
+  }
+
+  .tape-spine-total {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tape-spine {
+    transition: none;
+  }
+
+  .tape-open {
+    animation: disc-fade 0.3s ease-out;
+  }
+}

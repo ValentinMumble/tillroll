@@ -1,15 +1,16 @@
-import {useMemo, useState} from 'react';
+import {useState} from 'react';
 import {money} from '../format';
 import {counter} from '../keypad';
 import {MONTHS, periodLabel} from '../periods';
-import type {Row} from '../rows';
-import {discYears} from '../stats';
+import type {DiscYear} from '../stats';
 import {Readout} from './Digits';
 import {PadIcon, PadKey} from './PadKey';
 
 interface Props {
-  /** The payments of one currency, all time. */
-  rows: Row[];
+  /** Every year with spending, and the one on the disc. */
+  years: DiscYear[];
+  index: number;
+  onIndex: (index: number) => void;
   currency: string;
 }
 
@@ -34,12 +35,10 @@ const slice = (angle: number) =>
  * the dearest. The month picked is in orange, the dearest at first; a tap (or the pointer) picks another, named with its
  * amount beside the disc. The keys change the disc for another year's, which spins into place.
  */
-export function YearDisc({rows, currency}: Props) {
-  const years = useMemo(() => discYears(rows), [rows]);
-  const [index, setIndex] = useState(years.length - 1);
+export function YearDisc({years, index, onIndex, currency}: Props) {
   const [picked, setPicked] = useState<number | null>(null);
   const [way, setWay] = useState<'next' | 'back' | null>(null);
-  const shown = years[Math.min(index, years.length - 1)];
+  const shown = years[index];
   if (!shown) return null;
   const top = Math.max(1, ...shown.months);
   const dearest = shown.months.indexOf(Math.max(...shown.months));
@@ -47,7 +46,7 @@ export function YearDisc({rows, currency}: Props) {
   const monthName = periodLabel(`${shown.year}-${String(month + 1).padStart(2, '0')}`, 'month').split(' ')[0];
 
   function change(steps: number) {
-    setIndex(index + steps);
+    onIndex(index + steps);
     setPicked(null);
     setWay(steps > 0 ? 'next' : 'back');
   }
