@@ -10,6 +10,12 @@ export const BANKS: Record<string, {letter: string; tone: string; name?: string}
   'Boursorama Banque': {letter: 'B', tone: 'boursorama', name: 'BoursoBank'},
 };
 
+/**
+ * BoursoBank's text for a transfer sent with no words of one's own. It never says where the money went: taken as a
+ * payment to the PEA there, unless the same amount came in at one's other bank (see nameOwnMoves in src/rows.ts).
+ */
+export const PEA_PAYMENT = /^vir(ement)? virement depuis boursobank$/i;
+
 /** The banks with a letter of their own. */
 export const BANK_NAMES = Object.keys(BANKS);
 

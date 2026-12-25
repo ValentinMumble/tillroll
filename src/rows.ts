@@ -1,4 +1,4 @@
-import {bankName} from './banks';
+import {bankName, PEA_PAYMENT} from './banks';
 import {type Basis, type Categories, categoryOf, guessCategory, LEFT_OUT, namesMe, UNSURE} from './categories';
 import {ordersByPayment} from './orders';
 import {addDays, localDay, localTime, shiftPeriod} from './periods';
@@ -665,7 +665,11 @@ function moveName(way: 'From' | 'To', bank: string, merges: Merges) {
 function nameOwnMoves(rows: Row[], merges: Merges, me: string[]) {
   if (me.length === 0) return;
   const moves = rows.filter(
-    row => row.category === 'own' && !row.refundOf && row.bank !== 'PayPal' && namesMe(row.description, me),
+    row =>
+      row.category === 'own' &&
+      !row.refundOf &&
+      row.bank !== 'PayPal' &&
+      (namesMe(row.description, me) || PEA_PAYMENT.test(row.description)),
   );
   const arrivals = groupBy(
     moves.filter(row => row.amount > 0),

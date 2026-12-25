@@ -1,4 +1,5 @@
 import type {CSSProperties} from 'react';
+import {PEA_PAYMENT} from './banks';
 import type {BuiltInCategory, CategoryEdit, CategoryKey, GroupKey, Transaction} from './types';
 import {plain, remembering} from './text';
 
@@ -356,6 +357,7 @@ function guessWithBasis(transaction: Transaction, me: string[] = []): {category:
   const own =
     (OWN_TEXT.test(description) && !/\binterest\b|int[ée]r[êe]ts/i.test(description)) ||
     CURRENCY_ACCOUNT.test(description) ||
+    PEA_PAYMENT.test(description) ||
     namesMe(description, me);
   if (kind !== 'card' && kind !== 'refund' && own) return {category: 'own', basis: 'kind'};
   const hint = bankHint(transaction);

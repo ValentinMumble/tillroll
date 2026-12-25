@@ -1,3 +1,4 @@
+import {PEA_PAYMENT} from './banks';
 import {plain} from './text';
 import type {Merges} from './types';
 
@@ -8,6 +9,7 @@ import type {Merges} from './types';
 
 /** Brands whose bank text varies a lot: the first match names the store. */
 const BRANDS: [RegExp, string][] = [
+  [PEA_PAYMENT, 'PEA'],
   [/uber\s*\*?\s*eats/i, 'Uber Eats'],
   [/\buber\b/i, 'Uber'],
   // "Amz*efiredog": a Marketplace seller, in a Revolut statement's refunds.

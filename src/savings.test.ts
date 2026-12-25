@@ -158,6 +158,60 @@ describe('a PEA', () => {
     expect(pea?.paidIn).toBe(1000);
     expect(pea?.bank).toBe('Boursorama Banque');
   });
+
+  describe('paid by a transfer with no words of its own', () => {
+    const me = ['M DUPONT JEAN'];
+    const sent: Transaction = {
+      ...debit('2026-12-14', 700),
+      id: 'sent',
+      description: 'VIR Virement depuis BoursoBank',
+      bank: 'Boursorama Banque',
+    };
+    const received: Transaction = {
+      ...sent,
+      id: 'received',
+      amount: 700,
+      description: 'VIR INST M DUPONT JEAN',
+      kind: 'income',
+      bank: 'Crédit Coopératif',
+    };
+    const read = (transactions: Transaction[], paymentCategories = {}) => {
+      const built = toRows(transactions, {
+        rules: {},
+        categories: categoriesFrom([]),
+        merges: {},
+        labels: {},
+        paymentCategories,
+        me,
+      });
+      const pea = savingsAccounts(built, '2026-12', {}).find(account => account.key === 'pea');
+      return {pea, row: withSavingsCategory(built, {}, {}).find(row => row.id === 'sent')};
+    };
+
+    it('is named PEA, counts in it and is not spending', () => {
+      const {pea, row} = read([sent]);
+      expect(pea?.paidIn).toBe(700);
+      expect(row).toMatchObject({store: 'PEA', category: 'savings', spend: 0});
+    });
+
+    it('waits for the bank to book it before it counts in the PEA, and is not spending meanwhile', () => {
+      const {pea, row} = read([{...sent, pending: true}]);
+      expect(pea).toBeUndefined();
+      expect(row).toMatchObject({store: 'PEA', category: 'own', spend: 0});
+    });
+
+    it("is a move to one's other bank when that one got the money", () => {
+      const {pea, row} = read([sent, received]);
+      expect(pea).toBeUndefined();
+      expect(row).toMatchObject({store: 'To Crédit Coopératif', category: 'own'});
+    });
+
+    it('is not the PEA once another category is picked for it', () => {
+      const {pea, row} = read([sent], {sent: 'transfers'});
+      expect(pea).toBeUndefined();
+      expect(row?.category).toBe('transfers');
+    });
+  });
 });
 
 describe('an assurance vie with statements', () => {

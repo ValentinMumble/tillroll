@@ -1,7 +1,8 @@
 import {addDays, shiftPeriod, today} from './periods';
 import type {Row} from './rows';
 import type {Balance, SavingsGoals, SavingsStatements, SavingsValue, SavingsValues, Trade, Transaction} from './types';
-import {namesMe} from './categories';
+import {PEA_PAYMENT} from './banks';
+import {LEFT_OUT, namesMe} from './categories';
 import {money} from './format';
 import {SHARES_ACCOUNT, unseenPayments} from './shares';
 import {plain} from './text';
@@ -11,7 +12,7 @@ import {plain} from './text';
  * it: an assurance vie paid by direct debit, a livret (LDDS, LEP) paid by transfer and paid back into the current
  * account ("VIREMENT VERS COMPTE DE DEPOT" at Crédit Coopératif), Revolut's savings (Vault, Flexible Cash Funds,
  * Instant Access Savings), a PEA (a stock savings plan; Boursorama words the first payment to one it opens "VIR
- * VIREMENT CREATION COMPTE"). A pocket's round-ups are left out: they come and go.
+ * VIREMENT CREATION COMPTE"; see isPeaPayment for the next ones). A pocket's round-ups are left out: they come and go.
  */
 const FOUND_ACCOUNTS: {key: string; name: string; pattern: RegExp}[] = [
   {key: 'assurance-vie', name: 'Assurance vie', pattern: /bpce vie|assurance.?vie/i},
@@ -93,6 +94,13 @@ const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Interest paid to a savings account ("Net interest paid to …") is growth, not money moved to it. */
 const INTEREST = /\binterest\b|\bint[ée]r[êe]ts?\b/i;
+
+/**
+ * A transfer BoursoBank words without saying where it went, taken as one to the PEA: not when it went to one's other
+ * bank (it is named after that one then), or when a category of spending was picked for it.
+ */
+const isPeaPayment = (row: Row) =>
+  PEA_PAYMENT.test(row.description) && row.ownStoreKey === SHARES_ACCOUNT && LEFT_OUT.includes(row.category);
 
 /** An instant transfer, as Crédit Coopératif writes it ("VIR INST"). */
 const INSTANT = /\bvir(ement)? inst/;
@@ -224,7 +232,10 @@ export function savingsAccounts(
   return [...FOUND_ACCOUNTS, ...added]
     .map(({key, name, pattern}): SavingsAccount | null => {
       const named = rows.filter(
-        row => pattern.test(row.description) && !row.pending && !INTEREST.test(row.description),
+        row =>
+          (pattern.test(row.description) || (key === SHARES_ACCOUNT && isPeaPayment(row))) &&
+          !row.pending &&
+          !INTEREST.test(row.description),
       );
       const bank = mostCommon(named.map(row => row.bank ?? 'Revolut'));
       const bankHolders = key === 'livret' && bank ? (holders[bank] ?? []) : [];
