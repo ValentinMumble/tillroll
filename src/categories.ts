@@ -294,6 +294,7 @@ const FILLERS = new Set([
   'payment',
   'transfer',
   'sepa',
+  'inst',
   'instantane',
   'm',
   'mr',

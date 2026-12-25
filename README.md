@@ -127,8 +127,9 @@ and shows it among the ones around it.
 - **My accounts** (moves between them): pockets, savings, top-ups, currency exchanges, and transfers that name the
   account holder (the synced accounts' names, "Valentin Dijkstra", also cut short by the bank as "DIJKSTRA VALENTI").
   With two banks connected, the other side of such a move (the same amount the other way at the other bank, up to 3 days
-  apart) goes there too, like a card payment to Revolut from the other bank. A payee put in Transfers by hand still goes
-  there for those payments: Transfers is for money sent to other people. The moves to and from a savings account the
+  apart) goes there too, like a card payment to Revolut from the other bank, and a transfer in your own name is called
+  after the other bank ("From Crédit Coopératif"). A payee put in Transfers by hand still goes there for those payments:
+  Transfers is for money sent to other people. The moves to and from a savings account the
   Money page lists (found or added by hand) show as **Savings** instead: Tillroll sets it from those accounts and it is
   never picked (picking My accounts keeps it), left out of the totals the same way.
 - **Ignored**: tick payments in Payments and press Ignore (its notice's Undo, or Count again, undoes it), or pick

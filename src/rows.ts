@@ -1,3 +1,4 @@
+import {bankName} from './banks';
 import {type Basis, type Categories, categoryOf, guessCategory, LEFT_OUT, namesMe, UNSURE} from './categories';
 import {ordersByPayment} from './orders';
 import {addDays, localDay, localTime, shiftPeriod} from './periods';
@@ -616,6 +617,84 @@ function matchRefunds(rows: Row[], categories: Categories, sold: Set<string>) {
   }
 }
 
+/**
+ * The store one ends in once the merges are followed. A merged store takes the name of the one it is part of (a few
+ * steps at most: A into B into C). A store renamed keeps its key when only the capitals change ("Edf" to "EDF").
+ * Stores merged into each other in a loop all end in the same one, the first by key.
+ */
+function mergedStore(merges: Merges, ownStore: string, partKey: string) {
+  let store = ownStore;
+  let key = storeKey(ownStore);
+  const path = [{key, name: ownStore}];
+  for (let step = 0; step < 10 && merges[step === 0 ? partKey : key]; step += 1) {
+    const name = merges[step === 0 ? partKey : key];
+    const next = storeKey(name);
+    if (next === key) return {store: name, key};
+    const loop = path.findIndex(item => item.key === next);
+    if (loop >= 0) {
+      const end = path.slice(loop).reduce((first, item) => (item.key < first.key ? item : first));
+      return {store: end.name, key: end.key};
+    }
+    path.push({key: next, name});
+    store = name;
+    key = next;
+  }
+  return {store, key};
+}
+
+/**
+ * The name of a move to or from one's account at another bank: "From Crédit Coopératif", or the one already given to
+ * such moves by hand when it names that bank, maybe cut short ("From Crédit coop").
+ */
+function moveName(way: 'From' | 'To', bank: string, merges: Merges) {
+  const name = `${way} ${bankName(bank)}`;
+  const start = `${way} `.toLowerCase();
+  const given = Object.values(merges).find(into => {
+    const said = storeKey(into);
+    return said.length >= start.length + 4 && said.startsWith(start) && storeKey(name).startsWith(said);
+  });
+  return given ?? name;
+}
+
+/**
+ * A bank names a transfer between one's own accounts after their holder, whichever account it came from: the same text
+ * for money from a joint account and from one's own at another bank, so a name given by hand to that text is wrong for
+ * one of them. When both sides are here (the same amount the other way at another bank, a few days apart, both naming
+ * the holder), each is named after the other's bank. A move whose other side is missing keeps its name.
+ */
+function nameOwnMoves(rows: Row[], merges: Merges, me: string[]) {
+  if (me.length === 0) return;
+  const moves = rows.filter(
+    row => row.category === 'own' && !row.refundOf && row.bank !== 'PayPal' && namesMe(row.description, me),
+  );
+  const arrivals = groupBy(
+    moves.filter(row => row.amount > 0),
+    row => `${row.currency}|${cents(row.amount)}`,
+  );
+  const named = new Set<Row>();
+  const rename = (row: Row, way: 'From' | 'To', bank: string) => {
+    named.add(row);
+    row.ownStore = moveName(way, bank, merges);
+    row.ownStoreKey = storeKey(row.ownStore);
+    row.partKey = row.ownStoreKey;
+    row.partName = row.ownStore;
+    const {store, key} = mergedStore(merges, row.ownStore, row.partKey);
+    row.store = store;
+    row.storeKey = key;
+  };
+  for (const sent of moves) {
+    if (sent.amount >= 0) continue;
+    const gap = (row: Row) => Math.abs(Date.parse(row.date) - Date.parse(sent.date));
+    const [received] = (arrivals.get(`${sent.currency}|${cents(sent.amount)}`) ?? [])
+      .filter(row => !named.has(row) && bankOf(row) !== bankOf(sent) && gap(row) <= TRANSFER_DAYS * 86_400_000)
+      .sort((first, second) => gap(first) - gap(second));
+    if (!received) continue;
+    const from = bankOf(sent);
+    rename(sent, 'To', bankOf(received));
+    rename(received, 'From', from);
+  }
+}
+
 export function toRows(
   transactions: Transaction[],
   {
@@ -637,30 +716,7 @@ export function toRows(
     // A merge of this bank's payments only comes before the store's own.
     const bankOnly = bankMergeKey(ownStoreKey, bank);
     const partKey = merges[bankOnly] ? bankOnly : ownStoreKey;
-    let store = ownStore;
-    let key = ownStoreKey;
-    // A merged store takes the name of the one it is part of (a few steps at most: A into B into C). A store
-    // renamed keeps its key when only the capitals change ("Edf" to "EDF"). Stores merged into each other in a loop
-    // all end in the same one, the first by key.
-    const path = [{key, name: ownStore}];
-    for (let step = 0; step < 10 && merges[step === 0 ? partKey : key]; step += 1) {
-      const name = merges[step === 0 ? partKey : key];
-      const next = storeKey(name);
-      if (next === key) {
-        store = name;
-        break;
-      }
-      const loop = path.findIndex(item => item.key === next);
-      if (loop >= 0) {
-        const end = path.slice(loop).reduce((first, item) => (item.key < first.key ? item : first));
-        key = end.key;
-        store = end.name;
-        break;
-      }
-      path.push({key: next, name});
-      store = name;
-      key = next;
-    }
+    const {store, key} = mergedStore(merges, ownStore, partKey);
     // A category picked for this payment wins over its store's, the one the store had on its day.
     const own = paymentCategories[transaction.id];
     const ownCategory = Boolean(own && categories.byKey[own]);
@@ -708,6 +764,7 @@ export function toRows(
     me,
   );
   matchHolderRefunds(rows, me);
+  nameOwnMoves(rows, merges, me);
   const sales = orders.filter(order => order.side === 'sale' && !order.cancelled);
   matchRefunds(rows, categories, new Set(ordersByPayment(rows, sales).keys()));
   for (const row of rows) {

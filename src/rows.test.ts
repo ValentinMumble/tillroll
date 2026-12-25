@@ -424,6 +424,56 @@ describe('merges', () => {
   });
 });
 
+describe('moves between one’s own accounts', () => {
+  const sent = payment({
+    bank: 'Crédit Coopératif',
+    description: 'VIR INST JEAN DUPONT BOURS',
+    kind: 'transfer',
+    amount: -300,
+    date: '2026-12-10',
+  });
+  const received = payment({
+    bank: 'Boursorama Banque',
+    description: 'VIR INST M DUPONT JEAN',
+    kind: 'income',
+    amount: 300,
+    date: '2026-12-10',
+  });
+  const joint = payment({
+    bank: 'Boursorama Banque',
+    description: 'VIR INST M DUPONT JEAN',
+    kind: 'income',
+    amount: 80,
+    date: '2026-11-10',
+  });
+  const named = (merges: Record<string, string>) => {
+    const rows = toRows([sent, received, joint], {
+      rules: {},
+      categories: categoriesFrom([]),
+      merges,
+      labels: {},
+      paymentCategories: {},
+      me: ['Jean Dupont'],
+    });
+    return (transaction: Transaction) => rows.find(row => row.id === transaction.id) as Row;
+  };
+
+  it('names each side after the other’s bank, over the name given to its text', () => {
+    const row = named({'vir inst m dupont jean': 'From joint account'});
+    expect(row(received).store).toBe('From Crédit Coopératif');
+    expect(row(sent).store).toBe('To BoursoBank');
+    expect([row(sent).category, row(received).category]).toEqual(['own', 'own']);
+    // Its other side is at no bank synced here: the name given by hand stays.
+    expect(row(joint).store).toBe('From joint account');
+  });
+
+  it('keeps the name such moves already have, and follows a rename', () => {
+    const row = named({'m dupont jean': 'From Crédit coop', 'to boursobank': 'To the new bank'});
+    expect(row(received).store).toBe('From Crédit coop');
+    expect(row(sent).store).toBe('To the new bank');
+  });
+});
+
 describe('days and picks', () => {
   it('dates a deferred debit card payment on the day it was paid', () => {
     const deferred = payment({description: 'CB CAFE POP FACT 270826', amount: -4.5, date: '2026-09-01'});
