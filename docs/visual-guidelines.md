@@ -443,7 +443,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    list keeps money in so far, savings and the tax, with nothing left to count. The balances (owner only) fill the space
    on its right: their total, then each bank's balance from its last sync, Revolut first (the everyday account), then by
    balance, with what a deferred card still has to take under the bank's name ("−€120 on card", small and
-   muted), then under a line, as they are not in that total, Savings → with what they hold in all (the Savings page's figure). The year's income tax stays in Career: here, only a month's share to put aside, on the
+   muted), then under a line, as they are not in that total, Savings → the same way: what they hold in all (the Savings page's figure), then each open account with a value, in the order chosen there. The year's income tax stays in Career: here, only a month's share to put aside, on the
    months whose pay took none. Under 720px the balances come last in the receipt. With no balances, the reels take the right on a wide
    screen. Under the screen, the groups of categories as knobs.
 2. The prompts, when there is something to do: stores to sort, payments to check. Each opens its deck, one store

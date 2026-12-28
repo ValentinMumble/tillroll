@@ -1,11 +1,11 @@
 import {useState} from 'react';
-import {BANK_NAMES, bankName} from '../banks';
+import {bankName} from '../banks';
 import {money, parseAmount} from '../format';
 import {periodEnd, periodLabel, shiftPeriod, shortMonth, today} from '../periods';
 import type {Row} from '../rows';
 import {addedAccountKey, balanceOn, bankBalances, byBank, type SavingsAccount, valueOn} from '../savings';
 import type {Balance, Prices, SavingsRecord, SavingsStatements, SavingsValues, Trades} from '../types';
-import {knownValues, savingsNow} from '../worth';
+import {bankOf, knownValues, savingsNow} from '../worth';
 import {AccountPanel, BankPanel} from './AccountPanel';
 import {Info} from './Info';
 import {Name} from './Name';
@@ -37,10 +37,6 @@ interface Props {
   order: string[];
   onOrder: (order: string[]) => void;
 }
-
-/** Its bank: the one the money moved from, or the one its name says for an account added by hand. */
-const bankOf = (account: SavingsAccount) =>
-  account.bank ?? BANK_NAMES.find(bank => account.name.toLowerCase().includes(bank.toLowerCase())) ?? null;
 
 /**
  * The open accounts' order, for their meters and the savings everywhere: a link that opens the list

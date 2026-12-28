@@ -1,3 +1,4 @@
+import {BANK_NAMES} from './banks';
 import {addDays, today} from './periods';
 import type {Row} from './rows';
 import {estimateNow, growthBetween, inOrder, type SavingsAccount, savingsAccounts} from './savings';
@@ -70,6 +71,10 @@ export function accountFigures(
   return {sorted, latest, estimate, opened, growth, since, end, sums};
 }
 
+/** An account's bank: the one the money moved from, or the one its name says for an account added by hand. */
+export const bankOf = (account: SavingsAccount) =>
+  account.bank ?? BANK_NAMES.find(bank => account.name.toLowerCase().includes(bank.toLowerCase())) ?? null;
+
 /** What the savings accounts' values come from. */
 export interface SavingsSources {
   values: SavingsValues;
@@ -127,6 +132,8 @@ export function savingsNow(
     : null;
   return {accounts, open, total, sharesIn, historyFrom};
 }
+
+export type SavingsNow = ReturnType<typeof savingsNow>;
 
 /**
  * How many of a meter's lights are on: its amount's share of the largest one, at least one as soon as it holds a euro,

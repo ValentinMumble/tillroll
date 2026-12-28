@@ -6,6 +6,7 @@ import type {Report} from '../report';
 import type {Row} from '../rows';
 import type {Tab} from '../tabs';
 import {goalFor} from '../savings';
+import type {SavingsNow} from '../worth';
 import type {Balance, Budgets, CategoryKey, GroupKey, Labels, Payslips, SavingsGoals, TaxRate, Trips} from '../types';
 import {Balances} from './Balances';
 import {CategoryKnobs, type Focus, StoreBreakdown} from './Breakdown';
@@ -30,8 +31,8 @@ interface Props {
   /** Every payment in this currency, from every period. */
   allRows: Row[];
   balances: Balance[];
-  /** What the savings accounts hold now, beside the balances (see savingsNow); null when none has a value. */
-  savingsBalance: number | null;
+  /** The savings accounts and what they hold now, under the balances; null with no balance. */
+  savingsBalance: SavingsNow | null;
   /** The payslips and the rate typed from impots.gouv.fr: the income tax to put aside. */
   payslips: Payslips;
   taxRate: TaxRate | null;

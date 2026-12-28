@@ -163,21 +163,22 @@
   margin-top: 12px;
 }
 
-/* What they hold, lined up with the banks' amounts under a line: it is not in the total above. */
+/* What they hold, in all then by account, under a line: it is not in the total above. */
 .balances-savings.is-valued {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
   justify-self: stretch;
-  gap: 12px;
-  padding: 10px 0 0;
-  border: 0;
+  min-width: 0;
+  margin-top: 16px;
+  padding-top: 14px;
   border-top: 1px solid var(--line);
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+}
+
+/* A long account name is cut, its amount stays on its line. */
+.balances-savings .balance-lines li {
+  flex-wrap: nowrap;
+}
+
+.balances-savings .balance-amount {
+  flex: none;
 }
 
 @media (max-width: 720px) {

@@ -3,6 +3,7 @@ import {money} from '../format';
 import {dayLabel, today} from '../periods';
 import {bankBalances, byBank} from '../savings';
 import type {Balance} from '../types';
+import {bankOf, type SavingsNow} from '../worth';
 import {BankBadge} from './BankBadge';
 import {Name} from './Name';
 
@@ -10,8 +11,8 @@ interface Props {
   /** The bank accounts' balances at their last sync. */
   balances: Balance[];
   currency: string;
-  /** What the savings accounts hold now (see savingsNow); null when none has a value. */
-  savings: number | null;
+  /** The savings accounts and what they hold now; null with no bank balance to show them with. */
+  savings: SavingsNow | null;
   /** The savings view, with the net worth. */
   onSavings: () => void;
 }
@@ -19,12 +20,17 @@ interface Props {
 /**
  * What is in the bank right now, in the receipt beside its total (at its end on a phone): all of it, then each bank's
  * balance (its accounts together, in whole euros, the cents on hover) with the card payments taken off it before their
- * debit. Under a line, as they are not in that total, the savings: what they hold, and the way to them.
+ * debit. Under a line, as they are not in that total, the savings the same way:
+ * what they hold in all, then each open account with a value. Their name opens the savings view.
  */
 export function Balances({balances, savings, currency, onSavings}: Props) {
   const banks = [...bankBalances(balances, currency).values()].sort(byBank);
   if (banks.length === 0) return null;
   const total = banks.reduce((sum, balance) => sum + balance.amount, 0);
+  const held = savings?.total;
+  const accounts = (savings?.open ?? []).flatMap(({account, figures: {estimate}}) =>
+    estimate ? [{account, bank: bankOf(account), value: estimate.value}] : [],
+  );
   const oldest = banks.map(balance => balance.date).sort()[0];
   return (
     <section className="receipt-balances" aria-labelledby="balances-title">
@@ -48,21 +54,31 @@ export function Balances({balances, savings, currency, onSavings}: Props) {
           </li>
         ))}
       </ul>
-      {savings === null ? (
-        <button type="button" className="link-button balances-savings" onClick={onSavings}>
+      <div className={`balances-savings${typeof held === 'number' ? ' is-valued' : ''}`}>
+        <button type="button" className="link-button" onClick={onSavings}>
           Savings →
         </button>
-      ) : (
-        <button
-          type="button"
-          className="balances-savings is-valued"
-          title={`Savings: ${money(savings, currency, true)}`}
-          onClick={onSavings}
-        >
-          <span className="link-button">Savings →</span>
-          <span className="balance-amount">{money(savings, currency)}</span>
-        </button>
-      )}
+        {typeof held === 'number' && <p className="balances-total">{money(held, currency, true)}</p>}
+        {accounts.length > 0 && (
+          <ul className="balance-lines">
+            {accounts.map(({account, bank, value}) => (
+              <li key={account.key} title={`${account.name}: ${money(value, currency, true)}`}>
+                <span className="balance-bank">
+                  {bank ? (
+                    <BankBadge bank={bank} />
+                  ) : (
+                    <span className="bank-badge" aria-hidden="true">
+                      &nbsp;
+                    </span>
+                  )}
+                  <Name>{account.name}</Name>
+                </span>
+                <span className="balance-amount">{money(value, currency)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }

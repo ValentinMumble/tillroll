@@ -290,18 +290,23 @@ export default function App() {
     () => inOrder(savingsAccounts(currencyRows, today().slice(0, 7), data?.savingsValues ?? {}, holders), savingsOrder),
     [currencyRows, data?.savingsValues, holders, savingsOrder],
   );
-  /** What they hold in all now, for the overview's balances (the owner's only). */
+  /** What each holds now, for the overview's balances (the owner's only). */
   const savingsBalance = useMemo(
     () =>
       balances.length === 0
         ? null
-        : savingsNow(currencyRows, currency, {
-            values: data?.savingsValues ?? {},
-            statements: data?.savingsStatements ?? {},
-            trades: data?.trades ?? {},
-            prices: data?.prices ?? {},
-            holders,
-          }).total,
+        : savingsNow(
+            currencyRows,
+            currency,
+            {
+              values: data?.savingsValues ?? {},
+              statements: data?.savingsStatements ?? {},
+              trades: data?.trades ?? {},
+              prices: data?.prices ?? {},
+              holders,
+            },
+            savingsOrder,
+          ),
     [
       balances.length,
       currencyRows,
@@ -311,6 +316,7 @@ export default function App() {
       data?.trades,
       data?.prices,
       holders,
+      savingsOrder,
     ],
   );
   const savingsMoves = useMemo(
