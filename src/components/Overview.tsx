@@ -30,6 +30,8 @@ interface Props {
   /** Every payment in this currency, from every period. */
   allRows: Row[];
   balances: Balance[];
+  /** What the savings accounts hold now, beside the balances (see savingsNow); null when none has a value. */
+  savingsBalance: number | null;
   /** The payslips and the rate typed from impots.gouv.fr: the income tax to put aside. */
   payslips: Payslips;
   taxRate: TaxRate | null;
@@ -89,6 +91,7 @@ export function Overview({
   rows,
   allRows,
   balances,
+  savingsBalance,
   payslips,
   taxRate,
   budgets,
@@ -143,7 +146,14 @@ export function Overview({
           incomeTax={putAside}
           room={{lines: (hasSavings || targets > 0 ? 2 : 0) + targets, heads: targets > 0 ? 1 : 0}}
           isSyncing={fetching}
-          balances={<Balances balances={balances} currency={currency} onSavings={() => onShow('money')} />}
+          balances={
+            <Balances
+              balances={balances}
+              savings={savingsBalance}
+              currency={currency}
+              onSavings={() => onShow('money')}
+            />
+          }
         />
       </section>
       <CategoryKnobs report={report} categories={categories} currency={currency} onOpenGroup={onOpenGroup} />

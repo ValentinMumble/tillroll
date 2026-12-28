@@ -1,6 +1,8 @@
-import {addDays} from './periods';
-import {estimateNow, growthBetween, type SavingsAccount} from './savings';
-import type {SavingsStatement, SavingsValue} from './types';
+import {addDays, today} from './periods';
+import type {Row} from './rows';
+import {estimateNow, growthBetween, inOrder, type SavingsAccount, savingsAccounts} from './savings';
+import {SHARES_ACCOUNT, sharesOf} from './shares';
+import type {Prices, SavingsStatement, SavingsStatements, SavingsValue, SavingsValues, Trades} from './types';
 
 /** The net worth's figures, account by account: what each is worth, what it grew, and how far its meter is lit. */
 
@@ -66,6 +68,64 @@ export function accountFigures(
   const estimate = latest ? estimateNow(account, latest) : null;
   const sums = Boolean(!closed && opened && estimate && growth !== null && account.first);
   return {sorted, latest, estimate, opened, growth, since, end, sums};
+}
+
+/** What the savings accounts' values come from. */
+export interface SavingsSources {
+  values: SavingsValues;
+  /** An assurance vie's statements read from their PDFs, by account. */
+  statements: SavingsStatements;
+  /** The shares bought and sold in the PEA, and their prices: its value is worked out from them. */
+  trades: Trades;
+  prices: Prices;
+  /** The account holders each bank names, as the bank connections give them. */
+  holders: Record<string, string[]>;
+}
+
+/**
+ * Every savings account (of one currency, `rows` newest first), the open ones with their figures and what they hold in
+ * all: null when none has a value. An account emptied (its value now under €1, its last move money taken out, or with
+ * no move a value before it, like a flat once paid out) is closed, so out of them.
+ */
+export function savingsNow(
+  rows: Row[],
+  currency: string,
+  {values, statements, trades, prices, holders}: SavingsSources,
+  order: string[] = [],
+) {
+  // The PEA's trades are in euros: another currency's page has none.
+  const tradeList = currency === 'EUR' ? Object.values(trades) : [];
+  const accounts = inOrder(savingsAccounts(rows, today().slice(0, 7), values, holders, statements, tradeList), order);
+  const sharesAccount = accounts.find(account => account.key === SHARES_ACCOUNT);
+  const worked = sharesAccount ? sharesOf(sharesAccount, tradeList, prices) : null;
+  const sharesIn = (account: SavingsAccount) => (account.key === SHARES_ACCOUNT ? worked : null);
+  // Each bank's first payment in Tillroll (rows come newest first).
+  const firstDays = new Map<string, string>();
+  for (const row of rows) firstDays.set(row.bank ?? 'Revolut', row.date);
+  const historyFrom = (account: SavingsAccount) => (account.bank ? firstDays.get(account.bank) : undefined);
+  const open = accounts
+    .map(account => ({
+      account,
+      figures: accountFigures(
+        account,
+        values[account.key]?.values ?? [],
+        statements[account.key],
+        historyFrom(account),
+        false,
+        sharesIn(account)?.values,
+      ),
+    }))
+    .filter(({account, figures: {estimate, sorted}}) => {
+      if (!estimate || Math.abs(estimate.value) >= 1) return true;
+      // Emptied: its last move took money out, or with no move, it had value before (a flat once paid out).
+      const emptied = account.flows[0] ? account.flows[0].amount > 0 : sorted.some(item => item.value >= 1);
+      return !emptied;
+    });
+  // One with no value yet is left out of the total.
+  const total = open.some(({figures}) => figures.estimate)
+    ? open.reduce((sum, {figures}) => sum + (figures.estimate?.value ?? 0), 0)
+    : null;
+  return {accounts, open, total, sharesIn, historyFrom};
 }
 
 /**

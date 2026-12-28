@@ -163,6 +163,23 @@
   margin-top: 12px;
 }
 
+/* What they hold, lined up with the banks' amounts under a line: it is not in the total above. */
+.balances-savings.is-valued {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  justify-self: stretch;
+  gap: 12px;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 @media (max-width: 720px) {
   .summary {
     grid-template-columns: minmax(0, 1fr);

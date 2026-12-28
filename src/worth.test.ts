@@ -3,7 +3,7 @@ import {categoriesFrom} from './categories';
 import {toRows} from './rows';
 import {savingsAccounts} from './savings';
 import type {SavingsStatement, Transaction} from './types';
-import {accountFigures, knownValues, litLights} from './worth';
+import {accountFigures, knownValues, litLights, savingsNow} from './worth';
 
 /** A made-up monthly debit to an assurance vie, as the current account's bank lists it. */
 const debit = (date: string, amount: number): Transaction => ({
@@ -92,6 +92,34 @@ describe('an account in the net worth', () => {
       {date: '2026-06-01', value: 0},
     ];
     expect(accountFigures(account, values, undefined, undefined, true).growth).toBe(20);
+  });
+});
+
+describe('what the savings hold now', () => {
+  const rows = toRows([debit('2026-05-05', 100), debit('2026-04-05', 100)], sorting);
+  const sources = {values: {}, statements: {}, trades: {}, prices: {}, holders: {}};
+
+  it('adds up the open accounts, each at its latest value and what was paid in since', () => {
+    const values = {
+      'assurance-vie': {values: [{date: '2026-04-30', value: 210}]},
+      'added-livret': {name: 'Livret Example', values: [{date: '2026-04-30', value: 500}]},
+      // Emptied: closed, so out of the total.
+      'added-old': {
+        name: 'Old account',
+        values: [
+          {date: '2026-01-31', value: 90},
+          {date: '2026-02-28', value: 0},
+        ],
+      },
+    };
+    const {total, open, accounts} = savingsNow(rows, 'EUR', {...sources, values});
+    expect(total).toBe(810);
+    expect(open).toHaveLength(2);
+    expect(accounts).toHaveLength(3);
+  });
+
+  it('is unknown with no value typed', () => {
+    expect(savingsNow(rows, 'EUR', sources).total).toBeNull();
   });
 });
 

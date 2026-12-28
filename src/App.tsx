@@ -41,6 +41,7 @@ import {filesOverview} from './files';
 import {type Grain, periodEnd, periodOf, periodStart, shiftPeriod, today} from './periods';
 import {countsAsSaved, inOrder, savingsAccounts, withCardToDebit} from './savings';
 import {buildReport} from './report';
+import {savingsNow} from './worth';
 import {isUnsure, rowsBetween, type StoreToSort, storesToSort} from './rows';
 import {linkedOrder, orderDays, orderSpot, paidSpot, type Spot} from './spot';
 import {loadChartSpan, loadGrain, saveCategoryView, saveChartSpan, saveGrain, savePaymentSort} from './storage';
@@ -288,6 +289,29 @@ export default function App() {
   const savings = useMemo(
     () => inOrder(savingsAccounts(currencyRows, today().slice(0, 7), data?.savingsValues ?? {}, holders), savingsOrder),
     [currencyRows, data?.savingsValues, holders, savingsOrder],
+  );
+  /** What they hold in all now, for the overview's balances (the owner's only). */
+  const savingsBalance = useMemo(
+    () =>
+      balances.length === 0
+        ? null
+        : savingsNow(currencyRows, currency, {
+            values: data?.savingsValues ?? {},
+            statements: data?.savingsStatements ?? {},
+            trades: data?.trades ?? {},
+            prices: data?.prices ?? {},
+            holders,
+          }).total,
+    [
+      balances.length,
+      currencyRows,
+      currency,
+      data?.savingsValues,
+      data?.savingsStatements,
+      data?.trades,
+      data?.prices,
+      holders,
+    ],
   );
   const savingsMoves = useMemo(
     () => new Set(savings.flatMap(account => account.moves.filter(countsAsSaved).map(row => row.id))),
@@ -693,6 +717,7 @@ export default function App() {
                       rows={periodRows}
                       allRows={currencyRows}
                       balances={balances}
+                      savingsBalance={savingsBalance}
                       payslips={data?.payslips ?? {}}
                       taxRate={data?.taxRate ?? null}
                       budgets={data?.budgets ?? {}}
