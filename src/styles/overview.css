@@ -506,17 +506,17 @@
 
 .reel-label {
   fill: var(--muted);
-  font-size: 8.7px;
+  font-size: 8px;
 }
 
 .reel-amount {
   fill: var(--ink);
-  font-size: 11px;
+  font-size: 8.6px;
   font-weight: 500;
 }
 
 .reel-amount.is-long {
-  font-size: 8.7px;
+  font-size: 7.2px;
 }
 
 .reel-amount.is-over {

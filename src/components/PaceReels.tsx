@@ -169,14 +169,14 @@ function Head({over, currency}: {over: number; currency: string}) {
   const looks = ['reel-amount', over >= 1 && 'is-over', amount.length > '+€9,999'.length && 'is-long'];
   return (
     <g className="reel-run" transform={`translate(${WIDTH / 2} ${TAPE_Y - 0.6})`}>
-      <text className="reel-label" y="-22.5">
+      <text className="reel-label" y="-18.6">
         vs usual
       </text>
       <path
         className="reel-head"
-        d="M-23 -15Q-23 -17.5 -20.5 -17.5H20.5Q23 -17.5 23 -15V-4Q23 0 19 0H-19Q-23 0 -23 -4Z"
+        d="M-19 -12.2Q-19 -14.2 -17 -14.2H17Q19 -14.2 19 -12.2V-3.2Q19 0 15.8 0H-15.8Q-19 0 -19 -3.2Z"
       />
-      <text className={looks.filter(Boolean).join(' ')} y="-4.9">
+      <text className={looks.filter(Boolean).join(' ')} y="-3.9">
         {amount}
       </text>
     </g>
