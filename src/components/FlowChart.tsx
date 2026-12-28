@@ -49,8 +49,8 @@ function spread(middles: number[], height: number) {
 }
 
 /**
- * Where the period's money went: what came in on the left (pay, other money in, and what was taken from savings or
- * from the balance when it was not enough), into one pool, then out on the right to each category, to savings, and
+ * Where the period's money went: what came in on the left (pay, other money in, what the categories that gave
+ * back more than they cost brought in, and what was taken from savings or from the balance when it was not enough), into one pool, then out on the right to each category, to savings, and
  * what was left. Each band is as thick as its amount; a part's tooltip gives its share.
  */
 export function FlowChart({moneyIn, pay, spent, toSavings, currency, categories}: Props) {
@@ -59,6 +59,8 @@ export function FlowChart({moneyIn, pay, spent, toSavings, currency, categories}
   const totalSpent = spending.reduce((sum, [, value]) => sum + value, 0);
   const shown = spending.filter(([, value], index) => index < TOP && value >= totalSpent * SMALL);
   const rest = totalSpent - shown.reduce((sum, [, value]) => sum + value, 0);
+  // A category can bring in more than it cost: things sold on, a big refund.
+  const givenBack = [...spent.values()].reduce((sum, value) => sum - Math.min(0, value), 0);
   const saved = Math.max(0, toSavings);
   const outs: Part[] = [
     ...shown.map(([key, value]) => ({
@@ -80,6 +82,18 @@ export function FlowChart({moneyIn, pay, spent, toSavings, currency, categories}
     ...(pay >= 0.5 ? [{key: 'pay', label: 'Pay', icon: '', value: pay, category: null, tone: 'pay' as const}] : []),
     ...(moneyIn - pay >= 0.5
       ? [{key: 'in', label: 'Other money in', icon: '', value: moneyIn - pay, category: null, tone: 'in' as const}]
+      : []),
+    ...(givenBack >= 0.5
+      ? [
+          {
+            key: 'given-back',
+            label: 'Sales and refunds',
+            icon: '',
+            value: givenBack,
+            category: null,
+            tone: 'in' as const,
+          },
+        ]
       : []),
     ...(toSavings <= -0.5
       ? [
