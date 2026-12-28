@@ -265,24 +265,16 @@
 
 /* A tape deck's counters, under its reels. */
 .reel-counters {
-  display: flex;
+  display: grid;
+  /* Each reel's counter is centred under it, the reels being 120 of the drawing's 244 units apart (see PaceReels). */
+  grid-template-columns: 1fr 60px 1fr;
   gap: 6px;
-  margin: 10px 0 4px;
+  max-width: 270px;
+  margin: 10px auto 4px;
 }
 
-.reel-counters .readout {
-  flex: 1 1 auto;
-}
-
-/* The narrowest phones: a little smaller, so that the four fit. */
-@media (max-width: 350px) {
-  .reel-counters {
-    gap: 4px;
-  }
-
-  .reel-counters .digits {
-    --size: 14px;
-  }
+.reel-counters .readout-label {
+  text-align: center;
 }
 
 /* The keypads: the display on top, then the keys. */

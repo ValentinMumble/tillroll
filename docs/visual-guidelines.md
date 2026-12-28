@@ -433,9 +433,9 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    down bar by bar, and each leaves its top light floating for 0.7 s before that comes down too; once it ends they go to their figures bar by bar, never at once (still with Reduce Motion). Then a tape deck's two reels (`PaceReels`), drawn as
    real ones: metal wheels close together, lit from above, their three spokes thin so the tape wound on each shows, its
    edge bright and a sheen on it; the tape runs down their outer sides, round one plain roller each, under the
-   reel's centre so it never swings outside, and straight under the heads' cover (its light orange) to the other. The left one fills with how much of a usual period was spent (`--bar-strong`, `--orange` past it), the right one with how much of the period has gone
-   (`--ink`). Under them, a tape deck's four counters in red digits: % of usual, day, days left, % of month (of week, of
-   year). The amounts and how the spending compares are in the money list. A tap rolls the two over each other, the one on top see-through but for its tape's bright edge, holds them a second to
+   reel's centre so it never swings outside, and straight under the head to the other. The head is a small metal plate that says how far from usual the spending is ("−€640", "vs usual" over it; orange when it is more, short like "+€12.6K" when long; the whole sentence is its tooltip). The left one fills with how much of a usual period was spent (`--bar-strong`), with a short `--ink` mark in each of its wheel's windows for what usually is by the same day: the tape past the mark is `--orange`, all of it past a whole usual period. The right one fills with how much of the period has gone
+   (`--ink`). Under them, three counters in red digits, each centred under what it counts: spent in % of usual, days left (under the head), month gone in % (week,
+   year). A tap rolls the two over each other, the one on top see-through but for its tape's bright edge, holds them a second to
    compare, and rolls them apart (a
    fade in place with Reduce Motion). With no reels, one grey line says the day and the days left
    ("Day 18 of 31 · 13 days left"). While the period waits for its pay (less than half of what usually comes in, see

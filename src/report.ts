@@ -347,10 +347,11 @@ function paceAmounts(pace: Pace, ongoing: boolean) {
 
 /**
  * Time against money: how much of the period has gone and how much of a usual period was spent, as shares and as
- * lines to show ("Month · 26 of 31 days · 84%", "Spent · €3,074 of €2,758 · 111%"). No usual period: no money share.
+ * lines to show ("Month · 26 of 31 days · 84%", "Spent · €3,074 of €2,758 · 111%"), with what is usually spent by the same
+ * day (a whole period's once it is over). No usual period: no money share.
  */
 export function timeAndMoney(pace: Pace, ongoing: boolean, grain: Grain, currency: string) {
-  const {spent, whole} = paceAmounts(pace, ongoing);
+  const {spent, byNow, whole} = paceAmounts(pace, ongoing);
   const gone = ongoing ? pace.spent.length : pace.days;
   const timeShare = gone / pace.days;
   const moneyShare = whole ? spent / whole : 0;
@@ -359,6 +360,7 @@ export function timeAndMoney(pace: Pace, ongoing: boolean, grain: Grain, currenc
   return {
     spent,
     whole,
+    usualByNow: byNow ?? whole ?? 0,
     left: pace.days - gone,
     timeShare,
     moneyShare,

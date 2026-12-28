@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
-import {buildReport, rollingAverage, trendOf} from './report';
+import {buildReport, rollingAverage, timeAndMoney, trendOf} from './report';
 import {toRows} from './rows';
 import type {Transaction} from './types';
 
@@ -32,6 +32,19 @@ describe('trendOf', () => {
 describe('rollingAverage', () => {
   it('averages each value with its neighbours, leaving the missing ones out', () => {
     expect(rollingAverage([100, 400, 100, null, 300])).toEqual([250, 200, 250, null, 300]);
+  });
+});
+
+describe('time against money', () => {
+  const pace = {days: 4, previous: null, spent: [10, 60], usual: [50, 80, 90, 100]};
+
+  it('compares with what is usually spent by the same day while the period goes', () => {
+    expect(timeAndMoney(pace, true, 'week', 'EUR')).toMatchObject({spent: 60, usualByNow: 80, whole: 100, left: 2});
+  });
+
+  it('compares with the whole usual period once it is over', () => {
+    const over = {...pace, spent: [10, 60, 70, 120]};
+    expect(timeAndMoney(over, false, 'week', 'EUR')).toMatchObject({spent: 120, usualByNow: 100, left: 0});
   });
 });
 

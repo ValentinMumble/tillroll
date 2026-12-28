@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {Grain} from '../periods';
+import {compactMoney, money} from '../format';
 import {type Pace, timeAndMoney} from '../report';
 import {counter} from '../keypad';
 import {Readout} from './Digits';
@@ -11,9 +12,10 @@ interface Props {
   currency: string;
 }
 
-/** A tape deck, drawn 244 by 136: the two reels' centres, close together as on a real one, and how thin and how thick
+/** A tape deck, drawn 244 by 126: the two reels' centres, close together as on a real one, and how thin and how thick
  * the tape on one can be. */
 const WIDTH = 244;
+const HEIGHT = 126;
 const MONEY_REEL = 62;
 const TIME_REEL = WIDTH - MONEY_REEL;
 const REEL_Y = 54;
@@ -26,7 +28,7 @@ const TURN = 2.4;
 const SPOKES = [90, 210, 330];
 const WINDOWS = [30, 150, 270];
 /** The left side's roller, under its reel's centre so the tape never swings outside (the right one's is the same,
- * mirrored): the tape goes round it, then straight to the heads. */
+ * mirrored): the tape goes round it, then straight under the head. */
 const ROLLER = {x: MONEY_REEL, y: 117, radius: 5};
 const TAPE_Y = ROLLER.y + ROLLER.radius;
 
@@ -78,7 +80,7 @@ function slicePath(middle: number, half: number, radius: number) {
 const on = ({x, y, radius}: {x: number; y: number; radius: number}, angle: number) =>
   `${(x + radius * Math.cos(angle)).toFixed(2)} ${(y + radius * Math.sin(angle)).toFixed(2)}`;
 
-/** The tape's way from the left reel, down its outer side and round the roller, to the middle of the heads' cover. */
+/** The tape's way from the left reel, down its outer side and round the roller, to the head. */
 function tapePath(tape: number) {
   // Just inside the tape's edge: the line's own width stays on it.
   const reel = {x: MONEY_REEL, y: REEL_Y, radius: tape - 0.8};
@@ -101,10 +103,15 @@ function TapeSide({share}: {share: number}) {
   );
 }
 
+/** How far each side of a window's middle the usual mark goes, in degrees. */
+const MARK = 13;
+
 /** A reel: the tape wound on it as far as the share says, seen through its wheel's three windows, and its hub, bolted
- * at the spokes, on the deck's three-toothed spindle. */
-function Reel({at, share, className}: {at: number; share: number; className: string}) {
+ * at the spokes, on the deck's three-toothed spindle. `usual`: the share it usually has by now, a short mark in each
+ * window; the tape past it is orange. */
+function Reel({at, share, usual, className}: {at: number; share: number; usual?: number; className: string}) {
   const tape = tapeRadius(share);
+  const mark = usual === undefined ? null : tapeRadius(usual);
   const turns = Array.from({length: Math.floor((tape - EMPTY) / TURN)}, (_value, index) => EMPTY + index * TURN);
   return (
     <g transform={`translate(${at} ${REEL_Y})`}>
@@ -119,6 +126,18 @@ function Reel({at, share, className}: {at: number; share: number; className: str
           )),
         )}
         <circle className="reel-edge" r={tape - 1} />
+        {mark !== null && (
+          <>
+            {tape > mark && <circle className="reel-past" r={(tape + mark) / 2} strokeWidth={tape - mark} />}
+            {WINDOWS.map(middle => (
+              <path
+                key={middle}
+                className="reel-usual"
+                d={`M${point(middle - MARK, mark)}A${mark} ${mark} 0 0 1 ${point(middle + MARK, mark)}`}
+              />
+            ))}
+          </>
+        )}
         <g className="reel-wheel">
           <path className="reel-disc" d={WHEEL} />
           {SPOKES.map(angle => (
@@ -136,15 +155,44 @@ function Reel({at, share, className}: {at: number; share: number; className: str
   );
 }
 
+/** The amount on the head's plate: "€640", or "€12.6K" when the whole of it would not fit. */
+function plateMoney(amount: number, currency: string) {
+  const whole = money(amount, currency);
+  return whole.length > '€9,999'.length ? compactMoney(amount, currency) : whole;
+}
+
+/** The deck's head: a small plate resting on the tape, with how far from usual the spending is (orange when over). */
+function Head({over, currency}: {over: number; currency: string}) {
+  const same = Math.abs(over) < 1;
+  const sign = same ? '' : over > 0 ? '+' : '−';
+  const amount = sign + plateMoney(same ? 0 : Math.abs(over), currency);
+  const looks = ['reel-amount', over >= 1 && 'is-over', amount.length > '+€9,999'.length && 'is-long'];
+  return (
+    <g className="reel-run" transform={`translate(${WIDTH / 2} ${TAPE_Y - 0.6})`}>
+      <text className="reel-label" y="-22.5">
+        vs usual
+      </text>
+      <path
+        className="reel-head"
+        d="M-23 -15Q-23 -17.5 -20.5 -17.5H20.5Q23 -17.5 23 -15V-4Q23 0 19 0H-19Q-23 0 -23 -4Z"
+      />
+      <text className={looks.filter(Boolean).join(' ')} y="-4.9">
+        {amount}
+      </text>
+    </g>
+  );
+}
+
 /**
- * Time against money as a tape deck's two reels: on the left, how much of a usual period was spent (blue, orange past
- * it), on the right, how much of the period has gone (white). More tape on the left than on the right: spending faster
- * than the period goes. Under them, the deck's counters give both in percent, the day and the days left: the amounts are
- * in the figures above. A tap rolls the reels over each other for a moment, to compare them, then apart again.
+ * Time against money as a tape deck's two reels: on the left, how much of a usual period was spent (blue), with a mark
+ * for what usually is by the same day, the tape past it orange (all of it past a whole usual period); on the right, how
+ * much of the period has gone (white). Between them, on the head, how far from usual the spending is, in money. Under each
+ * its counter, in percent, and the days left between them. A tap rolls the reels over each other for a moment, to compare
+ * them, then apart again.
  */
 export function PaceReels(props: Props) {
   const [meeting, setMeeting] = useState(false);
-  const {whole, timeShare, moneyShare, left, word, time} = timeAndMoney(
+  const {spent, whole, usualByNow, timeShare, moneyShare, left, word, time} = timeAndMoney(
     props.pace,
     props.ongoing,
     props.grain,
@@ -153,19 +201,27 @@ export function PaceReels(props: Props) {
   if (!whole) return null;
   const gone = `${props.pace.days - left} of ${props.pace.days} days`;
   const spentWords = `${percent(moneyShare)} of a usual ${word}`;
+  const over = spent - usualByNow;
+  // A period that is over compares whole; a year's days have no number worth saying.
+  const day = props.grain === 'year' ? 'today' : `day ${props.pace.days - left}`;
+  const usualWords = props.ongoing ? `usual by ${day}` : `a usual ${word}`;
+  const overWords =
+    Math.abs(over) < 1
+      ? `As much as ${usualWords}`
+      : `${money(Math.abs(over), props.currency)} ${over > 0 ? 'more' : 'less'} than ${usualWords}`;
   return (
     <figure className="reels">
       <button
         type="button"
         className={`reel-deck${meeting ? ' is-meeting' : ''}`}
-        aria-label={`Spent: ${spentWords}. ${time.label}: ${percent(timeShare)}, ${gone}`}
-        title="Lay the reels over each other"
+        aria-label={`Spent: ${spentWords}, ${overWords}. ${time.label}: ${percent(timeShare)}, ${gone}`}
+        title={`${overWords}. Click to lay the reels over each other`}
         onClick={() => setMeeting(true)}
         // The reels and what is around them move for the same time: the first to end ends them all.
         onAnimationEnd={() => setMeeting(false)}
       >
-        <svg viewBox={`0 0 ${WIDTH} 136`} aria-hidden="true">
-          {/* The metal of the wheels and the heads' cover, lit from above. */}
+        <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
+          {/* The metal of the wheels and the head, lit from above. */}
           <linearGradient id="reel-metal" x1="0" y1="0" x2="0" y2="1">
             <stop className="reel-metal-top" offset="0" />
             <stop className="reel-metal-bottom" offset="1" />
@@ -176,21 +232,21 @@ export function PaceReels(props: Props) {
               <TapeSide share={timeShare} />
             </g>
           </g>
-          <Reel at={MONEY_REEL} share={moneyShare} className={moneyShare > 1 ? 'is-money is-over' : 'is-money'} />
+          <Reel
+            at={MONEY_REEL}
+            share={moneyShare}
+            usual={usualByNow / whole}
+            className={moneyShare > 1 ? 'is-money is-over' : 'is-money'}
+          />
           <Reel at={TIME_REEL} share={timeShare} className="is-time" />
-          {/* The heads, under their small cover, and the light of the one that reads. */}
-          <g className="reel-run" transform={`translate(${WIDTH / 2} ${TAPE_Y})`}>
-            <rect className="reel-cover" x="-20" y="-7.5" width="40" height="15" rx="7.5" />
-            <path className="reel-light" d="M0 -3.5v7" />
-          </g>
+          <Head over={over} currency={props.currency} />
         </svg>
       </button>
       {/* The deck's counters. The button above says the same in words, for a screen reader. */}
       <figcaption className="reel-counters" aria-hidden="true">
-        <Readout label="% of usual" value={counter(moneyShare * 100)} />
-        <Readout label="Day" value={counter(props.pace.days - left)} />
+        <Readout label="Spent, % of usual" value={counter(moneyShare * 100)} />
         <Readout label="Days left" value={counter(left)} />
-        <Readout label={`% of ${word}`} value={counter(timeShare * 100)} />
+        <Readout label={`${word} gone, %`} value={counter(timeShare * 100)} />
       </figcaption>
     </figure>
   );
