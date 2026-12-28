@@ -1,4 +1,6 @@
 import {type ReactNode, useEffect, useRef, useState} from 'react';
+import {isPhone} from '../useDialog';
+import {MenuSheet} from './MenuSheet';
 
 interface Props {
   label: string;
@@ -8,7 +10,7 @@ interface Props {
   children: ReactNode;
 }
 
-/** A ⋯ button with a small panel of actions, for the phone header. */
+/** A ⋯ button with a small panel of actions, a sheet on a phone. */
 export function Menu({label, count = 0, counted = '', children}: Props) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
@@ -45,9 +47,16 @@ export function Menu({label, count = 0, counted = '', children}: Props) {
           </span>
         )}
       </button>
-      <div className="menu-panel" hidden={!open} onClick={() => setOpen(false)}>
-        {children}
-      </div>
+      {open && isPhone() && (
+        <MenuSheet title={label} className="menu-items" onClose={() => setOpen(false)} onPick={() => setOpen(false)}>
+          {children}
+        </MenuSheet>
+      )}
+      {open && !isPhone() && (
+        <div className="menu-panel menu-items" onClick={() => setOpen(false)}>
+          {children}
+        </div>
+      )}
     </div>
   );
 }

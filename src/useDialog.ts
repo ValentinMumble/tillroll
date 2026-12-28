@@ -2,8 +2,12 @@ import {type KeyboardEvent, useEffect, useRef} from 'react';
 
 /** Where dialogs are sheets from the bottom (the phone rules in shell.css). */
 const SHEET = '(max-width: 560px)';
-/** How far a sheet must be pulled down to close. */
+/** How far a sheet must be pulled down to close, and how fast (px per ms) a short flick closes it too. */
 const SHEET_CLOSE = 100;
+const FLICK_SPEED = 0.3;
+const FLICK_MIN = 24;
+
+export const isPhone = () => window.matchMedia(SHEET).matches;
 
 /** True when something between the touch and the dialog (the dialog too) is scrolled down: a pull scrolls it back up. */
 function scrolledDown(target: EventTarget | null, dialog: HTMLDialogElement) {
@@ -55,10 +59,12 @@ export function useDialog() {
     let start: {left: number; top: number} | null = null;
     let dragging = false;
     let drag = 0;
+    let last = {drag: 0, at: 0};
+    let speed = 0;
     const onTouchStart = (event: TouchEvent) => {
       start = null;
       dragging = false;
-      if (!window.matchMedia(SHEET).matches || event.touches.length !== 1) return;
+      if (!isPhone() || event.touches.length !== 1) return;
       if (scrolledDown(event.target, dialog)) return;
       start = {left: event.touches[0].clientX, top: event.touches[0].clientY};
     };
@@ -71,19 +77,24 @@ export function useDialog() {
           return;
         }
         dragging = true;
+        last = {drag: 0, at: event.timeStamp};
+        speed = 0;
         dialog.style.transition = 'none';
       }
       if (event.cancelable) event.preventDefault();
       drag = Math.max(0, down);
+      speed = (speed + (drag - last.drag) / Math.max(1, event.timeStamp - last.at)) / 2;
+      last = {drag, at: event.timeStamp};
       dialog.style.translate = `0 ${drag}px`;
     };
-    const onTouchEnd = () => {
+    const onTouchEnd = (event: TouchEvent) => {
       const wasDragging = dragging;
       start = null;
       dragging = false;
       if (!wasDragging) return;
       dialog.style.transition = 'translate 0.25s ease-out';
-      if (drag > SHEET_CLOSE) {
+      const flicked = drag > FLICK_MIN && speed > FLICK_SPEED && event.timeStamp - last.at < 100;
+      if (event.type === 'touchend' && (drag > SHEET_CLOSE || flicked)) {
         dialog.style.translate = '0 100%';
         window.setTimeout(() => dialog.close(), 200);
       } else dialog.style.translate = '';

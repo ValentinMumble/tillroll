@@ -1,7 +1,9 @@
-import {useEffect, useRef} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {type Categories, type Category, GROUPS} from '../categories';
 import type {CategoryKey} from '../types';
+import {isPhone} from '../useDialog';
 import {CategoryIcon} from './CategoryIcon';
+import {MenuSheet} from './MenuSheet';
 
 interface Props {
   categories: Categories;
@@ -16,10 +18,11 @@ interface Props {
  * The payment list's category filter, several at once: a button like a select ("All categories", "Transfers",
  * "Transfers + 2", "Food", with the icon of what is picked) that opens the categories with their payments, under their groups and then what is
  * not spending. A tick adds a category or a whole group to the ones shown, a name shows it alone and closes the menu.
- * A click outside or Escape closes it too.
+ * A click outside or Escape closes it too. On a phone it is a sheet.
  */
 export function CategoryFilter({categories, counts, picked, onChange}: Props) {
   const ref = useRef<HTMLDetailsElement>(null);
+  const [sheet, setSheet] = useState(false);
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
       if (ref.current?.open && !ref.current.contains(event.target as Node)) ref.current.open = false;
@@ -40,6 +43,7 @@ export function CategoryFilter({categories, counts, picked, onChange}: Props) {
   const shown = categories.alphabetical.filter(category => counts.has(category.key) || picked.includes(category.key));
   const notSpending = shown.filter(category => category.group === null);
   const close = () => {
+    setSheet(false);
     if (ref.current) ref.current.open = false;
   };
 
@@ -69,76 +73,94 @@ export function CategoryFilter({categories, counts, picked, onChange}: Props) {
       </button>
     </div>
   );
-  return (
-    <details
-      ref={ref}
-      className="category-filter"
-      onKeyDown={event => {
-        if (event.key === 'Escape' && ref.current?.open) {
-          ref.current.open = false;
-          ref.current.querySelector('summary')?.focus();
-        }
-      }}
-    >
-      <summary className="select" aria-label={`Categories: ${label}`}>
-        <span className="category-filter-label">
-          {icon && <CategoryIcon icon={icon} />} {label}
-        </span>
-      </summary>
-      <div className="category-filter-menu">
-        <button type="button" className="link-button" disabled={picked.length === 0} onClick={() => onChange([])}>
-          All categories
-        </button>
-        {/* A tick adds a group or a category to the ones shown (or takes it off); a name shows that one alone. */}
-        {GROUPS.map(group => {
-          const inside = shown.filter(category => category.group === group.key);
-          if (inside.length === 0) return null;
-          const members = categories.members[group.key];
-          const all = members.every(key => picked.includes(key));
-          const some = members.some(key => picked.includes(key));
-          return (
-            <div key={group.key} className="category-filter-group">
-              <div className="category-filter-option is-group">
-                <input
-                  type="checkbox"
-                  aria-label={`Also show ${group.label}`}
-                  checked={all}
-                  ref={input => {
-                    if (input) input.indeterminate = some && !all;
-                  }}
-                  onChange={event =>
-                    onChange(
-                      event.target.checked
-                        ? [...picked, ...members.filter(key => !picked.includes(key))]
-                        : picked.filter(key => !members.includes(key)),
-                    )
-                  }
-                />
-                <button
-                  type="button"
-                  className="category-filter-only"
-                  title={`Only ${group.label}`}
-                  onClick={() => {
-                    onChange(members);
-                    close();
-                  }}
-                >
-                  <CategoryIcon icon={group.icon} />
-                  <span className="category-filter-name">{group.label}</span>
-                  <span className="muted">{members.reduce((sum, key) => sum + (counts.get(key) ?? 0), 0)}</span>
-                </button>
-              </div>
-              {inside.map(option)}
+  const list = (
+    <>
+      <button type="button" className="link-button" disabled={picked.length === 0} onClick={() => onChange([])}>
+        All categories
+      </button>
+      {/* A tick adds a group or a category to the ones shown (or takes it off); a name shows that one alone. */}
+      {GROUPS.map(group => {
+        const inside = shown.filter(category => category.group === group.key);
+        if (inside.length === 0) return null;
+        const members = categories.members[group.key];
+        const all = members.every(key => picked.includes(key));
+        const some = members.some(key => picked.includes(key));
+        return (
+          <div key={group.key} className="category-filter-group">
+            <div className="category-filter-option is-group">
+              <input
+                type="checkbox"
+                aria-label={`Also show ${group.label}`}
+                checked={all}
+                ref={input => {
+                  if (input) input.indeterminate = some && !all;
+                }}
+                onChange={event =>
+                  onChange(
+                    event.target.checked
+                      ? [...picked, ...members.filter(key => !picked.includes(key))]
+                      : picked.filter(key => !members.includes(key)),
+                  )
+                }
+              />
+              <button
+                type="button"
+                className="category-filter-only"
+                title={`Only ${group.label}`}
+                onClick={() => {
+                  onChange(members);
+                  close();
+                }}
+              >
+                <CategoryIcon icon={group.icon} />
+                <span className="category-filter-name">{group.label}</span>
+                <span className="muted">{members.reduce((sum, key) => sum + (counts.get(key) ?? 0), 0)}</span>
+              </button>
             </div>
-          );
-        })}
-        {notSpending.length > 0 && (
-          <div className="category-filter-group">
-            <p className="category-filter-heading">Not spending</p>
-            {notSpending.map(option)}
+            {inside.map(option)}
           </div>
-        )}
-      </div>
-    </details>
+        );
+      })}
+      {notSpending.length > 0 && (
+        <div className="category-filter-group">
+          <p className="category-filter-heading">Not spending</p>
+          {notSpending.map(option)}
+        </div>
+      )}
+    </>
+  );
+  return (
+    <>
+      <details
+        ref={ref}
+        className="category-filter"
+        onKeyDown={event => {
+          if (event.key === 'Escape' && ref.current?.open) {
+            ref.current.open = false;
+            ref.current.querySelector('summary')?.focus();
+          }
+        }}
+      >
+        <summary
+          className="select"
+          aria-label={`Categories: ${label}`}
+          onClick={event => {
+            if (!isPhone()) return;
+            event.preventDefault();
+            setSheet(true);
+          }}
+        >
+          <span className="category-filter-label">
+            {icon && <CategoryIcon icon={icon} />} {label}
+          </span>
+        </summary>
+        <div className="category-filter-menu category-filter-list">{list}</div>
+      </details>
+      {sheet && (
+        <MenuSheet title="Categories" className="category-filter-list" onClose={close}>
+          {list}
+        </MenuSheet>
+      )}
+    </>
   );
 }

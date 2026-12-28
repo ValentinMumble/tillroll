@@ -32,8 +32,6 @@
   top: calc(100% + 6px);
   right: 0;
   z-index: 20;
-  display: grid;
-  gap: 6px;
   min-width: 220px;
   padding: 10px;
   border: 1px solid var(--edge);
@@ -42,12 +40,25 @@
   box-shadow: var(--float);
 }
 
-.menu-panel[hidden] {
-  display: none;
-}
-
 .menu-panel {
   max-width: calc(100vw - 32px);
+}
+
+.menu-items {
+  display: grid;
+  gap: 6px;
+}
+
+/* The same on a phone, in a sheet. */
+.menu-sheet > .menu-items,
+.menu-sheet > .category-filter-list {
+  min-height: 0;
+  padding: 4px 16px 16px;
+  overflow-y: auto;
+}
+
+.menu-sheet > .menu-items .button {
+  min-height: 44px;
 }
 
 /* The owner's sync status, every bank: at the top of the phone's menu. */
@@ -68,7 +79,7 @@
 }
 
 /* The view open now, when it is one the menu opens (Calendar, Money, Trips, Fun stats). */
-.menu-panel .button.is-current {
+.menu-items .button.is-current {
   color: var(--accent);
 }
 
@@ -85,11 +96,11 @@
   color: var(--ink);
 }
 
-.menu-panel .button {
+.menu-items .button {
   width: 100%;
 }
 
-.menu-panel .link-button {
+.menu-items .link-button {
   padding: 8px 4px;
   text-align: left;
 }

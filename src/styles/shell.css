@@ -405,7 +405,7 @@
   box-shadow: var(--float);
 }
 
-.category-filter-menu > .link-button {
+.category-filter-list > .link-button {
   justify-self: start;
   padding: 6px 8px;
 }
