@@ -82,6 +82,12 @@ const MONTHLY: {day: number; description: string; amount: number; kind?: Kind}[]
   {day: 28, description: 'Payment from Acme SAS', amount: 2950, kind: 'income'},
 ];
 
+/** Bills that come once a year: days since the latest one, what it cost and what the one before did. */
+const YEARLY = [
+  {daysAgo: 24, description: 'MAIF ASSURANCE HABITATION', amount: -146.4, before: -131.2},
+  {daysAgo: 51, description: 'GANDI.NET', amount: -18.6, before: -18.6},
+];
+
 /** Holidays: days before the start the trip is booked, during it the spending moves. */
 const TRIPS = [
   {
@@ -168,6 +174,10 @@ export function sampleTransactions(): Transaction[] {
     }
     // Now and then something goes back to the store.
     if (random() < 0.006) add(date, 'AMAZON.FR*REFUND', 12 + random() * 40, 'refund');
+  }
+  for (const {daysAgo, description, amount, before} of YEARLY) {
+    add(addDays(end, -daysAgo), description, amount);
+    add(addDays(end, -daysAgo - 365), description, before);
   }
   return transactions;
 }

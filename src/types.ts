@@ -179,6 +179,15 @@ export interface Trade {
 /** By the notice's day, time, ISIN and reference, so a notice imported twice counts once. */
 export type Trades = Record<string, Trade>;
 
+/** How much the owner's hobbies are used, by month ("2026-07"), as the server adds it up once a day (api/_lib/uses.ts). */
+export interface Uses {
+  checkedAt: string;
+  /** The km ridden, from Statva. */
+  km: Record<string, number>;
+  /** The flights, from Flightdown. */
+  flights: Record<string, number>;
+}
+
 /** A share's price day by day, as the server looks it up once a day (api/_lib/prices.ts). */
 export interface SharePrices {
   /** Its full name, when the lookup found it. */

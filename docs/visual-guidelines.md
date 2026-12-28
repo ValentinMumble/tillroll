@@ -468,7 +468,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    (never what it cost or kept again, nor the top category or store, which the cards under it give): the biggest month,
    the regular place, new places, trips, trains, the biggest day and the dearest weekday.
 5. Everything else: the period chart, top stores, the budgets (all of them, the furthest along first, with "Edit
-   budgets" to Categories, where they are set), fixed and flexible, regular payments, insights.
+   budgets" to Categories, where they are set), fixed and flexible, regular payments (a Month / Year switch at
+   the right of the head; by year, "once a year" then "every month" as small grey headings), insights.
    Money in and out lives in Money, under the net worth.
 6. A budget's row: its category (dot, icon, name), "€300 of €500", the bar with a tick where spending would be by
    today on pace (said once above the bars), a pencil that opens its keypad, and one short word: On pace, Spending fast, €40 over, or €200 under for a

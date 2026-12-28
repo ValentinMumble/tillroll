@@ -506,6 +506,13 @@
   list-style: none;
 }
 
+/* By year: the yearly bills, then the monthly payments. */
+.regular h3 {
+  margin: 14px 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
 .regular li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -518,6 +525,11 @@
 .regular-name {
   min-width: 0;
   font-weight: 400;
+}
+
+/* "up €2.40" stays in one piece beside a long name. */
+.regular-name .tag {
+  white-space: nowrap;
 }
 
 .regular-dates {

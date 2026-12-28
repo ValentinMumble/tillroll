@@ -28,6 +28,7 @@ import type {
   Transaction,
   Trip,
   Trips,
+  Uses,
   ShopOrder,
 } from './types';
 import {wholeOwnerData, type OwnerAnswer} from './ownerAnswer';
@@ -112,6 +113,8 @@ export interface OwnerData {
   savingsStatements?: SavingsStatements;
   trades?: Trades;
   prices?: Prices;
+  /** The km ridden and the flights, by month. */
+  uses?: Uses | null;
   payslips?: Payslips;
   taxRate?: TaxRate | null;
   taxNotices?: TaxNotices;

@@ -215,7 +215,12 @@ export function Overview({
           onEdit={onEditStores}
           onOpenStore={onOpenStore}
         />
-        <RegularPayments subscriptions={report.subscriptions} currency={currency} onOpenStore={onOpenStore} />
+        <RegularPayments
+          subscriptions={report.subscriptions}
+          yearAhead={report.yearAhead}
+          currency={currency}
+          onOpenStore={onOpenStore}
+        />
       </div>
       <BudgetCard
         report={report}

@@ -4,6 +4,7 @@ import {hobbyStats} from '../hobbies';
 import {dayLabel, MONTHS, WEEKDAYS} from '../periods';
 import type {Row} from '../rows';
 import {discYears, funStats} from '../stats';
+import type {Uses} from '../types';
 import {BarStrip} from './BarStrip';
 import {FactList} from './FactList';
 import {Info} from './Info';
@@ -15,6 +16,8 @@ interface Props {
   rows: Row[];
   currency: string;
   categories: Categories;
+  /** How much the hobbies are used: the owner's only. */
+  uses: Uses | null;
   /** Opens the category editor, where a category is put in the Hobbies group. */
   onEditCategories: () => void;
   /** Opens a month in the overview. */
@@ -25,9 +28,9 @@ interface Props {
  * Playful facts about all the spending: a year on a disc (see YearDisc) and its months on tape (see MonthTapes), weekdays,
  * hours, seasons, records, streaks, friends, hobbies, labels. Then a tile per hobby (the categories in the Hobbies group). The trips and the trains have their own view (see TripsView).
  */
-export function FunStats({rows, currency, categories, onEditCategories, onOpenMonth}: Props) {
+export function FunStats({rows, currency, categories, uses, onEditCategories, onOpenMonth}: Props) {
   const stats = useMemo(() => funStats(rows, currency, categories), [rows, currency, categories]);
-  const hobbies = useMemo(() => hobbyStats(rows, currency, categories), [rows, currency, categories]);
+  const hobbies = useMemo(() => hobbyStats(rows, currency, categories, uses), [rows, currency, categories, uses]);
   const years = useMemo(() => discYears(rows), [rows]);
   // The disc's keys change the year of both; the last one until a key is pressed.
   const [picked, setPicked] = useState<number | null>(null);

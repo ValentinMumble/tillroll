@@ -48,6 +48,10 @@ export const SAVINGS_STATEMENTS = 'tillroll:savings-statements';
 export const TRADES = 'tillroll:trades';
 /** Hash: each share's price day by day, by ISIN, looked up once a day (see prices.ts). */
 export const PRICES = 'tillroll:prices';
+/** Flightdown's sorties: the owner's other app keeps them on the same store (read only, see uses.ts). */
+export const FLIGHTDOWN_SORTIES = 'flightdown:sorties';
+/** The km ridden and the flights by month, added up once a day (see uses.ts). */
+export const USES = 'tillroll:uses';
 /** The payslips' figures read from their PDFs (src/payslip.ts), by month and employer ("2026-11:akeneo"). */
 export const PAYSLIPS = 'tillroll:payslips';
 /** The income tax rate typed from impots.gouv.fr (see TaxRate), or none. */

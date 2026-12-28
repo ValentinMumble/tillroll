@@ -20,6 +20,7 @@ import type {
   Trades,
   Transaction,
   Trips,
+  Uses,
 } from '../../src/types';
 import {
   BALANCES,
@@ -55,6 +56,7 @@ import {
   TRANSACTIONS_CHANGES,
   TRANSACTIONS_VERSION,
   TRIPS,
+  USES,
 } from './store.js';
 import {createHash, randomUUID} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
@@ -234,6 +236,7 @@ const LISTS = {
   savingsStatements: [SAVINGS_STATEMENTS, hash<SavingsStatements>(SAVINGS_STATEMENTS)],
   trades: [TRADES, hash<Trades>(TRADES)],
   prices: [PRICES, hash<Prices>(PRICES)],
+  uses: [USES, value<Uses | null>(USES, null)],
   payslips: [PAYSLIPS, hash<Payslips>(PAYSLIPS)],
   taxRate: [TAX_RATE, value<TaxRate | null>(TAX_RATE, null)],
   taxNotices: [TAX_NOTICES, hash<TaxNotices>(TAX_NOTICES)],
@@ -286,7 +289,7 @@ async function listsUnless(has: Record<string, string>) {
  * The owner's data, for GET /api/data and the answer to a sync: the transactions (bank sync and imported
  * statements), how they are sorted (categories per store, categories changed, stores merged, money in linked to what
  * it pays back, labels and the trips among them), the savings values typed by hand and the statements read from PDFs,
- * the PEA's trades and its shares' prices, the payslips' figures, the budgets and the savings goals, and the bank connections with their accounts' balances. It leaves out what the page
+ * the PEA's trades and its shares' prices, how much the hobbies are used, the payslips' figures, the budgets and the savings goals, and the bank connections with their accounts' balances. It leaves out what the page
  * `has` (see Parts), which the page puts back (see ownerAnswer.ts). Its `version` is a fingerprint of all that: the page
  * sends the one it has, and a sync answers "unchanged" when it is the same.
  */

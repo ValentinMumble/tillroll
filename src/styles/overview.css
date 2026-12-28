@@ -929,7 +929,7 @@
   visibility: hidden;
 }
 
-.card-head > .chart-span {
+.card-head > :is(.chart-span, .regular-span) {
   margin-left: auto;
 }
 

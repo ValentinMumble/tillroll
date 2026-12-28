@@ -40,7 +40,7 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   too), savings and what stayed in the bank, with a level meter of what came in and went out and two tape reels with
   their counters (how much of a usual month is spent, how far the month is), then what to put aside (the income tax when the month before's pay took none, as a month lives on the pay of the month before, and the savings
   goal on top), each ticked once savings cover it; the balances; the chart (spending, with what went to savings beside
-  it), the categories as knobs (a tap opens the group in Categories), the top stores, the budgets, the latest payments (each with its category to change, new
+  it), the categories as knobs (a tap opens the group in Categories), the top stores, the regular payments (by month, or by year with the bills that come once a year and what each cost a year ago), the budgets, the latest payments (each with its category to change, new
   ones sliding in as a sync brings them, and a "new payments" button to reach them when they are off the screen) and a
   few quiet notes on what stands out.
 - **Calendar**: a whole year, one square per day, darker the more was spent, any year with data. A day lists its
@@ -78,7 +78,7 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
 - **Trips**: the labels marked as trips, on a map and side by side (what each cost, by category and by day), then the
   train tickets.
 - **Fun stats**: each year on a disc, its months as a pile of cassettes (top stores as the track list), your year in a few numbers, an average day by weekday, spending by hour, the biggest day, the longest
-  runs with and without spending, the most loyal store, coffees, hobbies, the payday effect.
+  runs with and without spending, the most loyal store, coffees, hobbies (with what the bike costs per km and the helicopter per flight), the payday effect.
 
 A payment shows its time when the source gives one: statements do, and a synced Revolut payment carries it in its id
 (its day comes from there too, as Revolut's own date is in UTC). Other banks only give the day: there the sync notes

@@ -15,6 +15,7 @@ import {
 import {type Row, rowsBetween} from './rows';
 import {paymentCount} from './text';
 import type {CategoryKey} from './types';
+import {priceMoved, type YearAhead, yearAheadOf} from './yearAhead';
 
 /**
  * The report of a period: its totals against the usual period or the previous one, its chart, insights, regular
@@ -222,6 +223,8 @@ export interface Report {
   usual: number | null;
   insights: Insight[];
   subscriptions: Subscription[];
+  /** The regular payments and the bills that come once a year, by what they cost a year. */
+  yearAhead: YearAhead | null;
   /** The period's spending decided in advance (see fixedBetween); none for a week. */
   fixed: number | null;
   /** The period day by day (see paceOf); none for all time. */
@@ -255,8 +258,8 @@ function percent(part: number, whole: number) {
   return Math.round((part / whole) * 100);
 }
 
-/** A regular payment's price changed for real: by 50 cents and 3% at least (a bill that moves by a few cents did not). */
-export const priceChanged = (item: Subscription) => Math.abs(item.change) >= Math.max(0.5, item.monthly * 0.03);
+/** A regular payment's price changed for real, the latest charge against the one before it. */
+export const priceChanged = (item: Subscription) => priceMoved(item.change, item.monthly);
 
 /** The same day a month later, or the month's last day when it is shorter (31 Jan, then 28 Feb). */
 function monthLater(date: string) {
@@ -539,8 +542,9 @@ export function buildReport(
   }
 
   // Regular payments, as of the last month of the period that has data.
-  const subscriptions =
-    grain === 'week' ? [] : findSubscriptions(rows, periodOf(to < lastDay ? to : lastDay, 'month'), categories);
+  const latestMonth = periodOf(to < lastDay ? to : lastDay, 'month');
+  const subscriptions = grain === 'week' ? [] : findSubscriptions(rows, latestMonth, categories);
+  const yearAhead = grain === 'week' ? null : yearAheadOf(rows, latestMonth, subscriptions);
   const currency = rows[0]?.currency ?? 'EUR';
   const amount = (value: number) => money(value, currency);
   const insights: Insight[] = [];
@@ -633,6 +637,7 @@ export function buildReport(
     usual,
     insights,
     subscriptions,
+    yearAhead,
     fixed,
     pace,
   };

@@ -78,6 +78,7 @@ import type {
   Transaction,
   Trip,
   Trips,
+  Uses,
 } from './types';
 
 export interface Data {
@@ -103,6 +104,8 @@ export interface Data {
   trades?: Trades;
   /** Those shares' prices, looked up by the server: the owner's only. */
   prices?: Prices;
+  /** The km ridden and the flights by month, from the owner's other apps. */
+  uses?: Uses | null;
   /** The payslips' figures read from their PDFs. */
   payslips?: Payslips;
   /** The income tax rate typed from impots.gouv.fr. */
@@ -174,6 +177,7 @@ function fromOwner(owner: OwnerData): Data {
     savingsStatements: owner.savingsStatements ?? {},
     trades: owner.trades ?? {},
     prices: owner.prices ?? {},
+    uses: owner.uses ?? null,
     payslips: owner.payslips ?? {},
     taxRate: owner.taxRate ?? null,
     taxNotices: owner.taxNotices ?? {},

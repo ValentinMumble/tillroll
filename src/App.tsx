@@ -766,6 +766,7 @@ export default function App() {
                       rows={currencyRows}
                       currency={currency}
                       categories={categories}
+                      uses={data?.uses ?? null}
                       onEditCategories={() => setDialog({type: 'categories', store: null})}
                       onOpenMonth={openMonth}
                     />
