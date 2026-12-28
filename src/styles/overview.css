@@ -44,7 +44,8 @@
 
 /* The ⓘ beside a title or figure (see Info): a small ring with an i in muted ink, darker on hover or while its note
    shows, inside a 24px tap target that does not grow the line. Its note looks like a chart's tooltip: ink on the page
-   colour, wrapped at 300px. */
+   colour, wrapped at 300px. In a line of text the ring is centred on the capitals and digits (0.36em up: `middle` is
+   half a small letter, too low), 4.3px being how far its centre is above its own i's baseline. */
 .info {
   display: inline-grid;
   flex: none;
@@ -57,7 +58,7 @@
   background: none;
   color: var(--muted);
   font: inherit;
-  vertical-align: middle;
+  vertical-align: calc(0.36em - 4.3px);
   cursor: help;
 }
 
@@ -72,7 +73,8 @@
   line-height: 1;
 }
 
-/* Right after a card's total (36px on Net worth), centred on it: on the baseline it would sit low. */
+/* Right after a card's title or total, centred on it: on the baseline it would sit low. */
+.card-head > h2 + .info,
 .card-head > .view-total + .info {
   align-self: center;
 }
