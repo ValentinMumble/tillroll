@@ -40,19 +40,13 @@ interface Party {
   name?: string | null;
 }
 
-interface PartyAccount {
-  iban?: string | null;
-  other?: {identification?: string | null} | null;
-}
-
 interface BankTransaction {
   entry_reference?: string | null;
   merchant_category_code?: string | null;
   transaction_amount: {currency: string; amount: string};
   creditor?: Party | null;
   debtor?: Party | null;
-  creditor_account?: PartyAccount | null;
-  debtor_account?: PartyAccount | null;
+  creditor_account?: {iban?: string | null} | null;
   credit_debit_indicator: 'CRDT' | 'DBIT';
   status: string;
   booking_date?: string | null;
@@ -282,21 +276,6 @@ function kindOf(item: BankTransaction, amount: number, text: string): Kind {
   return 'card';
 }
 
-/**
- * What tells a transfer from another with the same text (two livrets, both worded with their holder's name): the other
- * lines the bank sends with it, where the sender's label is, and the end of the account number on the other side.
- */
-function transferDetails(item: BankTransaction, description: string) {
-  const account = item.credit_debit_indicator === 'DBIT' ? item.creditor_account : item.debtor_account;
-  const number = (account?.iban ?? account?.other?.identification ?? '').replace(/\s/g, '');
-  const lines = [...new Set((item.remittance_information ?? []).map(text => text?.trim()))];
-  const label = lines
-    .filter(text => text && text !== description)
-    .join(' ')
-    .slice(0, 140);
-  return {...(label ? {transferLabel: label} : {}), ...(number ? {otherAccount: number.slice(-4)} : {})};
-}
-
 /** The bank's transaction in Tillroll's shape, or null for a cancelled or rejected one. */
 export function toTransaction(item: BankTransaction, accountHash: string, bank: string): Transaction | null {
   if (['RJCT', 'CNCL'].includes(item.status)) return null;
@@ -323,6 +302,5 @@ export function toTransaction(item: BankTransaction, accountHash: string, bank: 
     pending: item.status === 'PDNG',
     source: 'bank',
     bank,
-    ...(/\bvir(ement)?\b/i.test(description) ? transferDetails(item, description) : {}),
   };
 }
