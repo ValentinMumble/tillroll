@@ -29,6 +29,10 @@ export interface Transaction {
   bankCategory?: string;
   /** The day the bank books it, when later than the payment (a deferred debit card): statements meet the sync there. */
   bookedOn?: string;
+  /** What the bank sync says of a transfer beyond its text, when it does: the label its sender wrote. */
+  transferLabel?: string;
+  /** And the last 4 characters of the account on the other side, never the whole number. */
+  otherAccount?: string;
 }
 
 /** A built-in category's key, or "custom-..." for one added by hand. */

@@ -33,3 +33,26 @@ describe('preferredAmount', () => {
     expect(preferredAmount({})).toBeNull();
   });
 });
+
+describe('a transfer', () => {
+  it('keeps the label its sender wrote and the end of the other account', () => {
+    const transfer = {
+      ...movement('VIR SEPA M DUPONT JEAN', '100.00', 'DBIT'),
+      remittance_information: ['VIR SEPA M DUPONT JEAN', 'Holidays'],
+      creditor_account: {iban: 'FR00 0000 0000 0000 0000 0001 234'},
+    };
+    expect(toTransaction(transfer, 'account-hash', 'Example')).toMatchObject({
+      description: 'VIR SEPA M DUPONT JEAN',
+      transferLabel: 'Holidays',
+      otherAccount: '1234',
+    });
+  });
+
+  it('has neither when the bank sends only its text, nor does a card payment', () => {
+    const plain = toTransaction(movement('VIR SEPA M DUPONT JEAN', '100.00', 'DBIT'), 'account-hash', 'Example');
+    expect(plain).not.toHaveProperty('transferLabel');
+    expect(plain).not.toHaveProperty('otherAccount');
+    const card = {...movement('CARTE CAFE POP', '4.50', 'DBIT'), remittance_information: ['CARTE CAFE POP', 'PARIS']};
+    expect(toTransaction(card, 'account-hash', 'Example')).not.toHaveProperty('transferLabel');
+  });
+});
