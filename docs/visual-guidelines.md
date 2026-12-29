@@ -228,7 +228,10 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   form; open by itself only while there is no value), its value over time, then a money list: what was paid in (year by
   year under it, unless a statement's table has the years), what it grew (with "after €60 of entry fees"
   under it when its statements list some: the insurer's own gain is before them), and its value now as a total when the
-  two add up to it (growth counted from the first payment), else first. A bank shows its balance over time and what it moved by
+  two add up to it (growth counted from the first payment), else first. Under its value, an LDDS, a Livret A and a PEA
+  say their room left, with the ceiling under it ("its ceiling is €12,000", "its ceiling is €150,000 paid in"), then every
+  account whose rate is known what its value earns in a year ("Interest at 1.7%", "≈ €170.00"; "no set rate" for funds and
+  shares). Ceilings and rates are in `accountRules.ts`: the State can change the livrets' each 1 February and 1 August. A bank shows its balance over time and what it moved by
   since last month, and, with a deferred card, how its balance now is reached: at the bank, less the card payments not
   debited yet. What opens on request sits under the meters, folded: the account's statements, "Net worth, month by
   month" (the savings stacked on the bank's money, 2px apart, both in the tooltip) and "Closed accounts (1)"; then two

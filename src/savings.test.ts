@@ -399,3 +399,24 @@ describe('withSavingsCategory', () => {
     expect(after.find(row => row.id === 'vault-in')?.category).toBe('other');
   });
 });
+
+describe('a livret added by hand', () => {
+  const paid = (date: string, description: string): Transaction => ({...debit(date, 300), id: date, description});
+  const rows = toRows([paid('2026-03-04', 'VIREMENT VERS LDDS'), paid('2026-04-04', 'VIREMENT VERS LIVRET A')], {
+    rules: {},
+    categories: categoriesFrom([]),
+    merges: {},
+    labels: {},
+    paymentCategories: {},
+  });
+  const paidIn = (stored: Parameters<typeof savingsAccounts>[2]) =>
+    savingsAccounts(rows, '2026-04', stored).map(account => [account.name, account.paidIn]);
+
+  it('takes the payments that name it, out of the livret found', () => {
+    expect(paidIn({'added-livret-a': {name: 'Livret A', values: []}})).toEqual([
+      ['LDDS', 300],
+      ['Livret A', 300],
+    ]);
+    expect(paidIn({})).toEqual([['LDDS', 600]]);
+  });
+});

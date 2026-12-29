@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {interestOf, roomLeft} from '../accountRules';
 import {bankName} from '../banks';
 import {money, parseAmount, unitPrice} from '../format';
 import {addDays, dayLabel, today} from '../periods';
@@ -168,8 +169,26 @@ export function AccountPanel({
   for (const month of account.months) {
     years.set(month.month.slice(0, 4), (years.get(month.month.slice(0, 4)) ?? 0) + month.paidIn - month.takenOut);
   }
+  const limit = estimate && roomLeft(account, estimate.value);
+  const interest = estimate && interestOf(account, estimate.value);
   const valueNow = estimate && !closedOn && (
-    <LedgerRow label="Value now" value={money(estimate.value, currency, true)} total={sums} />
+    <>
+      <LedgerRow label="Value now" value={money(estimate.value, currency, true)} total={sums} />
+      {limit && (
+        <LedgerRow
+          label="Room left"
+          value={money(limit.room, currency, true)}
+          note={`${limit.room ? '' : 'full, '}its ceiling is ${money(limit.ceiling, currency)}${limit.onPayments ? ' paid in' : ''}`}
+        />
+      )}
+      {interest && (
+        <LedgerRow
+          label={interest.rate === null ? 'Interest' : `Interest at ${interest.rate}%`}
+          value={interest.rate === null ? 'no set rate' : `≈ ${money(interest.yearly, currency, true)}`}
+          note={interest.note}
+        />
+      )}
+    </>
   );
 
   function add() {

@@ -64,7 +64,7 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   savings (a goal set from any month on; the receipt's Put aside list ticks it, on top of the income tax to put aside),
   the months in a row that reached it and how far ahead or behind its pace the year is. Pick a meter for the account
   beside it: a bank's balance over time, or a savings account, in the order you choose (an assurance vie, a livret,
-  Revolut's savings, a PEA, a flat's share added by hand): its value over time, a step at each transfer, what was paid in, year by year, and, from a value typed now
+  Revolut's savings, a PEA, a flat's share added by hand): its value over time, a step at each transfer, the room left under an LDDS's, a Livret A's or a PEA's ceiling, what its value earns in a year at its interest rate, what was paid in, year by year, and, from a value typed now
   and then, how much it grew (counted from the first value the bank's payments in Tillroll cover,
   so an old statement's value only draws the chart). An assurance vie's yearly statements add every payment, fee and
   interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)). A PEA's value

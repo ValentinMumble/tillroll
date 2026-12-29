@@ -236,10 +236,14 @@ export function savingsAccounts(
       name: record.name ?? key,
       pattern: new RegExp(`\\b${escaped(record.name ?? key)}\\b`, 'i'),
     }));
+  // A payment that names a livret added by hand ("VIREMENT VERS LIVRET A") is that one's, not the found livret's too.
+  const isAnothers = (key: string, row: Row) =>
+    key === 'livret' && added.some(account => account.pattern.test(row.description));
   return [...FOUND_ACCOUNTS, ...added]
     .map(({key, name, pattern}): SavingsAccount | null => {
       const named = rows.filter(
         row =>
+          !isAnothers(key, row) &&
           (pattern.test(row.description) || (key === SHARES_ACCOUNT && isPeaMove(row))) &&
           !row.pending &&
           !INTEREST.test(row.description),
@@ -252,6 +256,7 @@ export function savingsAccounts(
         ? rows.filter(
             row =>
               !row.pending &&
+              !isAnothers(key, row) &&
               !INTEREST.test(row.description) &&
               (pattern.test(row.description) ||
                 ((row.bank ?? 'Revolut') === bank && namesHolder(row, bankHolders) && !otherBanks?.has(row.id))),
