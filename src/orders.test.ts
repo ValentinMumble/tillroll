@@ -250,6 +250,41 @@ describe('payments that are not the whole story', () => {
   });
 });
 
+describe('sales made in person', () => {
+  const headphones = order({shop: 'person', side: 'sale', cents: 4500, date: '2026-03-14'});
+  const paidBy = (description: string, date: string, fields: Partial<Transaction> = {}) =>
+    payment({description, kind: 'income', amount: 45, date, ...fields});
+  const found = (payments: Transaction[], orders: ShopOrder[]) => ordersByPayment(toRows(payments, sorting), orders);
+
+  it('takes the only money in from someone of the same amount, a few days around', () => {
+    const paid = paidBy('Camille Example', '2026-03-15');
+    const others = [
+      paidBy('Alex Example', '2026-03-15', {amount: 44.5}),
+      paidBy('Alex Example', '2026-03-10'),
+      paidBy('Alex Example', '2026-03-29'),
+      paidBy('Example Shop', '2026-03-15', {kind: 'refund'}),
+      paidBy('Personal Example', '2026-03-15', {kind: 'card', amount: -45}),
+    ];
+    expect([...found([paid, ...others], [headphones])]).toEqual([[paid.id, headphones]]);
+  });
+
+  it('leaves it when two payments fit, or two sales', () => {
+    const paid = paidBy('Camille Example', '2026-03-15');
+    expect(found([paid, paidBy('Alex Example', '2026-03-16')], [headphones]).size).toBe(0);
+    const speaker = order({shop: 'person', side: 'sale', cents: 4500, date: '2026-03-13'});
+    expect(found([paid], [headphones, speaker]).size).toBe(0);
+  });
+
+  it('leaves the money a site pays out for its own sales', () => {
+    const jacket = order({shop: 'leboncoin', side: 'sale', cents: 4500, date: '2026-03-12'});
+    const payout = paidBy('Leboncoin', '2026-03-15');
+    expect([...found([payout], [headphones, jacket])]).toEqual([[payout.id, jacket]]);
+    const paid = paidBy('Camille Example', '2026-03-15');
+    const both = found([payout, paid], [headphones, jacket]);
+    expect([both.get(payout.id), both.get(paid.id)]).toEqual([jacket, headphones]);
+  });
+});
+
 describe('orders paid in parts', () => {
   it('gives an order to the payments of one day that add up to its price', () => {
     const films = order({shop: 'darty', cents: 5000, date: '2026-04-02'});

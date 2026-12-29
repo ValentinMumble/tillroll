@@ -335,7 +335,7 @@ export interface Connection {
 export interface ShopOrder {
   /** Colisée's key, `<site>:<order id>`. */
   key: string;
-  /** The shop's name, as a payment's store would say it: "amazon", "vinted", or a shop of its own. */
+  /** The shop's name, as a payment's store would say it: "amazon", "vinted", or a shop of its own; "person" off them. */
   shop: string;
   /**
    * The seller of a purchase at a shop that is a marketplace ("BRICK'S STORE" on BrickLink), who the bank often names

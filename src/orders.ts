@@ -6,8 +6,8 @@ import type {CategoryKey, ShopOrder} from './types';
 /**
  * Colisée's orders (see ShopOrder) matched with the payments that paid them, so a payment can show what it bought: the
  * payment at the order's shop of the same amount, a few days after the order (a shop charges when it ships). Each order
- * goes with one payment and each payment with one order, the closest in time first. A refund shows the order of the
- * payment it gives back.
+ * goes with one payment and each payment with one order, the closest in time first. A sale made in person has no shop:
+ * it goes with the only money in from someone of its amount. A refund shows the order of the payment it gives back.
  */
 
 /** The orders by payment, for the lists' rows (see PaymentOrder). */
@@ -53,6 +53,9 @@ const BALANCES = new Set(['vinted', 'leboncoin']);
 const BALANCE_DAYS = 2;
 const BALANCE_WAIT = 3 * 3_600_000;
 
+/** What Colisée gives as the shop of a sale or purchase made off the sites, added by hand. */
+const IN_PERSON = 'person';
+
 /** A name as letters and digits only, for finding a shop in a store's name ("Materiel.Net" has "materielnet"). */
 const letters = remembering(text => plain(text).replace(/[^a-z0-9]/g, ''));
 
@@ -68,11 +71,44 @@ const shopLetters = remembering(shop => {
   return short.length >= 4 ? short : letters(shop);
 });
 
-/** The names a payment can give an order's shop by: the shop's, or the seller's at a marketplace. */
+/** The names a payment can give an order's shop by: the shop's, or the seller's at a marketplace. None in person. */
 const namesOf = (order: ShopOrder) =>
-  [...new Set([order.shop, order.seller ?? ''].map(shopLetters))].filter(name => name.length >= 3);
+  order.shop === IN_PERSON
+    ? []
+    : [...new Set([order.shop, order.seller ?? ''].map(shopLetters))].filter(name => name.length >= 3);
 
 const DAY = 86_400_000;
+
+/**
+ * The sales made in person with the money in that paid them. The bank names the buyer, whom Colisée does not know, so
+ * only the amount, to the cent, and the days tell: a sale and a payment go together when neither fits another one, or it
+ * is a guess. `taken`: payments that have their order, or come from a site where things are sold.
+ */
+function soldInPerson(rows: Row[], orders: ShopOrder[], taken: (row: Row) => boolean) {
+  const sales = orders.filter(order => order.shop === IN_PERSON && order.side === 'sale' && order.exact);
+  if (sales.length === 0) return [];
+  const paidIn = rows.filter(
+    row =>
+      row.amount > 0 &&
+      row.currency === 'EUR' &&
+      (row.kind === 'income' || row.kind === 'transfer') &&
+      row.category !== 'own' &&
+      row.category !== 'savings' &&
+      (!row.refundOf || row.refundOf.byHand) &&
+      !taken(row),
+  );
+  const pairs = sales.flatMap(order =>
+    paidIn
+      .filter(row => {
+        const gap = (Date.parse(row.date) - Date.parse(order.date)) / DAY;
+        return Math.round(row.amount * 100) === order.cents && gap >= -BEFORE && gap <= AFTER;
+      })
+      .map(row => ({order, row})),
+  );
+  return pairs.filter(pair =>
+    pairs.every(other => other === pair || (other.order !== pair.order && other.row !== pair.row)),
+  );
+}
 
 /** The most payments an order is split into. */
 const PARTS = 3;
@@ -164,6 +200,11 @@ export function ordersByPayment(rows: Row[], orders: ShopOrder[], now = Date.now
     if (sets.length !== 1) continue;
     for (const row of sets[0]) found.set(row.id, order);
     used.add(order.key);
+  }
+  const soldAt = new Set(orders.filter(order => order.side === 'sale').flatMap(namesOf));
+  const fromSite = new Set([...soldAt].flatMap(shop => (atShop.get(shop) ?? []).map(({row}) => row.id)));
+  for (const {order, row} of soldInPerson(rows, orders, ({id}) => found.has(id) || fromSite.has(id))) {
+    found.set(row.id, order);
   }
   for (const row of rows) {
     const order = row.refundOf && !row.refundOf.byHand ? found.get(row.refundOf.id) : undefined;
