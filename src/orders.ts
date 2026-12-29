@@ -46,10 +46,12 @@ const RATE_GAP = 0.04;
 /**
  * Sites that keep a balance of one's sales (Vinted's and Leboncoin's wallets): a purchase there can take part of its
  * price from it, so the card pays less than the order. Such a payment goes with the order only within this many days of
- * it (paid at once).
+ * it (paid at once), and once its own order has had time to reach Colisée: until then, a payment just made would take a
+ * dearer order of the same day.
  */
 const BALANCES = new Set(['vinted', 'leboncoin']);
 const BALANCE_DAYS = 2;
+const BALANCE_WAIT = 3 * 3_600_000;
 
 /** A name as letters and digits only, for finding a shop in a store's name ("Materiel.Net" has "materielnet"). */
 const letters = remembering(text => plain(text).replace(/[^a-z0-9]/g, ''));
@@ -92,7 +94,7 @@ function partsOf(rows: Row[], cents: number) {
 }
 
 /** The orders by the id of the payment that paid them (or of a refund of it). */
-export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
+export function ordersByPayment(rows: Row[], orders: ShopOrder[], now = Date.now()) {
   const found = new Map<string, ShopOrder>();
   if (orders.length === 0) return found;
   const shops = [...new Set(orders.flatMap(namesOf))];
@@ -110,7 +112,8 @@ export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
       atShop.set(shop, list);
     }
   }
-  const pairs: {order: ShopOrder; row: Row; gap: number; part: boolean}[] = [];
+  // `short`: the cents a part of the price leaves to the site's balance, 0 for a whole price.
+  const pairs: {order: ShopOrder; row: Row; gap: number; short: number}[] = [];
   for (const order of orders) {
     const orderedAt = Date.parse(order.date);
     const payments = new Set(namesOf(order).flatMap(name => atShop.get(name) ?? []));
@@ -125,17 +128,18 @@ export function ordersByPayment(rows: Row[], orders: ShopOrder[]) {
         BALANCES.has(letters(order.shop)) &&
         -row.amount * 100 < order.cents &&
         gap >= 0 &&
-        gap <= BALANCE_DAYS;
+        gap <= BALANCE_DAYS &&
+        !(row.seenAt && now - Date.parse(row.seenAt) < BALANCE_WAIT);
       if (!part && (order.exact ? off >= 0.5 : off > order.cents * RATE_GAP)) continue;
-      pairs.push({order, row, gap: Math.abs(gap), part: part && off >= 0.5});
+      pairs.push({order, row, gap: Math.abs(gap), short: part && off >= 0.5 ? off : 0});
     }
   }
-  // Prices in euros first, then whole prices before part of one, then the closest days, then an order that went
-  // through over one cancelled (often ordered again the same day: the payment is the new one's).
+  // Prices in euros first, then whole prices, then the parts closest to their price, then the closest days, then an
+  // order that went through over one cancelled (often ordered again the same day: the payment is the new one's).
   pairs.sort(
     (first, second) =>
       Number(second.order.exact) - Number(first.order.exact) ||
-      Number(first.part) - Number(second.part) ||
+      first.short - second.short ||
       first.gap - second.gap ||
       Number(Boolean(first.order.cancelled)) - Number(Boolean(second.order.cancelled)),
   );

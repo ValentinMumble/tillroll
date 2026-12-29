@@ -223,6 +223,31 @@ describe('payments that are not the whole story', () => {
     const paid = payment({description: 'Mgp*vinted', amount: -30, date: '2026-03-14'});
     expect(ordersByPayment(toRows([paid], sorting), [big, small]).get(paid.id)).toBe(small);
   });
+
+  it('gives a part-paid order to the payment closest to its price', () => {
+    const camera = order({shop: 'vinted', cents: 15000, date: '2026-03-14'});
+    const most = payment({description: 'Mgp*vinted', amount: -110, date: '2026-03-14'});
+    const other = payment({description: 'Mgp*vinted', amount: -12.5, date: '2026-03-14'});
+    for (const payments of [
+      [most, other],
+      [other, most],
+    ]) {
+      const found = ordersByPayment(toRows(payments, sorting), [camera]);
+      expect(found.get(most.id)).toBe(camera);
+      expect(found.has(other.id)).toBe(false);
+    }
+  });
+
+  it('waits for the own order of a payment just seen before taking it for part of a dearer one', () => {
+    const camera = order({shop: 'vinted', cents: 15000, date: '2026-03-14'});
+    const game = order({shop: 'vinted', cents: 1250, date: '2026-03-14'});
+    const seenAt = '2026-03-14T20:00:00.000Z';
+    const rows = toRows([payment({description: 'Mgp*vinted', amount: -12.5, date: '2026-03-14', seenAt})], sorting);
+    const after = (hours: number) => Date.parse(seenAt) + hours * 3_600_000;
+    expect(ordersByPayment(rows, [camera], after(1)).size).toBe(0);
+    expect(ordersByPayment(rows, [camera, game], after(1)).get(rows[0].id)).toBe(game);
+    expect(ordersByPayment(rows, [camera], after(4)).get(rows[0].id)).toBe(camera);
+  });
 });
 
 describe('orders paid in parts', () => {
