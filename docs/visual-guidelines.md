@@ -203,11 +203,12 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   from when all of them, then each grant in grey. Last, every payslip (Add payslips small at the right of its title), a
   year to a fold, the latest open, its extras in small grey type under its month, each with its ×; taking one off says
   so with an Undo. On a phone the table drops its contributions column.
-- A savings account's value over time is a smooth line through the values typed (`monotonePath`: it never swings past a
-  value nor folds back where values sit a day apart) over a light fill, dots at least 4% of the width apart, in
+- A savings account's value over time is a line through the values typed, over a light fill: a step on each day money was
+  paid in or taken out, what it grew spread evenly between them (`valueLine`), and a smooth curve where no payment is
+  known (`monotonePath`: it never swings past a value nor folds back where values sit a day apart), dots at least 4% of the width apart, in
   `--saved` (a bank's balance at each month's end in `--ink-soft`). It goes back 3 months, 1 year or all the way (a
-  year-end value from a statement would squeeze the latest into a corner), opening on the shortest range with two values
-  (a bank's on 1 year). When money moved since the latest value, the line goes on to today, dashed, and ends in a hollow
+  year-end value from a statement would squeeze the latest into a corner), opening on the shortest range with two days to join
+  (a bank's on 1 year). When money moved since the latest value, the line goes on to today, dashed, in the same steps, and ends in a hollow
   dot at the estimate, the same as "Value now". The values typed fold under "Values typed (11)", folded at first, then as last left in this
   browser (by account): the 6 latest, newest first, then "Show all 11". A value from before the bank's payments Tillroll has (an old statement)
   draws the chart, but what it grew counts from the first value those payments cover: what was paid in before them is

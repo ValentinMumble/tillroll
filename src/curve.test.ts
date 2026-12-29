@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {monotonePath} from './curve';
+import {monotonePath, steppedPath} from './curve';
 
 /** Each curve of the path: where it starts, its two handles and where it ends. */
 function segments(path: string) {
@@ -50,5 +50,20 @@ describe('monotonePath', () => {
 
   it('draws two points as a straight line', () => {
     expect(monotonePath([points[0], points[1]])).toBe('M 0.00 60.00 L 25.00 62.00');
+  });
+});
+
+describe('steppedPath', () => {
+  it('leads straight to the points marked so, and curves between the others', () => {
+    const path = steppedPath([
+      {x: 0, y: 50},
+      {x: 20, y: 40},
+      {x: 40, y: 45},
+      {x: 60, y: 45, straight: true},
+      {x: 60, y: 20, straight: true},
+      {x: 100, y: 10},
+    ]);
+    expect(path.match(/[MLC]/g)?.join('')).toBe('MCCLLL');
+    expect(path.endsWith('L 60.00 45.00 L 60.00 20.00 L 100.00 10.00')).toBe(true);
   });
 });

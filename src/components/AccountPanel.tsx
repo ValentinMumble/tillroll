@@ -6,6 +6,7 @@ import type {SavingsAccount} from '../savings';
 import {type Holding, PRICE_OLD_DAYS, type Shares} from '../shares';
 import {loadValuesOpen, saveValuesOpen} from '../storage';
 import type {Balance, SavingsStatement, SavingsValue, Trades} from '../types';
+import {lineToToday, valueLine} from '../valueLine';
 import {accountFigures, byDate} from '../worth';
 import {Info} from './Info';
 import {LedgerRow} from './Ledger';
@@ -270,8 +271,13 @@ export function AccountPanel({
       )}
       <ValueChart
         values={sorted}
+        line={valueLine(account, sorted, opened ?? historyFrom)}
         currency={currency}
-        estimate={estimate?.isEstimate && !closedOn ? {...estimate, date: today()} : undefined}
+        estimate={
+          latest && estimate?.isEstimate && !closedOn
+            ? {...estimate, date: today(), line: lineToToday(account, latest, today())}
+            : undefined
+        }
       />
       {/* A money list, each figure once: what was paid in (year by year under it, unless the statements have the years),
           what it grew beyond that, and its value: as their total when the two add up to it, else first. */}

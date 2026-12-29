@@ -50,3 +50,13 @@ export function monotonePath(points: {x: number; y: number}[]) {
   }
   return path;
 }
+
+/** monotonePath, but for the points marked `straight`: a straight line leads to each of those from the one before. */
+export function steppedPath(points: {x: number; y: number; straight?: boolean}[]) {
+  const runs: {x: number; y: number}[][] = [];
+  for (const point of points) {
+    if (point.straight || runs.length === 0) runs.push([point]);
+    else runs[runs.length - 1].push(point);
+  }
+  return runs.map((run, index) => (index ? monotonePath(run).replace('M', 'L') : monotonePath(run))).join(' ');
+}
