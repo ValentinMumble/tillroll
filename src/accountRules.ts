@@ -21,15 +21,17 @@ const PEA_CEILING = 150_000;
 
 /**
  * What can still be paid in an account with a ceiling, from its value now; null for one without: an assurance vie and
- * a bank's own livret (La Nef's) have none.
+ * a bank's own livret (La Nef's) have none. It is full once less than a euro fits.
  */
 export function roomLeft(account: Named & Pick<SavingsAccount, 'paidIn'>, value: number) {
   if (account.key === SHARES_ACCOUNT) {
-    return {ceiling: PEA_CEILING, room: Math.max(0, PEA_CEILING - account.paidIn), onPayments: true};
+    const room = Math.max(0, PEA_CEILING - account.paidIn);
+    return {ceiling: PEA_CEILING, room, isFull: room < 1, onPayments: true};
   }
   if (!isLdds(account) && !isLivretA(account)) return null;
   const ceiling = isLdds(account) ? LDDS_CEILING : LIVRET_A_CEILING;
-  return {ceiling, room: Math.max(0, ceiling - value), onPayments: false};
+  const room = Math.max(0, ceiling - value);
+  return {ceiling, room, isFull: room < 1, onPayments: false};
 }
 
 export interface Interest {

@@ -9,6 +9,12 @@ describe('roomLeft', () => {
     expect(roomLeft(account('livret', 'LDDS'), 12_050)).toMatchObject({ceiling: 12_000, room: 0});
   });
 
+  it('is full once less than a euro fits', () => {
+    expect(roomLeft(account('livret', 'LDDS'), 11_999.5)?.isFull).toBe(true);
+    expect(roomLeft(account('livret', 'LDDS'), 11_998)?.isFull).toBe(false);
+    expect(roomLeft(account('pea', 'PEA', 150_000), 90_000)?.isFull).toBe(true);
+  });
+
   it('counts what was paid in a PEA, not what it is worth', () => {
     expect(roomLeft(account('pea', 'PEA', 50_000), 80_000)).toMatchObject({ceiling: 150_000, room: 100_000});
   });

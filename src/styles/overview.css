@@ -181,6 +181,13 @@
   flex: none;
 }
 
+/* An account at its ceiling says so beside its name. */
+.balance-full {
+  flex: none;
+  margin-right: auto;
+  font-size: 12px;
+}
+
 @media (max-width: 720px) {
   .summary {
     grid-template-columns: minmax(0, 1fr);

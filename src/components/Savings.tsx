@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {roomLeft} from '../accountRules';
 import {bankName} from '../banks';
 import {money, parseAmount} from '../format';
 import {periodEnd, periodLabel, shiftPeriod, shortMonth, today} from '../periods';
@@ -239,6 +240,7 @@ export function Savings({
       amount: figures.estimate?.value ?? null,
       estimated: Boolean(figures.estimate?.isEstimate),
       grown: figures.growth,
+      isFull: Boolean(figures.estimate && roomLeft(account, figures.estimate.value)?.isFull),
     })),
     ...bankList.map(balance => ({
       key: bankMeter(balance.bank),
@@ -248,6 +250,7 @@ export function Savings({
       amount: balance.amount,
       estimated: false,
       grown: null,
+      isFull: false,
     })),
   ];
   // The one picked, the first at first; one taken off leaves its place to the first again.

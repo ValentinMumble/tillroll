@@ -1,3 +1,4 @@
+import {roomLeft} from '../accountRules';
 import {bankName} from '../banks';
 import {money} from '../format';
 import {dayLabel, today} from '../periods';
@@ -29,7 +30,9 @@ export function Balances({balances, savings, currency, onSavings}: Props) {
   const total = banks.reduce((sum, balance) => sum + balance.amount, 0);
   const held = savings?.total;
   const accounts = (savings?.open ?? []).flatMap(({account, figures: {estimate}}) =>
-    estimate ? [{account, bank: bankOf(account), value: estimate.value}] : [],
+    estimate
+      ? [{account, bank: bankOf(account), value: estimate.value, isFull: roomLeft(account, estimate.value)?.isFull}]
+      : [],
   );
   const oldest = banks.map(balance => balance.date).sort()[0];
   return (
@@ -61,7 +64,7 @@ export function Balances({balances, savings, currency, onSavings}: Props) {
         {typeof held === 'number' && <p className="balances-total">{money(held, currency, true)}</p>}
         {accounts.length > 0 && (
           <ul className="balance-lines">
-            {accounts.map(({account, bank, value}) => (
+            {accounts.map(({account, bank, value, isFull}) => (
               <li key={account.key} title={`${account.name}: ${money(value, currency, true)}`}>
                 <span className="balance-bank">
                   {bank ? (
@@ -73,6 +76,7 @@ export function Balances({balances, savings, currency, onSavings}: Props) {
                   )}
                   <Name>{account.name}</Name>
                 </span>
+                {isFull && <small className="balance-full is-up-good">✓ full</small>}
                 <span className="balance-amount">{money(value, currency)}</span>
               </li>
             ))}

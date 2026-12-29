@@ -17,6 +17,8 @@ export interface WorthMeter {
   estimated: boolean;
   /** What a savings account grew beyond what was paid in, when its values tell. */
   grown: number | null;
+  /** It holds all its ceiling allows (an LDDS at €12,000): nothing more can be paid in. */
+  isFull: boolean;
 }
 
 /** The lights of a meter, from the top one down. */
@@ -100,7 +102,7 @@ export function WorthMeters({
   );
 }
 
-/** An account's channel: its name, its bank's letter, its lights, its amount and what it grew. */
+/** An account's channel: its name, its bank's letter, its lights, its amount, whether it is full and what it grew. */
 function Channel({
   meter,
   largest,
@@ -143,6 +145,7 @@ function Channel({
             {money(Math.abs(meter.amount), currency)}
           </span>
         )}
+        {meter.isFull && <span className="worth-grown is-up-good">✓ full</span>}
         {grown !== null && (
           <span className={`worth-grown ${grown > 0 ? 'is-up-good' : 'is-down-bad'}`}>
             <span className="visually-hidden">grown </span>

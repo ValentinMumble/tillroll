@@ -177,8 +177,8 @@ export function AccountPanel({
       {limit && (
         <LedgerRow
           label="Room left"
-          value={money(limit.room, currency, true)}
-          note={`${limit.room ? '' : 'full, '}its ceiling is ${money(limit.ceiling, currency)}${limit.onPayments ? ' paid in' : ''}`}
+          value={limit.isFull ? <span className="is-up-good">✓ full</span> : money(limit.room, currency, true)}
+          note={`its ceiling is ${money(limit.ceiling, currency)}${limit.onPayments ? ' paid in' : ''}`}
         />
       )}
       {interest && (
