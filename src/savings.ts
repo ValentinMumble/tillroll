@@ -236,15 +236,20 @@ export function savingsAccounts(
       name: record.name ?? key,
       pattern: new RegExp(`\\b${escaped(record.name ?? key)}\\b`, 'i'),
     }));
-  // A payment that names a livret added by hand ("VIREMENT VERS LIVRET A") is that one's, not the found livret's too.
-  const isAnothers = (key: string, row: Row) =>
-    key === 'livret' && added.some(account => account.pattern.test(row.description));
+  // A payment is an added account's when its text names it ("VIREMENT VERS LIVRET A"), or a label does: Crédit
+  // Coopératif words the transfers to all of one's livrets the same, and sends neither the label written nor the
+  // account. A label only counts on a move between one's own accounts, not on a purchase.
+  const isNamed = ({key, name, pattern}: {key: string; name: string; pattern: RegExp}, row: Row) =>
+    pattern.test(row.description) ||
+    (isAddedAccount(key) && LEFT_OUT.includes(row.category) && row.labels.some(label => plain(label) === plain(name)));
+  // It is then not the found livret's too.
+  const isAnothers = (key: string, row: Row) => key === 'livret' && added.some(account => isNamed(account, row));
   return [...FOUND_ACCOUNTS, ...added]
     .map(({key, name, pattern}): SavingsAccount | null => {
       const named = rows.filter(
         row =>
           !isAnothers(key, row) &&
-          (pattern.test(row.description) || (key === SHARES_ACCOUNT && isPeaMove(row))) &&
+          (isNamed({key, name, pattern}, row) || (key === SHARES_ACCOUNT && isPeaMove(row))) &&
           !row.pending &&
           !INTEREST.test(row.description),
       );

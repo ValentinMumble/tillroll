@@ -402,21 +402,47 @@ describe('withSavingsCategory', () => {
 
 describe('a livret added by hand', () => {
   const paid = (date: string, description: string): Transaction => ({...debit(date, 300), id: date, description});
-  const rows = toRows([paid('2026-03-04', 'VIREMENT VERS LDDS'), paid('2026-04-04', 'VIREMENT VERS LIVRET A')], {
-    rules: {},
-    categories: categoriesFrom([]),
-    merges: {},
-    labels: {},
-    paymentCategories: {},
-  });
-  const paidIn = (stored: Parameters<typeof savingsAccounts>[2]) =>
-    savingsAccounts(rows, '2026-04', stored).map(account => [account.name, account.paidIn]);
+  const paidIn = (
+    payments: Transaction[],
+    stored: Parameters<typeof savingsAccounts>[2],
+    labels: Record<string, string[]> = {},
+    paymentCategories: Record<string, string> = {},
+  ) => {
+    const sorting = {rules: {}, categories: categoriesFrom([]), merges: {}, labels, paymentCategories};
+    const holders = {'Crédit Coopératif': ['M DUPONT JEAN']};
+    return savingsAccounts(toRows(payments, {...sorting, me: ['M DUPONT JEAN']}), '2026-04', stored, holders).map(
+      account => [account.name, account.paidIn],
+    );
+  };
+  const livretA = {'added-livret-a': {name: 'Livret A', values: []}};
 
   it('takes the payments that name it, out of the livret found', () => {
-    expect(paidIn({'added-livret-a': {name: 'Livret A', values: []}})).toEqual([
+    const payments = [paid('2026-03-04', 'VIREMENT VERS LDDS'), paid('2026-04-04', 'VIREMENT VERS LIVRET A')];
+    expect(paidIn(payments, livretA)).toEqual([
       ['LDDS', 300],
       ['Livret A', 300],
     ]);
-    expect(paidIn({})).toEqual([['LDDS', 600]]);
+    expect(paidIn(payments, {})).toEqual([['LDDS', 600]]);
+  });
+
+  it('takes the ones labelled with its name, when the bank words both the same', () => {
+    const bank = 'Crédit Coopératif';
+    const payments = [
+      {...paid('2026-03-04', 'VIREMENT VERS LDDS'), bank},
+      {...paid('2026-04-04', 'VIR SEPA M DUPONT JEAN'), bank},
+    ];
+    expect(paidIn(payments, livretA)).toEqual([
+      ['LDDS', 600],
+      ['Livret A', 0],
+    ]);
+    expect(paidIn(payments, livretA, {'2026-04-04': ['livret a']})).toEqual([
+      ['LDDS', 300],
+      ['Livret A', 300],
+    ]);
+    // A purchase with that label is no money put aside.
+    expect(paidIn(payments, livretA, {'2026-04-04': ['livret a']}, {'2026-04-04': 'shopping'})[1]).toEqual([
+      'Livret A',
+      0,
+    ]);
   });
 });

@@ -119,8 +119,8 @@ function AddAccount({currency, onAdd}: {currency: string; onAdd: (name: string, 
       }}
     >
       <p className="muted">
-        One no payment shows, like a livret at another bank: its name and its value today. Payments that name it count
-        as money paid in.
+        One no payment shows, like a livret at another bank: its name and its value today. Transfers that name it, or
+        that you label with its name, count as money paid in or taken out.
       </p>
       <div className="savings-form is-account">
         <input
