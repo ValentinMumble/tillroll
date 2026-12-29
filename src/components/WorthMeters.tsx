@@ -31,8 +31,8 @@ const SIDES = [
 /**
  * The net worth as level meters, a channel per account, in two cases: the savings (green lights), then the banks'
  * current accounts (white ones), each case under its name and what it holds in all. Every account is lit against the
- * largest of both, with its amount under it and what a savings account grew. The one picked shows beside them (see
- * Savings), as in the Categories mixer.
+ * largest of its own case (large savings would leave the current accounts one light each), with its amount under it and
+ * what a savings account grew. The one picked shows beside them (see Savings), as in the Categories mixer.
  */
 export function WorthMeters({
   meters,
@@ -45,7 +45,6 @@ export function WorthMeters({
   onPick: (key: string) => void;
   currency: string;
 }) {
-  const largest = Math.max(0, ...meters.map(meter => meter.amount ?? 0));
   // With one case its total is the net worth's, said above already.
   const hasTotals = new Set(meters.map(meter => meter.side)).size > 1;
   const cases = useRef<HTMLDivElement>(null);
@@ -65,6 +64,7 @@ export function WorthMeters({
         const accounts = meters.filter(meter => meter.side === side.key);
         if (accounts.length === 0) return null;
         const total = accounts.reduce((sum, meter) => sum + (meter.amount ?? 0), 0);
+        const largest = Math.max(0, ...accounts.map(meter => meter.amount ?? 0));
         return (
           <section
             key={side.key}

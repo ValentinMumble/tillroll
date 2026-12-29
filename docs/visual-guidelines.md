@@ -218,7 +218,7 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   "Savings", in the order chosen, then "Current accounts", each under its name and what it holds in all (unless it is
   the only case), every account as wide as the others side by side; one case under the other where they do not fit. An account is a
   name of two lines at most, the bank's letter, 18 lights of 28 by 7px (4px tall on a phone) lit against the largest
-  account of both (`--saved` for savings, `--ink-soft` for a bank; at least one as soon as it holds a euro, none in the
+  account of its own case (`--saved` for savings, `--ink-soft` for a bank; at least one as soon as it holds a euro, none in the
   red), its amount in whole euros (≈ when estimated, "no value" when none was typed) and what a savings account grew. A
   channel is 140px wide at most, so a few accounts leave the case short; they scroll sideways where they do not fit, the
   last in sight cut, and the one picked comes whole into sight.
