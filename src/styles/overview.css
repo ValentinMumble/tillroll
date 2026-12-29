@@ -258,6 +258,34 @@
   font-size: 13px;
 }
 
+/* A figure's label that opens the payments behind it, in the label's own grey; beside a figure the whole cell opens
+   them. */
+.figure-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+.figure-link:hover,
+.screen-pair > .is-linked:hover .figure-link {
+  color: var(--ink);
+}
+
+.screen-pair > .is-linked {
+  position: relative;
+}
+
+.screen-pair .figure-link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
 .screen-pair dd {
   margin: 0;
   font-size: 25px;

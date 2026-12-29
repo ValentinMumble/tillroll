@@ -19,7 +19,9 @@ export type Focus =
   | {type: 'category'; keys: CategoryKey[]}
   | {type: 'store'; key: string; name: string}
   | {type: 'label'; key: string}
-  | {type: 'check'};
+  | {type: 'check'}
+  /** What the period's money in adds up (the receipt's figure). */
+  | {type: 'money-in'};
 
 interface Props {
   report: Report;

@@ -925,7 +925,10 @@ export default function App() {
                   {tab === 'payments' && (
                     <Payments
                       key={paymentsRun}
-                      rows={focus?.type === 'label' ? currencyRows : periodRows}
+                      rows={
+                        focus?.type === 'label' ? currencyRows : focus?.type === 'money-in' ? report.cameIn : periodRows
+                      }
+                      from={report.from}
                       allRows={currencyRows}
                       onAllTime={() => changeGrain('all')}
                       categories={categories}

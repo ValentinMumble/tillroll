@@ -114,6 +114,10 @@ function withPayDated(rows: Row[], payers: Set<string>) {
 const moneyInBetween = (rows: Row[], from: string, to: string) =>
   rows.filter(row => isMoneyIn(row) && row.date >= from && row.date <= to).reduce((sum, row) => sum + row.amount, 0);
 
+/** The payments behind a period's money in, as the bank dates them: a pay counted in the month after comes too. */
+const moneyInRows = (rows: Row[], payDated: Row[], from: string, to: string) =>
+  rows.filter((row, index) => isMoneyIn(row) && payDated[index].date >= from && payDated[index].date <= to);
+
 /** What usually comes in a period: the middle of the chart's last three full periods (0 with none). */
 export function usualMoneyIn(report: Report) {
   const full = report.series
@@ -195,6 +199,8 @@ export interface Report {
   /** The period holds today: it is compared with the previous one at the same point. */
   ongoing: boolean;
   current: Totals;
+  /** The payments its money in adds up (see moneyInRows). */
+  cameIn: Row[];
   /** What the period is compared with: the previous one cut at the same point, or the usual period. */
   /** Its name in full ("this point last month") and short ("last month"), where a chart shows the rest. */
   baseline: {total: number; categories: Map<CategoryKey, number>; label: string; short: string} | null;
@@ -454,7 +460,8 @@ export function buildReport(
   // Money in counts pay in the month it is for.
   const payers = payersOf(rows);
   const payDated = withPayDated(rows, payers);
-  current.moneyIn = moneyInBetween(payDated, from, to);
+  const cameIn = moneyInRows(rows, payDated, from, to);
+  current.moneyIn = cameIn.reduce((sum, row) => sum + row.amount, 0);
   const {word, scope, spending: spendingWords} = WORDING[grain];
   // A period the data only partly covers (the first one) would make a poor comparison.
   const fullyCovered = (item: string) => periodStart(item, grain) >= firstDay;
@@ -633,6 +640,7 @@ export function buildReport(
     to,
     ongoing,
     current,
+    cameIn,
     baseline,
     series,
     chartGrain,

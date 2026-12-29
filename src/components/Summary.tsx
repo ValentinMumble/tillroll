@@ -15,6 +15,8 @@ interface Props {
   currency: string;
   /** What the period put in savings accounts, less what it took back. */
   toSavings: number;
+  /** Shows the payments money in adds up. */
+  onMoneyIn: () => void;
   /** The month's savings goal, if any: its savings line says how it does against it. */
   savingsGoal?: number | null;
   /** The income tax to put aside for the period, when pay took none (see taxPutAsideBy); 0 otherwise. */
@@ -41,6 +43,7 @@ export function Summary({
   grain,
   currency,
   toSavings,
+  onMoneyIn,
   savingsGoal = null,
   incomeTax = 0,
   room = {lines: 0, heads: 0},
@@ -78,6 +81,11 @@ export function Summary({
         {baseline.short}
       </>
     ));
+  const moneyInLink = (words: string) => (
+    <button type="button" className="figure-link" title="Show the payments it adds up" onClick={onMoneyIn}>
+      {words} <span aria-hidden="true">→</span>
+    </button>
+  );
   // What follows what was kept: savings and what stayed in the bank, then, apart, what to put aside.
   const after = (
     <>
@@ -128,8 +136,8 @@ export function Summary({
                   <LevelMeter moneyIn={current.moneyIn} spent={current.total} isSyncing={isSyncing} />
                 </div>
                 <dl className="screen-pair">
-                  <div>
-                    <dt>Money in</dt>
+                  <div className="is-linked">
+                    <dt>{moneyInLink('Money in')}</dt>
                     <dd className="is-in">{money(current.moneyIn, currency)}</dd>
                   </div>
                   <div>
@@ -156,7 +164,7 @@ export function Summary({
                   <div className="ledger summary-ledger">
                     {current.moneyIn >= 0.5 && (
                       <LedgerRow
-                        label={ongoing ? 'Money in so far' : 'Money in'}
+                        label={moneyInLink(ongoing ? 'Money in so far' : 'Money in')}
                         value={money(current.moneyIn, currency)}
                       />
                     )}

@@ -60,6 +60,8 @@ import {onPhone, opensCategory} from '../device';
 
 interface Props {
   rows: Row[];
+  /** The period's first day: a pay counted in its month from the one before says so. */
+  from: string;
   /** Every period's payments in this currency: a search tells how many match outside the period. */
   allRows: Row[];
   /** Shows every period, for the matches outside this one. */
@@ -147,6 +149,7 @@ function compare(first: Row, second: Row, {key, descending}: PaymentSort) {
  */
 export function Payments({
   rows,
+  from,
   allRows,
   onAllTime,
   categories,
@@ -188,7 +191,7 @@ export function Payments({
   // Categories picked on top of a label or a store (a trip's eating out): kept for that filter only, a new one drops
   // them. With no label or store, a category picked is the list's filter itself (focus).
   const [narrowed, setNarrowed] = useState<{focus: Focus; keys: CategoryKey[]} | null>(null);
-  const narrows = focus?.type === 'label' || focus?.type === 'store';
+  const narrows = focus?.type === 'label' || focus?.type === 'store' || focus?.type === 'money-in';
   const pickedCategories =
     focus?.type === 'category' ? focus.keys : narrows && narrowed?.focus === focus ? narrowed.keys : [];
   // Every payment around a spot (see Spot), its payments marked.
@@ -210,6 +213,8 @@ export function Payments({
   }, [openAt, onOpenedAt]);
   // Only the payments to check; one fixed leaves the list.
   const toCheck = focus?.type === 'check';
+  // Only what the period's money in adds up: the rows are those, and the switches have nothing to hide.
+  const onlyMoneyIn = focus?.type === 'money-in';
   const unsure = rows.filter(isUnsure).length;
 
   // "lidl or aldi" finds either (see searchTerms).
@@ -236,7 +241,7 @@ export function Payments({
   // payment that brought money in is left out wherever it is (but in the payments to check).
   const signShown = (row: Row) => incoming || row.amount <= 0;
   const listedHere = (row: Row) => isListed(row, {moneyIn, own}) || pickedCategories.length > 0;
-  const switchedOn = (row: Row) => toCheck || (listedHere(row) && signShown(row));
+  const switchedOn = (row: Row) => toCheck || onlyMoneyIn || (listedHere(row) && signShown(row));
   // In context, every period and every category, newest first; the switches still apply, but never to the matches.
   const visible = around
     ? allRows
@@ -258,13 +263,13 @@ export function Payments({
           row =>
             !pickedCategories.includes(row.category) &&
             inLabelOrStore(row) &&
-            isListed(row, {moneyIn, own}) &&
-            signShown(row),
+            (onlyMoneyIn || (isListed(row, {moneyIn, own}) && signShown(row))),
         ).length
       : 0,
     period: 0,
   };
-  if (searching && !around) {
+  // Money in is another list in each period: a search in it stays in this one.
+  if (searching && !around && !onlyMoneyIn) {
     const here = new Set(rows.map(row => row.id));
     hidden.period = allRows.filter(
       row => !here.has(row.id) && inFocus(row) && isListed(row, {moneyIn, own}) && signShown(row) && matches(row),
@@ -488,7 +493,11 @@ export function Payments({
         : `# ${focus.key}`
       : focus?.type === 'store'
         ? focus.name
-        : null;
+        : onlyMoneyIn
+          ? 'Money in'
+          : null;
+  // A pay from the end of the month before counts in this one: the list shows its real day.
+  const earlyPay = onlyMoneyIn && !around && visible.some(row => row.date < from);
 
   const sortButtons = (
     <div className="segmented is-small" role="group" aria-label="Sort payments by">
@@ -526,9 +535,9 @@ export function Payments({
     sort.key !== 'date' || !sort.descending,
     pickedCategories.length > 0,
     bank !== null,
-    moneyIn,
-    own,
-    !incoming,
+    !onlyMoneyIn && moneyIn,
+    !onlyMoneyIn && own,
+    !onlyMoneyIn && !incoming,
   ].filter(Boolean).length;
 
   return (
@@ -536,12 +545,13 @@ export function Payments({
       <header className="card-head">
         <h2 className="view-title">Payments</h2>
         {/* In context the list covers every period: no totals, no filter, no sort. */}
-        {!around && <span className="view-total">{money(spent, currency)}</span>}
+        {!around && <span className="view-total">{money(onlyMoneyIn ? cameIn : spent, currency)}</span>}
         {!around && (
           <span className="hint">
             {paymentCount(paid)}
+            {earlyPay && ' · pay counts in the month it is for'}
             {moneyIn && movedOut > 0 && ` · ${money(movedOut, currency)} moved out`}
-            {moneyIn && cameIn > 0 && ` · ${money(cameIn, currency)} in`}
+            {moneyIn && !onlyMoneyIn && cameIn > 0 && ` · ${money(cameIn, currency)} in`}
             {focus?.type === 'label' && ' · all time'}
           </span>
         )}
@@ -556,7 +566,7 @@ export function Payments({
           </button>
         )}
         {!around && sortButtons}
-        {switches}
+        {(!onlyMoneyIn || around) && switches}
       </header>
       {around && (
         <div className="payments-context">
@@ -622,7 +632,7 @@ export function Payments({
           <div id="payments-selects" className={`payments-selects${filtersOpen ? ' is-open' : ''}`}>
             {/* A computer has these two in the card's head. */}
             {sortButtons}
-            {switches}
+            {!onlyMoneyIn && switches}
             <CategoryFilter
               categories={categories}
               counts={categoryCounts}

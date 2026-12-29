@@ -48,6 +48,25 @@ describe('time against money', () => {
   });
 });
 
+describe("the payments behind a month's money in", () => {
+  const payOn = (date: string) => payment({description: 'Acme', kind: 'income', amount: 2000, date});
+  const transactions = [
+    ...['2026-07-28', '2026-08-28', '2026-09-28', '2026-10-28'].map(payOn),
+    payment({description: 'Camille Example', kind: 'income', amount: 45, date: '2026-10-12'}),
+    payment({description: 'Carrefour', amount: -30, date: '2026-10-03', mcc: '5411'}),
+  ];
+  const {cameIn, current} = buildReport(rowsOf(transactions), '2026-10', 'month', '2026-10-30', categories);
+
+  it('has the pay of the end of the month before, on its real day, and not the next one', () => {
+    expect(cameIn.map(row => row.date).sort()).toEqual(['2026-09-28', '2026-10-12']);
+  });
+
+  it('adds up to its figure', () => {
+    expect(current.moneyIn).toBe(2045);
+    expect(cameIn.reduce((sum, row) => sum + row.amount, 0)).toBe(current.moneyIn);
+  });
+});
+
 describe('the chart periods', () => {
   // A year and a bit of groceries, more each month, and the same pay on the 5th.
   const transactions: Transaction[] = [];

@@ -143,6 +143,7 @@ export function Overview({
           grain={grain}
           currency={currency}
           toSavings={toSavings}
+          onMoneyIn={() => onFocus({type: 'money-in'})}
           savingsGoal={grain === 'month' ? goalFor(savingsGoals, period) : null}
           incomeTax={putAside}
           room={{lines: (hasSavings || targets > 0 ? 2 : 0) + targets, heads: targets > 0 ? 1 : 0}}
