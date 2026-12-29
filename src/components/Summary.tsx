@@ -66,6 +66,8 @@ export function Summary({
   const split = putAsideSplit(showKept ? kept : toSavings, toSavings, tax);
   // Shown with the savings line, even when nothing moved, so the list keeps its lines from one period to the next.
   const leftOver = showKept && (moved || targets) ? kept - toSavings : null;
+  // What was sold and put in a category lowers what was spent, so it is not in the money in: a line under it says so.
+  const sold = report.sales.reduce((sum, row) => sum + row.amount, 0);
   const spentWords = ongoing ? 'Spent so far' : 'Spent';
   const reels = Boolean(pace && timeAndMoney(pace, ongoing, grain, currency).whole);
   // Against the period before, in short ("▼ €1,033 vs last month"): the small chart beside it shows "at this point",
@@ -82,7 +84,16 @@ export function Summary({
       </>
     ));
   const moneyInLink = (words: string) => (
-    <button type="button" className="figure-link" title="Show the payments it adds up" onClick={onMoneyIn}>
+    <button
+      type="button"
+      className="figure-link"
+      title={
+        sold >= 0.5
+          ? `Show the payments it adds up. The ${money(sold, currency)} of sales are taken off what you spent instead`
+          : 'Show the payments it adds up'
+      }
+      onClick={onMoneyIn}
+    >
       {words} <span aria-hidden="true">→</span>
     </button>
   );
@@ -139,6 +150,12 @@ export function Summary({
                   <div className="is-linked">
                     <dt>{moneyInLink('Money in')}</dt>
                     <dd className="is-in">{money(current.moneyIn, currency)}</dd>
+                    {sold >= 0.5 && (
+                      <dd className="screen-note">
+                        +{money(sold, currency)} of sales
+                        <span className="visually-hidden">, taken off what you spent</span>
+                      </dd>
+                    )}
                   </div>
                   <div>
                     <dt>{spentWords}</dt>

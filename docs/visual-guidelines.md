@@ -417,7 +417,8 @@ The overview answers "how is this month going?" first, above all on a phone, so 
    less what was spent; its label says only "Kept so far", the period is in the bar above). Under it, its money list
    (`LedgerRow`: labels left, amounts lined up right): money in, whose label ("Money in →", its whole cell a
    link) opens the payments it adds up, then the sales put in a category under a heading of their own ("Sales", `.part-row`,
-   with their total: they lower their category's spending, so they are not in the list's); what was spent ("Spent so far"), with under it in small
+   with their total: they lower their category's spending, so they are not in the list's), with those sales under it in small grey type
+   ("+€130 of sales", only when there are some; its tooltip says they are taken off what was spent); what was spent ("Spent so far"), with under it in small
    grey type how that compares ("▼ €1,033 vs last month", "vs usual" once the period is over: always one line), nothing more; then, only when there are some, what went to
    savings ("To savings", or "Taken from savings") and what that left in the bank, a total in bold ("Left in the bank",
    or "Taken from the bank" when savings took more than was kept: never "Short", which reads as overspending), its
