@@ -14,5 +14,18 @@ export function typeKey(typed: string, key: string) {
 /** An amount as it would be typed: "450", "12,5". */
 export const typedAmount = (amount: number) => String(Math.round(amount * 100) / 100).replace('.', ',');
 
+/**
+ * A field's text after a change, with the comma placed before its last two digits, as on a card reader: "6288888" gives
+ * "62888,88", "5" gives "0,05". A comma typed by hand changes nothing. Empty again once the last digit is taken off.
+ */
+export function typedCents(text: string) {
+  const digits = text
+    .replace(/\D/g, '')
+    .replace(/^0+/, '')
+    .padStart(CENTS + 1, '0');
+  if (!/\d/.test(text) || text === '0,0') return '';
+  return `${digits.slice(0, -CENTS)},${digits.slice(-CENTS)}`;
+}
+
 /** A count as a tape counter shows it: three digits, with its leading zeros. */
 export const counter = (count: number) => String(Math.min(999, Math.max(0, Math.round(count)))).padStart(3, '0');

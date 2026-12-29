@@ -352,7 +352,8 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
 
 - **An amount set on its own is typed on a keypad** (`AmountKeypad`: a budget, the savings goal): what it is for, the
   amount in red digits as it is typed, then the digits with Clear and "No budget" in grey and a tall blue Save. A
-  computer's own keys type on it too. A form with several fields keeps its text fields.
+  computer's own keys type on it too. A form with several fields keeps its text fields: one for an amount to the cent
+  (an account's value) takes digits only and places the comma before the last two (`MoneyInput`).
 - **The date in the period bar opens the keypad of months** (`PeriodKeypad`): the year in red digits with a key each
   side, the twelve months (the one on show lit, one with no payments off), and "All of 2026".
 - Keys are 58px tall at least; three columns of months on a phone, four on a computer.

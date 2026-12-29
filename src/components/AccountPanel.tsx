@@ -9,6 +9,7 @@ import type {Balance, SavingsStatement, SavingsValue, Trades} from '../types';
 import {accountFigures, byDate} from '../worth';
 import {Info} from './Info';
 import {LedgerRow} from './Ledger';
+import {MoneyInput} from './MoneyInput';
 import {Name} from './Name';
 import {ValueChart} from './ValueChart';
 
@@ -253,15 +254,13 @@ export function AccountPanel({
               max={today()}
               onChange={event => setDate(event.target.value)}
             />
-            <input
-              className="text-input"
-              inputMode="decimal"
+            <MoneyInput
               aria-label={`Value of ${account.name}`}
               placeholder={`Value, ${currency}`}
               value={value}
               // Asked for by its link, not on sight: an account with no value opens its form by itself.
               autoFocus={typed.length > 0}
-              onChange={event => setValue(event.target.value)}
+              onValue={setValue}
             />
             <button type="submit" className="button" disabled={!value.trim()}>
               Add

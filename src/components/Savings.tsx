@@ -8,6 +8,7 @@ import type {Balance, Prices, SavingsRecord, SavingsStatements, SavingsValues, T
 import {bankOf, knownValues, savingsNow} from '../worth';
 import {AccountPanel, BankPanel} from './AccountPanel';
 import {Info} from './Info';
+import {MoneyInput} from './MoneyInput';
 import {Name} from './Name';
 import {StatementSection} from './StatementSection';
 import {WorthChart, type WorthMonth} from './WorthChart';
@@ -131,13 +132,11 @@ function AddAccount({currency, onAdd}: {currency: string; onAdd: (name: string, 
           autoFocus
           onChange={event => setName(event.target.value)}
         />
-        <input
-          className="text-input"
-          inputMode="decimal"
+        <MoneyInput
           aria-label="Its value today"
           placeholder={`Value today, ${currency}`}
           value={value}
-          onChange={event => setValue(event.target.value)}
+          onValue={setValue}
         />
         <button type="submit" className="button" disabled={!name.trim()}>
           Add
