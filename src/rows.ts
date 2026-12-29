@@ -845,6 +845,12 @@ export const isOwnMove = (row: Pick<Row, 'category'>) => row.category === 'own' 
 export const isIncoming = (row: Row) => row.amount > 0 && !row.leftOut;
 
 /**
+ * Something sold (or someone paying) put in a spending category: it lowers what the category cost instead of counting
+ * as money in. No refund of a payment, nor a payback linked by hand.
+ */
+export const isSale = (row: Row) => isIncoming(row) && row.counts && !row.refund && !row.refundOf;
+
+/**
  * What each day's payments add up to, negative for money out: the payments that count as spending, and the money given
  * back for them on the day it came, so a refund cancels its payment. Moves between one's accounts, money in and ignored
  * payments are not in it, and a day that comes to nothing has no total.

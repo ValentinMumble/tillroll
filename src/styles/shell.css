@@ -617,6 +617,19 @@
   text-align: right;
 }
 
+/* A second part of the list (the sales under the money in), with its total: named like a card, over its days. */
+.payments tr.part-row th,
+.payments tr.part-row td {
+  padding-top: 48px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 300;
+}
+
+.payments tr.part-row th .hint {
+  margin-left: 8px;
+}
+
 @media (max-width: 720px) {
   .store-lines li {
     grid-template-columns: auto minmax(0, 1fr);
@@ -835,6 +848,15 @@
     grid-area: auto;
     grid-row: 1;
     grid-column: 2;
+  }
+
+  .payments tr.part-row {
+    padding-top: 40px;
+  }
+
+  .payments tr.part-row th .hint {
+    display: block;
+    margin-left: 0;
   }
 
   .facts {

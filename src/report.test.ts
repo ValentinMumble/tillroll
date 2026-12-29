@@ -65,6 +65,22 @@ describe("the payments behind a month's money in", () => {
     expect(current.moneyIn).toBe(2045);
     expect(cameIn.reduce((sum, row) => sum + row.amount, 0)).toBe(current.moneyIn);
   });
+
+  it('has what was sold and put in a category apart, off its spending, and no refund', () => {
+    const sold = payment({description: 'Someone', kind: 'income', amount: 60, date: '2026-10-14'});
+    const refund = payment({description: 'Carrefour', kind: 'refund', amount: 5, date: '2026-10-15', mcc: '5411'});
+    const rows = toRows([...transactions, sold, refund], {
+      rules: {},
+      categories,
+      merges: {},
+      labels: {},
+      paymentCategories: {[sold.id]: 'shopping'},
+    });
+    const report = buildReport(rows, '2026-10', 'month', '2026-10-30', categories);
+    expect(report.sales.map(row => row.id)).toEqual([sold.id]);
+    expect(report.current.moneyIn).toBe(2045);
+    expect(report.current.categories.get('shopping')).toBe(-60);
+  });
 });
 
 describe('the chart periods', () => {

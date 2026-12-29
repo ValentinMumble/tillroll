@@ -12,7 +12,7 @@ import {
   WEEKDAYS,
   weekdayOf,
 } from './periods';
-import {type Row, rowsBetween} from './rows';
+import {isSale, type Row, rowsBetween} from './rows';
 import {paymentCount} from './text';
 import type {CategoryKey} from './types';
 import {priceMoved, type YearAhead, yearAheadOf} from './yearAhead';
@@ -201,6 +201,8 @@ export interface Report {
   current: Totals;
   /** The payments its money in adds up (see moneyInRows). */
   cameIn: Row[];
+  /** What the period sold, put in a category: taken off the category's spending, so not in its money in (see isSale). */
+  sales: Row[];
   /** What the period is compared with: the previous one cut at the same point, or the usual period. */
   /** Its name in full ("this point last month") and short ("last month"), where a chart shows the rest. */
   baseline: {total: number; categories: Map<CategoryKey, number>; label: string; short: string} | null;
@@ -641,6 +643,7 @@ export function buildReport(
     ongoing,
     current,
     cameIn,
+    sales: rowsBetween(rows, from, to).filter(isSale),
     baseline,
     series,
     chartGrain,

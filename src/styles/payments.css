@@ -656,6 +656,11 @@
   letter-spacing: 0;
 }
 
+.payments tr.part-row .payment-amount {
+  font-size: 20px;
+  font-weight: 300;
+}
+
 /* The end of the list, watched to bring in the next payments (see Payments). */
 .payments-more {
   height: 1px;

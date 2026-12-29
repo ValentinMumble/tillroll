@@ -926,7 +926,11 @@ export default function App() {
                     <Payments
                       key={paymentsRun}
                       rows={
-                        focus?.type === 'label' ? currencyRows : focus?.type === 'money-in' ? report.cameIn : periodRows
+                        focus?.type === 'label'
+                          ? currencyRows
+                          : focus?.type === 'money-in'
+                            ? [...report.cameIn, ...report.sales]
+                            : periodRows
                       }
                       from={report.from}
                       allRows={currencyRows}

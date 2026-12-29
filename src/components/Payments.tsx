@@ -11,6 +11,7 @@ import {
   isListed,
   isOwnMove,
   isIncoming,
+  isSale,
   isUnsure,
   type Row,
   matchesSearch,
@@ -213,7 +214,8 @@ export function Payments({
   }, [openAt, onOpenedAt]);
   // Only the payments to check; one fixed leaves the list.
   const toCheck = focus?.type === 'check';
-  // Only what the period's money in adds up: the rows are those, and the switches have nothing to hide.
+  // Only what the period's money in adds up, then its sales apart: the rows are those, and the switches have nothing
+  // to hide.
   const onlyMoneyIn = focus?.type === 'money-in';
   const unsure = rows.filter(isUnsure).length;
 
@@ -242,6 +244,8 @@ export function Payments({
   const signShown = (row: Row) => incoming || row.amount <= 0;
   const listedHere = (row: Row) => isListed(row, {moneyIn, own}) || pickedCategories.length > 0;
   const switchedOn = (row: Row) => toCheck || onlyMoneyIn || (listedHere(row) && signShown(row));
+  // Under the money in, the sales put in a category have a part of their own: they are not in its total.
+  const isSoldApart = (row: Row) => onlyMoneyIn && !around && isSale(row);
   // In context, every period and every category, newest first; the switches still apply, but never to the matches.
   const visible = around
     ? allRows
@@ -249,7 +253,10 @@ export function Payments({
         .sort((first, second) => compare(first, second, NEWEST))
     : rows
         .filter(row => inFocus(row) && switchedOn(row) && matches(row))
-        .sort((first, second) => compare(first, second, sort));
+        .sort(
+          (first, second) => Number(isSoldApart(first)) - Number(isSoldApart(second)) || compare(first, second, sort),
+        );
+  const soldApart = visible.filter(isSoldApart);
   const filtered = !around && (searching || focus !== null || bank !== null);
   // A search also counts the matches the switches, the category filter and the period leave out.
   const found = searching && !around ? rows.filter(matches) : [];
@@ -282,8 +289,9 @@ export function Payments({
   const spent = visible.reduce((sum, row) => sum + row.spend, 0);
   // A payment counts when it cost something (a refund, or one refunded in full, does not); in a category that is not
   // spending (transfers, money in), every one counts. The header and the category filter count the same way.
-  const counted = (row: Row) => (categories.byKey[row.category]?.spending === false ? true : row.spend > 0);
-  const paid = visible.filter(counted).length;
+  const counted = (row: Row) =>
+    onlyMoneyIn || categories.byKey[row.category]?.spending === false ? true : row.spend > 0;
+  const paid = visible.filter(row => counted(row) && !isSoldApart(row)).length;
   const movedOut = visible.reduce(
     (sum, row) => sum + (!row.counts && !row.leftOut && row.amount < 0 ? -row.amount : 0),
     0,
@@ -335,11 +343,13 @@ export function Payments({
   // month or a year has its year in the period picker already.
   const withYears = new Set([...rows, ...visible].map(row => row.date.slice(0, 4))).size > 1;
   const dayTotals = totalsByDay(visible);
+  // A day of the sales apart is another one than the same day of the money in.
+  const dayOf = (row: Row) => (isSoldApart(row) ? `sold-${row.date}` : row.date);
   const dayCounts = new Map<string, number>();
   // What each day spent by category, for the strip of colours beside its heading.
   const dayParts = new Map<string, Map<CategoryKey, number>>();
   for (const row of visible) {
-    dayCounts.set(row.date, (dayCounts.get(row.date) ?? 0) + 1);
+    dayCounts.set(dayOf(row), (dayCounts.get(dayOf(row)) ?? 0) + 1);
     if (row.spend > 0) {
       const parts = dayParts.get(row.date) ?? new Map<CategoryKey, number>();
       parts.set(row.category, (parts.get(row.category) ?? 0) + row.spend);
@@ -770,10 +780,33 @@ export function Payments({
               {page.map((row, index) => {
                 const category = categories.byKey[row.category];
                 // A day with one payment already shows its amount on the row.
-                const dayTotal = (dayCounts.get(row.date) ?? 0) > 1 ? dayTotals.get(row.date) : undefined;
+                // The money in list's own days have none: they are in no day's spending.
+                const hasDayTotal =
+                  (dayCounts.get(dayOf(row)) ?? 0) > 1 && (!onlyMoneyIn || around !== null || row.counts);
+                const dayTotal = hasDayTotal ? dayTotals.get(row.date) : undefined;
+                const before = page[index - 1];
                 return [
-                  byDay && row.date !== page[index - 1]?.date && (
-                    <tr key={`day-${row.date}`} id={`payments-day-${row.date}`} className="day-row">
+                  isSoldApart(row) && !(before && isSoldApart(before)) && (
+                    <tr key="sold" className="day-row part-row">
+                      <th colSpan={!byDay || withTimes ? 4 : 3} scope="rowgroup">
+                        Sales <span className="hint">taken off their categories, not in the total above</span>
+                      </th>
+                      <td className="payment-amount is-in">
+                        {money(
+                          soldApart.reduce((sum, sale) => sum + sale.amount, 0),
+                          currency,
+                          true,
+                        )}
+                      </td>
+                    </tr>
+                  ),
+                  byDay && !(before && dayOf(before) === dayOf(row)) && (
+                    <tr
+                      key={`day-${dayOf(row)}`}
+                      // A day in both parts is found at its first heading.
+                      id={isSoldApart(row) && dayCounts.has(row.date) ? undefined : `payments-day-${row.date}`}
+                      className="day-row"
+                    >
                       <th colSpan={withTimes ? 4 : 3} scope="rowgroup">
                         {recentDayLabel(row.date, withYears)}
                         {dayParts.get(row.date) && (
