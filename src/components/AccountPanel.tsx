@@ -150,7 +150,7 @@ export function AccountPanel({
   // A value typed on a day its shares tell is not used (see knownValues), so not listed either.
   const workedDays = new Set(shares?.values.map(item => item.date));
   const typed = byDate(values.filter(item => !workedDays.has(item.date)));
-  const {sorted, latest, estimate, opened, growth, since, end, sums} = accountFigures(
+  const {sorted, latest, estimate, opened, growth, since, end, entryFees, sums} = accountFigures(
     account,
     values,
     statement,
@@ -307,7 +307,14 @@ export function AccountPanel({
                   : `Grown since ${dayLabel(since.date, true)}${closedOn && end ? ` to ${dayLabel(end.date, true)}` : ''}`
               }
               value={<Signed value={growth} currency={currency} />}
-              note={opened ? undefined : 'beyond what you paid in'}
+              note={
+                [
+                  opened ? '' : 'beyond what you paid in',
+                  entryFees >= 0.5 ? `after ${money(entryFees, currency)} of entry fees` : '',
+                ]
+                  .filter(Boolean)
+                  .join(', ') || undefined
+              }
             />
           )}
           {sums && valueNow}

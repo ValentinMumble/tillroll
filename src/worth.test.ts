@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
 import {toRows} from './rows';
 import {savingsAccounts} from './savings';
-import type {SavingsStatement, Transaction} from './types';
+import type {SavingsStatement, StatementKind, Transaction} from './types';
 import {accountFigures, knownValues, litLights, savingsNow} from './worth';
 
 /** A made-up monthly debit to an assurance vie, as the current account's bank lists it. */
@@ -74,6 +74,24 @@ describe('an account in the net worth', () => {
     expect(figures.growth).toBe(30);
     expect(figures.sums).toBe(true);
     expect(account.paidIn - account.takenOut + figures.growth!).toBe(figures.estimate!.value);
+  });
+
+  it('tells the entry fees taken from what was paid in while it grew, and no other fee', () => {
+    const line = (kind: StatementKind, date: string, amount: number) => ({kind, date, amount, label: '', details: []});
+    const withFees = {
+      ...statement([{date: '2025-12-31', value: 0}]),
+      movements: [
+        line('payment', '2026-03-05', 100),
+        line('entry-fee', '2026-03-05', 2),
+        line('management-fee', '2026-03-31', 0.5),
+        line('entry-fee', '2026-04-05', 2),
+        // After its last value: not in what it grew yet.
+        line('entry-fee', '2026-05-05', 2),
+      ],
+    };
+    const {growth, entryFees} = accountFigures(account, [{date: '2026-04-30', value: 210}], withFees);
+    expect([growth, entryFees]).toEqual([10, 4]);
+    expect(accountFigures(account, [{date: '2026-04-30', value: 210}]).entryFees).toBe(0);
   });
 
   it('leaves out of its growth the values from before the payments Tillroll has', () => {

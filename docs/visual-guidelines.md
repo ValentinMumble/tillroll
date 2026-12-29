@@ -225,8 +225,9 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   The account picked (the first at first) is a key that is on, under the orange light, and shows beside the meters,
   under them below 1180px: its share of the net worth and the day of its value, "Type its value" (a link that opens the
   form; open by itself only while there is no value), its value over time, then a money list: what was paid in (year by
-  year under it, unless a statement's table has the years), what it grew, and its value now as a total when the two add
-  up to it (growth counted from the first payment), else first. A bank shows its balance over time and what it moved by
+  year under it, unless a statement's table has the years), what it grew (with "after €60 of entry fees"
+  under it when its statements list some: the insurer's own gain is before them), and its value now as a total when the
+  two add up to it (growth counted from the first payment), else first. A bank shows its balance over time and what it moved by
   since last month, and, with a deferred card, how its balance now is reached: at the bank, less the card payments not
   debited yet. What opens on request sits under the meters, folded: the account's statements, "Net worth, month by
   month" (the savings stacked on the bank's money, 2px apart, both in the tooltip) and "Closed accounts (1)"; then two

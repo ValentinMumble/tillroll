@@ -36,6 +36,8 @@ export interface AccountFigures {
   growth: number | null;
   since: SavingsValue | undefined;
   end: SavingsValue | undefined;
+  /** The fees its statements took from the payments over that growth, already off it: the insurer's own gain is before. */
+  entryFees: number;
   /** Grown from the first payment: what was paid in and what it grew add up to its value. */
   sums: boolean;
 }
@@ -66,9 +68,12 @@ export function accountFigures(
   const end = closed ? sorted.findLast(item => item.value >= 1) : latest;
   const growth =
     end && since && end.date > since.date && (opened || counted.length > 1) ? growthBetween(account, since, end) : null;
+  const entryFees = (statement?.movements ?? [])
+    .filter(({kind, date}) => kind === 'entry-fee' && since && end && date > since.date && date <= end.date)
+    .reduce((sum, fee) => sum + fee.amount, 0);
   const estimate = latest ? estimateNow(account, latest) : null;
   const sums = Boolean(!closed && opened && estimate && growth !== null && account.first);
-  return {sorted, latest, estimate, opened, growth, since, end, sums};
+  return {sorted, latest, estimate, opened, growth, since, end, entryFees, sums};
 }
 
 /** An account's bank: the one the money moved from, or the one its name says for an account added by hand. */
