@@ -136,12 +136,6 @@
   margin-top: 6px;
 }
 
-.career-subhead {
-  margin: 0 0 6px;
-  color: var(--ink-soft);
-  font-size: 15px;
-}
-
 /* Add payslips, small at the right of the Payslips card's title. */
 .career-add {
   margin-left: auto;

@@ -4,7 +4,7 @@ import {filesOverview} from './files';
 import {ordersByPayment, suggestCategories} from './orders';
 import {type Grain, periodEnd, periodOf, periodStart, today} from './periods';
 import {buildReport} from './report';
-import {isUnsure, rowsBetween} from './rows';
+import {isUnsure, rowsBetween} from './rowPicks';
 import {countsAsSaved, inOrder, savingsAccounts, withCardToDebit} from './savings';
 import {tripNames} from './trips';
 import type {AppData} from './useData';

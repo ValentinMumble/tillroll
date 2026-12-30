@@ -1,0 +1,113 @@
+/* Balances, in the receipt: one bank a line, its letter and name on the left, its balance on the right. */
+.balance-lines {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.balance-lines li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  min-width: 0;
+}
+
+.balance-bank {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* Under the bank's name: what a deferred card still has to take. */
+.balance-card {
+  order: 1;
+  width: 100%;
+  padding-left: 26px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.balance-bank > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.balance-amount {
+  overflow: hidden;
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.balance-amount.is-negative {
+  color: var(--up);
+}
+
+.tag {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-sunk);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* The bank a payment comes from: its initial in the bank's colour (Revolut's is the ink: white on a dark page), the
+   bank's name on hover. */
+.bank-badge {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  margin-right: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: center;
+  text-transform: none;
+  cursor: default;
+}
+
+.bank-badge.is-revolut {
+  color: var(--ink);
+}
+
+.bank-badge.is-paypal {
+  color: var(--bank-paypal);
+}
+
+.bank-badge.is-credit-cooperatif {
+  color: var(--bank-credit-cooperatif);
+}
+
+.bank-badge.is-la-nef {
+  color: var(--bank-la-nef);
+}
+
+.bank-badge.is-boursorama {
+  color: var(--bank-boursorama);
+}
+
+/* A price that went up costs more: red; down: green. */
+.tag.is-up {
+  color: var(--up);
+}
+
+.tag.is-down {
+  color: var(--down);
+}
+
+/* Money in and out: three figures, then what each period kept (a bar up) or spent beyond what came in (down). */

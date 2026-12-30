@@ -1,0 +1,163 @@
+/* Each group is a block: its heading, then its categories as chips in its colour (grey when not spending), like the
+   category picker's. A tap on a chip opens its fields under the group's chips. */
+.category-group {
+  padding: 14px 0;
+}
+
+.category-group + .category-group {
+  border-top: 1px solid var(--line);
+}
+
+.category-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.category-group-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cat);
+}
+
+.category-group-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The open category's fields: icon, name and Done, then its group menu (Not spending last) and Delete or Reset. */
+.category-edit {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  grid-template-areas:
+    'icon name done'
+    'group group action';
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--edge);
+  border-left: 3px solid var(--cat, var(--cat-grey));
+  border-radius: var(--radius-key);
+}
+
+/* The icons open between the name and the group. */
+.category-edit:has(.icon-grid) {
+  grid-template-areas:
+    'icon name done'
+    'icons icons icons'
+    'group group action';
+}
+
+.category-edit .icon-key {
+  grid-area: icon;
+}
+
+.category-edit .icon-grid {
+  grid-area: icons;
+}
+
+.category-edit .text-input {
+  grid-area: name;
+  min-width: 0;
+}
+
+.category-edit .select,
+.category-edit-note {
+  grid-area: group;
+}
+
+.category-edit-action {
+  grid-area: action;
+}
+
+.category-edit-done {
+  grid-area: done;
+}
+
+.category-edit-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.category-list .link-button {
+  font-size: 13px;
+  text-align: right;
+}
+
+.store-lines li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 200px);
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.store-lines li.is-picked {
+  background: linear-gradient(90deg, var(--surface-sunk), transparent);
+}
+
+.store-lines .empty {
+  display: block;
+  padding: 12px 0;
+}
+
+.store-line-name {
+  display: grid;
+  min-width: 0;
+}
+
+.store-line-name .muted {
+  font-size: 12px;
+}
+
+.store-line-rename {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 400;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.store-line-rename span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.store-lines .select {
+  width: 100%;
+  min-height: 34px;
+  font-size: 13px;
+}
+
+.merge-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 20px 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-key);
+  background: var(--surface-sunk);
+}
+
+.merge-preview {
+  flex-basis: 100%;
+  color: var(--ink-soft);
+  font-size: 13px;
+}

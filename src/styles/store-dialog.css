@@ -1,0 +1,274 @@
+/* One store's dialog: a screen, three keys, its payments. It can outgrow a small screen: its content scrolls inside. */
+.store-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+  padding: 6px 20px 20px;
+  overflow: hidden auto;
+}
+
+/* What it cost, in big thin figures on the machine's screen, its months as bars at the right (its colours are the
+   receipt's, in base.css). */
+.store-screen {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 20px;
+  margin: 1px;
+  padding: 16px 18px 14px;
+  border-radius: 8px;
+  background: var(--bed);
+  box-shadow: 0 0 0 1px var(--screen-edge);
+}
+
+.store-screen .stat-bars {
+  width: 100%;
+  max-width: 320px;
+  justify-self: end;
+}
+
+.store-total {
+  font-size: 34px;
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.store-total.is-in {
+  color: var(--down);
+}
+
+.store-screen-line {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.store-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.store-key {
+  display: grid;
+  grid-template-rows: 32px auto;
+  place-items: center;
+  gap: 6px;
+  padding: 12px 6px 9px;
+}
+
+.store-key[aria-expanded='true'] {
+  background: var(--key-on);
+  box-shadow: none;
+}
+
+.store-key .ring {
+  --size: 32px;
+}
+
+.store-key-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.store-key-icon {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.store-rename {
+  display: flex;
+  gap: 8px;
+}
+
+.store-list {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+/* The names merged into it and the stores like it: one quiet line each, every name with what it can do beside it. */
+.store-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.store-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-soft);
+}
+
+.store-name > button[aria-label^='Separate'] {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.store-name > button[aria-label^='Separate']:hover {
+  color: var(--ink);
+}
+
+/* A category's months, in its dialog. */
+.store-months {
+  margin: 0 20px;
+}
+
+.store-months .stat-bars-plot {
+  height: 120px;
+}
+
+/* The chart's title stays quiet: the numbers are in the facts under it. */
+.store-months .stat-bars figcaption {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* What can be folded away: one quiet line each with a chevron that turns when it opens, a hairline above them. */
+.folds {
+  display: grid;
+  margin: 0 20px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+/* The line hugs its words, so a focus ring does too. */
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 40px;
+  padding-right: 8px;
+  border-radius: var(--radius-key);
+  color: var(--ink-soft);
+  font-size: 14px;
+  font-weight: 400;
+  list-style: none;
+  cursor: pointer;
+}
+
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A chevron drawn with two borders: pointing right, down once open. */
+.fold > summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: 2px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  rotate: -45deg;
+  transition: rotate 0.15s ease;
+}
+
+.fold[open] > summary::before {
+  rotate: 45deg;
+}
+
+.fold > :not(summary) {
+  margin: 0 0 10px 18px;
+}
+
+/* A store's payments, newest first: the day, the bank and its text, the amount, in columns that line up. */
+.store-payments {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  list-style: none;
+}
+
+.store-payments li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.store-payments li:first-child {
+  border-top: 0;
+}
+
+.store-payment-day {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.store-payment-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.store-payment-words {
+  overflow: hidden;
+  text-transform: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.store-payments .payment-amount {
+  width: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fold > summary::before {
+    transition: none;
+  }
+}
+
+.store-parts {
+  margin: 0 20px;
+}
+
+.store-parts h3 {
+  margin: 0 0 6px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.store-parts ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.store-parts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}

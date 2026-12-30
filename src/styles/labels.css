@@ -1,0 +1,88 @@
+/* Labels: each one with its total, payments and dates */
+
+.label-lines {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.label-lines li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.label-open {
+  display: grid;
+  flex: 1;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-key);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.label-open:hover {
+  background: var(--surface-sunk);
+}
+
+/* A row's name, as every list's: ink, medium weight. */
+.label-name {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+.label-open .muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label-actions {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.label-rename {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+}
+
+.label-rename .text-input {
+  flex: 1;
+}
+
+@media (max-width: 560px) {
+  .label-open {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .label-open .muted {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* The Labels card's search. */
+.label-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.label-filters .text-input {
+  flex: 1;
+  min-width: 0;
+}

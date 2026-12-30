@@ -13,7 +13,7 @@ import {Toolbar} from './components/Toolbar';
 import {TopBar} from './components/TopBar';
 import {Views} from './components/Views';
 import {type Grain, periodEnd, periodOf, shiftPeriod} from './periods';
-import {storesToSort} from './rows';
+import {storesToSort} from './toSort';
 import {loadChartSpan, loadGrain, saveChartSpan, saveGrain} from './storage';
 import {OWN_PERIODS} from './tabs';
 import {useData} from './useData';

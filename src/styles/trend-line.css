@@ -1,0 +1,81 @@
+/* A category's or a store's small trend line, its usual's amount in a tooltip above it while pointed at. */
+.trend-wrap {
+  position: relative;
+  display: block;
+  width: 120px;
+  height: 32px;
+}
+
+.trend {
+  width: 120px;
+  height: 32px;
+  overflow: visible;
+}
+
+.trend-area {
+  fill: color-mix(in srgb, var(--cat, var(--bar)) 14%, transparent);
+}
+
+.trend-line {
+  fill: none;
+  stroke: var(--cat, var(--bar));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The period still going joins the curve dashed: its total is not in yet. */
+.trend-line.is-partial {
+  stroke-dasharray: 2 4;
+}
+
+/* The category's usual, under the curve. */
+.trend-usual {
+  stroke: var(--axis);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.trend circle {
+  fill: var(--cat, var(--bar-strong));
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.payments tr.day-row th,
+.payments tr.day-row td {
+  padding: 26px 6px 6px;
+  border-top: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-align: left;
+}
+
+.payments tr.day-row td {
+  text-align: right;
+}
+
+/* A second part of the list (the sales under the money in), with its total: named like a card, over its days. */
+.payments tr.part-row th,
+.payments tr.part-row td {
+  padding-top: 48px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 300;
+}
+
+.payments tr.part-row th .hint {
+  margin-left: 8px;
+}
+
+@media (max-width: 720px) {
+  .store-lines li {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .store-lines .select {
+    grid-column: 2;
+  }
+}

@@ -1,0 +1,275 @@
+/* A choice of options in rows (the duplicates deck's name to keep). */
+.scopes {
+  display: grid;
+  gap: 6px;
+  margin: 4px 20px 8px;
+  padding: 0;
+  border: 0;
+}
+
+.scope {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-key);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.scope.is-on {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* Under the keys, on one line: where a category applies, in plain words with a light at the one picked, and the labels
+   at the right. What the one picked changes is in full under them. */
+.sheet-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.sheet-scope .hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+
+.scope-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+.scope-switch button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.scope-switch button::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--led-off);
+}
+
+.scope-switch button:hover,
+.scope-switch button[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.scope-switch button[aria-pressed='true']::before {
+  background: var(--orange);
+  box-shadow: 0 0 6px var(--orange);
+}
+
+.sheet-group {
+  display: grid;
+  gap: 8px;
+}
+
+.sheet-group h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Money in that pays back a payment: the link, or the payments it can pay back, each a row to tap. */
+.payback-linked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.payback-picker {
+  display: grid;
+  gap: 8px;
+}
+
+/* A payment's sheet: the money in that gave it back, one line each, like the picker's. */
+.paid-back-by {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.paid-back-by li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 8px;
+  border-top: 1px solid var(--line);
+}
+
+.paid-back-by li:first-child {
+  border-top: 0;
+}
+
+.paid-back-by .payment-amount {
+  width: auto;
+}
+
+.payback-picker .hint {
+  margin: 0;
+}
+
+.payback-options {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.payback-options button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.payback-options li:first-child button {
+  border-top: 0;
+}
+
+.payback-options button:hover {
+  background: var(--surface-sunk);
+}
+
+.payback-store {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.payback-day {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.payback-options .payment-amount {
+  width: auto;
+}
+
+/* One payment's Colisée order, first in its sheet: its photo and title, then the category its title suggests. */
+.sheet-order {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sheet-order-photo {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-key);
+  background: var(--fill);
+  box-shadow: 0 0 0 1px var(--line);
+  object-fit: cover;
+}
+
+.sheet-order-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: 14px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.sheet-order-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.sheet-order-pick .hint {
+  margin: 0;
+  font-size: 13px;
+}
+
+.sheet-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 6px 20px 20px;
+  overflow: hidden auto;
+}
+
+.sheet-body .category-add {
+  margin: 0;
+}
+
+.payment-amount {
+  width: 110px;
+  font-size: 20px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.payment-amount.is-in {
+  color: var(--down);
+}
+
+/* What a payment partly refunded or paid back still costs, small under its amount (on a phone, see phone.css). */
+.payment-net {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* A day's total, and an amount in a dialog's list: small, like what is beside it. */
+.payments tr.day-row .payment-amount,
+.latest-day-head .payment-amount,
+.payback-options .payment-amount,
+.paid-back-by .payment-amount,
+.store-payments .payment-amount {
+  font-size: inherit;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.payments tr.part-row .payment-amount {
+  font-size: 20px;
+  font-weight: 300;
+}
+
+/* The end of the list, watched to bring in the next payments (see Payments). */
+.payments-more {
+  height: 1px;
+}

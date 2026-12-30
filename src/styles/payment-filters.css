@@ -1,0 +1,257 @@
+/* Tick-all, the search, the "to check" switch when some are, and the category filter. */
+.payments-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+/* A search's matches that the switches, the category filter or the period leave out, each a click away. */
+.search-hidden {
+  margin: -4px 0 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.search-hidden .link-button {
+  font-size: 13px;
+}
+
+.payments-filters > .text-input {
+  flex: 1 1 200px;
+  width: auto;
+  min-width: 0;
+}
+
+/* The selects sit in the row like its other items, except on a phone (see phone.css). */
+.payments-selects {
+  display: contents;
+}
+
+.payments-selects > .select,
+.payments-selects > .category-filter {
+  flex: 0 1 240px;
+  min-width: 0;
+}
+
+/* A phone's Filters button, and its copies of the sort and the switches: a computer has them in the card's head. */
+.payments-filters-toggle,
+.payments-selects > .segmented,
+.payments-selects > .list-switches {
+  display: none;
+}
+
+.payments-filters-toggle[aria-expanded='true'] {
+  background: var(--key-on);
+  box-shadow: none;
+}
+
+.payments-filters-toggle .chip-count {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--orange);
+  color: var(--on-orange);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* The category filter: a button like the bank's select (its caret is the .select one), and under it a menu like the
+   ⋯ menu's, a tick for each category. */
+.category-filter {
+  position: relative;
+}
+
+.category-filter > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.category-filter > summary::-webkit-details-marker {
+  display: none;
+}
+
+.category-filter-label,
+.category-filter-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.category-filter-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  width: max(100%, 280px);
+  max-width: calc(100vw - 32px);
+  max-height: min(440px, 60vh);
+  padding: 6px;
+  overflow: auto;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--panel);
+  box-shadow: var(--float);
+}
+
+.category-filter-list > .link-button {
+  justify-self: start;
+  padding: 6px 8px;
+}
+
+.category-filter-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: var(--radius-key);
+}
+
+.category-filter-option input {
+  cursor: pointer;
+}
+
+/* The categories under their groups: a group's line in medium weight, its categories indented under it, a hairline between
+   groups, then what is not spending under a small heading. */
+.category-filter-group + .category-filter-group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.category-filter-option.is-group .category-filter-name {
+  font-weight: 500;
+}
+
+.category-filter-option.is-in-group {
+  padding-left: 28px;
+}
+
+.category-filter-heading {
+  margin: 0;
+  padding: 8px 8px 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* The name and its count: a button that shows this category alone. */
+.category-filter-only {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.category-filter-option:hover {
+  background: var(--surface-sunk);
+}
+
+.payments-filters > .pick-all,
+.chip.to-check {
+  flex: none;
+}
+
+/* As tall as the search beside them. */
+.payments-filters > .chip {
+  min-height: 38px;
+}
+
+/* A chip with a light holds it on its left. */
+.chip.to-check,
+.list-switches .chip {
+  position: relative;
+  padding-left: 20px;
+}
+
+.chip.to-check::before,
+.list-switches .chip::before {
+  top: calc(50% - 2.5px);
+  left: 9px;
+}
+
+@media (max-width: 560px) {
+  /* The receipt's figures take the whole width, so no line wraps and the list keeps its height from one period to the
+     next; the day chart goes under them, as wide. */
+  .summary-top {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .summary-top:has(.pace-compare) {
+    min-height: calc(var(--figures) + 14px + 96px);
+  }
+
+  .summary-figures {
+    flex: none;
+    max-width: none;
+  }
+
+  .pace-compare {
+    flex: 1 0 96px;
+    max-width: none;
+  }
+
+  /* One row above the list: the search, the Filters button and the "to check" switch (no tick-all box: a phone does
+     not tick). Filters opens the rest under them: the sort and the switches, then the category and the bank side by
+     side. In context there is no search, so the head keeps the switches. */
+  .payments-filters > .text-input {
+    flex: 1 1 0;
+    min-width: 96px;
+  }
+
+  .payments .card-head > .segmented,
+  .payments:has(> .payments-filters) > .card-head > .list-switches {
+    display: none;
+  }
+
+  .payments-filters-toggle {
+    display: inline-flex;
+    flex: none;
+  }
+
+  .payments-selects {
+    display: none;
+  }
+
+  .payments-selects.is-open {
+    display: flex;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .payments-selects > .segmented,
+  .payments-selects > .list-switches {
+    display: inline-flex;
+  }
+
+  .payments-selects > .list-switches {
+    margin-left: auto;
+  }
+
+  /* Wide enough that they never share the sort's line, and share theirs. */
+  .payments-selects > .select,
+  .payments-selects > .category-filter {
+    flex: 1 1 40%;
+  }
+}

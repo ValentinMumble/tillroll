@@ -1,6 +1,8 @@
 import type {Categories} from './categories';
 import type {Focus} from './components/Breakdown';
-import {bankOf, isListed, isOwnMove, isSale, isUnsure, matchesSearch, momentOf, type Row, searchTerms} from './rows';
+import {bankOf, isListed, isOwnMove, isSale, isUnsure, matchesSearch, searchTerms} from './rowPicks';
+import {momentOf} from './moments';
+import type {Row} from './rows';
 import type {PaymentSort} from './storage';
 import type {CategoryKey} from './types';
 

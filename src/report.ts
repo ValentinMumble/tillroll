@@ -12,7 +12,8 @@ import {
   WEEKDAYS,
   weekdayOf,
 } from './periods';
-import {isSale, type Row, rowsBetween} from './rows';
+import {isSale, rowsBetween} from './rowPicks';
+import type {Row} from './rows';
 import {paymentCount} from './text';
 import type {CategoryKey} from './types';
 import {priceMoved, type YearAhead, yearAheadOf} from './yearAhead';

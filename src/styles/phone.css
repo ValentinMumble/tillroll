@@ -1,0 +1,455 @@
+/* Narrow screens */
+
+@media (max-width: 860px) {
+  .columns,
+  .landing {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .months {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 14px;
+  }
+
+  .day-number {
+    display: none;
+  }
+
+  /* A store's row has no room for its trend: the name gets it. */
+  .bar-row.has-trend {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'ring name value'
+      'ring note change';
+  }
+
+  .bar-row .trend-wrap {
+    display: none;
+  }
+
+  .payments tr.day-row {
+    grid-template-areas: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 0;
+    padding: 22px 0 6px;
+    border-top: 0;
+  }
+
+  /* The day on the left, what the day spent on the right. */
+  .payments tr.day-row th,
+  .payments tr.day-row td {
+    grid-row: 1;
+    padding: 0 0 4px;
+  }
+
+  .payments tr.day-row .payment-amount {
+    grid-area: auto;
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .payments tr.part-row {
+    padding-top: 40px;
+  }
+
+  .payments tr.part-row th .hint {
+    display: block;
+    margin-left: 0;
+  }
+
+  .receipt {
+    padding: 14px 16px 12px;
+  }
+
+  .chart {
+    --gutter: 40px;
+  }
+
+  .chart.is-crowded .chart-axis span:not(:nth-child(4n + 1)) {
+    visibility: hidden;
+  }
+
+  .chart.is-long .chart-axis span:not(:nth-child(6n + 1)) {
+    visibility: hidden;
+  }
+
+  .chart.is-dense .chart-axis span:nth-child(even) {
+    visibility: hidden;
+  }
+
+  /* A year of kept amounts does not fit a phone: every other one, counted back from the latest, and the chosen one. */
+  .flow-chart.is-dense .flow-column:nth-last-child(even):not(.is-marked) .flow-amount {
+    visibility: hidden;
+  }
+
+  /* Three years of them: one label in six, where a computer has one in three. */
+  .flow-chart.is-long .flow-column:nth-last-child(6n + 4) :is(.flow-amount, .flow-label) {
+    visibility: hidden;
+  }
+
+  .long {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  .main > .toolbar {
+    gap: 8px;
+    padding: 8px 8px;
+  }
+
+  /* The period bar takes two rows, each the screen's width: the lengths, then the date and its keys. It sticks by its
+     second row: the lengths' (44px and the gap) scrolls away under the top of the screen. */
+  .main > .toolbar.has-periods {
+    top: -52px;
+  }
+
+  .main > .toolbar .segmented {
+    flex: 1 0 100%;
+  }
+
+  .main > .toolbar .segmented button {
+    flex: 1;
+    min-height: 44px;
+    padding: 15px 6px 3px;
+  }
+
+  .transport {
+    flex: 1 0 100%;
+    gap: 6px;
+  }
+
+  .transport .pad {
+    flex: 1;
+    min-width: 0;
+    padding: 0 2px;
+  }
+
+  /* The chips look small but take a 44px tap, as iOS asks. */
+  .chip::after {
+    position: absolute;
+    inset: -7px;
+    content: '';
+  }
+
+  .chip {
+    position: relative;
+  }
+
+  .payments table,
+  .payments tbody {
+    display: block;
+  }
+
+  /* Rows are grids on a phone: the table's column widths have nothing to size. */
+  .payments colgroup {
+    display: none;
+  }
+
+  /* Two lines per payment, as in a bank's app: the store and the amount, then the category's name and the time (or
+     the date) under them, and the category's icon in its ring on the left. On a phone the lists
+     are for fixing categories: a tap anywhere on a payment opens its sheet, which holds its labels too, so a row has
+     no tick, no search link and no # (the store's dialog has the search). */
+  .payments tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'store store amount'
+      'category extras day';
+    align-items: center;
+    gap: 0 8px;
+    min-height: 62px;
+    padding: 9px 0 9px 54px;
+    border-top: 1px solid var(--line);
+  }
+
+  /* No tick column on a phone: the match's bar goes on the row itself. */
+  .payments tr.is-match {
+    padding-left: 64px;
+    box-shadow: inset 3px 0 var(--orange);
+  }
+
+  .payments tr.is-match .category-button-icon {
+    left: 10px;
+  }
+
+  .payments .payment-pick,
+  .payments .pick-all,
+  .payments .web-search,
+  .payments tr .label-add,
+  .latest li .label-add,
+  .payments .day-strip {
+    display: none;
+  }
+
+  .payments td {
+    padding: 0;
+    border: 0;
+  }
+
+  /* The table's cells only: the overview and the calendar list payments with the same classes, in their own grids. */
+  .payments .payment-day {
+    grid-area: day;
+    width: auto;
+    justify-self: end;
+    font-size: 13px;
+  }
+
+  /* The store's cell lets its parts into the row's grid: the name on the first line (cut short when long), the tags
+     and labels on the second, after the category, so the amount stays beside the name. */
+  .payments .payment-store,
+  .latest-store {
+    display: contents;
+  }
+
+  .payments .payment-store-name,
+  .latest .latest-name {
+    grid-area: store;
+    justify-self: start;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* One line, never two: when they do not fit, each tag and label is cut short (the sheet shows them whole). */
+  .payments .payment-extras,
+  .latest .payment-extras {
+    display: flex;
+    grid-area: extras;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .payment-extras > .tag {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The bank's letter sits on the corner of the category's ring. */
+  .payments tr .bank-badge,
+  .latest li .bank-badge {
+    position: absolute;
+    z-index: 1;
+    top: calc(50% + 6px);
+    left: 29px;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 0 0 1.5px var(--line);
+    font-size: 9px;
+    line-height: 1;
+  }
+
+  .payments tr.is-match .bank-badge {
+    left: 39px;
+  }
+
+  /* Smaller label chips, without their ×: a label comes off in the payment's sheet. */
+  .payments tr .label-chip,
+  .latest li .label-chip {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    margin-left: 0;
+    font-size: 11px;
+  }
+
+  .payments tr .label-chip button,
+  .latest li .label-chip button {
+    min-width: 0;
+    padding: 1px 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .payments tr .label-chip button + button,
+  .latest li .label-chip button + button {
+    display: none;
+  }
+
+  .payment-extras .suggested-category {
+    min-height: 20px;
+    margin-left: 0;
+    font-size: 11px;
+  }
+
+  /* On the second line, before the tags: as tall as a label. */
+  .payment-extras .order-photo {
+    width: 22px;
+    height: 22px;
+    margin-left: 0;
+    border-radius: 6px;
+  }
+
+  .payments .payment-amount {
+    grid-area: amount;
+    width: auto;
+  }
+
+  /* A payment partly paid back: its amount takes both lines, with what it still costs on the second, in the time's
+     place (its sheet has the time). So the row stays two lines. */
+  .payments tr.has-net .payment-amount,
+  .latest li.has-net .payment-amount {
+    display: grid;
+    grid-row: 1 / span 2;
+    grid-template-rows: subgrid;
+    align-items: center;
+    justify-items: end;
+  }
+
+  .payments tr.has-net .payment-day,
+  .latest li.has-net .latest-day {
+    display: none;
+  }
+
+  .payments .payment-category {
+    grid-area: category;
+    width: auto;
+    min-width: 0;
+  }
+
+  .latest li {
+    position: relative;
+    min-height: 62px;
+    padding-left: 54px;
+  }
+
+  .latest li.latest-day-head {
+    min-height: 0;
+    padding-left: 0;
+  }
+
+  /* The category: its name in small grey text, its icon in the row's ring. The whole row opens it. */
+  .payments .category-button,
+  .latest .category-button {
+    gap: 4px;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .payments .category-button-icon,
+  .latest .category-button-icon {
+    --size: 42px;
+
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+  }
+
+  /* A pending payment: its amount in grey and "pending" after its category, no tag. */
+  .payments .tag.is-pending,
+  .latest .tag.is-pending {
+    display: none;
+  }
+
+  .category-button-pending {
+    display: inline;
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .payments tr.is-pending .payment-amount,
+  .latest li.is-pending .payment-amount {
+    color: var(--muted);
+  }
+
+  .payments .tag,
+  .latest .payment-extras .tag {
+    margin-left: 0;
+    font-size: 12px;
+  }
+
+  /* The sort and the switches, opened by Filters: on one line, the switches with their icons only. */
+  .payments-selects > .segmented,
+  .payments-selects > .list-switches {
+    gap: 4px;
+  }
+
+  .payments-selects > .segmented button,
+  .payments-selects > .list-switches .chip {
+    padding-right: 7px;
+    padding-left: 17px;
+  }
+
+  .payments-selects > .list-switches .chip::before {
+    left: 7px;
+  }
+
+  /* No room for how many moves between one's accounts: its label still says it. */
+  .payments-selects > .list-switches .chip-count {
+    display: none;
+  }
+
+  .selection-bar {
+    bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Wherever the tab bar shows: a large title in the wordmark's type (the app's name on the overview, the view's name
+   elsewhere), and taps that dim what they press, keys apart (they go down). The first card's title says the view's name again: a
+   screen reader still hears it. */
+@media (max-width: 960px) {
+  .card .view-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .main > .top {
+    padding: 16px 0 8px;
+  }
+
+  .main > .top > .brand {
+    font-size: 34px;
+  }
+
+  button,
+  a,
+  .payments tr,
+  .latest li {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .link-button:active,
+  .bar-row:active,
+  .knob:active,
+  .payment-store-name:active {
+    opacity: 0.55;
+  }
+
+  .payments tbody tr:not(.day-row):active,
+  .latest li:active {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+}

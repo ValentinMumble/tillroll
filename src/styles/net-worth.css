@@ -1,0 +1,354 @@
+/* The net worth, the Money view's headline: a big figure, then a meter per account in the mixer's case (see
+   breakdowns.css) and the one picked beside them. */
+.net-worth .card-head {
+  margin-bottom: 18px;
+}
+
+.net-worth .view-total {
+  font-size: 46px;
+  font-weight: 200;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What this month added, and the days all this would last: one line that breaks between the two. */
+/* What opens on request sits under the meters, beside the account picked; one under the other where there is no room. */
+.worth-desk {
+  grid-template-areas:
+    'meters account'
+    'more account';
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 18px 24px;
+}
+
+/* Two cases, the savings and the current accounts: side by side with the same width for each account, one under the
+   other where they do not fit. */
+.worth-meters {
+  --account-least: 70px;
+
+  display: flex;
+  grid-area: meters;
+  flex-wrap: wrap;
+  gap: 18px 24px;
+  min-width: 0;
+}
+
+/* As wide as its accounts need: one alone would stretch across the card. */
+.worth-side {
+  display: flex;
+  flex: var(--accounts) 1 calc(var(--accounts) * var(--account-least));
+  flex-direction: column;
+  min-width: 0;
+  max-width: calc(var(--accounts) * 140px);
+}
+
+.worth-side > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.worth-side > header h3 {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 400;
+}
+
+.worth-account {
+  grid-area: account;
+}
+
+.worth-more {
+  grid-area: more;
+}
+
+@media (max-width: 1180px) {
+  .worth-desk {
+    grid-template-areas: 'meters' 'account' 'more';
+    grid-template-rows: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* An account is a name of two lines at most, the bank's letter, the lights, the amount and what it grew; a case is as
+   tall as the one beside it. */
+.worth-side .mixer {
+  flex: 1;
+  grid-auto-columns: minmax(var(--account-least), 1fr);
+}
+
+/* On a phone they scroll sideways, at a width that leaves the last one in sight cut, and the lights are flatter: the
+   two cases and the account picked then follow closely. */
+@media (max-width: 560px) {
+  .worth-meters {
+    --account-least: 78px;
+  }
+
+  .worth-meters .worth-lights {
+    gap: 2px;
+  }
+
+  .worth-meters .worth-lights i {
+    height: 4px;
+  }
+}
+
+.worth-meters .channel {
+  grid-template-rows: 32px 20px auto auto auto;
+  gap: 4px;
+  padding-inline: 2px;
+}
+
+.worth-meters .channel-name {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 100%;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.worth-bank .bank-badge {
+  margin: 0;
+}
+
+/* A level meter: 18 lights, green for savings, the ink's for a bank; the ones past its level stay off. */
+.worth-lights {
+  --light: var(--ink-soft);
+
+  display: grid;
+  gap: 3px;
+  margin: 8px 0 10px;
+}
+
+.is-savings .worth-lights {
+  --light: var(--saved);
+}
+
+.worth-lights i {
+  width: 28px;
+  height: 7px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.worth-lights i.is-lit {
+  background: var(--light);
+  box-shadow: 0 0 5px color-mix(in srgb, var(--light) 35%, transparent);
+}
+
+.worth-meters .channel-value {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.worth-meters .channel-value.is-down-bad {
+  color: var(--up);
+}
+
+/* As tall as an amount, so it sits on the same line. */
+.worth-none {
+  line-height: 20px;
+}
+
+.worth-grown {
+  font-variant-numeric: tabular-nums;
+}
+
+/* No line of it has a dot: the words start at the panel's edge, as its name does. */
+.savings-ledger .ledger-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.savings-ledger .ledger-dot {
+  display: none;
+}
+
+.savings-ledger .ledger-note {
+  grid-column: 1 / -1;
+}
+
+/* Nearer the ink than on the panel, to read as well on a key that is on. */
+.channel[aria-pressed='true'] .worth-grown.is-up-good {
+  color: color-mix(in srgb, var(--down) 80%, var(--ink));
+}
+
+.channel[aria-pressed='true'] :is(.worth-grown, .channel-value).is-down-bad {
+  color: color-mix(in srgb, var(--up) 80%, var(--ink));
+}
+
+/* The account picked: its name, the day of its value, the link to type it; then its value over time and its figures. */
+.account-panel {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+}
+
+.account-panel-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+
+.account-panel-head h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+}
+
+.account-panel-head .hint {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+/* The day of its price wraps with its ⓘ, never the ⓘ alone. */
+.account-dated {
+  white-space: nowrap;
+}
+
+.account-dated .info-tip {
+  white-space: normal;
+}
+
+.account-panel-head .account-type {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 6px;
+}
+
+.account-form {
+  display: grid;
+  gap: 8px;
+}
+
+.account-form .muted {
+  margin: 0;
+}
+
+/* Under the meters, what opens on request: the statements, the months, the closed accounts. */
+.worth-folds {
+  margin: 0;
+}
+
+.worth-folds:empty {
+  display: none;
+}
+
+.worth-folds > .fold > :not(summary) {
+  margin: 4px 0 20px;
+}
+
+/* Its line names it, so the statement needs no rule above it. */
+.worth-folds > .fold > .statement {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.worth-folds .closed-account + .closed-account {
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.closed-account .account-panel {
+  max-width: 440px;
+}
+
+/* Add an account and Reorder accounts, side by side; opened, each takes the whole width. */
+.worth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-top: 14px;
+}
+
+.worth-actions > :not(.link-button) {
+  flex-basis: 100%;
+}
+
+/* Each month: the bank's money, the savings on top, 2px apart; only the top is rounded. */
+.worth-stack {
+  display: flex;
+  flex-direction: column;
+  align-self: end;
+  gap: 2px;
+  width: min(24px, 80%);
+  min-height: 2px;
+  overflow: hidden;
+  border-radius: 1px 1px 0 0;
+}
+
+.worth-stack-bank,
+.worth-stack-savings {
+  flex-basis: 0;
+  min-height: 1px;
+}
+
+.worth-stack-bank {
+  background: var(--bar);
+}
+
+.worth-stack-savings {
+  background: var(--saved);
+}
+
+.chart-key-swatch.is-bank {
+  background: var(--bar);
+}
+
+/* The values typed by hand, folded under a line. */
+.savings-value {
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+/* Net worth's Reorder accounts: a link under the meters, then the open accounts in order, each with a round ↑ and ↓,
+   saved at each move, and Done. */
+.account-order {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.account-order ol {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 420px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-order li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.order-button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--accent);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.order-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

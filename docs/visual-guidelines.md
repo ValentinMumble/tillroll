@@ -32,7 +32,7 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   shapes: never bring it back. Money in a bank is the ink's, never green.
 - The look is **a small machine in the spirit of Teenage Engineering's**, on every screen: a matte case (`--page`,
   light grey, or a very dark grey in dark mode, never full black), keys that stand a little proud of it, a dark screen for the receipt, icons on knobs, and,
-  from a CD player, red digits and square keys in a black bed (`machine.css`).
+  from a CD player, red digits and square keys in a black bed (`machine.css` and the files after it in `src/index.css`).
   Nothing is see-through but the phone's dock, and nothing has a fill it does not need: hairlines (`--line`) part the
   page.
 - **The phone's dock is the one thing in glass** (`.tabbar`), the same recipe as the docks of Statva, Chords and hk: a
@@ -513,7 +513,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   the tab bar stay put. Reduce motion: no follow, no slide.
 - A sheet follows the finger when pulled down from anywhere on it, as long as what is under the finger is scrolled to
   its top, and closes when let go far enough (`useDialog`). A pull up or sideways scrolls its content as usual.
-- Wherever the tab bar shows, Tillroll also behaves like an iPhone app (the last part of `shell.css`): a large title
+- Wherever the tab bar shows, Tillroll also behaves like an iPhone app (the last part of `phone.css`): a large title
   in the header next to the logo (the wordmark, tillroll, on the overview; the view's name on the others), and taps
   that dim a button or grey a row while pressed. The first card's title that says the view's name again
   (`.view-title`) is hidden there, still read by a screen reader.

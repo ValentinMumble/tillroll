@@ -1,6 +1,6 @@
 import {type KeyboardEvent, useEffect, useRef} from 'react';
 
-/** Where dialogs are sheets from the bottom (the phone rules in shell.css). */
+/** Where dialogs are sheets from the bottom (sheet.css). */
 const SHEET = '(max-width: 560px)';
 /** How far a sheet must be pulled down to close, and how fast (px per ms) a short flick closes it too. */
 const SHEET_CLOSE = 100;

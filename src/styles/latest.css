@@ -1,0 +1,241 @@
+/* The overview's latest payments */
+
+/* While new payments come in, the moving logo sits beside the title, as in the sidebar. */
+.latest .card-head > .brand-mark {
+  align-self: center;
+}
+
+/* The rows share the list's columns, so days, categories and amounts line up from one row to the next. */
+.latest ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 180px) auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.latest li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* A line under each row and each day's heading, never over one: it stays while a new payment comes out from under it. */
+.latest li:last-child,
+.latest li:has(+ .latest-day-head) {
+  border-bottom: 0;
+}
+
+/* A payment the last fetch brought in comes out from under what is above it, as paper from a till, in one piece: it
+   starts up there by its own height (--tall, measured in LatestPayments), cut off at its place in the list, and pushes
+   the list down as it comes. When several came in, each a little after the one above (--order). A new day's heading
+   comes out with its first payment. */
+.latest li.is-new {
+  position: relative;
+  animation: payment-out 700ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--order, 0) * 120ms) backwards;
+}
+
+/* The sides are never cut: the row's light is out there. */
+@keyframes payment-out {
+  from {
+    margin-top: calc(-1 * var(--tall, 62px));
+    clip-path: inset(var(--tall, 62px) -24px 0);
+  }
+
+  to {
+    margin-top: 0;
+    clip-path: inset(0 -24px);
+  }
+}
+
+/* The heading that was first makes room for the new day's without a jump. */
+.latest-day-head {
+  transition: padding-top 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* A new payment's light, beside its row, here and in the payment list: on as it comes, then it goes out. */
+.latest li.is-new:not(.latest-day-head)::before,
+.payments tr.is-new::before,
+.payments tr.is-new .payment-pick::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 3px);
+  left: -12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 6px var(--orange);
+  opacity: 0;
+  animation: payment-light 3.6s linear calc(var(--order, 0) * 120ms) backwards;
+}
+
+@keyframes payment-light {
+  from,
+  70% {
+    opacity: 1;
+  }
+}
+
+/* Reduce motion: only the light. */
+@media (prefers-reduced-motion: reduce) {
+  .latest li.is-new {
+    animation: none;
+  }
+
+  .latest-day-head {
+    transition: none;
+  }
+}
+
+/* New payments that came in while the latest payments were off the screen: a small key floats over the
+   page, above the tab bar on a phone, and brings the list into view (under the period bar), where they slide in. It
+   goes once the list is on the screen. */
+.latest {
+  scroll-margin-top: 80px;
+}
+
+.new-payments {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-color: var(--orange);
+  box-shadow: var(--float);
+  font-size: 15px;
+  translate: -50% 0;
+  cursor: pointer;
+  animation: new-payments-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.new-payments:active {
+  background: var(--key-on);
+  translate: -50% 1px;
+}
+
+@keyframes new-payments-in {
+  from {
+    opacity: 0;
+    translate: -50% 12px;
+  }
+}
+
+/* Above the tab bar: its height, its gap and a little more. */
+@media (max-width: 960px) {
+  .new-payments {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .new-payments {
+    animation: none;
+  }
+}
+
+.latest li.is-muted .latest-store,
+.latest li.is-muted .payment-amount {
+  color: var(--muted);
+}
+
+/* A day's heading, as in the payment list: the day on the left, what the day spent under the amounts. */
+.latest li.latest-day-head {
+  padding: 22px 0 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.latest li.latest-day-head:first-child {
+  padding-top: 4px;
+}
+
+.latest-day-head h3 {
+  grid-column: 1 / -2;
+  margin: 0;
+  font: inherit;
+}
+
+.latest .latest-day-head .payment-amount {
+  grid-area: 1 / -2;
+  justify-self: end;
+}
+
+/* The store's name, then its tags and labels; they wrap under a long name, and the label field opens there too. */
+.latest-store {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 0;
+  min-width: 0;
+  font-weight: 400;
+}
+
+.latest-name {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.latest-day {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.latest .payment-amount {
+  width: auto;
+}
+
+.latest .category-button {
+  justify-self: start;
+}
+
+/* On a phone, two lines per payment as in the payment list: the store and the amount, then the category and the time
+   (the category's ring is placed in phone.css). */
+@media (max-width: 560px) {
+  .latest ul {
+    display: block;
+  }
+
+  .latest li {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-areas:
+      'store store amount'
+      'category extras day';
+    gap: 2px 8px;
+  }
+
+  .latest li.latest-day-head {
+    grid-template-areas: none;
+    padding-bottom: 2px;
+  }
+
+  .latest-day {
+    grid-area: day;
+    justify-self: end;
+    font-size: 12px;
+  }
+
+  .latest .category-button {
+    grid-area: category;
+    justify-self: start;
+    max-width: 100%;
+  }
+
+  .latest .payment-amount {
+    grid-area: amount;
+    justify-self: end;
+  }
+}

@@ -1,0 +1,59 @@
+/* Merged stores: each store with the stores merged into it, then the renamed ones. Only the list scrolls. */
+.merges-body {
+  display: grid;
+  align-content: start;
+  gap: 16px;
+  min-height: 0;
+  padding: 4px 0 20px;
+  overflow: auto;
+}
+
+.merge-groups {
+  margin: 0;
+  padding: 0 20px;
+  list-style: none;
+}
+
+.merge-groups > li {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.merge-groups > li:first-child {
+  border-top: 0;
+}
+
+.merge-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+
+.merge-group-head .store-line-rename {
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.merge-parts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 0 14px;
+  border-left: 2px solid var(--line);
+  list-style: none;
+}
+
+.merge-parts li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.merges-body .empty {
+  margin: 0 20px;
+}

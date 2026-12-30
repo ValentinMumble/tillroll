@@ -1,4 +1,5 @@
-import {seenTimeOf, type Row} from '../rows';
+import {seenTimeOf} from '../moments';
+import type {Row} from '../rows';
 
 /**
  * A payment's time, else, when the bank gives none, when the sync first saw it that day: "~15:05", which it was paid

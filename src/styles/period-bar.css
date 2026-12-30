@@ -1,0 +1,45 @@
+/* The period bar's date and keys, as a player's. The date, opened by a tap, is as wide for a week or a year as for a
+   month, whatever its name: the keys beside it never move. */
+.transport {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+.transport .pad {
+  min-width: 52px;
+}
+
+.transport-date {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  width: 118px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.transport-date .readout:last-child {
+  flex: 1;
+}
+
+.transport-date .readout-window {
+  padding-inline: 5px;
+}
+
+/* The narrowest phones: a little smaller, so that Today fits its key. */
+@media (max-width: 350px) {
+  .transport-date {
+    width: 105px;
+  }
+
+  .transport-date .digits {
+    --size: 16px;
+  }
+
+  .transport .pad {
+    font-size: 12px;
+  }
+}

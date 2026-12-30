@@ -1,0 +1,158 @@
+/* Fun stats: bars by weekday and hour, then a grid of facts */
+
+.stat-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.stat-bars {
+  margin: 0;
+}
+
+.stat-bars figcaption {
+  margin-bottom: 10px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.stat-bars-plot {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  height: 160px;
+}
+
+/* Every column has the same rows, labelled or not, so the bars share one baseline. */
+.stat-bar {
+  position: relative;
+  display: grid;
+  flex: 1;
+  /* The column's own width: a label wider than it spills over, without widening its bar. */
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 16px minmax(0, 1fr) 18px;
+  align-items: end;
+  justify-items: center;
+  min-width: 0;
+}
+
+.stat-bar-value {
+  min-height: 16px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.stat-bar-fill {
+  align-self: end;
+  width: min(24px, 80%);
+  min-height: 2px;
+  border-radius: 1px 1px 0 0;
+  background: var(--bar);
+}
+
+.stat-bar-fill.is-best {
+  background: var(--bar-strong);
+}
+
+.stat-bar-label {
+  padding-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+/* A small strip, bars alone, for the corner of a screen. */
+.stat-bars.is-small .stat-bars-plot {
+  height: 48px;
+}
+
+.stat-bars.is-small .stat-bar {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.stat-bars.is-small .stat-bar-fill.is-best {
+  background: var(--ink);
+}
+
+/* The train lines taken most: the breakdown's bars, to read, not to click. */
+.train-lines {
+  margin-bottom: 24px;
+}
+
+.bar-row.is-static {
+  cursor: default;
+}
+
+.bar-row.is-static:hover {
+  background: none;
+}
+
+.facts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts-grid li {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 14px 16px;
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-key);
+}
+
+.fact-icon {
+  display: flex;
+  font-size: 22px;
+}
+
+.fact-title {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.fact-value {
+  font-size: 26px;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.fact-detail {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Two tiles a row on a phone, smaller: one a row made Fun stats very long. */
+@media (max-width: 560px) {
+  .facts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .facts-grid li {
+    padding: 12px;
+  }
+
+  .fact-icon {
+    font-size: 18px;
+  }
+
+  .fact-value {
+    font-size: 22px;
+  }
+
+  .fact-title,
+  .fact-detail {
+    font-size: 12px;
+  }
+}

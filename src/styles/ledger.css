@@ -1,0 +1,109 @@
+/* A money list, like a receipt's (the overview's, Career's tax estimate and pay tooltip): labels on the left, amounts
+   lined up on the right, totals in bold with a rule above, a note in small grey type under a line. */
+.ledger {
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+}
+
+.ledger-row {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 8px;
+}
+
+/* A small heading inside a money list, over a group of lines (the receipt's Put aside). */
+.ledger-head {
+  margin: 10px 0 0 16px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* A put-aside target's tick (met) or cross (not yet), before its label. */
+.target-mark {
+  display: inline-block;
+  width: 1.2em;
+}
+
+.target-mark.is-met {
+  color: var(--down);
+}
+
+.target-mark.is-missed {
+  color: var(--up);
+}
+
+.ledger-row.is-total {
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.ledger-row.is-big {
+  font-size: 17px;
+}
+
+.ledger-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+.ledger-dot.is-kept {
+  background: var(--down);
+}
+
+.ledger-dot.is-tax {
+  background: var(--up-fill);
+}
+
+.ledger-dot.is-contributions {
+  background: var(--cat-grey);
+}
+
+.ledger-value {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.ledger-value.is-left {
+  color: var(--down);
+}
+
+.ledger-value.is-missing {
+  color: var(--up);
+}
+
+.ledger-note {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* A chart's tooltip as a money list (Career's pay, Money's kept columns), on the dark tooltip: its rule and its notes in
+   its own text colour, faint. */
+.chart-tip.ledger-tip {
+  gap: 3px;
+  min-width: 200px;
+  font-size: 13px;
+}
+
+.ledger-tip .ledger-row.is-total {
+  border-top-color: color-mix(in srgb, var(--page) 30%, transparent);
+  color: inherit;
+}
+
+.ledger-tip .ledger-note,
+.ledger-tip-note {
+  max-width: 260px;
+  margin-top: 4px;
+  color: inherit;
+  opacity: 0.75;
+  white-space: normal;
+}

@@ -2,7 +2,7 @@ import {type KeyboardEvent, useEffect, useRef, useState} from 'react';
 import {type Categories, colourStyle, DEFAULT_ICON, REASON} from '../categories';
 import {money} from '../format';
 import {dayLabel} from '../periods';
-import type {StoreToSort} from '../rows';
+import type {StoreToSort} from '../toSort';
 import {storeKey} from '../stores';
 import type {CategoryKey, Rules} from '../types';
 import {useDialog} from '../useDialog';

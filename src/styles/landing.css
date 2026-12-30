@@ -33,11 +33,6 @@
   gap: 10px;
 }
 
-.fine {
-  color: var(--muted);
-  font-size: 13px;
-}
-
 .landing-side {
   display: grid;
   gap: 16px;

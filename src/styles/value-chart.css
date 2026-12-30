@@ -1,0 +1,203 @@
+/* The value over time: a line through the values typed, the lowest and highest on the left, the first and last day
+   under it, a dot with a tooltip on each value. */
+.value-chart {
+  --line-colour: var(--saved);
+
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+/* The title, and on its right how far back it goes. */
+.value-chart figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.value-plot {
+  position: relative;
+  height: 140px;
+  margin: 8px 8px 0 56px;
+}
+
+.value-axis {
+  position: absolute;
+  right: calc(100% + 10px);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.value-axis.is-top {
+  top: 0;
+}
+
+.value-axis.is-bottom {
+  bottom: 0;
+}
+
+.value-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.value-line path {
+  fill: none;
+  stroke: var(--line-colour);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.value-line .value-estimate {
+  stroke-dasharray: 4 3;
+}
+
+.value-line .value-area {
+  fill: color-mix(in srgb, var(--line-colour) 16%, transparent);
+  stroke: none;
+}
+
+.value-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: 0 0 -5px -5px;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: var(--line-colour);
+  cursor: pointer;
+}
+
+/* Worked out, not typed: hollow, at the end of the dashes. */
+.value-dot.is-estimate {
+  border-color: var(--line-colour);
+  background: var(--surface);
+}
+
+/* A bank's balance, in the ink as its meter: green is the savings'. */
+.account-panel.is-bank .value-chart {
+  --line-colour: var(--ink-soft);
+}
+
+/* A ring, not a bigger dot: scaling it would scale its tooltip too. */
+.value-dot.is-hovered {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--line-colour) 45%, transparent);
+}
+
+.value-dates {
+  display: flex;
+  justify-content: space-between;
+  margin-left: 56px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Growth is good news here: green when it grew, red when it lost. */
+.is-up-good {
+  color: var(--down);
+}
+
+.is-down-bad {
+  color: var(--up);
+}
+
+.savings-form {
+  display: grid;
+  grid-template-columns: minmax(0, 160px) minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.savings-form .text-input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* A new account: its name is what matters, its value a number. */
+.savings-form.is-account {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 200px) auto;
+}
+
+/* What it is for, the fields, then Cancel. */
+.savings-add {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.savings-add .muted {
+  margin: 0;
+}
+
+/* Beside the meters there is no room for three in a row: the day and the value, then the button. */
+.account-panel .savings-form {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.account-panel .savings-form .button {
+  grid-column: 1 / -1;
+}
+
+.savings-add .savings-form {
+  width: 100%;
+  max-width: 620px;
+}
+
+.savings-values {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+/* "Show all 9" under the latest values, on the left like the dates. */
+.savings-more {
+  justify-self: start;
+}
+
+.savings-values li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 24px;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A buy or a sale: what it was under its day, its amount beside both. */
+.savings-trades .muted {
+  display: block;
+  font-size: 13px;
+}
+
+/* What the PEA holds, under what was paid in: a small heading, like a chart's name. */
+.account-part {
+  display: grid;
+  gap: 6px;
+}
+
+.account-part h4 {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+@media (max-width: 560px) {
+  .savings-form,
+  .savings-form.is-account {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .savings-form .button {
+    grid-column: 1 / -1;
+  }
+}

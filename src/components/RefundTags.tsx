@@ -1,6 +1,7 @@
 import {money} from '../format';
 import {dayLabel, today} from '../periods';
-import {givenTitle, type Row} from '../rows';
+import {givenTitle} from '../rowPicks';
+import type {Row} from '../rows';
 import {WithNames} from './Name';
 
 interface Props {

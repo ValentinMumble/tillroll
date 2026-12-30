@@ -1,0 +1,170 @@
+/* Budgets: per category, what was spent against the budget, a bar with today's pace marked, and a word on it. */
+.budgets ul {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.budgets li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'name figures edit'
+    'track track track'
+    'status status status';
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.budget-name {
+  grid-area: name;
+  min-width: 0;
+  font-weight: 400;
+}
+
+.budget-figures {
+  grid-area: figures;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-figures small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.budgets .row-edit {
+  grid-area: edit;
+}
+
+.budget-track {
+  position: relative;
+  grid-area: track;
+  height: 6px;
+  background: var(--surface-sunk);
+}
+
+.budget-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--cat, var(--accent));
+}
+
+.budget-fill.is-fast {
+  background: var(--warn);
+}
+
+.budget-fill.is-over {
+  background: var(--up-fill);
+}
+
+/* Where the spending would be by today, on pace. */
+.budget-pace {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--ink);
+  transform: translateX(-1px);
+}
+
+.budget-status {
+  grid-area: status;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.budget-status.is-over,
+.budget-status.is-fast {
+  color: var(--up);
+}
+
+/* Regular payments: the store and its tags, its dates, what it costs a month. */
+.regular ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* By year: the yearly bills, then the monthly payments. */
+.regular h3 {
+  margin: 14px 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.regular li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.regular-name {
+  min-width: 0;
+  font-weight: 400;
+}
+
+/* "up €2.40" stays in one piece beside a long name. */
+.regular-name .tag {
+  white-space: nowrap;
+}
+
+.regular-dates {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.regular .payment-amount {
+  width: auto;
+}
+
+/* On a phone: the store and what it costs a month, its dates under them. */
+@media (max-width: 560px) {
+  .regular li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name amount'
+      'dates dates';
+  }
+
+  .regular-name {
+    grid-area: name;
+  }
+
+  .regular-dates {
+    grid-area: dates;
+    font-size: 12px;
+  }
+
+  .regular .payment-amount {
+    grid-area: amount;
+  }
+}
+
+.tag.is-refund {
+  color: var(--down);
+}
+
+/* A payment's "paid back" tag opens its sheet, which lists what gave it back. */
+button.tag {
+  border: 0;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+button.tag:hover {
+  text-decoration: underline;
+}
+
+.payments > .link-button {
+  margin-top: 12px;
+}

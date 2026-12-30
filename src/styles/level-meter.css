@@ -1,0 +1,72 @@
+/* The receipt's large number with the level columns beside it: as tall as the largest figure (.hero at 98px), so a longer
+   one, smaller, moves nothing. */
+.summary-number {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 104px;
+}
+
+.hero-room {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/* As tall as the large number's row, 104px, names included: it must not make it taller. */
+.level-meter {
+  display: grid;
+  flex: none;
+  grid-template-columns: 18px 18px;
+  gap: 6px;
+  padding: 0 7px;
+}
+
+/* The red bars sit in a black window, as the red digits do, each column over its name. */
+.level-window {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 6px;
+  margin: 0 -7px;
+  padding: 5px 7px;
+}
+
+.level-column {
+  display: grid;
+  gap: 3px;
+}
+
+.level-name {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 12px;
+  text-align: center;
+}
+
+.level-column i {
+  width: 18px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--digit);
+  opacity: 0.13;
+  transition: opacity 0.12s linear;
+}
+
+.level-column i.is-lit {
+  opacity: 1;
+  box-shadow: 0 0 4px color-mix(in srgb, var(--digit) 60%, transparent);
+}
+
+/* A tape deck's counters, under its reels. */
+.reel-counters {
+  display: grid;
+  /* Each reel's counter is centred under it, the reels being 120 of the drawing's 244 units apart (see PaceReels). */
+  grid-template-columns: 1fr 60px 1fr;
+  gap: 6px;
+  max-width: 270px;
+  margin: 10px auto 4px;
+}
+
+.reel-counters .readout-label {
+  text-align: center;
+}

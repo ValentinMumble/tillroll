@@ -1,0 +1,145 @@
+/* A year on a disc: the disc, then the month picked and the keys beside it. */
+.year-disc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 40px;
+  margin: 4px 0 32px;
+}
+
+.year-disc > svg {
+  flex: 1 1 260px;
+  max-width: 360px;
+  touch-action: manipulation;
+}
+
+.year-disc figcaption {
+  flex: 2 1 260px;
+}
+
+.disc-rim {
+  fill: var(--disc-rim);
+}
+
+.disc-sheen-top {
+  stop-color: var(--disc-top);
+}
+
+.disc-sheen-bottom {
+  stop-color: var(--disc);
+}
+
+.disc-month {
+  cursor: pointer;
+}
+
+.disc-slice {
+  fill: transparent;
+}
+
+.disc-month.is-on .disc-slice {
+  fill: color-mix(in srgb, var(--on-disc) 9%, transparent);
+}
+
+.disc-bar {
+  stroke: var(--on-disc);
+  stroke-width: 8;
+}
+
+.disc-month.is-on .disc-bar {
+  stroke: var(--orange);
+}
+
+.disc-month text {
+  fill: var(--on-disc);
+  font-size: 11px;
+  text-anchor: middle;
+}
+
+.disc-hub {
+  fill: var(--bed);
+  stroke: var(--disc-rim);
+  stroke-width: 1;
+}
+
+.disc-clamp {
+  fill: var(--pad);
+  stroke: var(--pad-led-off);
+  stroke-width: 0.8;
+}
+
+.disc-clip {
+  stroke: var(--pad-led-off);
+  stroke-width: 5;
+}
+
+.disc-spindle {
+  fill: var(--on-pad);
+}
+
+/* Another year's disc spins into place, the way its key points. */
+.disc-turn {
+  animation: disc-turn 0.9s cubic-bezier(0.15, 0.75, 0.25, 1);
+}
+
+.disc-turn.is-next {
+  --from: -300deg;
+}
+
+.disc-turn.is-back {
+  --from: 300deg;
+}
+
+@keyframes disc-turn {
+  from {
+    transform: rotate(var(--from));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .disc-turn {
+    animation: disc-fade 0.3s ease-out;
+  }
+
+  .pad[aria-busy='true']::before {
+    animation: none;
+  }
+}
+
+@keyframes disc-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.disc-month-name {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.disc-amount {
+  margin: 2px 0 18px;
+  font-size: 44px;
+  font-weight: 200;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+
+.disc-keys,
+.disc-counts {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+
+.disc-counts {
+  margin-top: 14px;
+}
+
+.year-disc .digits {
+  --size: 22px;
+}
+
+.disc-keys .pad {
+  width: 56px;
+}

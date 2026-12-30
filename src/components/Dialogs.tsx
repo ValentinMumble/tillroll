@@ -1,6 +1,6 @@
 import type {Category} from '../categories';
 import type {Pair} from '../duplicates';
-import type {StoreToSort} from '../rows';
+import type {StoreToSort} from '../toSort';
 import type {CategoryKey} from '../types';
 import type {AppData} from '../useData';
 import type {Figures} from '../useFigures';

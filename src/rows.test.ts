@@ -1,7 +1,10 @@
 import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
 import {localDay, localTime} from './periods';
-import {bankMergeKey, matchesSearch, type Row, searchTerms, seenTimeOf, toRows, totalsByDay} from './rows';
+import {bankMergeKey} from './merges';
+import {matchesSearch, searchTerms, totalsByDay} from './rowPicks';
+import {type Row, toRows} from './rows';
+import {seenTimeOf} from './moments';
 import type {ShopOrder, Transaction} from './types';
 
 let lastId = 0;

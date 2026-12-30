@@ -297,7 +297,7 @@ owner sends them with `PUT /api/sorting?part=grants`.
   grants, budgets), `import`
   saves the owner's statement
   rows, `disconnect` ends the access.
-  `_lib/bank.ts` talks to Enable Banking: requests are signed with the application's key (an RS256 token made with
+  `sorting`'s parts are in `_lib/sorting/`, one file per subject. `_lib/bank.ts` talks to Enable Banking: requests are signed with the application's key (an RS256 token made with
   `node:crypto`, no library). `_lib/prices.ts` looks up the PEA's share prices.
 - Redis keys, all `tillroll:*`: the bank sessions, the booked transactions by id (stored lean, without their id and
   the usual values: euros, booked, from a statement), the pending ones from the last sync, and the owner's choices
@@ -306,7 +306,7 @@ owner sends them with `PUT /api/sorting?part=grants`.
   A page says what it has, and `_lib/data.ts` reads only what changed since: the payments and orders the change logs
   name, and the small lists whose digest (made in Redis) differs.
 - `src/`: the React page. `importFiles.ts` tells imported files apart, `files.ts` finds the missing ones, `statement.ts` reads the banks', `stores.ts` and `categories.ts` name and sort the
-  payments, `rows.ts` turns them into rows (moves between one's own accounts and refunds paired), `report.ts` builds
+  payments, `rows.ts` turns them into rows (`pairing/` pairs the moves between one's own accounts, PayPal and refunds), `report.ts` builds
   the totals, the chart series and the insights, `sample.ts` makes the sample data. `useData.ts` holds the data,
   `data/` has the changes made to it, one file per subject; `useFigures.ts` works out what the
   views show, `App.tsx` picks the period and lays out the page, `components/Views.tsx` and `components/Dialogs.tsx` draw

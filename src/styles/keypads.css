@@ -1,0 +1,106 @@
+/* The keypads: the display on top, then the keys. */
+.keypad-top {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  padding: 6px 20px 16px;
+}
+
+.keypad {
+  display: grid;
+  grid-auto-rows: minmax(58px, auto);
+  gap: 10px;
+  padding: 0 20px 22px;
+}
+
+.keypad .pad {
+  font-size: 17px;
+}
+
+.keypad .is-wide {
+  grid-column: 1 / -1;
+}
+
+.keypad .is-tall {
+  grid-row: span 2;
+}
+
+.keypad.is-months {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.period-keypad .digits {
+  --size: 32px;
+}
+
+.period-keypad .keypad-top {
+  justify-content: flex-end;
+}
+
+.period-keypad .keypad-top .readout {
+  margin-right: auto;
+}
+
+.period-keypad .keypad-top .pad {
+  width: 64px;
+  min-height: 46px;
+}
+
+.keypad.is-amount {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.keypad.is-amount .pad:not(.is-grey, .is-blue) {
+  font-size: 24px;
+  font-weight: 300;
+}
+
+.keypad.is-amount .is-grey,
+.keypad.is-amount .is-blue {
+  font-size: 15px;
+}
+
+.amount-keypad .digits {
+  --size: 34px;
+}
+
+.amount-keypad .keypad-top {
+  display: grid;
+  gap: 14px;
+}
+
+@media (max-width: 560px) {
+  .keypad.is-months {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Room for both side by side: what the amount is for and its digits, then the keys. */
+@media (min-width: 561px) {
+  .amount-keypad[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+
+  .amount-keypad .dialog-head {
+    grid-column: 1 / -1;
+  }
+
+  .amount-keypad .keypad-top {
+    align-content: start;
+  }
+
+  .amount-keypad .keypad {
+    padding-left: 0;
+  }
+}
+
+.budget-add {
+  margin-top: 18px;
+}
+
+.goal-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}

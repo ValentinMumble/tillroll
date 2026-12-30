@@ -3,18 +3,49 @@
  * rules and how to use them: docs/visual-guidelines.md.
  */
 @import './styles/base.css'; /* The tokens (colours, fonts, corners), the page itself and the rings. */
-@import './styles/header-and-controls.css'; /* The header, buttons, fields, switches, the loading outline and the period bar. */
-@import './styles/overview.css'; /* Cards, the receipt with time against money, the period chart and insights. */
+@import './styles/header-and-controls.css'; /* The header, buttons, fields, switches, the loading outline. */
+@import './styles/cards.css'; /* Cards, their titles and the ⓘ notes. */
+@import './styles/receipt.css'; /* The overview's receipt: the total, its figures and its day by day. */
+@import './styles/reels.css'; /* The two tape reels, and the balances beside them. */
+@import './styles/overview.css'; /* The groups as knobs, and how amounts changed. */
+@import './styles/period-chart.css'; /* The period chart, its key and the notes under it. */
+@import './styles/ledger.css'; /* Money lists, and a chart's tooltip as one. */
 @import './styles/breakdowns.css'; /* The categories and stores lists. */
 @import './styles/calendar.css'; /* The calendar. */
-@import './styles/labels-latest-stats.css'; /* The label list, the latest payments and fun stats. */
-@import './styles/payments.css'; /* The payment list, category pills, the selection bar and the category sheet. */
-@import './styles/money-cards.css'; /* Balances, bank letters, money in and out, budgets and regular payments. */
+@import './styles/labels.css'; /* The label list. */
+@import './styles/latest.css'; /* The latest payments, and how new ones come in. */
+@import './styles/fun-stats.css'; /* Fun stats: bars and facts. */
+@import './styles/trips.css'; /* Trips: the dialog, the map and the list. */
+@import './styles/payments.css'; /* The payment list and the bar for the ticked ones. */
+@import './styles/payment-sheet.css'; /* A payment's sheet: where a category applies, paybacks, its order. */
+@import './styles/balances.css'; /* The balances and the banks' letters. */
+@import './styles/flow.css'; /* Where it went: the flow. */
+@import './styles/kept.css'; /* What each month kept, and its savings goal. */
+@import './styles/budgets.css'; /* Budgets, then the regular payments. */
 @import './styles/landing.css'; /* The first screen and the footer. */
-@import './styles/dialogs.css'; /* Dialogs, the bank picker, the duplicates deck and the sorting deck. */
-@import './styles/overview-extras.css'; /* The prompts, the spend strip, fixed and flexible, pull to refresh. */
+@import './styles/dialogs.css'; /* Every dialog, and the icon picker. */
+@import './styles/category-editor.css'; /* Edit categories. */
+@import './styles/files-and-banks.css'; /* The bank picker and Import files. */
+@import './styles/decks.css'; /* The duplicates deck and the sorting deck. */
+@import './styles/overview-extras.css'; /* The stores to sort, fixed and flexible, the payments to check. */
 @import './styles/menu-and-labels.css'; /* The ⋯ menu, label chips and the web search link. */
-@import './styles/stores-and-savings.css'; /* The store dialog, savings, trends and merged stores. */
+@import './styles/store-dialog.css'; /* One store's dialog, and what folds away. */
+@import './styles/net-worth.css'; /* Net worth: the meters, the account picked, the months. */
+@import './styles/statements.css'; /* An assurance vie's statements. */
+@import './styles/value-chart.css'; /* A savings account's value over time and its form. */
+@import './styles/category-dialog.css'; /* One category, and the trends. */
+@import './styles/merged-stores.css'; /* The merged stores. */
 @import './styles/career.css'; /* Career: the pay from the payslips. */
-@import './styles/machine.css'; /* The red digits, the square keys, the keypads, the level meter and the year's disc. */
-@import './styles/shell.css'; /* The app shell, the sidebar, the tab bar and the phone layout. */
+@import './styles/machine.css'; /* The red digits and the square keys. */
+@import './styles/category-keys.css'; /* The categories to pick from, as keys. */
+@import './styles/period-bar.css'; /* The period bar's date and keys. */
+@import './styles/level-meter.css'; /* The level columns and the reels' counters. */
+@import './styles/keypads.css'; /* The keypads. */
+@import './styles/year-disc.css'; /* A year on its disc. */
+@import './styles/month-tapes.css'; /* A year's months on tape. */
+@import './styles/shell.css'; /* The app shell, the sidebar and pulling to refresh. */
+@import './styles/payment-filters.css'; /* The payment list's filters. */
+@import './styles/trend-line.css'; /* Small trend lines, and the payment list's day headings. */
+@import './styles/dock.css'; /* Up to 960px wide: no sidebar, and the dock at the bottom. */
+@import './styles/phone.css'; /* Phones: what every view changes on a narrow screen. */
+@import './styles/sheet.css'; /* A dialog as a sheet on a phone. */

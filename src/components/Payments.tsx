@@ -11,7 +11,8 @@ import {
   SORTS,
 } from '../paymentList';
 import {dayLabel} from '../periods';
-import {givenBack, isOwnMove, isUnsure, type Row, searchTerms} from '../rows';
+import {givenBack, isOwnMove, isUnsure, searchTerms} from '../rowPicks';
+import type {Row} from '../rows';
 import {paidSpot, type Spot} from '../spot';
 import {
   loadPaymentSort,

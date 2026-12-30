@@ -2,7 +2,7 @@ import {FreshPayments} from '../freshPayments';
 import {onDemand} from '../onDemand';
 import {CategorySuggestions, PaymentOrders} from '../orders';
 import {type Grain, periodEnd, periodStart, today} from '../periods';
-import {isUnsure} from '../rows';
+import {isUnsure} from '../rowPicks';
 import {paidSpot} from '../spot';
 import {TripLabels} from '../tripLabels';
 import type {AppData} from '../useData';

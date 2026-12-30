@@ -1,7 +1,8 @@
 import {useContext, useState} from 'react';
 import {money} from '../format';
 import {addDays, dayLabel, today} from '../periods';
-import {matchesSearch, type Row, searchTerms} from '../rows';
+import {matchesSearch, searchTerms} from '../rowPicks';
+import type {Row} from '../rows';
 import {TripLabels} from '../tripLabels';
 import {Name} from './Name';
 
