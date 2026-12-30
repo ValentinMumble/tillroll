@@ -233,9 +233,9 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   say their room left, with the ceiling under it ("its ceiling is €12,000", "its ceiling is €150,000 paid in"; "✓ full" in green instead of an amount once nothing more fits, said too under its
   meter's amount and beside its name in the overview's balances), then every
   account whose rate is known what its value earns in a year ("Interest at 1.7%", "≈ €170.00"; "no set rate" for funds and
-  shares). Ceilings and rates are in `accountRules.ts`: the State can change the livrets' each 1 February and 1 August. A bank shows its balance over time and what it moved by
+  shares). Ceilings and rates are in `accountRules.ts`: the State can change the livrets' each 1 February and 1 August (a new one goes at the end of `LIVRET_A_RATES`). A bank shows its balance over time and what it moved by
   since last month, and, with a deferred card, how its balance now is reached: at the bank, less the card payments not
-  debited yet. What opens on request sits under the meters, folded: the account's statements, "Net worth, month by
+  debited yet. What opens on request sits under the meters, folded: what the savings earn (below), the account's statements, "Net worth, month by
   month" (the savings stacked on the bank's money, 2px apart, both in the tooltip) and "Closed accounts (1)"; then two
   links, "Add an account" and "Reorder accounts" (the open accounts, each with a round ↑ and ↓, saved at each move, then
   Done; the savings everywhere follow it). An account emptied (under €1 now, after money taken out, or with no move a
@@ -257,6 +257,12 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   went toward its goals, the months that reached them, "€479 ahead of pace" in green or "€656 behind pace" in orange (a
   year over: "✓ the year reached its goals" or "€300 short of its goals"), and from two on the months in a row ("🔥 5 in
   a row (best 7)", this year only; this month never breaks the run before it ends). The goal has no card of its own.
+- **What the savings earn** (`SavingsEarnings`, euros only): the fold's line has the answer before it opens, "What your
+  savings earn: €99 more than a Livret A" (green, orange for less, grey for the same). Opened, the accounts sit side by
+  side (one under the other on a phone), each with two 6px bars on one scale for all: its yearly rate in `--saved`, a
+  Livret A's on the same money and days in `--bar`; a loss has no bar and its rate is orange. Under them both in euros
+  and since when, then the difference. Under three months it says "too early for a yearly rate" and keeps the euros; an
+  account with one value says what is missing. It compares and never advises.
 - An assurance vie with statements (`StatementSection`) adds, folded under the meters: a table year by year (paid in,
   fees, interest after social charges, its value at the year's end, what it grew), its funds at the latest statement
   (6, then "Show all 34 funds"), and every line of the statements, folded. Its growth counts from the first payment

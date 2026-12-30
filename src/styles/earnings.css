@@ -1,0 +1,67 @@
+/* What the savings earn: an account beside the next, each with two bars on one scale, its rate and a Livret A's. */
+.earnings {
+  display: grid;
+  gap: 16px;
+}
+
+.earnings ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 20px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.earnings li {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  max-width: 360px;
+}
+
+.earnings h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.earnings p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.earning-rates {
+  display: grid;
+  gap: 2px;
+}
+
+.earning-rate {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.earning-rate > :last-child {
+  text-align: right;
+}
+
+.earning-label {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.earning-track > span {
+  display: block;
+  width: calc(var(--part) * 100%);
+  height: 6px;
+  border-radius: 1px;
+  background: var(--saved);
+}
+
+.earning-rate + .earning-rate .earning-track > span {
+  background: var(--bar);
+}

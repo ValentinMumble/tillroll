@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {roomLeft} from '../accountRules';
 import {bankName} from '../banks';
+import {earningsOf} from '../earnings';
 import {money, parseAmount} from '../format';
 import {periodEnd, periodLabel, shiftPeriod, shortMonth, today} from '../periods';
 import type {Row} from '../rows';
@@ -11,6 +12,7 @@ import {AccountPanel, BankPanel} from './AccountPanel';
 import {Info} from './Info';
 import {MoneyInput} from './MoneyInput';
 import {Name} from './Name';
+import {SavingsEarnings} from './SavingsEarnings';
 import {StatementSection} from './StatementSection';
 import {WorthChart, type WorthMonth} from './WorthChart';
 import {type WorthMeter, WorthMeters} from './WorthMeters';
@@ -155,7 +157,7 @@ function AddAccount({currency, onAdd}: {currency: string; onAdd: (name: string, 
 /**
  * The net worth: the total, what this month added and the days it would last, then a meter per account, the savings
  * (an assurance vie, a livret, Revolut's savings) and the banks, the one picked beside them (its value over time, what
- * was paid in, what it grew; see WorthMeters and AccountPanel). Under them its statements, the net worth month by month
+ * was paid in, what it grew; see WorthMeters and AccountPanel). Under them what the savings earn, its statements, the net worth month by month
  * and the closed accounts, folded, and the links to add an account and to reorder them.
  */
 export function Savings({
@@ -301,6 +303,13 @@ export function Savings({
         </p>
       )}
       <div className="folds worth-folds">
+        {/* The Livret A is in euros, so only their page has it to compare with. */}
+        {currency === 'EUR' && (
+          <SavingsEarnings
+            accounts={open.map(({account, figures}) => ({account, earnings: earningsOf(account, figures)}))}
+            currency={currency}
+          />
+        )}
         {shownAccount && shownStatement && (
           <details className="fold" key={shownAccount.key}>
             <summary>

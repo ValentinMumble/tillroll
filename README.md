@@ -66,7 +66,8 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   beside it: a bank's balance over time, or a savings account, in the order you choose (an assurance vie, a livret,
   Revolut's savings, a PEA, a flat's share added by hand): its value over time, a step at each transfer, the room left (or "full") under an LDDS's, a Livret A's or a PEA's ceiling, what its value earns in a year at its interest rate, what was paid in, year by year, and, from a value typed now
   and then, how much it grew (counted from the first value the bank's payments in Tillroll cover,
-  so an old statement's value only draws the chart). An assurance vie's yearly statements add every payment, fee and
+  so an old statement's value only draws the chart). "What your savings earn" sets each account's yearly rate beside what
+  a Livret A would have paid on the same money. An assurance vie's yearly statements add every payment, fee and
   interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)). A PEA's value
   works itself out from its trade notices and its shares' daily price (see [PEA trade notices](#pea-trade-notices)). An account no
   payment shows can be added by hand (a transfer labelled with its name counts there, for a bank that words the transfers to two livrets the same); a closed one leaves the total for a folded "Closed accounts" list. Open Banking

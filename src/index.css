@@ -31,6 +31,7 @@
 @import './styles/menu-and-labels.css'; /* The ⋯ menu, label chips and the web search link. */
 @import './styles/store-dialog.css'; /* One store's dialog, and what folds away. */
 @import './styles/net-worth.css'; /* Net worth: the meters, the account picked, the months. */
+@import './styles/earnings.css'; /* What the savings earn, beside a Livret A. */
 @import './styles/statements.css'; /* An assurance vie's statements. */
 @import './styles/value-chart.css'; /* A savings account's value over time and its form. */
 @import './styles/category-dialog.css'; /* One category, and the trends. */

@@ -23,7 +23,8 @@ The rules people forget most:
   The views of the ⋯ menu load apart, through `onDemand.tsx`.
 - The payment list is `components/Payments.tsx`, with its parts beside it (`PaymentFilters`, `PaymentTable`,
   `PaymentSheet`, `SelectionBar`); which payments it lists is in `paymentList.ts`, tested on its own.
-- Money's savings: `worth.ts` (each account's figures), `accountRules.ts` (ceilings and rates). Career is `components/Career.tsx` with its cards beside it.
+- Money's savings: `worth.ts` (each account's figures), `accountRules.ts` (ceilings and rates), `earnings.ts` (what each
+  earned beside a Livret A). Career is `components/Career.tsx` with its cards beside it.
 - What the server saves goes through `api/sorting.ts`; its parts are in `api/_lib/sorting/`, one file per subject,
   tested in `sorting.test.ts`.
 - `src/styles/` has a file per view or part, loaded in the order of `src/index.css`: later rules win, so keep it.

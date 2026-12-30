@@ -51,7 +51,15 @@ function addEverything() {
     paymentCategories: incoming ? {[incoming.id]: 'shopping'} : {},
     labels: Object.fromEntries(latest.map(item => [item.id, ['Example trip']])),
     trips: {'Example trip': {}},
-    savingsValues: {'added-1': {name: 'Example savings', values: [{date: '2026-09-01', value: 1000}]}},
+    savingsValues: {
+      'added-1': {
+        name: 'Example savings',
+        values: [
+          {date: '2026-01-01', value: 1000},
+          {date: '2026-09-01', value: 1020},
+        ],
+      },
+    },
     budgets: {groceries: 300},
     savingsGoals: {'2026-01': 200},
     payslips,
@@ -183,6 +191,16 @@ describe('the app', () => {
       await press(page, TABS.find(item => item.key === tab)?.label ?? tab);
       expect(page.querySelector('main')?.textContent?.length).toBeGreaterThan(40);
     }
+    expect(problems).toEqual([]);
+  });
+
+  it('sets what the savings earn beside a Livret A', async () => {
+    addEverything();
+    const page = await open('#money');
+    expect(page.querySelector('.earnings')?.closest('details')?.querySelector('summary')?.textContent).toMatch(
+      /^What your savings earn: €\d+ (more|less) than a Livret A$/,
+    );
+    expect(page.querySelectorAll('.earning-rate').length).toBeGreaterThanOrEqual(2);
     expect(problems).toEqual([]);
   });
 
