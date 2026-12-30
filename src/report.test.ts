@@ -80,6 +80,7 @@ describe("the payments behind a month's money in", () => {
     expect(report.sales.map(row => row.id)).toEqual([sold.id]);
     expect(report.current.moneyIn).toBe(2045);
     expect(report.current.categories.get('shopping')).toBe(-60);
+    expect([...report.current.sold]).toEqual([['shopping', 60]]);
   });
 });
 

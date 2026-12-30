@@ -1,3 +1,5 @@
+import {money} from './format';
+
 /** The texts remembered at most, before starting again: far more than there are names, so only typed searches add up. */
 const REMEMBERED = 20_000;
 
@@ -15,6 +17,17 @@ export function remembering<Answer>(read: (text: string) => Answer) {
     answers.set(text, answer);
     return answer;
   };
+}
+
+/** What a category cost, or "+€120" when its sales brought more than it bought. */
+export const cost = (value: number, currency: string) =>
+  `${value <= -0.5 ? '+' : ''}${money(Math.abs(value), currency)}`;
+
+/** "€1,200 bought · €412 sold", from what it cost in the end and what its sales brought; null with no sale. */
+export function boughtAndSold(net: number, sold: number, currency: string) {
+  if (sold < 0.5) return null;
+  const bought = net + sold;
+  return `${bought >= 0.5 ? `${money(bought, currency)} bought · ` : ''}${money(sold, currency)} sold`;
 }
 
 /** Text to compare loosely: lower case, without accents ("Crédit" matches "credit"). Searches and store keys use it. */

@@ -48,7 +48,7 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   days, like a trip, and its payments can get one label together, unticking the ones that do not belong. A month's
   name opens it in the overview.
 - **Categories**: the total, each group of categories (Food, Hobbies...) as a channel of a mixer, a tap showing its trend and its
-  categories, the budgets (typed on a keypad), and the **Labels**: each label with its total, payments and dates, to open, and after Edit, to make a
+  categories (with what each bought and sold, when it sold something), the budgets (typed on a keypad), and the **Labels**: each label with its total, payments and dates, to open, and after Edit, to make a
   trip, rename or delete everywhere. **Trends** shows a small bar chart per category
   instead (twelve months in the month view, each its own scale, two by two on a phone); one opens the category: its
   month by month, its average and where the money went over the last twelve months.

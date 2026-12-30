@@ -43,12 +43,12 @@ describe('groups', () => {
     expect(edits.some(edit => edit.key === 'eating-out')).toBe(false);
   });
 
-  it('adds up a group’s categories, a refund beyond what was spent counting as nothing', () => {
+  it('adds up a group’s categories, one that sold more than it bought taking the rest off the others', () => {
     const totals = new Map([
       ['groceries', 120],
       ['eating-out', -15],
       ['bills', 40],
     ]);
-    expect(groupTotal(totals, ['groceries', 'eating-out'])).toBe(120);
+    expect(groupTotal(totals, ['groceries', 'eating-out'])).toBe(105);
   });
 });

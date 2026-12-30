@@ -35,6 +35,8 @@ export interface Totals {
   /** Payments counted as spending (refunds left out). */
   payments: number;
   categories: Map<CategoryKey, number>;
+  /** What each category's sales brought (see isSale), already taken off its total. */
+  sold: Map<CategoryKey, number>;
   stores: Map<string, StoreTotal>;
   /** Money moved out without being spent: to a category that is not spending. */
   movedOut: number;
@@ -48,6 +50,7 @@ function totalsOf(rows: Row[]): Totals {
     total: 0,
     payments: 0,
     categories: new Map(),
+    sold: new Map(),
     stores: new Map(),
     movedOut: 0,
     moneyIn: 0,
@@ -71,6 +74,7 @@ function totalsOf(rows: Row[]): Totals {
     totals.total += row.spend;
     if (row.spend > 0) totals.payments += 1;
     totals.categories.set(row.category, (totals.categories.get(row.category) ?? 0) + row.spend);
+    if (isSale(row)) totals.sold.set(row.category, (totals.sold.get(row.category) ?? 0) + row.amount);
     const store = totals.stores.get(row.storeKey) ?? {
       key: row.storeKey,
       name: row.store,

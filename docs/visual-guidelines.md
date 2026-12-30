@@ -404,7 +404,11 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   its ring (the share of all), a fader as high as it is against the biggest, its cap crossed by the group's colour,
   then the amount, the share and the change. A tap on a channel shows its group beside the mixer (under it on a phone),
   the biggest at first: its trend, a link to its payments, one bar split by its categories (biggest first, 2px apart,
-  from the group's colour to lighter steps), and each category as a row with its ring. The channel picked is a key that
+  from the group's colour to lighter steps), and each category as a row with its ring.
+  Under a category's name, its share of all, or, when it sold something, what it bought and sold ("€1,200 bought · €412
+  sold"): the amount beside it is what it cost in the end, green with a plus when the sales brought more, its ring then
+  empty. The group says the same over its bar, and what a category sold beyond what it bought comes off the group too, so
+  the channels add up to the total. The channel picked is a key that
   is on (`--key-on`) under an orange light that shines from its top and fades out by its fader, its name and amount in
   bold; the pointer on another only lights its name. Never a flat dimmed orange: it turns brown in dark mode and salmon
   in light mode.

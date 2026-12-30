@@ -365,6 +365,11 @@
   justify-self: start;
 }
 
+/* What the group bought and sold, over its bar. */
+.mixer-sales {
+  margin: 0 0 10px;
+}
+
 .mixer-channel > .bars {
   margin-top: 6px;
 }

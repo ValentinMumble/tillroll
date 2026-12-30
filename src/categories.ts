@@ -69,9 +69,12 @@ function groupOf(edit: CategoryEdit): GroupKey | null {
   return edit.hobby ? 'hobbies' : usualGroup(edit.key);
 }
 
-/** A group's spending in a list of category totals: what its categories spent, refunds beyond it left out. */
+/**
+ * A group's spending in a list of category totals: what its categories cost together. One that sold more than it bought
+ * takes the rest off the others, as it does off the period's total, so the groups add up to it.
+ */
 export function groupTotal(totals: Map<CategoryKey, number>, keys: CategoryKey[]) {
-  return keys.reduce((sum, key) => sum + Math.max(0, totals.get(key) ?? 0), 0);
+  return keys.reduce((sum, key) => sum + (totals.get(key) ?? 0), 0);
 }
 
 /**

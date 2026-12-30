@@ -12,7 +12,7 @@ import {Delta} from './Delta';
 import {EditButton} from './EditButton';
 import {Name} from './Name';
 import {Ring} from './Ring';
-import {paymentCount, plain} from '../text';
+import {boughtAndSold, cost, paymentCount, plain} from '../text';
 
 /** What the payment list is narrowed to: a category, a store, a label (over all time), or the payments to check. */
 export type Focus =
@@ -32,7 +32,7 @@ interface Props {
 }
 
 function share(part: number, whole: number) {
-  if (whole <= 0) return '';
+  if (whole <= 0 || part <= 0) return '';
   const percent = (part / whole) * 100;
   return percent > 0 && percent < 1 ? '<1%' : `${Math.round(percent)}%`;
 }
@@ -129,23 +129,27 @@ function partsOf(inside: [CategoryKey, number][], total: number, colour: string)
   return parts.map((part, index) => ({...part, colour: shade(colour, index)}));
 }
 
-/** A group with spending: its categories that spent, biggest first, and what they spent together. */
+/** A group with spending: its categories that spent or sold, biggest first, and what they cost together. */
 interface GroupSpending {
   group: Group;
   keys: CategoryKey[];
   inside: [CategoryKey, number][];
+  /** What its categories cost, what they sold taken off. */
   value: number;
+  /** What they sold. */
+  sold: number;
 }
 
-/** The groups that spent something in the period, biggest first. */
+/** The groups that spent or sold something in the period, biggest first. */
 function spendingGroups(report: Report, categories: Categories): GroupSpending[] {
-  const items = [...report.current.categories]
-    .filter(([, value]) => value >= 0.5)
+  const {categories: totals, sold} = report.current;
+  const items = [...totals]
+    .filter(([key, value]) => value >= 0.5 || (sold.get(key) ?? 0) >= 0.5)
     .sort((first, second) => second[1] - first[1]);
   return GROUPS.map(group => {
     const keys = categories.members[group.key];
     const inside = items.filter(([key]) => keys.includes(key));
-    return {group, keys, inside, value: inside.reduce((sum, [, value]) => sum + value, 0)};
+    return {group, keys, inside, value: groupTotal(totals, keys), sold: groupTotal(sold, keys)};
   })
     .filter(entry => entry.inside.length > 0)
     .sort((first, second) => second.value - first.value);
@@ -181,7 +185,7 @@ export function CategoryKnobs({
   /** Opens Categories on this group's channel. */
   onOpenGroup: (group: GroupKey) => void;
 }) {
-  const groups = spendingGroups(report, categories);
+  const groups = spendingGroups(report, categories).filter(({value}) => value >= 0.5);
   if (groups.length === 0) return null;
   return (
     <section aria-label="Top categories">
@@ -290,6 +294,11 @@ export function CategoryBreakdown({
   const trends = view === 'trends';
   const groups = spendingGroups(report, categories);
   const chosen = groups.find(entry => entry.group.key === picked) ?? groups[0];
+  // The faders and rings are against what was spent: a group or a category that sold more than it bought stays at zero.
+  const most = Math.max(1, groups[0]?.value ?? 0);
+  const spenders = (chosen?.inside ?? []).filter(([, value]) => value >= 0.5);
+  const spentInside = spenders.reduce((sum, [, value]) => sum + value, 0);
+  const chosenSales = chosen && chosen.inside.length > 1 && boughtAndSold(chosen.value, chosen.sold, currency);
   const others = [...current.others]
     .filter(([, value]) => value.out + value.in >= 0.5)
     .sort((first, second) => second[1].out + second[1].in - (first[1].out + first[1].in));
@@ -339,7 +348,7 @@ export function CategoryBreakdown({
               <li
                 key={group.key}
                 className={`is-${group.key}`}
-                style={{...colourStyle(groupColour(group.key)), '--level': value / groups[0].value} as CSSProperties}
+                style={{...colourStyle(groupColour(group.key)), '--level': Math.max(0, value) / most} as CSSProperties}
               >
                 <button
                   type="button"
@@ -349,11 +358,11 @@ export function CategoryBreakdown({
                   onClick={() => onPick(group.key)}
                 >
                   <span className="channel-name">{group.label}</span>
-                  <Ring icon={group.icon} share={value / Math.max(1, current.total)} />
+                  <Ring icon={group.icon} share={Math.max(0, value) / Math.max(1, current.total)} />
                   <span className="lane" aria-hidden="true">
                     <span className="fader" />
                   </span>
-                  <span className="channel-value">{money(value, currency)}</span>
+                  <span className="channel-value">{cost(value, currency)}</span>
                   <span className="channel-share">{share(value, current.total)}</span>
                   <Change report={report} keys={keys} value={value} currency={currency} />
                 </button>
@@ -377,11 +386,12 @@ export function CategoryBreakdown({
                 Its payments →
               </button>
             </div>
-            {chosen.inside.length > 1 && (
+            {chosenSales && <p className="hint mixer-sales">{chosenSales}</p>}
+            {spenders.length > 1 && (
               <SplitBar
-                parts={partsOf(chosen.inside, chosen.value, groupColour(chosen.group.key))}
+                parts={partsOf(spenders, spentInside, groupColour(chosen.group.key))}
                 categories={categories}
-                total={chosen.value}
+                total={spentInside}
                 currency={currency}
               />
             )}
@@ -391,10 +401,15 @@ export function CategoryBreakdown({
                 return (
                   <li key={key}>
                     <button type="button" className="bar-row" onClick={() => onFocus({type: 'category', keys: [key]})}>
-                      <Ring icon={category.icon} share={spent / chosen.value} />
+                      <Ring icon={category.icon} share={Math.max(0, spent) / Math.max(1, spentInside)} />
                       <span className="bar-name">{category.label}</span>
-                      <span className="bar-value">{money(spent, currency)}</span>
-                      <span className="bar-note">{share(spent, current.total)} of all</span>
+                      <span className="bar-value">
+                        {spent <= -0.5 ? <span className="is-in">{cost(spent, currency)}</span> : cost(spent, currency)}
+                      </span>
+                      <span className="bar-note">
+                        {boughtAndSold(spent, current.sold.get(key) ?? 0, currency) ??
+                          `${share(spent, current.total)} of all`}
+                      </span>
                       <span className="bar-change">
                         <Change report={report} keys={[key]} value={spent} currency={currency} />
                       </span>

@@ -2,13 +2,13 @@ import {useMemo} from 'react';
 import type {Categories} from '../categories';
 import {money} from '../format';
 import {periodLabel, shortMonth} from '../periods';
-import {type Row, spendByMonth} from '../rows';
+import {isSale, type Row, spendByMonth} from '../rows';
 import type {CategoryKey} from '../types';
 import {useDialog} from '../useDialog';
 import {BarStrip} from './BarStrip';
 import {CategoryIcon} from './CategoryIcon';
 import {Name} from './Name';
-import {paymentCount} from '../text';
+import {boughtAndSold, cost, paymentCount} from '../text';
 
 interface Props {
   category: CategoryKey;
@@ -45,10 +45,12 @@ export function CategoryDialog({category, rows, categories, currency, onOpenPaym
       store.total += row.spend;
       stores.set(row.storeKey, store);
     }
-    const yearTotal = [...stores.values()].reduce((sum, store) => sum + store.total, 0);
+    // What the stores took: a sale's buyer gives money back, so it is no part of where the money went.
+    const yearTotal = [...stores.values()].reduce((sum, store) => sum + Math.max(0, store.total), 0);
     return {
       payments: own.filter(row => row.spend > 0).length,
       total: own.reduce((sum, row) => sum + row.spend, 0),
+      sold: own.filter(isSale).reduce((sum, row) => sum + row.amount, 0),
       months,
       since,
       yearTotal,
@@ -58,6 +60,7 @@ export function CategoryDialog({category, rows, categories, currency, onOpenPaym
         .slice(0, TOP_STORES),
     };
   }, [rows, category]);
+  const sales = boughtAndSold(facts.total, facts.sold, currency);
   const average = facts.months.length
     ? facts.months.reduce((sum, item) => sum + item.total, 0) / facts.months.length
     : 0;
@@ -79,8 +82,9 @@ export function CategoryDialog({category, rows, categories, currency, onOpenPaym
             ✕
           </button>
           <p className="hint">
-            {paymentCount(facts.payments)} · {money(facts.total, currency)} in all
+            {paymentCount(facts.payments)} · {cost(facts.total, currency)} in all
           </p>
+          {sales && <p className="hint">{sales}</p>}
         </header>
         {facts.months.length > 1 ? (
           <section className="store-months">
