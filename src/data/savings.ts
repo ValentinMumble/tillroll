@@ -1,5 +1,13 @@
-import {saveSavingsGoal, saveSavingsOrder, saveSavingsStatement, saveSavingsValues, saveTrades} from '../api';
+import {
+  checkPrices,
+  saveSavingsGoal,
+  saveSavingsOrder,
+  saveSavingsStatement,
+  saveSavingsValues,
+  saveTrades,
+} from '../api';
 import {dayLabel} from '../periods';
+import {samePrices} from '../shares';
 import type {SavingsRecord, SavingsStatement, Trades} from '../types';
 import type {DataContext} from './model';
 
@@ -76,6 +84,16 @@ export function useSavingsActions({data, dataNow, show, change, setNotice}: Data
     });
   }
 
+  /** The PEA's shares priced again, before the next daily look; a notice says when nothing newer came. */
+  async function checkSharePrices() {
+    await change({}, async () => {
+      const {prices} = await checkPrices();
+      const isSame = samePrices(dataNow()?.prices ?? {}, prices);
+      show({prices});
+      setNotice(isSame ? {tone: 'info', text: 'No newer price for now.'} : null);
+    });
+  }
+
   /** A trade taken off, by its notice, with an Undo. */
   async function removeTrade(key: string) {
     const removed = data?.trades?.[key];
@@ -97,5 +115,14 @@ export function useSavingsActions({data, dataNow, show, change, setNotice}: Data
     });
   }
 
-  return {setSavings, removeSavings, setSavingsGoal, setSavingsOrder, addAssuranceVie, addTrades, removeTrade};
+  return {
+    setSavings,
+    removeSavings,
+    setSavingsGoal,
+    setSavingsOrder,
+    addAssuranceVie,
+    addTrades,
+    removeTrade,
+    checkSharePrices,
+  };
 }

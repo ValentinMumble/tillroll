@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
 import {toRows} from './rows';
 import {savingsAccounts} from './savings';
-import {sharesOf} from './shares';
+import {samePrices, sharesOf} from './shares';
 import type {Prices, Trade, Transaction} from './types';
 import {accountFigures, knownValues} from './worth';
 
@@ -120,5 +120,16 @@ describe('a PEA with trades', () => {
       {date: '2026-03-20', value: 230},
     ];
     expect(knownValues(typed, undefined, worked)).toEqual([worked[0], typed[1]]);
+  });
+
+  it('have a newer price on another day, or at another price the same day', () => {
+    const at = (closes: Record<string, number>): Prices => ({
+      FR0000000001: {name: null, symbol: null, checkedAt: '', closes},
+    });
+    const known = at({'2026-03-05': 10, '2026-03-06': 10.5});
+    expect(samePrices(known, at({'2026-03-06': 10.5}))).toBe(true);
+    expect(samePrices(known, at({'2026-03-06': 10.6}))).toBe(false);
+    expect(samePrices(known, at({'2026-03-06': 10.5, '2026-03-09': 10.5}))).toBe(false);
+    expect(samePrices({}, known)).toBe(false);
   });
 });

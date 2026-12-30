@@ -71,6 +71,7 @@ export function Views({
     setSavings,
     removeSavings,
     removeTrade,
+    checkSharePrices,
     setBudget,
     categorize,
     setPayback,
@@ -246,6 +247,7 @@ export function Views({
                 onSave={(account, record) => void setSavings(account, record)}
                 onRemove={(account, date) => void removeSavings(account, date)}
                 onRemoveTrade={notice => void removeTrade(notice)}
+                onCheckPrices={data?.source === 'owner' ? checkSharePrices : undefined}
                 order={savingsOrder}
                 onOrder={order => void setSavingsOrder(order)}
               />

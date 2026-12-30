@@ -246,6 +246,11 @@ export function saveTrades(trades: Record<string, Trade | null>) {
   });
 }
 
+/** Looks up the prices of the PEA's shares again, and answers them. */
+export function checkPrices() {
+  return request<{ok: true; prices: Prices}>('/api/sorting?part=prices', {method: 'PUT', body: '{}'});
+}
+
 /** Payslips' figures by month and employer (see payslipKey); null takes one off. */
 export function savePayslips(payslips: Record<string, Payslip | null>) {
   return request<{ok: true}>('/api/sorting?part=payslips', {method: 'PUT', body: JSON.stringify({payslips})});

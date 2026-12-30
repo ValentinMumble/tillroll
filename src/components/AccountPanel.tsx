@@ -114,6 +114,7 @@ export function AccountPanel({
   shares,
   trades,
   onRemoveTrade,
+  onCheckPrices,
   share,
   historyFrom,
   onValues,
@@ -130,6 +131,8 @@ export function AccountPanel({
   shares?: Shares | null;
   trades?: Trades;
   onRemoveTrade: (notice: string) => void;
+  /** Looks up its shares' prices again. */
+  onCheckPrices?: () => Promise<void>;
   /** Its part of the net worth, from 0 to 1; null when it holds nothing. */
   share: number | null;
   /** The first day of its bank's payments in Tillroll: what was paid in before it is unknown. */
@@ -145,6 +148,7 @@ export function AccountPanel({
   const [date, setDate] = useState(today());
   const [value, setValue] = useState('');
   const [allValues, setAllValues] = useState(false);
+  const [checking, setChecking] = useState(false);
   // The form is shut, but for an account with no value typed yet: that is what it needs.
   const [typing, setTyping] = useState(!values.length && !closedOn && !shares);
   // The values typed fold as last left in this browser.
@@ -190,6 +194,12 @@ export function AccountPanel({
       )}
     </>
   );
+
+  async function checkPrices() {
+    setChecking(true);
+    await onCheckPrices?.();
+    setChecking(false);
+  }
 
   function add() {
     const amount = parseAmount(value);
@@ -244,6 +254,11 @@ export function AccountPanel({
             'no value typed yet, so not in the total'
           )}
         </p>
+        {isWorked && onCheckPrices && !closedOn && (
+          <button type="button" className="link-button account-type" disabled={checking} onClick={checkPrices}>
+            {checking ? 'Checking the price…' : 'Check the price now'}
+          </button>
+        )}
         {!typing && canType && (
           <button type="button" className="link-button account-type" onClick={() => setTyping(true)}>
             Type its value

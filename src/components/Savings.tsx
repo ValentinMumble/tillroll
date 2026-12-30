@@ -35,6 +35,8 @@ interface Props {
   onRemove: (account: string, date: string | null) => void;
   /** A trade taken off, by its notice, with an Undo. */
   onRemoveTrade: (notice: string) => void;
+  /** Looks up the shares' prices again; none for a visitor, whose shares have no price looked up. */
+  onCheckPrices?: () => Promise<void>;
   /** The accounts' keys in the order chosen, and its change (see AccountOrder). */
   order: string[];
   onOrder: (order: string[]) => void;
@@ -168,6 +170,7 @@ export function Savings({
   onSave,
   onRemove,
   onRemoveTrade,
+  onCheckPrices,
   order,
   onOrder,
 }: Props) {
@@ -271,6 +274,7 @@ export function Savings({
       shares={sharesIn(account)}
       trades={sharesIn(account) ? trades : undefined}
       onRemoveTrade={onRemoveTrade}
+      onCheckPrices={onCheckPrices}
       share={closedOn ? null : shareOf(shown?.amount)}
       onValues={list =>
         onSave(account.key, account.added ? {name: account.name, values: list} : list.length ? {values: list} : null)

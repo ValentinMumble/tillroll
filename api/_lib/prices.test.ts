@@ -111,6 +111,13 @@ describe('the prices of a share', () => {
     expect(closes).toEqual({'2026-03-05': 10, '2026-03-09': 10.5});
   });
 
+  it('asked again the same day, replace the price of that day', async () => {
+    stubLookup({'interval=1d': chart({'2026-03-10': 10.8}), 'interval=1h': chart({'2026-03-10': 10.8})});
+    const closes = {'2026-03-05': 10, '2026-03-10': 10.6};
+    const kept: SharePrices = {name: 'Example', symbol: 'EXW.PA', checkedAt: '', closes};
+    expect((await lookUpPrices(ISIN, [trade], kept, NOW)).closes).toEqual({'2026-03-05': 10, '2026-03-10': 10.8});
+  });
+
   it('are asked for over a usual length, never from a day', () => {
     expect(rangeFrom('2026-03-05', NOW)).toBe('1mo');
     expect(rangeFrom('2025-06-01', NOW)).toBe('1y');

@@ -66,6 +66,16 @@ function pricesOf(isin: string, trades: Trade[], prices: Prices): Priced[] {
   ].sort((first, second) => (first.date < second.date ? -1 : first.date > second.date ? 1 : 0));
 }
 
+/** Whether each share's latest price is the one already known, for the same day. */
+export function samePrices(before: Prices, after: Prices) {
+  const latest = (prices: Prices, isin: string) => {
+    const closes = prices[isin]?.closes ?? {};
+    const day = Object.keys(closes).sort().at(-1);
+    return day && `${day} ${closes[day]}`;
+  };
+  return Object.keys(after).every(isin => latest(before, isin) === latest(after, isin));
+}
+
 /** A share held now. */
 export interface Holding {
   isin: string;

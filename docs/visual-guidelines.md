@@ -262,7 +262,8 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   (6, then "Show all 34 funds"), and every line of the statements, folded. Its growth counts from the first payment
   when the statements start at nothing. On a phone the table drops fees and interest, so it never scrolls sideways.
 - A PEA with trade notices tells its own value: its panel says "priced on 14 Dec 2026" (its ⓘ says where the price comes
-  from, and wraps with it) and has no "Type its value" while a price came in the last week. Under what was paid in and
+  from, and wraps with it) and has no "Type its value" while a price came in the last week. Under that line, "Check the
+  price now" looks it up again (the owner's only; a notice says when nothing newer came). Under what was paid in and
   grown, "In it now" (`.account-part`, named like a chart) lists each share with its value, "30 shares at €16.125, bought
   at €16.205" in grey under it, then the cash; "Bought and sold (3)" folds every notice, newest first, each with a × (and
   an Undo). A share's price keeps its third decimal (`unitPrice`), every other amount has two.

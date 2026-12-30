@@ -402,6 +402,11 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
     return {prices: await refreshPrices({due: false})};
   },
 
+  /** {}: looks up the prices of the PEA's shares again, and answers them. */
+  async prices() {
+    return {prices: await refreshPrices({due: false})};
+  },
+
   /**
    * { payslips: {"2026-11:akeneo": payslip or null} }: payslips' figures read from their PDFs (src/payslip.ts), the
    * figures only; null takes one off.
@@ -592,7 +597,7 @@ const PARTS: Record<string, (body: Record<string, unknown>) => Promise<unknown>>
 
 /**
  * PUT /api/sorting?part=<rules|earlier-rules|categories|merges|payment-categories|labels|trips|distinct|savings-values|
- * savings-statements|trades|payslips|tax-notices|skipped-files|tax-rate|grants|budgets|savings-goal|savings-order|
+ * savings-statements|trades|prices|payslips|tax-notices|skipped-files|tax-rate|grants|budgets|savings-goal|savings-order|
  * order-payments>, with that part's body.
  */
 export function PUT(request: Request) {
