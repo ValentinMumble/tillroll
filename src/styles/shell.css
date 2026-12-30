@@ -1304,3 +1304,8 @@
     animation: none;
   }
 }
+
+/* A view whose code is on its way (see onDemand.tsx): its room, so the footer does not jump. */
+.view-loading {
+  min-height: 80vh;
+}

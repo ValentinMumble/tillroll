@@ -1,10 +1,11 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
+import {leaving, loadingInBackground, loadTheRest} from './onDemand';
 import {captureOwnerKey} from './owner';
 
-// A page opened before a deploy asks for a file the new deploy no longer has (the trips map's): reload to get the new
-// ones, rather than leave it blank. Not twice in a row, so a file that is really missing cannot start a reload loop.
+// A page opened before a deploy asks for a file the new deploy no longer has (a view's, the trips map's): reload to
+// get the new ones, rather than leave it blank. Not twice in a row, so a file that is really missing cannot start a reload loop.
 const RELOADED_AT = 'tillroll.reloaded-for-deploy-at';
 const RELOAD_GAP_MS = 10_000;
 
@@ -16,12 +17,13 @@ function reloadForDeploy() {
   } catch {
     return false;
   }
+  leaving.reload = true;
   window.location.reload();
   return true;
 }
 
 window.addEventListener('vite:preloadError', event => {
-  if (reloadForDeploy()) event.preventDefault();
+  if (!loadingInBackground() && reloadForDeploy()) event.preventDefault();
 });
 
 // An app on a phone's home screen can sit in memory for days and come back as it was, on an old deploy. Each time it
@@ -72,3 +74,7 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// The views the first screen did not wait for (see onDemand), once it is up.
+const REST_AFTER_MS = 2000;
+window.addEventListener('load', () => void window.setTimeout(() => void loadTheRest(), REST_AFTER_MS));

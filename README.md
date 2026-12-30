@@ -307,8 +307,9 @@ owner sends them with `PUT /api/sorting?part=grants`.
   name, and the small lists whose digest (made in Redis) differs.
 - `src/`: the React page. `importFiles.ts` tells imported files apart, `files.ts` finds the missing ones, `statement.ts` reads the banks', `stores.ts` and `categories.ts` name and sort the
   payments, `rows.ts` turns them into rows (moves between one's own accounts and refunds paired), `report.ts` builds
-  the totals, the chart series and the insights, `sample.ts` makes the sample data. `useData.ts` holds the data and
-  saves every change; `App.tsx` picks the view, the period and the dialogs. The styles are in `src/styles/`, listed in
+  the totals, the chart series and the insights, `sample.ts` makes the sample data. `useData.ts` holds the data,
+  `data/` has the changes made to it, one file per subject; `App.tsx` picks the view, the period and the dialogs, and
+  the views of the ⋯ menu load apart (`onDemand.tsx`). The styles are in `src/styles/`, listed in
   order by `src/index.css`. Tests: `npm test` (Vitest).
 - Visitors' data never reaches the server: no route accepts it without the owner's cookie (or the key).
 

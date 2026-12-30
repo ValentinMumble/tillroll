@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 import {act} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
-import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
 import App from './App';
+import {loadTheRest} from './onDemand';
 import {sampleTransactions} from './sample';
 import {saveCategoryView, saveGrain, saveLocalData, saveLocalSorting} from './storage';
 import {TABS} from './tabs';
@@ -95,6 +96,9 @@ const press = async (page: Element, words: string) => {
   expect(button, `the "${words}" button`).toBeDefined();
   await act(async () => button?.click());
 };
+
+// The views that load apart, as the page does in the background (onDemand's own tests have the wait).
+beforeAll(loadTheRest);
 
 beforeEach(() => {
   vi.useFakeTimers({toFake: ['Date'], now: new Date(`${TODAY}T12:00:00`)});

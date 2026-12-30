@@ -15,7 +15,9 @@ The rules people forget most:
 ## Code
 
 - `rows.ts` turns transactions into rows (store names, merges, categories, PayPal and transfer pairing, refunds);
-  `report.ts` builds a period's report from the rows. `useData.ts` holds the data and saves every change; `App.tsx`
-  keeps the view state (tab, period, currency, filter, dialog) and lays out the views.
+  `report.ts` builds a period's report from the rows. `useData.ts` holds the data, and
+  `src/data/` has the changes made to it, one file per subject; `App.tsx` keeps the view state (tab, period, currency,
+  filter, dialog) and lays out the views. The views of the ⋯ menu load apart, through `onDemand.tsx`.
 - Shared helpers: `text.ts` (`plain` for loose matching, `paymentCount`), `device.ts` (home-screen app, phone taps).
 - `npm test` runs the Vitest tests (`*.test.ts`): add one when changing store names or the row pairing.
+  `App.test.tsx` draws every view on the sample data: add what a new view needs to `addEverything` there.
