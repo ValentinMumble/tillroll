@@ -68,10 +68,9 @@
   color: var(--ink);
 }
 
-/* A payment sheet's line of what the bank writes, under its day and amount. */
+/* What the bank writes, last in a payment's sheet or a store's dialog. */
 .sheet-bank-text {
-  display: block;
-  margin-top: 2px;
+  color: var(--muted);
   font-family: var(--font-mono);
   font-size: 12px;
   text-transform: none;
@@ -707,10 +706,6 @@
   gap: 8px;
 }
 
-.sheet-new {
-  justify-self: start;
-}
-
 .category-chip {
   display: flex;
   align-items: center;
@@ -745,12 +740,6 @@
   border-radius: 50%;
   background: var(--orange);
   box-shadow: 0 0 6px var(--orange);
-}
-
-/* The category now, when it is Tillroll's guess: dashed, like its ring in the list. */
-.category-chip.is-guess {
-  border-style: dashed;
-  border-color: var(--muted) var(--muted) var(--muted) var(--cat, var(--cat-grey));
 }
 
 .category-chip.is-big {

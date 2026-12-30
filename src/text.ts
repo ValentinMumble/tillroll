@@ -44,5 +44,11 @@ export function hasWords(text: string, typed: string) {
 /** What an error says, for a notice. */
 export const messageOf = (error: unknown) => (error instanceof Error ? error.message : 'Something went wrong');
 
+/** Whether what the bank writes says more than the store's name ("CARD LIDL 1234" does, "LIDL" does not for Lidl). */
+export function saysMore(description: string, name: string) {
+  const letters = (text: string) => plain(text).replace(/[^a-z0-9]/g, '');
+  return !letters(name).includes(letters(description));
+}
+
 /** "1 payment", "3 payments". */
 export const paymentCount = (count: number) => (count === 1 ? '1 payment' : `${count} payments`);

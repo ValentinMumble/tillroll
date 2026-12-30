@@ -3,7 +3,6 @@ import type {
   Budgets,
   SavingsGoals,
   CategoryEdit,
-  CategoryKey,
   EarlierRules,
   Labels,
   Merges,
@@ -51,7 +50,6 @@ const PAYMENT_SORT = 'tillroll.payment-sort';
 const LABEL_SORT = 'tillroll.label-sort';
 const TRIP_SORT = 'tillroll.trip-sort';
 const SHEET_SCOPE = 'tillroll.sheet-scope';
-const RECENT_PICKS = 'tillroll.recent-picks';
 const PAYMENTS_EVERYTHING = 'tillroll.payments-everything';
 const PAYMENTS_OWN = 'tillroll.payments-own';
 const PAYMENTS_INCOMING = 'tillroll.payments-incoming';
@@ -225,11 +223,6 @@ export const saveTripSort = (sort: TripSort) => write(TRIP_SORT, sort);
 /** Where the category sheet's choice applies ("store" or "payment"), as last picked, remembered in each browser. */
 export const loadSheetScope = () => read<string>(SHEET_SCOPE);
 export const saveSheetScope = (scope: string) => write(SHEET_SCOPE, scope);
-
-/** The categories picked last in the category sheet, the latest first (ten at most), remembered in each browser. */
-export const loadRecentPicks = () => read<CategoryKey[]>(RECENT_PICKS) ?? [];
-export const saveRecentPick = (category: CategoryKey) =>
-  write(RECENT_PICKS, [category, ...loadRecentPicks().filter(key => key !== category)].slice(0, 10));
 
 /** Whether the payment lists also show money in, remembered in each browser. */
 export const loadPaymentsEverything = () => read<boolean>(PAYMENTS_EVERYTHING) === true;

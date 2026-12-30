@@ -435,26 +435,57 @@
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 
-/* Where a category applies: two choices side by side, and what the one picked changes, in full under them. */
-.scope-switch {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 5px;
-}
-
-.scope-switch button {
-  position: relative;
-  min-height: 44px;
-  padding: 14px 6px 4px;
-  font-size: 13px;
-  line-height: 1.2;
-  cursor: pointer;
+/* Under the keys, on one line: where a category applies, in plain words with a light at the one picked, and the labels
+   at the right. What the one picked changes is in full under them. */
+.sheet-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 16px;
 }
 
 .sheet-scope .hint {
-  margin: 6px 2px 0;
+  flex-basis: 100%;
+  margin: 0;
   font-size: 13px;
+}
+
+.scope-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+
+.scope-switch button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.scope-switch button::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--led-off);
+}
+
+.scope-switch button:hover,
+.scope-switch button[aria-pressed='true'] {
+  color: var(--ink);
+}
+
+.scope-switch button[aria-pressed='true']::before {
+  background: var(--orange);
+  box-shadow: 0 0 6px var(--orange);
 }
 
 .sheet-group {
@@ -599,27 +630,16 @@
   font-size: 13px;
 }
 
-/* The categories used most: big pills in their colour. */
-.sheet-often {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .sheet-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  padding: 4px 20px;
+  padding: 6px 20px 20px;
   overflow: hidden auto;
 }
 
 .sheet-body .category-add {
   margin: 0;
-}
-
-.sheet-auto {
-  margin-right: auto;
 }
 
 .payment-amount {

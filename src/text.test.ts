@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {boughtAndSold, cost, hasWords} from './text';
+import {boughtAndSold, cost, hasWords, saysMore} from './text';
 
 describe('hasWords', () => {
   it('finds the words in any order, whatever their case and accents', () => {
@@ -33,5 +33,16 @@ describe('what a category bought and sold', () => {
   it('puts a plus on what the sales brought beyond', () => {
     expect(cost(-140, 'EUR')).toBe('+€140');
     expect(cost(140, 'EUR')).toBe('€140');
+  });
+});
+
+describe('saysMore', () => {
+  it('is false when the bank writes the name alone, whatever its case and its signs', () => {
+    expect(saysMore('LIDL', 'Lidl')).toBe(false);
+    expect(saysMore('CAFE-DU PORT', 'Café du Port')).toBe(false);
+  });
+
+  it('is true when it adds a word or a number', () => {
+    expect(saysMore('CARD LIDL 1234', 'Lidl')).toBe(true);
   });
 });

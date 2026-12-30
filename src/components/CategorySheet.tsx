@@ -1,25 +1,22 @@
 import {type ReactNode, useState} from 'react';
 import {type Categories, colourStyle, DEFAULT_ICON} from '../categories';
-import {loadRecentPicks, loadSheetScope, saveRecentPick, saveSheetScope} from '../storage';
+import {loadSheetScope, saveSheetScope} from '../storage';
 import type {FromOrder} from '../orders';
 import type {CategoryKey} from '../types';
 import {useDialog} from '../useDialog';
 import {CategoryIcon} from './CategoryIcon';
+import {CategoryKeys} from './CategoryKeys';
 import {IconPicker} from './IconPicker';
-
-/**
- * The categories offered first, the ones picked lately then the ones most used: one may be the one picked now, which
- * is left out.
- */
-export const MOST_USED = 5;
 
 export interface Scope {
   key: string;
   label: string;
-  /** What the choice changes, said in full under the switch. */
+  /** What the choice changes, said in full under the choices. */
   hint: ReactNode;
   /** A rare choice, never the one the sheet starts on next time. */
   once?: boolean;
+  /** The one to start on when none was ever picked here (the first one otherwise). */
+  first?: boolean;
   /** The question to say yes to before a category (its label, null for the automatic one) goes there; none to ask. */
   ask?: (label: string | null) => string | null;
 }
@@ -27,15 +24,15 @@ export interface Scope {
 interface Props {
   title: ReactNode;
   detail: ReactNode;
-  /** Where the choice applies, the first one picked to start with: two or three, side by side. */
+  /** Where the choice applies: two or three, side by side. */
   scopes: Scope[];
   categories: Categories;
-  /** The category now, outlined. */
+  /** The category now, lit. */
   current: CategoryKey | null;
-  /** The category now is Tillroll's guess: it can be kept as it is, and it is outlined dashed. */
+  /** The category now is Tillroll's guess: a tap on it keeps it. */
   guess: boolean;
-  /** The categories used most, offered first. */
-  frequent: CategoryKey[];
+  /** What the bank writes, when it says more than the title: last, in small type. */
+  bankText?: string | null;
   /**
    * One payment's Colisée order: what it bought, and the category its title suggests, picked for this payment alone
    * whatever the scope above says (it is about this item).
@@ -55,9 +52,9 @@ interface Props {
 }
 
 /**
- * Pick a category for one payment or several: where it applies (these payments, or their stores, as picked last
- * time), then which, the ones used most first, each in its colour. A guess can be kept as it is, or a new category
- * made.
+ * Pick a category for one payment or several: every one as a key in one bed, then where it applies (these payments, or
+ * their stores, as picked last time) with the labels beside it, and what paid it back. A guess can be kept as it is, or
+ * a new category made.
  */
 export function CategorySheet({
   title,
@@ -66,7 +63,7 @@ export function CategorySheet({
   categories,
   current: given,
   guess,
-  frequent,
+  bankText,
   fromOrder,
   labels,
   payback,
@@ -82,24 +79,14 @@ export function CategorySheet({
   // The scope picked last time, when this sheet offers it.
   const [scope, setScope] = useState(() => {
     const saved = loadSheetScope();
-    return scopes.find(item => item.key === saved)?.key ?? scopes[0].key;
+    return (scopes.find(item => item.key === saved) ?? scopes.find(item => item.first) ?? scopes[0]).key;
   });
   const [adding, setAdding] = useState(false);
   // An order's photo that fails to load is left out.
   const [photoBroken, setPhotoBroken] = useState(false);
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('');
-  // The categories picked lately first (in this browser), then the ones with the most payments, five in all.
-  const [recent] = useState(() =>
-    loadRecentPicks()
-      .filter(key => key !== current && categories.byKey[key])
-      .slice(0, MOST_USED),
-  );
-  const often = [
-    ...recent,
-    ...frequent.filter(key => key !== current && categories.byKey[key] && !recent.includes(key)),
-  ].slice(0, MOST_USED);
-  const oftenTitle = recent.length >= MOST_USED ? 'Recent' : recent.length > 0 ? 'Recent and most used' : 'Most used';
+  const suggested = fromOrder?.category ? categories.byKey[fromOrder.category] : undefined;
 
   /** Whether the choice may go ahead: a far-reaching one is asked first, and a no leaves the sheet open. */
   function agreed(label: string | null, scopeKey: string) {
@@ -108,28 +95,12 @@ export function CategorySheet({
   }
 
   function pick(category: CategoryKey | null, scopeKey = scope) {
-    if (!agreed(category && categories.byKey[category].label, scopeKey)) return;
-    if (category) saveRecentPick(category);
-    onPick(category, scopeKey);
+    // Automatic already: nothing to change, nor to ask.
+    if (category || !guess) {
+      if (!agreed(category && categories.byKey[category].label, scopeKey)) return;
+      onPick(category, scopeKey);
+    }
     closeDialog();
-  }
-
-  function categoryButton(key: CategoryKey, big = false, scopeKey = scope) {
-    const category = categories.byKey[key];
-    const isCurrent = current === key;
-    return (
-      <button
-        key={key}
-        type="button"
-        className={`category-chip${big ? ' is-big' : ''}${isCurrent ? (guess ? ' is-guess' : ' is-current') : ''}`}
-        aria-pressed={isCurrent}
-        style={colourStyle(categories.colours[key])}
-        onClick={() => pick(key, scopeKey)}
-      >
-        <CategoryIcon icon={category.icon} />
-        {category.label}
-      </button>
-    );
   }
 
   return (
@@ -163,59 +134,29 @@ export function CategorySheet({
               )}
               <p className="sheet-order-title">{fromOrder.title}</p>
             </div>
-            {fromOrder.category && categories.byKey[fromOrder.category] && (
+            {suggested && (
               <div className="sheet-order-pick">
-                {categoryButton(fromOrder.category, true, 'payment')}
+                <button
+                  type="button"
+                  className="category-chip is-big"
+                  style={colourStyle(categories.colours[suggested.key])}
+                  onClick={() => pick(suggested.key, 'payment')}
+                >
+                  <CategoryIcon icon={suggested.icon} />
+                  {suggested.label}
+                </button>
                 <span className="hint">Suggested by its title, for this payment alone</span>
               </div>
             )}
           </section>
         )}
-        <div className="sheet-scope">
-          <div className="scope-switch" role="group" aria-label="Apply to">
-            {scopes.map(item => (
-              <button
-                key={item.key}
-                type="button"
-                aria-pressed={scope === item.key}
-                onClick={() => {
-                  setScope(item.key);
-                  if (!item.once) saveSheetScope(item.key);
-                }}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-          <p className="hint">{scopes.find(item => item.key === scope)?.hint}</p>
-        </div>
-        {labels && (
-          <section className="sheet-group" aria-labelledby="sheet-labels">
-            <h3 id="sheet-labels">Labels</h3>
-            <div className="sheet-labels">{labels}</div>
-          </section>
-        )}
-        {payback && (
-          <section className="sheet-group" aria-labelledby="sheet-payback">
-            <h3 id="sheet-payback">{paybackTitle}</h3>
-            {payback}
-          </section>
-        )}
-        {often.length > 0 && (
-          <section className="sheet-group" aria-labelledby="sheet-often">
-            <h3 id="sheet-often">{oftenTitle}</h3>
-            <div className="sheet-often">{often.map(key => categoryButton(key, true))}</div>
-          </section>
-        )}
-        <section className="sheet-group" aria-labelledby="sheet-all">
-          <h3 id="sheet-all">All categories</h3>
-          <div className="chip-grid">{categories.pickable.map(category => categoryButton(category.key))}</div>
-          {!adding && (
-            <button type="button" className="link-button sheet-new" onClick={() => setAdding(true)}>
-              + New category
-            </button>
-          )}
-        </section>
+        <CategoryKeys
+          categories={categories}
+          current={current}
+          guess={guess}
+          onPick={category => pick(category)}
+          onNew={() => setAdding(shown => !shown)}
+        />
         {adding && (
           <form
             className="category-add"
@@ -241,18 +182,33 @@ export function CategorySheet({
             </button>
           </form>
         )}
-      </div>
-      <footer className="dialog-foot">
-        {guess && current ? (
-          <button type="button" className="button sheet-auto" onClick={() => pick(current)}>
-            Keep the guess
-          </button>
-        ) : (
-          <button type="button" className="link-button sheet-auto" onClick={() => pick(null)}>
-            Back to automatic
-          </button>
+        <div className="sheet-scope">
+          <div className="scope-switch" role="group" aria-label="Apply to">
+            {scopes.map(item => (
+              <button
+                key={item.key}
+                type="button"
+                aria-pressed={scope === item.key}
+                onClick={() => {
+                  setScope(item.key);
+                  if (!item.once) saveSheetScope(item.key);
+                }}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          {labels && <div className="sheet-labels">{labels}</div>}
+          <p className="hint">{scopes.find(item => item.key === scope)?.hint}</p>
+        </div>
+        {payback && (
+          <section className="sheet-group" aria-labelledby="sheet-payback">
+            <h3 id="sheet-payback">{paybackTitle}</h3>
+            {payback}
+          </section>
         )}
-      </footer>
+        {bankText && <p className="sheet-bank-text">{bankText}</p>}
+      </div>
     </dialog>
   );
 }

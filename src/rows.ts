@@ -807,18 +807,6 @@ export function rowsBetween(rows: Row[], from: string, to: string) {
   return rows.filter(row => row.date >= from && row.date <= to);
 }
 
-/** The categories most payments went to (spending, Other left out), most first: a category picker offers them first. */
-export function topCategories(rows: Row[], count: number): CategoryKey[] {
-  const counts = new Map<CategoryKey, number>();
-  for (const row of rows) {
-    if (row.spend > 0 && row.category !== 'other') counts.set(row.category, (counts.get(row.category) ?? 0) + 1);
-  }
-  return [...counts]
-    .sort((first, second) => second[1] - first[1])
-    .slice(0, count)
-    .map(([key]) => key);
-}
-
 /** The amount that fills a payment's ring all the way round. */
 const FULL_RING = 200;
 

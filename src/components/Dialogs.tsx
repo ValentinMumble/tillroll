@@ -61,7 +61,6 @@ export function Dialogs({dialog, setDialog, source, figures, onFocus: focusOn}: 
     categorize,
     separateStore,
     renameStore,
-    editStore,
     addCategoryFor,
     importFiles,
     skipFile,
@@ -118,8 +117,9 @@ export function Dialogs({dialog, setDialog, source, figures, onFocus: focusOn}: 
           rows={rows}
           rules={data?.rules ?? {}}
           categories={categories}
-          onSave={(newName, category) => void editStore(dialog.store.key, dialog.store.name, newName, category)}
-          onMore={() => setDialog({type: 'stores', store: dialog.store.key})}
+          onCategory={category => void changeCategory(dialog.store.key, category)}
+          onRename={newName => void renameStore(dialog.store.key, dialog.store.name, newName)}
+          onMerge={() => setDialog({type: 'stores', store: dialog.store.key})}
           merges={data?.merges ?? {}}
           similar={duplicates
             .filter(pair => pair.first.key === dialog.store.key || pair.second.key === dialog.store.key)

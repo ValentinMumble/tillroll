@@ -383,6 +383,19 @@
   white-space: nowrap;
 }
 
+/* A small strip, bars alone, for the corner of a screen. */
+.stat-bars.is-small .stat-bars-plot {
+  height: 48px;
+}
+
+.stat-bars.is-small .stat-bar {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.stat-bars.is-small .stat-bar-fill.is-best {
+  background: var(--ink);
+}
+
 /* The train lines taken most: the breakdown's bars, to read, not to click. */
 .train-lines {
   margin-bottom: 24px;

@@ -1,9 +1,11 @@
 import type {Categories} from '../categories';
 import {money} from '../format';
 import {useFromOrder} from '../orders';
-import {givenTitle, type Row, topCategories} from '../rows';
+import {bankName} from '../banks';
+import {givenTitle, type Row} from '../rows';
+import {saysMore} from '../text';
 import type {CategoryKey, Labels} from '../types';
-import {CategorySheet, MOST_USED, type Scope} from './CategorySheet';
+import {CategorySheet, type Scope} from './CategorySheet';
 import {Name} from './Name';
 import {PaidBackBy, PaybackPicker} from './PaybackPicker';
 import {PaymentDetail} from './PaymentDetail';
@@ -62,14 +64,13 @@ export function PaymentSheet({
     sheet.length === 1
       ? [
           {
-            key: 'store',
-            label: 'Whole store',
+            key: 'payment',
+            label: 'This payment',
             hint: (
               <>
-                Every payment at <Name>{sheet[0].store}</Name>, past and future
+                This payment only: the others at <Name>{sheet[0].store}</Name> keep theirs
               </>
             ),
-            ask: askWholeStore,
           },
           {
             key: 'from',
@@ -82,13 +83,15 @@ export function PaymentSheet({
             once: true,
           },
           {
-            key: 'payment',
-            label: 'This payment',
+            key: 'store',
+            label: 'Whole store',
             hint: (
               <>
-                This payment only: the others at <Name>{sheet[0].store}</Name> keep theirs
+                Every payment at <Name>{sheet[0].store}</Name>, past and future
               </>
             ),
+            ask: askWholeStore,
+            first: true,
           },
         ]
       : [
@@ -123,7 +126,11 @@ export function PaymentSheet({
       categories={categories}
       current={sheetCategories.size === 1 ? [...sheetCategories][0] : null}
       guess={sheet.every(row => row.basis !== 'picked')}
-      frequent={topCategories(rows, MOST_USED + 1)}
+      bankText={
+        sheet.length === 1 && saysMore(sheet[0].description, sheet[0].store)
+          ? `${bankName(sheet[0].bank ?? 'Revolut')}: ${sheet[0].description}`
+          : null
+      }
       fromOrder={fromOrder}
       payback={
         sheet.length !== 1 ? null : sheet[0].amount > 0 ? (
@@ -154,6 +161,7 @@ export function PaymentSheet({
             // The payment as it is now: labels added in the sheet show at once.
             row={rows.find(row => row.id === sheet[0].id) ?? sheet[0]}
             names={labelNames}
+            worded
             onLabels={onLabels}
             onFocusLabel={label => {
               onClose();

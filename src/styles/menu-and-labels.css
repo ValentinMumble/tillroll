@@ -283,9 +283,10 @@
 .payments .sheet-labels .label-add,
 .sheet-labels .label-add {
   display: inline-block;
-  width: 30px;
+  width: auto;
   height: 30px;
-  font-size: 14px;
+  padding: 0 10px;
+  font-size: 13px;
   opacity: 1;
 }
 

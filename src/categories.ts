@@ -154,6 +154,21 @@ export function categoriesFrom(edits: CategoryEdit[]): Categories {
   };
 }
 
+/** A name longer than this does not fit on its key. */
+const FITS = 12;
+
+/** What a key says: the name, or what comes before its "and" when it is long ("Bills and subscriptions": "Bills"). */
+export const keyName = (label: string) => (label.length > FITS ? label.split(' and ')[0] : label);
+
+/** The categories to pick from, group by group in the groups' order, by name in each; the ones not spending last. */
+export function inKeyOrder(categories: Categories): Category[] {
+  const place = (category: Category) => {
+    const index = GROUPS.findIndex(group => group.key === category.group);
+    return index < 0 ? GROUPS.length : index;
+  };
+  return [...categories.pickable].sort((first, second) => place(first) - place(second));
+}
+
 /** Whether a category's group is not its usual one (spending only: the rest have none). */
 export const movedGroup = (category: Category) => category.spending && category.group !== usualGroup(category.key);
 

@@ -1,11 +1,135 @@
-/* One store's dialog: name and category */
-
-/* The dialog can outgrow a small screen: its content scrolls inside. */
-.store-dialog-form {
+/* One store's dialog: a screen, three keys, its payments. It can outgrow a small screen: its content scrolls inside. */
+.store-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
   min-height: 0;
+  padding: 6px 20px 20px;
   overflow: hidden auto;
 }
 
+/* What it cost, in big thin figures on the machine's screen, its months as bars at the right (its colours are the
+   receipt's, in base.css). */
+.store-screen {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: 20px;
+  margin: 1px;
+  padding: 16px 18px 14px;
+  border-radius: 8px;
+  background: var(--bed);
+  box-shadow: 0 0 0 1px var(--screen-edge);
+}
+
+.store-screen .stat-bars {
+  width: 100%;
+  max-width: 320px;
+  justify-self: end;
+}
+
+.store-total {
+  font-size: 34px;
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.store-total.is-in {
+  color: var(--down);
+}
+
+.store-screen-line {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.store-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.store-key {
+  display: grid;
+  grid-template-rows: 32px auto;
+  place-items: center;
+  gap: 6px;
+  padding: 12px 6px 9px;
+}
+
+.store-key[aria-expanded='true'] {
+  background: var(--key-on);
+  box-shadow: none;
+}
+
+.store-key .ring {
+  --size: 32px;
+}
+
+.store-key-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.store-key-icon {
+  width: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.store-rename {
+  display: flex;
+  gap: 8px;
+}
+
+.store-list {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+/* The names merged into it and the stores like it: one quiet line each, every name with what it can do beside it. */
+.store-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.store-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-soft);
+}
+
+.store-name > button[aria-label^='Separate'] {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.store-name > button[aria-label^='Separate']:hover {
+  color: var(--ink);
+}
+
+/* A category's months, in its dialog. */
 .store-months {
   margin: 0 20px;
 }
@@ -20,14 +144,7 @@
   font-weight: 400;
 }
 
-/* The store's usual level and its peak, a money list under its months. */
-.store-ledger {
-  max-width: 420px;
-  margin: 0 20px 14px;
-}
-
-/* What the dialog can fold away (its payments, what the bank writes, merged names, look-alikes): one quiet line each
-   with a chevron that turns when it opens, a hairline above them. */
+/* What can be folded away: one quiet line each with a chevron that turns when it opens, a hairline above them. */
 .folds {
   display: grid;
   margin: 0 20px;
@@ -75,70 +192,11 @@
   margin: 0 0 10px 18px;
 }
 
-/* Names as chips, each with its action right beside it (✕ separates, Merge merges in): no line to cross. */
-.name-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 0;
-  list-style: none;
-}
-
-.name-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 4px 0 14px;
-  border: 1px solid var(--edge);
-  border-radius: var(--radius-key);
-  font-size: 14px;
-}
-
-.name-chip button {
-  display: grid;
-  place-items: center;
-  min-width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: var(--muted);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.name-chip button:hover {
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.name-chip .name-chip-action {
-  padding: 0 10px;
-  color: var(--accent);
-  font-weight: 500;
-}
-
-/* A look-alike's name opens its dialog: it reads as a name, underlined on hover. */
-.name-chip .name-chip-name {
-  display: inline;
-  min-width: 0;
-  height: auto;
-  color: var(--ink);
-  font-size: inherit;
-}
-
-.name-chip .name-chip-name:hover {
-  background: none;
-  color: var(--ink);
-  text-decoration: underline;
-}
-
 /* A store's payments, newest first: the day, the bank and its text, the amount, in columns that line up. */
 .store-payments {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
+  width: 100%;
   margin: 0;
   padding: 0;
   font-size: 14px;
@@ -187,30 +245,6 @@
   .fold > summary::before {
     transition: none;
   }
-}
-
-.store-dialog-form {
-  display: grid;
-  gap: 12px;
-}
-
-/* Name and category side by side, one above the other on a phone. */
-.store-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px 16px;
-  margin: 0 20px;
-}
-
-.store-dialog .field {
-  display: grid;
-  gap: 6px;
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-
-.store-dialog .field .select {
-  width: 100%;
 }
 
 .store-parts {

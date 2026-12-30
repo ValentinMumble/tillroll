@@ -214,6 +214,7 @@
 /* The screen (the receipt) is dark in both modes, black or grey (--screen): what is on it, and the dock while it is over it (TabBar), takes the
    dark mode's colours. */
 .receipt,
+.store-screen,
 .tabbar.is-over-screen {
   color-scheme: dark;
   --page: var(--screen);
@@ -248,6 +249,7 @@
 
 @media (prefers-color-scheme: dark) {
   .receipt,
+  .store-screen,
   .tabbar.is-over-screen {
     --surface-sunk: var(--panel);
   }

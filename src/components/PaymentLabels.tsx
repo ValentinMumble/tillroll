@@ -11,6 +11,8 @@ interface Props {
   names: string[];
   onLabels: (changes: Labels) => void;
   onFocusLabel: (label: string) => void;
+  /** The # says "label" too, where nothing beside it tells what it adds. */
+  worded?: boolean;
 }
 
 /**
@@ -18,7 +20,7 @@ interface Props {
  * field to add one. Under the field, the labels in use that match what is typed (the last used ones while it is
  * empty) wait to be tapped.
  */
-export function PaymentLabels({row, names, onLabels, onFocusLabel}: Props) {
+export function PaymentLabels({row, names, onLabels, onFocusLabel, worded = false}: Props) {
   // The label being typed, while the field is open.
   const [text, setText] = useState<string | null>(null);
   const trips = useContext(TripLabels);
@@ -92,7 +94,7 @@ export function PaymentLabels({row, names, onLabels, onFocusLabel}: Props) {
           title="Add a label"
           onClick={() => setText('')}
         >
-          #
+          {worded ? '# label' : '#'}
         </button>
       )}
       <LabelSuggestions labels={suggestions} onPick={add} />

@@ -142,6 +142,39 @@ describe('the app', () => {
     expect(problems).toEqual([]);
   });
 
+  it('opens a store, picks its category and renames it, all at once', async () => {
+    const page = await open('#stores');
+    const edit = page.querySelector<HTMLButtonElement>('main .row-edit');
+    await act(async () => edit?.click());
+    const dialog = () => page.querySelector('.store-dialog');
+    expect(dialog()?.querySelector('.store-screen')?.textContent).toMatch(/payment/);
+    const [category, rename] = dialog()?.querySelectorAll<HTMLButtonElement>('.store-key') ?? [];
+    await act(async () => category.click());
+    const travel = dialog()?.querySelector<HTMLButtonElement>('.category-keys [aria-label="Travel"]');
+    await act(async () => travel?.click());
+    // The keys fold away and the dialog stays, on the new category.
+    expect(dialog()?.querySelector('.category-keys')).toBeNull();
+    expect(category.textContent).toBe('Travel');
+    await act(async () => rename.click());
+    expect(dialog()?.querySelector('.store-rename input')).not.toBeNull();
+    expect(problems).toEqual([]);
+  });
+
+  it('opens a payment on every category, with where the choice applies', async () => {
+    const page = await open('#payments');
+    await act(async () => page.querySelector<HTMLButtonElement>('main .category-button')?.click());
+    const sheet = page.querySelector('.category-sheet');
+    expect(sheet?.querySelectorAll('.category-keys .pad').length).toBeGreaterThan(12);
+    expect(sheet?.querySelectorAll('.scope-switch [aria-pressed="true"]').length).toBe(1);
+    // The whole store at first, which asks before it changes other payments; a no leaves the sheet open.
+    const asked = vi.fn(() => false);
+    window.confirm = asked;
+    await act(async () => sheet?.querySelector<HTMLButtonElement>('.category-keys [aria-label="Travel"]')?.click());
+    expect(asked).toHaveBeenCalledOnce();
+    expect(page.querySelector('.category-sheet')).not.toBeNull();
+    expect(problems).toEqual([]);
+  });
+
   it.each(['week', 'year', 'all'] as const)('draws the views a period changes, by %s', async grain => {
     addEverything();
     saveGrain(grain);

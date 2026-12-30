@@ -158,6 +158,94 @@
   fill: none;
 }
 
+/* The categories to pick from: small square keys in one bed, nine a row (five on a phone), each with its group's colour
+   as a line at its foot. The one now is down, in an orange outline, dashed when it is a guess. */
+.category-keys {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--bed);
+  box-shadow: 0 1px 0 var(--bed-edge);
+}
+
+.category-keys .pad {
+  grid-template-rows: 1fr auto;
+  gap: 5px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 10px 3px 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 5px;
+}
+
+.category-keys .category-icon {
+  --icon: 22px;
+}
+
+.category-key-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.category-key-plus {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.category-keys .pad:not(.is-grey)::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  bottom: 3px;
+  left: 5px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--cat, var(--cat-grey));
+}
+
+.category-keys .pad:not(.is-grey)[aria-pressed='true'] {
+  outline: 1.5px solid var(--orange);
+  outline-offset: -1.5px;
+}
+
+.category-keys .pad.is-guess[aria-pressed='true'] {
+  outline-style: dashed;
+}
+
+.category-keys .pad:focus-visible {
+  outline: 2px solid var(--bar-strong);
+  outline-offset: 0;
+}
+
+/* The automatic key has no icon: its word stays on the others' line. */
+.category-keys .category-key-name:only-child {
+  grid-row: 2;
+}
+
+@media (max-width: 560px) {
+  .category-keys {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .category-keys .pad {
+    padding-right: 1px;
+    padding-left: 1px;
+  }
+
+  .category-key-name {
+    font-size: 10.5px;
+    letter-spacing: -0.03em;
+  }
+}
+
 /* The period bar's date and keys, as a player's. The date, opened by a tap, is as wide for a week or a year as for a
    month, whatever its name: the keys beside it never move. */
 .transport {

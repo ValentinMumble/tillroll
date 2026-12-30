@@ -130,7 +130,6 @@ h1.brand > .brand-mark:not(.is-busy) {
 .button,
 .chip,
 .segmented button,
-.scope-switch button,
 .select,
 .menu-button,
 .order-button,
@@ -145,7 +144,6 @@ h1.brand > .brand-mark:not(.is-busy) {
 .button:active:not(:disabled),
 .chip:active,
 .segmented button:active,
-.scope-switch button:active,
 .menu-button:active,
 .order-button:active:not(:disabled),
 .new-payments:active {
@@ -421,7 +419,6 @@ html:not(.is-slow) .side-account .skeleton {
 
 /* The light in a key's corner, orange when it is on. */
 .segmented button::before,
-.scope-switch button::before,
 .list-switches .chip::before,
 .chip.to-check::before,
 .side-link::before {
@@ -436,7 +433,6 @@ html:not(.is-slow) .side-account .skeleton {
 }
 
 .segmented button[aria-pressed='true']::before,
-.scope-switch button[aria-pressed='true']::before,
 .list-switches .chip[aria-pressed='true']::before,
 .chip.to-check.is-on::before,
 .side-link.is-active::before {
@@ -445,7 +441,6 @@ html:not(.is-slow) .side-account .skeleton {
 }
 
 .segmented button[aria-pressed='true'],
-.scope-switch button[aria-pressed='true'],
 .list-switches .chip[aria-pressed='true'],
 .chip.to-check.is-on {
   background: var(--key-on);

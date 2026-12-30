@@ -3,28 +3,14 @@ import {createPortal} from 'react-dom';
 import {type Categories, colourStyle} from '../categories';
 import {money} from '../format';
 import {recentDayLabel} from '../periods';
-import {
-  givenBack,
-  givenTitle,
-  isListed,
-  isIncoming,
-  isUnsure,
-  partlyGivenBack,
-  ringShare,
-  type Row,
-  topCategories,
-  totalsByDay,
-} from '../rows';
+import {givenBack, isListed, isIncoming, isUnsure, partlyGivenBack, ringShare, type Row, totalsByDay} from '../rows';
 import {PaymentTime} from './PaymentTime';
-import {useFromOrder} from '../orders';
 import type {CategoryKey, Labels} from '../types';
 import {BankBadge} from './BankBadge';
-import {CategorySheet, MOST_USED} from './CategorySheet';
 import {PaymentOrder} from './PaymentOrder';
 import {SuggestedCategory} from './OrderSuggestion';
-import {PaymentDetail} from './PaymentDetail';
 import {PaymentLabels} from './PaymentLabels';
-import {PaidBackBy, PaybackPicker} from './PaybackPicker';
+import {PaymentSheet} from './PaymentSheet';
 import {RefundTags} from './RefundTags';
 import {Ring} from './Ring';
 import {opensCategory} from '../device';
@@ -87,7 +73,6 @@ export function LatestPayments({
   fetching = false,
 }: Props) {
   const [sheet, setSheet] = useState<Row | null>(null);
-  const fromOrder = useFromOrder(sheet ?? undefined);
   // Everything that moved, money in and moves between one's own accounts too: the payment list has the switches.
   const shown = rows.filter(row => isListed(row, {moneyIn: true, own: true}));
   // Newest first, a day at a time, until there are enough days and enough payments.
@@ -278,81 +263,19 @@ export function LatestPayments({
         </ul>
       )}
       {sheet && (
-        <CategorySheet
-          title={<Name>{sheet.store}</Name>}
-          detail={<PaymentDetail row={sheet} />}
-          fromOrder={fromOrder}
-          scopes={[
-            {
-              key: 'store',
-              label: 'Whole store',
-              hint: (
-                <>
-                  Every payment at <Name>{sheet.store}</Name>, past and future
-                </>
-              ),
-            },
-            {
-              key: 'from',
-              label: 'From here on',
-              hint: (
-                <>
-                  This payment and the later ones at <Name>{sheet.store}</Name>: the earlier ones keep their category
-                </>
-              ),
-              once: true,
-            },
-            {
-              key: 'payment',
-              label: 'This payment',
-              hint: (
-                <>
-                  This payment only: the others at <Name>{sheet.store}</Name> keep theirs
-                </>
-              ),
-            },
-          ]}
+        <PaymentSheet
+          sheet={[sheet]}
+          rows={rows}
+          allRows={allRows}
+          currency={sheet.currency}
           categories={categories}
-          current={sheet.category}
-          guess={sheet.basis !== 'picked'}
-          frequent={topCategories(rows, MOST_USED + 1)}
-          payback={
-            sheet.amount > 0 ? (
-              <PaybackPicker
-                row={rows.find(row => row.id === sheet.id) ?? sheet}
-                rows={allRows}
-                onLink={paymentId => {
-                  onPayback(sheet, paymentId);
-                  setSheet(null);
-                }}
-              />
-            ) : (
-              given.has(sheet.id) && (
-                <PaidBackBy
-                  credits={given.get(sheet.id) ?? []}
-                  onUnlink={credit => {
-                    onPayback(credit, null);
-                    setSheet(null);
-                  }}
-                />
-              )
-            )
-          }
-          paybackTitle={sheet.amount < 0 ? givenTitle(given.get(sheet.id)) : undefined}
-          labels={
-            <PaymentLabels
-              // The payment as it is now: labels added in the sheet show at once.
-              row={rows.find(row => row.id === sheet.id) ?? sheet}
-              names={labelNames}
-              onLabels={onLabels}
-              onFocusLabel={label => {
-                setSheet(null);
-                onFocusLabel(label);
-              }}
-            />
-          }
-          onPick={(category, scope) => onCategorize([sheet], category, scope)}
-          onCreate={(label, icon, scope) => onCreateCategory([sheet], label, icon, scope)}
+          given={given}
+          labelNames={labelNames}
+          onLabels={onLabels}
+          onFocusLabel={onFocusLabel}
+          onCategorize={onCategorize}
+          onCreateCategory={onCreateCategory}
+          onPayback={onPayback}
           onClose={() => setSheet(null)}
         />
       )}
