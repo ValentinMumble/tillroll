@@ -324,7 +324,7 @@ const FILLERS = new Set([
 
 /**
  * The bank text names the account holder: every word of one of their names, in any order, maybe cut short by the
- * bank ("Payment from DIJKSTRA VALENTI", "M DIJKSTRA VALENTIN"). A name needs two words, so "Main" never matches.
+ * bank ("Payment from JEAN DUPON", "M DUPONT JEAN"). A name needs two words, so "Main" never matches.
  * One more word is fine (a middle name, "Revolut"); two are someone else's name too, as on a joint account.
  */
 export function namesMe(text: string, me: string[]) {

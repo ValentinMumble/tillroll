@@ -127,7 +127,7 @@ and shows it among the ones around it.
 **Left out of every total**, spending and money in or out alike:
 
 - **My accounts** (moves between them): pockets, savings, top-ups, currency exchanges, and transfers that name the
-  account holder (the synced accounts' names, "Valentin Dijkstra", also cut short by the bank as "DIJKSTRA VALENTI").
+  account holder (the synced accounts' names, "Jean Dupont", also cut short by the bank as "JEAN DUPON").
   With two banks connected, the other side of such a move (the same amount the other way at the other bank, up to 3 days
   apart) goes there too, like a card payment to Revolut from the other bank, and a transfer in your own name is called
   after the other bank ("From Crédit Coopératif"). A transfer BoursoBank words "Virement depuis BoursoBank" is taken as

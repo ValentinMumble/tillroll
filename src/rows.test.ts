@@ -281,7 +281,7 @@ describe('refunds Colisée knows of an order', () => {
     merges: {},
     labels: {},
     paymentCategories: {},
-    me: ['Valentin Dijkstra'],
+    me: ['Jean Dupont'],
   };
   const order = {
     key: 'amazon:1',
@@ -297,7 +297,7 @@ describe('refunds Colisée knows of an order', () => {
 
   it('give back a part of the card payment, even named after the card holder', () => {
     const paid = payment({description: 'Amzn Mktp Fr*ab12cd34e', amount: -40, date: '2026-03-02'});
-    const refund = payment({description: 'Valentin Jan Dijkstra', kind: 'income', amount: 15, date: '2026-03-07'});
+    const refund = payment({description: 'Jean Marc Dupont', kind: 'income', amount: 15, date: '2026-03-07'});
     const rows = toRows([paid, refund], {...sorting, orders: [order]});
     const row = (transaction: Transaction) => rows.find(item => item.id === transaction.id) as Row;
     expect(row(refund).refundOf).toMatchObject({id: paid.id, byHand: false});
@@ -308,9 +308,9 @@ describe('refunds Colisée knows of an order', () => {
   it('leave money in of another amount, at another bank or long after', () => {
     const paid = payment({description: 'Amzn Mktp Fr*ab12cd34e', amount: -40, date: '2026-03-02'});
     const credits = [
-      payment({description: 'Valentin Jan Dijkstra', kind: 'income', amount: 16, date: '2026-03-07'}),
-      payment({description: 'Valentin Dijkstra', kind: 'transfer', amount: 15, date: '2026-03-07', bank: 'Other'}),
-      payment({description: 'Valentin Jan Dijkstra', kind: 'income', amount: 15, date: '2026-03-20'}),
+      payment({description: 'Jean Marc Dupont', kind: 'income', amount: 16, date: '2026-03-07'}),
+      payment({description: 'Jean Dupont', kind: 'transfer', amount: 15, date: '2026-03-07', bank: 'Other'}),
+      payment({description: 'Jean Marc Dupont', kind: 'income', amount: 15, date: '2026-03-20'}),
     ];
     const rows = toRows([paid, ...credits], {...sorting, orders: [order]});
     expect(credits.map(credit => rows.find(item => item.id === credit.id)?.refundOf)).toEqual([null, null, null]);
@@ -324,12 +324,12 @@ describe('card refunds named after the holder', () => {
     merges: {},
     labels: {},
     paymentCategories: {},
-    me: ['Valentin Dijkstra'],
+    me: ['Jean Dupont'],
   };
 
   it('gives back the card payment of the same amount, a shop’s refund', () => {
     const order = payment({description: 'Amazon', amount: -12.57, date: '2026-10-19'});
-    const refund = payment({description: 'Valentin Jan Dijkstra', kind: 'income', amount: 12.57, date: '2026-10-28'});
+    const refund = payment({description: 'Jean Marc Dupont', kind: 'income', amount: 12.57, date: '2026-10-28'});
     const rows = toRows([order, refund], sorting);
     const row = (transaction: Transaction) => rows.find(item => item.id === transaction.id) as Row;
     expect(row(refund).refundOf).toMatchObject({id: order.id, store: 'Amazon', byHand: false});
@@ -341,30 +341,30 @@ describe('card refunds named after the holder', () => {
     const latest = payment({description: 'Fnac', amount: -30, date: '2026-09-20'});
     const earlier = payment({description: 'Amazon', amount: -30, date: '2026-09-02'});
     const after = payment({description: 'Zalando', amount: -30, date: '2026-10-29'});
-    const refund = payment({description: 'Valentin Jan Dijkstra', kind: 'income', amount: 30, date: '2026-10-28'});
+    const refund = payment({description: 'Jean Marc Dupont', kind: 'income', amount: 30, date: '2026-10-28'});
     const rows = toRows([old, latest, earlier, after, refund], sorting);
     expect(rows.find(item => item.id === refund.id)?.refundOf?.id).toBe(latest.id);
   });
 
   it('leaves it unmatched when the only such payment is more than 120 days older', () => {
     const old = payment({description: 'Decathlon', amount: -30, date: '2026-05-01'});
-    const refund = payment({description: 'Valentin Jan Dijkstra', kind: 'income', amount: 30, date: '2026-10-28'});
+    const refund = payment({description: 'Jean Marc Dupont', kind: 'income', amount: 30, date: '2026-10-28'});
     const rows = toRows([old, refund], sorting);
     expect(rows.find(item => item.id === refund.id)?.refundOf).toBeNull();
   });
 
   it('still gives it back when its store is renamed into one filed under moves between my accounts', () => {
     const order = payment({description: 'Amazon', amount: -12.57, date: '2026-10-19'});
-    const refund = payment({description: 'Valentin Jan Dijkstra', kind: 'income', amount: 12.57, date: '2026-10-28'});
+    const refund = payment({description: 'Jean Marc Dupont', kind: 'income', amount: 12.57, date: '2026-10-28'});
     const rows = toRows([order, refund], {
       ...sorting,
       rules: {'other account': 'own'},
-      merges: {'valentin jan dijkstra': 'Valentin Dijkstra', 'valentin dijkstra': 'Other account'},
+      merges: {'jean marc dupont': 'Jean Dupont', 'jean dupont': 'Other account'},
     });
     const row = (transaction: Transaction) => rows.find(item => item.id === transaction.id) as Row;
     // It shows at the shop it gives back, its own name kept for merging.
     expect(row(refund).store).toBe('Amazon');
-    expect(row(refund).ownStore).toBe('Valentin Jan Dijkstra');
+    expect(row(refund).ownStore).toBe('Jean Marc Dupont');
     expect(row(refund).refundOf).toMatchObject({id: order.id, store: 'Amazon'});
     expect(row(order).spend).toBe(0);
   });
@@ -373,12 +373,12 @@ describe('card refunds named after the holder', () => {
     const order = payment({description: 'Amazon', amount: -12.57, date: '2026-10-19'});
     const sent = payment({
       bank: 'Crédit Coopératif',
-      description: 'VIR SEPA Valentin Dijkstra',
+      description: 'VIR SEPA Jean Dupont',
       kind: 'transfer',
       amount: -12.57,
       date: '2026-10-27',
     });
-    const received = payment({description: 'Valentin Jan Dijkstra', kind: 'income', amount: 12.57, date: '2026-10-28'});
+    const received = payment({description: 'Jean Marc Dupont', kind: 'income', amount: 12.57, date: '2026-10-28'});
     const rows = toRows([order, sent, received], sorting);
     expect(rows.find(item => item.id === received.id)?.refundOf).toBeNull();
     expect(rows.find(item => item.id === order.id)?.spend).toBe(12.57);
@@ -387,14 +387,14 @@ describe('card refunds named after the holder', () => {
   it('never gives back a card top-up of another account', () => {
     const topUp = payment({description: 'Revolut', amount: -1000, date: '2026-08-17'});
     const fromSavings = payment({
-      description: 'VIR SEPA M DIJKSTRA VALENTIN',
+      description: 'VIR SEPA M DUPONT JEAN',
       kind: 'income',
       amount: 1000,
       date: '2026-08-17',
     });
     const rows = toRows([topUp, fromSavings], {
       ...sorting,
-      rules: {revolut: 'own', 'vir sepa m dijkstra valentin': 'own'},
+      rules: {revolut: 'own', 'vir sepa m dupont jean': 'own'},
     });
     expect(rows.find(item => item.id === fromSavings.id)?.refundOf).toBeNull();
   });
@@ -404,26 +404,26 @@ describe('merges', () => {
   it('merges one bank’s payments only, before the store’s own merge', () => {
     const coop = payment({
       bank: 'Crédit Coopératif',
-      description: 'VIREMENT VERS VALENTIN DIJKSTRA',
+      description: 'VIREMENT VERS JEAN DUPONT',
       amount: -1000,
       date: '2026-05-11',
     });
-    const revolut = payment({description: 'To Valentin Dijkstra', kind: 'transfer', amount: -50, date: '2022-09-27'});
+    const revolut = payment({description: 'To Jean Dupont', kind: 'transfer', amount: -50, date: '2022-09-27'});
     const rows = toRows([coop, revolut], {
       rules: {},
       categories: categoriesFrom([]),
       merges: {
-        [bankMergeKey('valentin dijkstra', 'Crédit Coopératif')]: 'To Revolut',
-        'valentin dijkstra': 'Other account',
+        [bankMergeKey('jean dupont', 'Crédit Coopératif')]: 'To Revolut',
+        'jean dupont': 'Other account',
       },
       labels: {},
       paymentCategories: {},
     });
     const row = (transaction: Transaction) => rows.find(item => item.id === transaction.id) as Row;
     expect(row(coop).store).toBe('To Revolut');
-    expect(row(coop).partName).toBe('Valentin Dijkstra (Crédit Coopératif)');
+    expect(row(coop).partName).toBe('Jean Dupont (Crédit Coopératif)');
     expect(row(revolut).store).toBe('Other account');
-    expect(row(revolut).partKey).toBe('valentin dijkstra');
+    expect(row(revolut).partKey).toBe('jean dupont');
   });
 });
 
