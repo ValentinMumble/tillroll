@@ -32,9 +32,9 @@ that come back every month.
 
 The screenshots show the sample data (Try it with sample data on the first screen), in your theme, light or dark.
 
-Eight views, under a period bar like a CD player's (the date in red digits, which opens a keypad of months, then back,
+Nine views, under a period bar like a CD player's (the date in red digits, which opens a keypad of months, then back,
 forward, today and sync) that stays at the top: in a sidebar on wide screens; on a phone, a tab bar holds
-Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, Money, Trips and Fun stats:
+Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, Money, Career, Trips and Fun stats:
 
 - **Overview**: what you kept, as a till roll of money in, spent (day by day against the month before, past months
   too), savings and what stayed in the bank, with a level meter of what came in and went out and two tape reels with
@@ -308,8 +308,9 @@ owner sends them with `PUT /api/sorting?part=grants`.
 - `src/`: the React page. `importFiles.ts` tells imported files apart, `files.ts` finds the missing ones, `statement.ts` reads the banks', `stores.ts` and `categories.ts` name and sort the
   payments, `rows.ts` turns them into rows (moves between one's own accounts and refunds paired), `report.ts` builds
   the totals, the chart series and the insights, `sample.ts` makes the sample data. `useData.ts` holds the data,
-  `data/` has the changes made to it, one file per subject; `App.tsx` picks the view, the period and the dialogs, and
-  the views of the ⋯ menu load apart (`onDemand.tsx`). The styles are in `src/styles/`, listed in
+  `data/` has the changes made to it, one file per subject; `useFigures.ts` works out what the
+  views show, `App.tsx` picks the period and lays out the page, `components/Views.tsx` and `components/Dialogs.tsx` draw
+  the view and the dialog open, and the views of the ⋯ menu load apart (`onDemand.tsx`). The styles are in `src/styles/`, listed in
   order by `src/index.css`. Tests: `npm test` (Vitest).
 - Visitors' data never reaches the server: no route accepts it without the owner's cookie (or the key).
 

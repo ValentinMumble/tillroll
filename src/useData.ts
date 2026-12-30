@@ -387,3 +387,6 @@ export function useData({focus, setFocus, resetView}: View) {
     ...useAccessActions(context),
   };
 }
+
+/** All the page holds and can change, as useData gives it. */
+export type AppData = ReturnType<typeof useData>;
