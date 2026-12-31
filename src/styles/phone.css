@@ -404,7 +404,7 @@
   }
 
   .selection-bar {
-    bottom: calc(80px + env(safe-area-inset-bottom));
+    bottom: max(80px + env(safe-area-inset-bottom), var(--keyboard, 0px) + 12px);
   }
 }
 

@@ -328,6 +328,9 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   a width on one dialog.
 - On a phone (560px and below) every dialog is an iPhone sheet: full width from the bottom edge, round top corners, a
   grabber on top. Dragging its top down closes it (`useDialog`), like the ✕ and a tap above it.
+- While the phone's keyboard is open, a sheet's content sits above it and the field being typed in shows: the keyboard
+  covers the page without making it shorter, so what sits at the bottom of the screen and can hold a field adds
+  `--keyboard` (its height, kept by `keyboard.ts`).
 - Every dialog has a **✕ in its top right corner**, right after the `h2` in the `.dialog-head`:
   ```tsx
   <button type="button" className="dialog-close" aria-label="Close" onClick={closeDialog}>

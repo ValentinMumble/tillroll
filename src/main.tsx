@@ -1,6 +1,7 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
+import {followKeyboard} from './keyboard';
 import {leaving, loadingInBackground, loadTheRest} from './onDemand';
 import {captureOwnerKey} from './owner';
 
@@ -68,6 +69,7 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
 // Before the app reads its data: #owner=... switches this browser to the owner's synced account.
 captureOwnerKey();
+followKeyboard();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
