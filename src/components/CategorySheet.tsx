@@ -5,14 +5,15 @@ import type {FromOrder} from '../orders';
 import type {CategoryKey} from '../types';
 import {useDialog} from '../useDialog';
 import {CategoryIcon} from './CategoryIcon';
-import {CategoryKeys} from './CategoryKeys';
+import {CategoryPicker} from './CategoryPicker';
 import {IconPicker} from './IconPicker';
+import {ScopeKeys} from './ScopeKeys';
 
 export interface Scope {
   key: string;
   label: string;
-  /** What the choice changes, said in full under the choices. */
-  hint: ReactNode;
+  /** What the choice changes, in a few words under its name. */
+  detail: string;
   /** A rare choice, never the one the sheet starts on next time. */
   once?: boolean;
   /** The one to start on when none was ever picked here (the first one otherwise). */
@@ -52,9 +53,9 @@ interface Props {
 }
 
 /**
- * Pick a category for one payment or several: every one as a key in one bed, then where it applies (these payments, or
- * their stores, as picked last time) with the labels beside it, and what paid it back. A guess can be kept as it is, or
- * a new category made.
+ * Pick a category for one payment or several: first where it applies (these payments, or their stores, as picked last
+ * time), as a tap on a category is the choice; then every one, group by group, the labels under them, and what paid it
+ * back. A guess can be kept as it is, or a new category made.
  */
 export function CategorySheet({
   title,
@@ -150,13 +151,23 @@ export function CategorySheet({
             )}
           </section>
         )}
-        <CategoryKeys
+        <ScopeKeys
+          scopes={scopes}
+          scope={scope}
+          onPick={picked => {
+            setScope(picked);
+            if (!scopes.find(item => item.key === picked)?.once) saveSheetScope(picked);
+          }}
+        />
+        <CategoryPicker
           categories={categories}
           current={current}
           guess={guess}
           onPick={category => pick(category)}
           onNew={() => setAdding(shown => !shown)}
-        />
+        >
+          {labels && <div className="sheet-labels">{labels}</div>}
+        </CategoryPicker>
         {adding && (
           <form
             className="category-add"
@@ -182,25 +193,6 @@ export function CategorySheet({
             </button>
           </form>
         )}
-        <div className="sheet-scope">
-          <div className="scope-switch" role="group" aria-label="Apply to">
-            {scopes.map(item => (
-              <button
-                key={item.key}
-                type="button"
-                aria-pressed={scope === item.key}
-                onClick={() => {
-                  setScope(item.key);
-                  if (!item.once) saveSheetScope(item.key);
-                }}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-          {labels && <div className="sheet-labels">{labels}</div>}
-          <p className="hint">{scopes.find(item => item.key === scope)?.hint}</p>
-        </div>
         {payback && (
           <section className="sheet-group" aria-labelledby="sheet-payback">
             <h3 id="sheet-payback">{paybackTitle}</h3>

@@ -38,7 +38,7 @@
 @import './styles/merged-stores.css'; /* The merged stores. */
 @import './styles/career.css'; /* Career: the pay from the payslips. */
 @import './styles/machine.css'; /* The red digits and the square keys. */
-@import './styles/category-keys.css'; /* The categories to pick from, as keys. */
+@import './styles/category-picker.css'; /* The categories to pick from, group by group. */
 @import './styles/period-bar.css'; /* The period bar's date and keys. */
 @import './styles/level-meter.css'; /* The level columns and the reels' counters. */
 @import './styles/keypads.css'; /* The keypads. */

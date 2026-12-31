@@ -9,7 +9,7 @@ import type {CategoryKey, Merges, Rules} from '../types';
 import {useDialog} from '../useDialog';
 import {BankBadge} from './BankBadge';
 import {BarStrip} from './BarStrip';
-import {CategoryKeys} from './CategoryKeys';
+import {CategoryPicker} from './CategoryPicker';
 import {Name} from './Name';
 import {Ring} from './Ring';
 import {WebSearch} from './WebSearch';
@@ -179,7 +179,7 @@ export function StoreDialog({
           </button>
         </div>
         {open === 'category' && (
-          <CategoryKeys
+          <CategoryPicker
             categories={categories}
             current={current}
             guess={!picked}

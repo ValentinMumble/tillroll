@@ -54,8 +54,8 @@ live in `src/styles/`, one file per area, imported in order by `src/index.css` (
   bars, three letters ("DEC", its D and B small), with slanted bars where a letter needs them: those never show when off.
 - **Square keys (`PadKey`, `.pad`) move or type**: black for a direction, a digit or a month, light grey for what helps
   (Today, Clear, No budget), blue (`--pad-blue`) for the one that does the job (Sync, Save), one blue key at most in
-  sight. Off, a key keeps its colour, darker. Everything else stays an ordinary key: a choice, a filter, a link. The one
-  choice made on them is a category (see `CategoryKeys` under Dialogs).
+  sight. Off, a key keeps its colour, darker. Everything else stays an ordinary key: a choice, a filter, a link (a category
+  is picked from a list, see `CategoryPicker` under Dialogs).
 - **Keys** (buttons, switches, chips, the sidebar's tabs): `--key` with a `--edge` outline, a light on
   top and a short shadow under (`--lift`). A key that can be on carries a small light at its top left (beside its word
   on a low one): `--led-off`, orange when on, with the key pressed in (`--key-on`, no shadow). A dialog's main action is
@@ -347,15 +347,17 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   is late, grey when it is only worth having or the owner does not have it), why it is expected, and "I don't have it".
   The count of late ones is on the button, and on the ⋯ on a phone. Nothing is asked for in a kind with no file yet.
 - One dialog at a time: a dialog that opens another gives it its place (`setDialog({type: ...})`), it never stacks.
-- **A category is picked on square keys (`CategoryKeys`)**, in a payment's sheet and a store's dialog: all of them in one
-  black bed, nine a row, five on a phone, so nothing scrolls. Each has its pixel icon over its name (11px, one line, a
-  long name cut before its "and": "Bills") and a 2px line at its foot in its group's colour. They go by group, in the
-  groups' order, then the ones not spending. The one now is pressed in with an orange outline, dashed when it is a guess
-  (a tap keeps it). Last, in grey: Auto, its light on while the category is a guess, and New.
+- **A category is picked from its group (`CategoryPicker`)**, in a payment's sheet and a store's dialog: all of them in
+  sight, one tap each. A group is a 3px bar in its colour at the left and its name in `--muted` (the bar alone on a
+  phone), then its categories, in the groups' order, the ones not spending last. No boxes: a small pixel icon in
+  `--muted` and the name in `--ink` (14px, one line, a long name cut before its "and": "Bills"), in columns of one width,
+  so they line up from one group to the next (five on a computer, three on a phone). The one now alone has an outline,
+  orange, dashed when it is a guess (a tap keeps it). Under them on one line, after a hairline, as quiet links: Back to
+  auto (while it is a guess, a word that says so instead), and New category.
 - A payment's sheet: under its title one muted line, its day and time (the year only when it is another one), its amount
-  (and what it still costs when partly given back); the keys; one line with where the choice applies and "# label"; what
-  the bank writes, with the bank's name, in the monospaced type, only when it says more than the store's name
-  (`saysMore`). No footer: a tap on a key is the choice.
+  (and what it still costs when partly given back); where the choice applies, first, as a tap on a category is the
+  choice; the categories; "# label" at the left of the links under them; what the bank writes, with the bank's name, in
+  the monospaced type, only when it says more than the store's name (`saysMore`). No footer.
 - A payment the bank gives no time for (Boursorama gives only the day) shows, wherever a time goes, "~15:05": when
   the sync first saw it that day (`PaymentTime`), in the time's own `--muted` style. Once booked it
   keeps the time of its pending one. Seen on a later day, it shows none. In every column of times (Payments, Latest
@@ -549,7 +551,7 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   row shows that category after the photo as a dashed chip with its colour's edge and a question mark ("🚲 Bike?",
   `.suggested-category`, like a guess to check); a tap files that payment alone under it. The payment's category
   sheet opens on "From the order": the photo (48px), the title on two lines at most, then the suggested category as
-  a big chip that also files that payment alone, whatever the words under the keys say.
+  a big chip that also files that payment alone, whatever the words over the categories say.
 - On a phone the main jobs are fixing categories and labelling: a tap anywhere on a payment opens its sheet, which
   holds its labels too. So a row is light, the same in the payment list and the latest payments, as in a bank's app:
   the category's icon in its ring on the left, the store and the amount (its name opens the
@@ -569,10 +571,11 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   lengths, which scroll away, then the date and the keys, which stay at the top. It fits a 320px screen.
 - Anything a row's buttons do on a computer must also be reachable from the sheet or the store's dialog: the sheet
   for one payment holds its labels too.
-- The category sheet for one payment asks where the choice applies in plain words on one line, a light at the one picked:
-  This payment, From here on, Whole store, with a line under it saying what changes. It starts on the choice picked last,
-  never on From here on (a rare choice that leaves the earlier payments as they were). Whole store asks first when it
-  changes other payments, saying how many; a no leaves the sheet open, to switch to This payment.
+- The category sheet for one payment asks where the choice applies under "Apply to", with a key for each choice, all as
+  wide (`ScopeKeys`, in the payments to check too): This payment, From here on, Whole store, and under each name what
+  it changes in a few words ("only this one"). The one picked is pressed in, its light on. It starts on the choice
+  picked last, never on From here on (a rare choice that leaves the earlier payments as they were). Whole store asks
+  first when it changes other payments, saying how many; a no leaves the sheet open, to switch to This payment.
 - A label field offers the labels in use as chips to tap (`LabelSuggestions`, `suggestLabels`), under it in the sheet,
   the selection bar and the calendar, and beside it in a row: the ones matching what is typed (starting with it first),
   the last used while it is empty (the one on the latest payment first, as the Labels card's Latest), six at most.

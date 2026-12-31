@@ -154,19 +154,21 @@ export function categoriesFrom(edits: CategoryEdit[]): Categories {
   };
 }
 
-/** A name longer than this does not fit on its key. */
+/** A name longer than this does not fit in its column. */
 const FITS = 12;
 
-/** What a key says: the name, or what comes before its "and" when it is long ("Bills and subscriptions": "Bills"). */
-export const keyName = (label: string) => (label.length > FITS ? label.split(' and ')[0] : label);
+/** What the picker says: the name, or what comes before its "and" when it is long ("Bills and subscriptions": "Bills"). */
+export const pickerName = (label: string) => (label.length > FITS ? label.split(/ (?:and|&) /)[0] : label);
 
 /** The categories to pick from, group by group in the groups' order, by name in each; the ones not spending last. */
-export function inKeyOrder(categories: Categories): Category[] {
-  const place = (category: Category) => {
-    const index = GROUPS.findIndex(group => group.key === category.group);
-    return index < 0 ? GROUPS.length : index;
-  };
-  return [...categories.pickable].sort((first, second) => place(first) - place(second));
+export function pickerGroups(categories: Categories) {
+  return [...GROUPS, {key: null, short: 'Not spending'}]
+    .map(({key, short}) => ({
+      label: short,
+      colour: groupColour(key),
+      categories: categories.pickable.filter(category => category.group === key),
+    }))
+    .filter(group => group.categories.length > 0);
 }
 
 /** Whether a category's group is not its usual one (spending only: the rest have none). */

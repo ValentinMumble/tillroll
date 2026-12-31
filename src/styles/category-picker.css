@@ -1,0 +1,157 @@
+/* The categories to pick from: a group's colour as a bar at its left with its name, then its categories, icon and name,
+   in columns as wide in every group, so they line up all the way down. No boxes: only the one now has an outline,
+   dashed when it is a guess. */
+.category-picker {
+  display: grid;
+  gap: 10px;
+}
+
+.picker-group {
+  position: relative;
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  padding-left: 12px;
+}
+
+.picker-group::before {
+  content: '';
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--cat);
+}
+
+.picker-group-name {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 36px;
+}
+
+.picker-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+}
+
+.picker-choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-key);
+  background: none;
+  color: var(--ink);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.picker-choice .category-icon {
+  --icon: 16px;
+  color: var(--muted);
+}
+
+.picker-name {
+  overflow: hidden;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-choice:hover {
+  background: var(--fill);
+}
+
+.picker-choice[aria-pressed='true'] {
+  outline: 1.5px solid var(--orange);
+  outline-offset: -1.5px;
+  background: var(--well);
+}
+
+.picker-choice[aria-pressed='true'] .category-icon {
+  color: inherit;
+}
+
+.picker-choice.is-guess[aria-pressed='true'] {
+  outline-style: dashed;
+}
+
+.picker-choice:focus-visible {
+  outline: 2px solid var(--bar-strong);
+  outline-offset: -2px;
+}
+
+/* Under them, on one line: a payment's labels, then the automatic category and a new one. */
+.picker-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.picker-links {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  min-height: 30px;
+  margin-left: auto;
+}
+
+.picker-links .link-button {
+  position: relative;
+  color: var(--muted);
+}
+
+/* A finger gets more room than the words. */
+.picker-links .link-button::after {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.picker-links .link-button:hover {
+  color: var(--ink);
+}
+
+.picker-guess {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* On a phone the bar alone tells the groups, and three categories fit side by side. */
+@media (max-width: 560px) {
+  .category-picker {
+    gap: 8px;
+  }
+
+  .picker-group {
+    display: block;
+    padding-left: 9px;
+  }
+
+  .picker-group-name {
+    display: none;
+  }
+
+  .picker-choices {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+
+  .picker-choice {
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 2px 0 5px;
+  }
+
+  .picker-name {
+    letter-spacing: -0.03em;
+  }
+}

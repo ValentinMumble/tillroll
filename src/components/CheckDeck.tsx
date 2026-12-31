@@ -9,8 +9,14 @@ import {useDialog} from '../useDialog';
 import {BankBadge} from './BankBadge';
 import {CategoryIcon} from './CategoryIcon';
 import {Name} from './Name';
+import {ScopeKeys} from './ScopeKeys';
 
 type Scope = 'store' | 'payment';
+
+const SCOPES: {key: Scope; label: string; detail: string}[] = [
+  {key: 'payment', label: 'This payment', detail: 'only this one'},
+  {key: 'store', label: 'Whole store', detail: 'past and future'},
+];
 
 interface Props {
   /** The payments to go through, by id, as they were when the deck opened, biggest first. */
@@ -118,35 +124,11 @@ export function CheckDeck({ids, rows, categories, showBanks, onPick, onShowList,
             <ul className="sorter-examples" aria-label="What the bank says">
               <li>{row.description}</li>
             </ul>
-            <div className="sheet-scope">
-              <div className="scope-switch" role="group" aria-label="For">
-                <button
-                  type="button"
-                  aria-pressed={scope === 'store'}
-                  onClick={() => setScopes({...scopes, [row.id]: 'store'})}
-                >
-                  Whole store
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={scope === 'payment'}
-                  onClick={() => setScopes({...scopes, [row.id]: 'payment'})}
-                >
-                  This payment
-                </button>
-              </div>
-              <p className="hint">
-                {scope === 'store' ? (
-                  <>
-                    Every payment at <Name>{row.store}</Name>, past and future
-                  </>
-                ) : (
-                  <>
-                    This payment only: the others at <Name>{row.store}</Name> keep theirs
-                  </>
-                )}
-              </p>
-            </div>
+            <ScopeKeys
+              scopes={SCOPES}
+              scope={scope}
+              onPick={picked => setScopes({...scopes, [row.id]: picked as Scope})}
+            />
             {picked && categories.byKey[picked] ? (
               <p className="sorter-guess">
                 Filed in <CategoryIcon icon={categories.byKey[picked].icon} /> {categories.byKey[picked].label}

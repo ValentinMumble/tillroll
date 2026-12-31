@@ -67,43 +67,28 @@ export function PaymentSheet({
           {
             key: 'payment',
             label: 'This payment',
-            hint: (
-              <>
-                This payment only: the others at <Name>{sheet[0].store}</Name> keep theirs
-              </>
-            ),
+            detail: 'only this one',
           },
           {
             key: 'from',
             label: 'From here on',
-            hint: (
-              <>
-                This payment and the later ones at <Name>{sheet[0].store}</Name>: the earlier ones keep their category
-              </>
-            ),
+            detail: 'and later ones',
             once: true,
           },
           {
             key: 'store',
             label: 'Whole store',
-            hint: (
-              <>
-                Every payment at <Name>{sheet[0].store}</Name>, past and future
-              </>
-            ),
+            detail: 'past and future',
             ask: askWholeStore,
             first: true,
           },
         ]
       : [
-          {key: 'payment', label: `Only these ${sheet.length}`, hint: `These ${sheet.length} payments only`},
+          {key: 'payment', label: `Only these ${sheet.length}`, detail: 'the others stay'},
           {
             key: 'store',
             label: sheetStores.length === 1 ? 'Whole store' : 'Their stores',
-            hint:
-              sheetStores.length === 1
-                ? `Every payment at ${sheetStores[0]}, past and future`
-                : `Every payment at these ${sheetStores.length} stores, past and future`,
+            detail: 'past and future',
             ask: askWholeStore,
           },
         ];
