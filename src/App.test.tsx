@@ -173,7 +173,7 @@ describe('the app', () => {
     await act(async () => page.querySelector<HTMLButtonElement>('main .category-button')?.click());
     const sheet = page.querySelector('.category-sheet');
     expect(sheet?.querySelectorAll('.picker-choice').length).toBeGreaterThan(12);
-    expect(sheet?.querySelectorAll('.scope-keys [aria-pressed="true"]').length).toBe(1);
+    expect(sheet?.querySelectorAll('.slide-switch :checked').length).toBe(1);
     // The whole store at first, which asks before it changes other payments; a no leaves the sheet open.
     const asked = vi.fn(() => false);
     window.confirm = asked;

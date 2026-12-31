@@ -1,0 +1,255 @@
+/* A payment's sheet: its category on a black screen with where it goes, one mark a payment, then the slide switch that
+   says so. */
+.sheet-screen {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  margin: 1px;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--bed);
+  box-shadow: 0 0 0 1px var(--screen-edge);
+}
+
+.sheet-now {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  max-width: 260px;
+}
+
+.sheet-now .category-icon {
+  --icon: 48px;
+  flex: none;
+}
+
+.sheet-now p,
+.reach p {
+  margin: 0;
+}
+
+.sheet-now-name {
+  font-size: 28px;
+  font-weight: 200;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.sheet-now-group {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sheet-now-group::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--cat);
+}
+
+.reach {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.reach-text {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+/* The payments so far, then today's line and the ones to come, always as wide. */
+.reach-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 76px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.reach-marks {
+  display: flex;
+  grid-column: span 2;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 26px;
+  padding-right: 9px;
+}
+
+.reach-marks span {
+  width: 4px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--axis);
+  transition: background-color 0.15s;
+}
+
+.reach-marks .is-here {
+  height: 26px;
+}
+
+/* One payment alone stands beside today. */
+.reach-marks span:only-child {
+  margin-left: auto;
+}
+
+.reach-marks .is-lit {
+  background: var(--orange);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--orange) 60%, transparent);
+}
+
+.reach-marks.is-next {
+  grid-column: 3;
+  padding: 0 0 0 9px;
+  border-left: 1px solid var(--ink);
+}
+
+/* Not there yet: hollow, their edge alone lit. */
+.reach-marks.is-next span,
+.reach-marks.is-next .is-lit {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--axis);
+}
+
+.reach-marks.is-next .is-lit {
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+
+.reach-first,
+.reach-today,
+.reach-next {
+  margin-top: 5px;
+}
+
+/* Its end on the line. */
+.reach-today {
+  color: var(--ink);
+}
+
+.reach-next {
+  text-align: right;
+}
+
+.slide-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--places), minmax(0, 1fr));
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.slide-slot {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--bed);
+  box-shadow: 0 1px 0 var(--bed-edge);
+}
+
+.slide-cap {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  width: calc((100% - 6px) / var(--places));
+  border-radius: 15px;
+  background: linear-gradient(var(--on-pad), var(--pad-grey-top));
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+  translate: calc(100% * var(--at)) 0;
+  transition: translate 0.18s ease-out;
+}
+
+/* The three ridges a thumb pushes on. */
+.slide-cap::before {
+  content: '';
+  width: 14px;
+  height: 12px;
+  background: repeating-linear-gradient(to right, var(--pad-led-off) 0 2px, transparent 2px 6px);
+  opacity: 0.6;
+}
+
+.slide-switch label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding-top: 42px;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.slide-switch label:hover,
+.slide-switch label:has(:checked) {
+  color: var(--ink);
+}
+
+.slide-detail {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.slide-switch:has(:focus-visible) .slide-slot {
+  outline: 2px solid var(--bar-strong);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .sheet-screen {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 10px 14px 8px;
+  }
+
+  .sheet-now {
+    gap: 12px;
+    max-width: none;
+  }
+
+  .sheet-now .category-icon {
+    --icon: 32px;
+  }
+
+  /* The name and its group on one line. */
+  .sheet-now > div {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+    min-width: 0;
+  }
+
+  .sheet-now-name {
+    font-size: 24px;
+  }
+
+  .sheet-now-group {
+    margin-top: 0;
+  }
+
+  .reach {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide-cap,
+  .reach-marks span {
+    transition: none;
+  }
+}

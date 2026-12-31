@@ -354,10 +354,21 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
   so they line up from one group to the next (five on a computer, three on a phone). The one now alone has an outline,
   orange, dashed when it is a guess (a tap keeps it). Under them on one line, after a hairline, as quiet links: Back to
   auto (while it is a guess, a word that says so instead), and New category.
-- A payment's sheet: under its title one muted line, its day and time (the year only when it is another one), its amount
-  (and what it still costs when partly given back); where the choice applies, first, as a tap on a category is the
+- A payment's sheet: under its title one muted line, its day and time (the year only when it is another one), its
+  amount (and what it still costs when partly given back); its screen; the slide switch, as a tap on a category is the
   choice; the categories; "# label" at the left of the links under them; what the bank writes, with the bank's name, in
   the monospaced type, only when it says more than the store's name (`saysMore`). No footer.
+- **The sheet's screen (`SheetScreen`)** is black: the category now in large thin type beside its icon (48px, 32px on a
+  phone) with its group's dot and name, then where a choice goes: "Applies to 7 of 16 payments, and the next ones" over
+  one mark for each payment at the store, oldest first (24 at most, a few payments each past that), the one the sheet
+  is open for twice as tall. A thin line in `--ink` named "Today" ends them, and four hollow marks after it are the
+  payments to come. What the category would go to is lit in orange, so moving the switch shows what it does before a
+  tap. The counts come from `reach.ts`, the same that the question before a whole store uses.
+- **A slide switch (`SlideSwitch`)** picks one of two or three places on a scale, from the narrowest to the widest: a
+  light cap with three ridges in a black slot (36px), each place's name under it, the one picked in `--ink`. A tap on a
+  place, a drag or the arrow keys move it (they are radio buttons). It is for where a category applies only, in a
+  payment's sheet and in the payments to check (there with a few words under each name, as no screen shows it):
+  everything else stays a key.
 - A payment the bank gives no time for (Boursorama gives only the day) shows, wherever a time goes, "~15:05": when
   the sync first saw it that day (`PaymentTime`), in the time's own `--muted` style. Once booked it
   keeps the time of its pending one. Seen on a later day, it shows none. In every column of times (Payments, Latest
@@ -571,11 +582,10 @@ The overview answers "how is this month going?" first, above all on a phone, so 
   lengths, which scroll away, then the date and the keys, which stay at the top. It fits a 320px screen.
 - Anything a row's buttons do on a computer must also be reachable from the sheet or the store's dialog: the sheet
   for one payment holds its labels too.
-- The category sheet for one payment asks where the choice applies under "Apply to", with a key for each choice, all as
-  wide (`ScopeKeys`, in the payments to check too): This payment, From here on, Whole store, and under each name what
-  it changes in a few words ("only this one"). The one picked is pressed in, its light on. It starts on the choice
-  picked last, never on From here on (a rare choice that leaves the earlier payments as they were). Whole store asks
-  first when it changes other payments, saying how many; a no leaves the sheet open, to switch to This payment.
+- The category sheet for one payment asks where the choice applies on its slide switch: This payment, From here on,
+  Whole store. It starts on the choice picked last, never on From here on (a rare choice that leaves the earlier
+  payments as they were). Whole store asks first when it changes other payments, saying how many; a no leaves the sheet
+  open, to switch to This payment.
 - A label field offers the labels in use as chips to tap (`LabelSuggestions`, `suggestLabels`), under it in the sheet,
   the selection bar and the calendar, and beside it in a row: the ones matching what is typed (starting with it first),
   the last used while it is empty (the one on the latest payment first, as the Labels card's Latest), six at most.

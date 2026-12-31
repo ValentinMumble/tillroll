@@ -129,7 +129,7 @@
 /* On a phone the bar alone tells the groups, and three categories fit side by side. */
 @media (max-width: 560px) {
   .category-picker {
-    gap: 8px;
+    gap: 7px;
   }
 
   .picker-group {
@@ -147,7 +147,7 @@
 
   .picker-choice {
     gap: 6px;
-    min-height: 38px;
+    min-height: 36px;
     padding: 0 2px 0 5px;
   }
 

@@ -7,13 +7,11 @@ import {useDialog} from '../useDialog';
 import {CategoryIcon} from './CategoryIcon';
 import {CategoryPicker} from './CategoryPicker';
 import {IconPicker} from './IconPicker';
-import {ScopeKeys} from './ScopeKeys';
+import {SlideSwitch} from './SlideSwitch';
 
 export interface Scope {
   key: string;
   label: string;
-  /** What the choice changes, in a few words under its name. */
-  detail: string;
   /** A rare choice, never the one the sheet starts on next time. */
   once?: boolean;
   /** The one to start on when none was ever picked here (the first one otherwise). */
@@ -27,6 +25,8 @@ interface Props {
   detail: ReactNode;
   /** Where the choice applies: two or three, side by side. */
   scopes: Scope[];
+  /** The screen over them, for the one picked: the category now, and the payments it would go to. */
+  screen: (scope: string) => ReactNode;
   categories: Categories;
   /** The category now, lit. */
   current: CategoryKey | null;
@@ -61,6 +61,7 @@ export function CategorySheet({
   title,
   detail,
   scopes,
+  screen,
   categories,
   current: given,
   guess,
@@ -151,7 +152,8 @@ export function CategorySheet({
             )}
           </section>
         )}
-        <ScopeKeys
+        {screen(scope)}
+        <SlideSwitch
           scopes={scopes}
           scope={scope}
           onPick={picked => {

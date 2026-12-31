@@ -17,7 +17,8 @@
 @import './styles/fun-stats.css'; /* Fun stats: bars and facts. */
 @import './styles/trips.css'; /* Trips: the dialog, the map and the list. */
 @import './styles/payments.css'; /* The payment list and the bar for the ticked ones. */
-@import './styles/payment-sheet.css'; /* A payment's sheet: where a category applies, paybacks, its order. */
+@import './styles/payment-sheet.css'; /* A payment's sheet: paybacks, its order. */
+@import './styles/sheet-screen.css'; /* The sheet's screen, and the slide switch for where a category applies. */
 @import './styles/balances.css'; /* The balances and the banks' letters. */
 @import './styles/flow.css'; /* Where it went: the flow. */
 @import './styles/kept.css'; /* What each month kept, and its savings goal. */

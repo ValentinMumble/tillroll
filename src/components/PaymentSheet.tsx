@@ -4,6 +4,7 @@ import {useFromOrder} from '../orders';
 import {bankName} from '../banks';
 import {givenTitle} from '../rowPicks';
 import type {Row} from '../rows';
+import {type ReachScope, reachOf} from '../reach';
 import {saysMore} from '../text';
 import type {CategoryKey, Labels} from '../types';
 import {CategorySheet, type Scope} from './CategorySheet';
@@ -11,6 +12,7 @@ import {Name} from './Name';
 import {PaidBackBy, PaybackPicker} from './PaybackPicker';
 import {PaymentDetail} from './PaymentDetail';
 import {PaymentLabels} from './PaymentLabels';
+import {SheetScreen} from './SheetScreen';
 
 interface Props {
   /** The payments it is open for, one at least. */
@@ -54,8 +56,7 @@ export function PaymentSheet({
   // with a category of their own keep it.
   function askWholeStore(label: string | null) {
     const ids = new Set(sheet.map(row => row.id));
-    const keys = new Set(sheet.map(row => row.storeKey));
-    const others = allRows.filter(row => keys.has(row.storeKey) && !ids.has(row.id) && !row.ownCategory).length;
+    const others = [...reachOf(sheet, allRows, 'store').reached].filter(id => !ids.has(id)).length;
     if (others === 0) return null;
     const stores = sheetStores.length === 1 ? `all of ${sheetStores[0]}` : `these ${sheetStores.length} stores`;
     const where = label ? `in ${label}` : `back to the automatic category`;
@@ -67,32 +68,29 @@ export function PaymentSheet({
           {
             key: 'payment',
             label: 'This payment',
-            detail: 'only this one',
           },
           {
             key: 'from',
             label: 'From here on',
-            detail: 'and later ones',
             once: true,
           },
           {
             key: 'store',
             label: 'Whole store',
-            detail: 'past and future',
             ask: askWholeStore,
             first: true,
           },
         ]
       : [
-          {key: 'payment', label: `Only these ${sheet.length}`, detail: 'the others stay'},
+          {key: 'payment', label: `Only these ${sheet.length}`},
           {
             key: 'store',
             label: sheetStores.length === 1 ? 'Whole store' : 'Their stores',
-            detail: 'past and future',
             ask: askWholeStore,
           },
         ];
   const sheetCategories = new Set(sheet.map(row => row.category));
+  const current = sheetCategories.size === 1 ? [...sheetCategories][0] : null;
 
   return (
     <CategorySheet
@@ -110,7 +108,16 @@ export function PaymentSheet({
       }
       scopes={scopes}
       categories={categories}
-      current={sheetCategories.size === 1 ? [...sheetCategories][0] : null}
+      current={current}
+      screen={scope => (
+        <SheetScreen
+          sheet={sheet}
+          allRows={allRows}
+          categories={categories}
+          current={current === 'savings' ? 'own' : current}
+          scope={scope as ReachScope}
+        />
+      )}
       guess={sheet.every(row => row.basis !== 'picked')}
       bankText={
         sheet.length === 1 && saysMore(sheet[0].description, sheet[0].store)

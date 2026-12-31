@@ -107,7 +107,7 @@ category picked by hand). The **possible duplicates** deck shows stores whose na
 and "Tavarn Ar Roue"), most payments first: merge them, or mark them "not the same" and they never come back. A rename
 is a merge into the new name, so both can be undone; renaming a store to another store's name asks first. A change of
 category, and taking off a label, a budget, a savings account or a value, says so in a notice at the bottom of the
-screen with an Undo. A payment's category is picked from a list by group, for this payment, from here on or for its whole store (which asks first when it changes other payments).
+screen with an Undo. A payment's category is picked from a list by group; a slide switch says if it goes to this payment, from here on or to its whole store (which asks first when it changes other payments), and a small screen lights the payments it would change.
 
 **Refunds** are money back from a store: the bank calls it a refund, or it is exactly what a card payment there cost.
 Each one is matched with the payment it gives back (the latest one at that store in the 180 days before, the same

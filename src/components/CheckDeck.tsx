@@ -9,7 +9,7 @@ import {useDialog} from '../useDialog';
 import {BankBadge} from './BankBadge';
 import {CategoryIcon} from './CategoryIcon';
 import {Name} from './Name';
-import {ScopeKeys} from './ScopeKeys';
+import {SlideSwitch} from './SlideSwitch';
 
 type Scope = 'store' | 'payment';
 
@@ -124,7 +124,7 @@ export function CheckDeck({ids, rows, categories, showBanks, onPick, onShowList,
             <ul className="sorter-examples" aria-label="What the bank says">
               <li>{row.description}</li>
             </ul>
-            <ScopeKeys
+            <SlideSwitch
               scopes={SCOPES}
               scope={scope}
               onPick={picked => setScopes({...scopes, [row.id]: picked as Scope})}
