@@ -153,10 +153,8 @@ changed (`api/_lib/data.ts`).
 **Order photos**: the owner's payments at a shop show what they bought, the photo of the order from
 [Colisée](https://github.com/ValentinMumble/colisee) (his app for shop and second-hand orders, on the same Redis
 store), matched by shop (or a marketplace's seller, as BrickLink's stores), amount and date (an order charged in two or
-three parts that day too; a sale made in person by amount and date alone, when only one payment fits), with a small label of its title; a tap opens the order there. The orders matched are saved
-for Colisée (`tillroll:order-payments`, each with
-its first payment's day), where those orders link back: `#order=<key>` opens the payment list around their payments,
-marked. The order's title also suggests a category
+three parts that day too; a sale made in person by amount and date alone, when only one payment fits), with a small label of its title; a tap opens the order there. An
+address ending in `#order=<key>` opens the payment list around that order's payments, marked. The order's title also suggests a category
 for its payment ("Bike?" next to it, and first in its category sheet), learnt from the categories picked for single
 payments with an order: an Amazon order of bike pedals goes to Bike, not to Amazon's Shopping. Two words side by side
 (a brand, a model) count more, so one order of a brand is enough for the next one.
@@ -219,7 +217,7 @@ You need an Enable Banking account (free), a Vercel account (free) and about 15 
 
 1. **Fork this repository** and import it in Vercel. In the project's Storage tab, add an Upstash Redis store: Vercel
    adds `KV_REST_API_URL` and `KV_REST_API_TOKEN`. The functions run in London (`regions` in `vercel.json`), next
-   to the store in eu-west-2: every page load reads all the payments, so keep them in the same region.
+   to the store in eu-west-2: every page load reads it, so keep them in the same region.
 2. **Register an Enable Banking application** in the [Control Panel](https://enablebanking.com/cp/applications):
    - environment: Production;
    - let the page generate the key: it downloads `<application id>.pem`, keep it safe;
@@ -289,31 +287,9 @@ owner sends them with `PUT /api/sorting?part=grants`.
 
 ## How it works
 
-- `api/`: Vercel functions. `login` and `logout` start and end owner mode, `banks` lists the banks for the picker,
-  `connect` starts the bank authorization, `callback` takes the bank's answer and runs the first sync, `sync` runs a
-  sync (the daily cron, or the owner's page, which gets the data back with it, or "unchanged" when the version of
-  the data it sent is still the latest), `data` returns the owner's
-  transactions, `sorting` saves the owner's choices (categories per store and per payment, categories, merges, labels,
-  trips, stores marked not the same, savings values and statements, PEA trades, payslips, tax notices, files one does not have,
-  grants, budgets), `import`
-  saves the owner's statement
-  rows, `disconnect` ends the access.
-  `sorting`'s parts are in `_lib/sorting/`, one file per subject. `_lib/bank.ts` talks to Enable Banking: requests are signed with the application's key (an RS256 token made with
-  `node:crypto`, no library). `_lib/prices.ts` looks up the PEA's share prices.
-- Redis keys, all `tillroll:*`: the bank sessions, the booked transactions by id (stored lean, without their id and
-  the usual values: euros, booked, from a statement), the pending ones from the last sync, and the owner's choices
-  saved by `sorting`. `data` also reads Colisée's `colisee:orders`
-  (read only, `_lib/orders.ts`), and `src/orders.ts` matches them to payments.
-  A page says what it has, and `_lib/data.ts` reads only what changed since: the payments and orders the change logs
-  name, and the small lists whose digest (made in Redis) differs.
-- `src/`: the React page. `importFiles.ts` tells imported files apart, `files.ts` finds the missing ones, `statement.ts` reads the banks', `stores.ts` and `categories.ts` name and sort the
-  payments, `rows.ts` turns them into rows (`pairing/` pairs the moves between one's own accounts, PayPal and refunds), `report.ts` builds
-  the totals, the chart series and the insights, `sample.ts` makes the sample data. `useData.ts` holds the data,
-  `data/` has the changes made to it, one file per subject; `useFigures.ts` works out what the
-  views show, `App.tsx` picks the period and lays out the page, `components/Views.tsx` and `components/Dialogs.tsx` draw
-  the view and the dialog open, and the views of the ⋯ menu load apart (`onDemand.tsx`). The styles are in `src/styles/`, listed in
-  order by `src/index.css`. Tests: `npm test` (Vitest).
-- Visitors' data never reaches the server: no route accepts it without the owner's cookie (or the key).
+The banks give the payments, files fill in the rest, and the page works out every figure itself. Visitors' data never
+reaches the server. [How Tillroll works](docs/how-it-works.md) has the parts, what happens on a sync or when something
+is down, how each part is updated and where to look when something looks wrong. Tests: `npm test` (Vitest).
 
 ## Develop
 
