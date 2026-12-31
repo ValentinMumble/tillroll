@@ -16,6 +16,7 @@ export function LedgerRow({
   big = false,
   balance = 0,
   swatch,
+  colour,
   note,
 }: {
   label: ReactNode;
@@ -24,12 +25,18 @@ export function LedgerRow({
   big?: boolean;
   balance?: number;
   swatch?: LedgerSwatch;
+  /** Its dot's colour, a CSS value, when it is not one of the swatches. */
+  colour?: string;
   note?: ReactNode;
 }) {
   const side = balance >= 0.5 ? ' is-left' : balance <= -0.5 ? ' is-missing' : '';
   return (
     <span className={`ledger-row${total ? ' is-total' : ''}${big ? ' is-big' : ''}`}>
-      <span className={`ledger-dot${swatch ? ` is-${swatch}` : ''}`} aria-hidden="true" />
+      <span
+        className={`ledger-dot${swatch ? ` is-${swatch}` : ''}`}
+        style={colour ? {background: colour} : undefined}
+        aria-hidden="true"
+      />
       <span>{label}</span>
       <span className={`ledger-value${side}`}>{value}</span>
       {note && <span className="ledger-note">{note}</span>}

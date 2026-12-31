@@ -2,7 +2,7 @@ import {describe, expect, it} from 'vitest';
 import {categoriesFrom} from './categories';
 import {toRows} from './rows';
 import {savingsAccounts} from './savings';
-import {samePrices, sharesOf} from './shares';
+import {partsOf, samePrices, sharesOf} from './shares';
 import type {Prices, Trade, Transaction} from './types';
 import {accountFigures, knownValues} from './worth';
 
@@ -96,6 +96,25 @@ describe('a PEA with trades', () => {
     expect(shares?.holdings[0]).toMatchObject({quantity: 30, cost: 10.5, value: 360});
     expect(shares?.cash).toBe(119);
     expect(shares?.values.at(-1)?.value).toBe(479);
+  });
+
+  it('is made of its shares, the largest first, then its cash, each share in the colour of when it was bought', () => {
+    const other = trade({date: '2026-03-06', isin: 'FR0000000002', name: 'EXAMPLE BONDS ETF', quantity: 30, price: 10});
+    const {shares} = pea([moved('2026-03-05', 600)], [other, buy], pricesOf({'2026-03-06': 10.5}));
+    const parts = partsOf(shares!);
+    expect(parts.map(({name, value, colour}) => [name, value, colour])).toEqual([
+      ['EXAMPLE BONDS ETF', 300, 'var(--cat-3)'],
+      ['Example World ETF', 210, 'var(--cat-1)'],
+      ['Cash', 100, 'var(--cat-grey)'],
+    ]);
+    expect(parts.reduce((sum, part) => sum + part.share, 0)).toBeCloseTo(1);
+    // Each says what it gained since it was bought, fees in.
+    expect(shares?.holdings.map(holding => holding.gain)).toEqual([0, 10]);
+  });
+
+  it('has no parts to compare with one share and no cash, or with cash only', () => {
+    expect(partsOf(pea([moved('2026-03-05', 200)], [buy]).shares!)).toEqual([]);
+    expect(partsOf({values: [], holdings: [], cash: 50})).toEqual([]);
   });
 
   it('holds only its cash once every share is sold', () => {

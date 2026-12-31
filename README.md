@@ -69,7 +69,7 @@ Overview, Payments, Categories and Stores, and the ⋯ menu opens the Calendar, 
   so an old statement's value only draws the chart). "What your savings earn" sets each account's yearly rate beside what
   a Livret A would have paid on the same money. An assurance vie's yearly statements add every payment, fee and
   interest since it opened, and its funds (see [Assurance vie statements](#assurance-vie-statements)). A PEA's value
-  works itself out from its trade notices and its shares' daily price (see [PEA trade notices](#pea-trade-notices)). An account no
+  works itself out from its trade notices and its shares' daily price (see [PEA trade notices](#pea-trade-notices)), with a ring of what it holds and what each share gained or lost. An account no
   payment shows can be added by hand (a transfer labelled with its name counts there, for a bank that words the transfers to two livrets the same); a closed one leaves the total for a folded "Closed accounts" list. Open Banking
   only reaches payment accounts, so an assurance vie, a livret or a PEA cannot be connected itself.
 - **Career**: your payslips and tax notices back to your first job (see [Payslips](#payslips)): this year's income tax

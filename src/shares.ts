@@ -88,6 +88,10 @@ export interface Holding {
   pricedOn: string;
   lookedUp: boolean;
   value: number;
+  /** What it is worth beyond what it cost. */
+  gain: number;
+  /** Its colour, the same whatever it is worth: by when it was first bought. */
+  colour: string;
 }
 
 export interface Shares {
@@ -98,6 +102,10 @@ export interface Shares {
   /** Paid in and not in shares. */
   cash: number;
 }
+
+/** The colours of the shares held, in the order they were first bought; grey past them, as for the cash. */
+const SHARE_COLOURS = ['var(--cat-1)', 'var(--cat-3)', 'var(--cat-5)', 'var(--cat-7)', 'var(--cat-4)'];
+export const CASH_COLOUR = 'var(--cat-grey)';
 
 /** Its shares now: how many of each, what they cost and what they are worth. */
 function holdingsNow(trades: Trade[], prices: Prices): Holding[] {
@@ -122,9 +130,11 @@ function holdingsNow(trades: Trade[], prices: Prices): Holding[] {
           pricedOn: latest.date,
           lookedUp: latest.lookedUp,
           value: cents(quantity * latest.price),
+          gain: cents(quantity * latest.price - cost),
         },
       ];
     })
+    .map((holding, index) => ({...holding, colour: SHARE_COLOURS[index] ?? CASH_COLOUR}))
     .sort((first, second) => second.value - first.value);
 }
 
@@ -155,4 +165,24 @@ export function sharesOf(account: SavingsAccount, trades: Trade[], prices: Price
     ),
   }));
   return {values, holdings: holdingsNow(sorted, prices), cash: cents(cashOn('9999-12-31'))};
+}
+
+/** A part of the account in its ring: a share held, or the cash. */
+export interface SharePart {
+  key: string;
+  name: string;
+  value: number;
+  /** From 0 to 1. */
+  share: number;
+  colour: string;
+}
+
+/** What the account is made of, the largest share first and the cash last; nothing to compare with one part only. */
+export function partsOf({holdings, cash}: Shares): SharePart[] {
+  const parts = [
+    ...holdings.map(({isin, name, value, colour}) => ({key: isin, name, value, colour})),
+    {key: 'cash', name: 'Cash', value: cash, colour: CASH_COLOUR},
+  ].filter(part => part.value > 0);
+  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  return parts.length < 2 ? [] : parts.map(part => ({...part, share: part.value / total}));
 }

@@ -4,11 +4,12 @@ import {bankName} from '../banks';
 import {money, parseAmount, unitPrice} from '../format';
 import {addDays, dayLabel, today} from '../periods';
 import type {SavingsAccount} from '../savings';
-import {type Holding, PRICE_OLD_DAYS, type Shares} from '../shares';
+import {CASH_COLOUR, type Holding, partsOf, PRICE_OLD_DAYS, type Shares} from '../shares';
 import {loadValuesOpen, saveValuesOpen} from '../storage';
 import type {Balance, SavingsStatement, SavingsValue, Trades} from '../types';
 import {lineToToday, valueLine} from '../valueLine';
 import {accountFigures, byDate} from '../worth';
+import {HoldingRing} from './HoldingRing';
 import {Info} from './Info';
 import {LedgerRow} from './Ledger';
 import {MoneyInput} from './MoneyInput';
@@ -22,13 +23,16 @@ const VALUES_SHOWN = 6;
 const shareWords = (share: number | null) =>
   share === null ? '' : share < 0.01 ? 'under 1% of your net worth' : `${Math.round(share * 100)}% of your net worth`;
 
-/** A change with its sign, in green or orange. */
-const Signed = ({value, currency}: {value: number; currency: string}) => (
-  <span className={value >= 0 ? 'is-up-good' : 'is-down-bad'}>
-    {value >= 0 ? '+' : '−'}
-    {money(Math.abs(value), currency, true)}
-  </span>
-);
+/** A change with its sign, in green or orange; no change has neither. */
+const Signed = ({value, currency}: {value: number; currency: string}) =>
+  Math.abs(value) < 0.005 ? (
+    <span>{money(0, currency, true)}</span>
+  ) : (
+    <span className={value > 0 ? 'is-up-good' : 'is-down-bad'}>
+      {value > 0 ? '+' : '−'}
+      {money(Math.abs(value), currency, true)}
+    </span>
+  );
 
 const countOf = (quantity: number) => quantity.toLocaleString('en-GB', {maximumFractionDigits: 4});
 
@@ -38,23 +42,36 @@ function holdingWords({quantity, price, cost}: Holding, currency: string) {
   return `${shares} at ${unitPrice(price, currency)}, bought at ${unitPrice(cost, currency)}`;
 }
 
-/** What the PEA holds: each share with how many, its price and what it cost, then the cash left. */
-const HoldingList = ({shares, currency}: {shares: Shares; currency: string}) => (
-  <section className="account-part">
-    <h4>In it now</h4>
-    <div className="ledger savings-ledger">
-      {shares.holdings.map(holding => (
-        <LedgerRow
-          key={holding.isin}
-          label={<Name>{holding.name}</Name>}
-          value={money(holding.value, currency, true)}
-          note={holdingWords(holding, currency)}
-        />
-      ))}
-      <LedgerRow label="Cash" value={money(shares.cash, currency, true)} />
-    </div>
-  </section>
-);
+/**
+ * What the PEA holds: its parts as a ring, then each share with how many, its price, what it cost and what it gained or
+ * lost since, then the cash left, each with its part's colour.
+ */
+function HoldingList({shares, currency}: {shares: Shares; currency: string}) {
+  const parts = partsOf(shares);
+  return (
+    <section className="account-part">
+      <h4>In it now</h4>
+      {parts.length > 0 && <HoldingRing parts={parts} currency={currency} />}
+      <div className={`ledger savings-ledger${parts.length > 0 ? ' has-dots' : ''}`}>
+        {shares.holdings.map(holding => (
+          <LedgerRow
+            key={holding.isin}
+            label={<Name>{holding.name}</Name>}
+            value={money(holding.value, currency, true)}
+            colour={holding.colour}
+            note={
+              <span className="holding-note">
+                {holdingWords(holding, currency)}
+                <Signed value={holding.gain} currency={currency} />
+              </span>
+            }
+          />
+        ))}
+        <LedgerRow label="Cash" value={money(shares.cash, currency, true)} colour={CASH_COLOUR} />
+      </div>
+    </section>
+  );
+}
 
 /** Every buy and sale read from the trade notices, newest first, folded; each can be taken off. */
 function TradeList({trades, currency, onRemove}: {trades: Trades; currency: string; onRemove: (key: string) => void}) {

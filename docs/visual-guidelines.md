@@ -270,8 +270,11 @@ what to do next stay visible; an empty card's hint (what to do to fill it) too.
 - A PEA with trade notices tells its own value: its panel says "priced on 14 Dec 2026" (its ⓘ says where the price comes
   from, and wraps with it) and has no "Type its value" while a price came in the last week. Under that line, "Check the
   price now" looks it up again (the owner's only; a notice says when nothing newer came). Under what was paid in and
-  grown, "In it now" (`.account-part`, named like a chart) lists each share with its value, "30 shares at €16.125, bought
-  at €16.205" in grey under it, then the cash; "Bought and sold (3)" folds every notice, newest first, each with a × (and
+  grown, "In it now" (`.account-part`, named like a chart) draws its parts as a ring (`HoldingRing`): the largest share
+  first from the top, the cash last in `--cat-grey`, each part's percentage beside it from 4% up and the total in the
+  middle. A share keeps its colour whatever it is worth (by when it was first bought: `--cat-1`, `3`, `5`, `7`, `4`);
+  with one part only there is no ring. The list under it, in the ring's order, gives each share its dot, its value, "30
+  shares at €16.125, bought at €16.205" in grey and, at the end of that line, what it gained or lost, then the cash; "Bought and sold (3)" folds every notice, newest first, each with a × (and
   an Undo). A share's price keeps its third decimal (`unitPrice`), every other amount has two.
 - Where it went (Money, for a month or a year) is a flow: what came in on the left (pay in
   `--bar-strong`, other money in in `--bar`, what was taken from savings or the balance in grey) runs through one

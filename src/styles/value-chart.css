@@ -191,6 +191,34 @@
   font-weight: 400;
 }
 
+/* The PEA's parts as a ring, its percentages round it and the total in the middle. */
+.holding-ring {
+  justify-self: center;
+  width: 208px;
+  max-width: 100%;
+  margin-bottom: 6px;
+}
+
+.holding-ring circle {
+  fill: none;
+  stroke-width: 18;
+}
+
+.holding-ring text {
+  fill: var(--ink-soft);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.holding-ring .holding-total {
+  fill: var(--ink);
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
 @media (max-width: 560px) {
   .savings-form,
   .savings-form.is-account {

@@ -175,6 +175,41 @@
   grid-column: 1 / -1;
 }
 
+/* What the PEA holds: each line has its part's dot, on its first line of words. */
+.savings-ledger.has-dots {
+  gap: 10px;
+}
+
+.savings-ledger.has-dots .ledger-row {
+  grid-template-columns: 9px minmax(0, 1fr) auto;
+  align-items: start;
+}
+
+.savings-ledger.has-dots .ledger-dot {
+  display: block;
+  width: 9px;
+  height: 9px;
+  margin-top: 6px;
+  border-radius: 999px;
+}
+
+.savings-ledger.has-dots .ledger-note {
+  grid-column: 2 / -1;
+}
+
+/* How many and at what price, then what it gained or lost, under its value. */
+.holding-note {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.holding-note > span {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Nearer the ink than on the panel, to read as well on a key that is on. */
 .channel[aria-pressed='true'] .worth-grown.is-up-good {
   color: color-mix(in srgb, var(--down) 80%, var(--ink));
