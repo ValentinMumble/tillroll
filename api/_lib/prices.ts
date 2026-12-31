@@ -45,17 +45,38 @@ interface Found {
   name: string | null;
 }
 
-/** The places a share is traded under, Paris first: a PEA's orders go there. */
-async function findSymbols(isin: string): Promise<Found[]> {
-  const {quotes = []} = (await ask(`${SEARCH}?q=${encodeURIComponent(isin)}&newsCount=0`)) as {
-    quotes?: {symbol?: string; exchange?: string; longname?: string; shortname?: string}[];
+/** How Yahoo ends the symbol of a share traded in Paris. */
+const isParis = ({symbol}: Found) => symbol.endsWith('.PA');
+
+/** What Yahoo finds for an ISIN or a name. */
+async function search(words: string): Promise<Found[]> {
+  const {quotes = []} = (await ask(`${SEARCH}?q=${encodeURIComponent(words)}&newsCount=0`)) as {
+    quotes?: {symbol?: string; longname?: string; shortname?: string}[];
   };
-  return quotes
-    .flatMap(({symbol, exchange, longname, shortname}) =>
-      symbol ? [{symbol, name: longname ?? shortname ?? null, isParis: exchange === 'PAR'}] : [],
-    )
-    .sort((first, second) => Number(second.isParis) - Number(first.isParis))
-    .map(({symbol, name}) => ({symbol, name}));
+  return quotes.flatMap(({symbol, longname, shortname}) =>
+    symbol ? [{symbol, name: longname ?? shortname ?? null}] : [],
+  );
+}
+
+/**
+ * The places a share is traded under, Paris first: a PEA's orders go there. An ISIN can give another place only (Milan,
+ * closed on other days): the share is then looked for in Paris under the very same name.
+ */
+async function findSymbols(isin: string): Promise<Found[]> {
+  const found = await search(isin);
+  const name = found.find(place => place.name)?.name;
+  const named = name && !found.some(isParis) ? await search(name).catch(() => []) : [];
+  const places = [...found, ...named.filter(place => isParis(place) && place.name === name)];
+  return places.sort((first, second) => Number(isParis(second)) - Number(isParis(first)));
+}
+
+/** Where to read a share's prices: the place kept when it is Paris, else Paris if it is found now, then that place. */
+async function placesFor(isin: string, {symbol, name}: SharePrices): Promise<Found[]> {
+  if (!symbol) return findSymbols(isin);
+  const kept = {symbol, name};
+  if (isParis(kept)) return [kept];
+  const found = await findSymbols(isin).catch(() => []);
+  return [...found.filter(isParis), kept];
 }
 
 /** A day where the share is traded, from a time in seconds and the place's hours from UTC. */
@@ -115,7 +136,7 @@ export async function lookUpPrices(
     const lastKept = days.at(-1);
     const from = lastKept && days[0] <= bought ? lastKept : bought;
     const range = rangeFrom(from, now);
-    const places = before.symbol ? [{symbol: before.symbol, name: before.name}] : await findSymbols(isin);
+    const places = await placesFor(isin, before);
     for (const place of places.slice(0, 4)) {
       const closes = await readCloses(place.symbol, range);
       if (Object.keys(closes).length === 0 || !fitsTrades(closes, trades)) continue;

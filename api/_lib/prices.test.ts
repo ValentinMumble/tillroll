@@ -94,6 +94,47 @@ describe('the prices of a share', () => {
     expect(asked.filter(url => url.includes('search'))).toHaveLength(0);
   });
 
+  describe('of a share its ISIN only finds in Milan', () => {
+    const name = 'Example World ETF';
+    const answers = {
+      [`q=${ISIN}`]: {quotes: [{symbol: 'EXW.MI', longname: name}]},
+      'q=Example': {
+        quotes: [
+          {symbol: 'OTH.PA', longname: 'Example World ETF Dist'},
+          {symbol: 'EXW.PA', longname: name},
+        ],
+      },
+      'EXW.MI': chart({'2026-03-05': 10.1}),
+      'EXW.PA': chart({'2026-03-05': 10, '2026-03-09': 10.5}),
+    };
+    const kept: SharePrices = {name, symbol: 'EXW.MI', checkedAt: '', closes: {'2026-03-05': 10.1}};
+
+    it('come from Paris, found by the very same name', async () => {
+      stubLookup(answers);
+      expect(await lookUpPrices(ISIN, [trade], undefined, NOW)).toMatchObject({
+        symbol: 'EXW.PA',
+        closes: {'2026-03-05': 10, '2026-03-09': 10.5},
+      });
+    });
+
+    it('move to Paris when Milan was kept', async () => {
+      stubLookup(answers);
+      expect(await lookUpPrices(ISIN, [trade], kept, NOW)).toMatchObject({
+        symbol: 'EXW.PA',
+        closes: {'2026-03-05': 10, '2026-03-09': 10.5},
+      });
+    });
+
+    it('stay in Milan when Paris has none, or the search fails', async () => {
+      const onlyMilan = {'EXW.MI': chart({'2026-03-09': 10.6})};
+      const milan = {symbol: 'EXW.MI', closes: {'2026-03-05': 10.1, '2026-03-09': 10.6}};
+      stubLookup({...onlyMilan, [`q=${ISIN}`]: answers[`q=${ISIN}`], 'q=Example': {quotes: []}});
+      expect(await lookUpPrices(ISIN, [trade], kept, NOW)).toMatchObject(milan);
+      stubLookup(onlyMilan);
+      expect(await lookUpPrices(ISIN, [trade], kept, NOW)).toMatchObject(milan);
+    });
+  });
+
   it("fill a day the daily prices leave blank with that day's last hourly price", async () => {
     const hourly = chart({'2026-03-06': 10.2, '2026-03-09': 10.4});
     hourly.chart.result[0].timestamp = [at('2026-03-06'), at('2026-03-06') + 3600, at('2026-03-09')];
